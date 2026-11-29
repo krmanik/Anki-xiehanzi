@@ -68,6 +68,7 @@ vi.mock('hanzi-writer', () => ({
 vi.mock('$app/navigation', () => ({ goto: vi.fn(async () => {}) }));
 
 // `+`-prefixed files are SvelteKit-reserved, so this test lives outside routes/.
+import { page } from '$app/state';
 import Page from '../routes/dictionary/+page.svelte';
 
 beforeEach(() => {
@@ -101,6 +102,21 @@ describe('Dictionary page', () => {
 		// The entry renders the reading and its sense, not just the list row.
 		expect(await screen.findByText('ㄏㄠˇ')).toBeInTheDocument();
 		expect(searchDictionary).toHaveBeenCalled();
+	});
+
+	it('opens the word a link names, with the list out of the way on a phone', async () => {
+		const spy = vi
+			.spyOn(page, 'url', 'get')
+			.mockReturnValue(new URL('http://x/dictionary?q=好') as typeof page.url);
+		try {
+			render(Page);
+			expect(await screen.findByText('ㄏㄠˇ')).toBeInTheDocument();
+			const back = await screen.findByRole('complementary', { hidden: true });
+			expect(back.className).toContain('max-lg:hidden');
+			expect(JSON.parse(localStorage.getItem('xiehanzi:dict-recent')!)).toEqual(['好']);
+		} finally {
+			spy.mockRestore();
+		}
 	});
 
 	it('keeps a word bag for the deck creator', async () => {

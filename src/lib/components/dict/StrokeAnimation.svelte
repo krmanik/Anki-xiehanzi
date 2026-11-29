@@ -16,13 +16,16 @@
 		char,
 		size = 200,
 		autoplay = true,
-		color
+		color,
+		compact = false
 	}: {
 		char: string;
 		size?: number;
 		autoplay?: boolean;
 		/** Stroke colour; the ink when omitted. */
 		color?: string;
+		/** Icon-only tools and small stroke steps, for characters side by side. */
+		compact?: boolean;
 	} = $props();
 
 	let target = $state<HTMLDivElement>();
@@ -33,7 +36,8 @@
 	/** One thumbnail per stroke, each adding one more stroke over the last. */
 	let strokeCells = $state<string[]>([]);
 
-	const CELL = 56;
+	// svelte-ignore state_referenced_locally
+	const CELL = compact ? 40 : 56;
 
 	function buildStrokeCells(
 		HanziWriter: any,
@@ -160,20 +164,19 @@
 	</div>
 
 	<div class="flex flex-wrap items-center justify-center gap-1.5">
-		<button type="button" class={tool} onclick={replay}>
-			<RotateCcw size={13} /> Replay
+		<button type="button" class={tool} onclick={replay} aria-label="Replay {char}" title="Replay">
+			<RotateCcw size={compact ? 15 : 13} />{#if !compact}Replay{/if}
 		</button>
-		<button type="button" class={tool} onclick={toggleOutline}>
-			<Eye size={13} />
-			{outline ? 'Hide outline' : 'Show outline'}
+		<button type="button" class={tool} onclick={toggleOutline} aria-label={outline ? 'Hide outline' : 'Show outline'} title={outline ? 'Hide outline' : 'Show outline'}>
+			<Eye size={compact ? 15 : 13} />{#if !compact}{outline ? 'Hide outline' : 'Show outline'}{/if}
 		</button>
-		<button type="button" class={tool} onclick={practise} class:!bg-accent={quiz} class:!text-on-accent={quiz}>
-			<PencilLine size={13} /> Practise
+		<button type="button" class={tool} onclick={practise} aria-label="Practise {char}" title="Practise" class:!bg-accent={quiz} class:!text-on-accent={quiz}>
+			<PencilLine size={compact ? 15 : 13} />{#if !compact}Practise{/if}
 		</button>
 	</div>
 
 	{#if strokeCells.length}
-		<div class="flex flex-wrap items-center justify-center gap-1" style="max-width:{size}px">
+		<div class="flex flex-wrap items-center justify-center gap-1" style="max-width:{compact ? `${size}px` : 'none'}">
 			<!-- eslint-disable svelte/no-at-html-tags -->
 			{#each strokeCells as svg, i (i)}
 				{@html svg}

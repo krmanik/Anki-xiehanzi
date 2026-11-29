@@ -8,6 +8,7 @@ import {
 	etymologyTypeLabel,
 	frequencyBand,
 	hanziOf,
+	leadReading,
 	levelLabels,
 	normalizePinyin,
 	orderReadings,
@@ -208,6 +209,16 @@ describe('orderReadings', () => {
 			{ syllable: 'a2', definition: 'bbb' }
 		];
 		expect(orderReadings(readings).map((r) => r.syllable)).toEqual(['a1', 'a2']);
+	});
+});
+
+describe('leadReading', () => {
+	const rs = [{ syllable: 'xie4' }, { syllable: 'xie3' }, { syllable: 'Xie3' }];
+	it('puts the reading the word list names first', () => {
+		expect(leadReading(rs, 'xie3').map((r) => r.syllable)).toEqual(['xie3', 'xie4', 'Xie3']);
+	});
+	it('leaves the order alone when the list names none of them', () => {
+		expect(leadReading(rs, '')).toBe(rs);
 	});
 });
 

@@ -843,9 +843,12 @@ async function searchHanzi(q: string): Promise<SearchHit[]> {
 		cedictDb,
 		`SELECT ${SEARCH_COLUMNS} ${SEARCH_FROM}
 		 WHERE c.word = ? OR c.traditional = ? OR c.word LIKE ? OR c.word LIKE ? OR c.traditional LIKE ?
-		 ORDER BY CASE WHEN c.rank IS NULL THEN 1 ELSE 0 END, c.rank ASC
+		 ORDER BY CASE WHEN c.word = ? OR c.traditional = ? THEN 0 ELSE 1 END,
+		          CASE WHEN c.rank IS NULL THEN 1 ELSE 0 END, c.rank ASC
 		 LIMIT 400`,
-		[q, q, `${q}%`, `%${q}%`, `%${q}%`]
+		// Exact first: 一 and 多 have no rank, so the LIMIT used to cut the very
+		// word that was asked for.
+		[q, q, `${q}%`, `%${q}%`, `%${q}%`, q, q]
 	) as RawRow[];
 	return toHits(rows, 'hanzi', (row) => scoreHanzi(row.word, q, row.rank));
 }

@@ -44,6 +44,14 @@ async function recordingFor(word: string): Promise<string | null> {
 	return url;
 }
 
+/**
+ * Fetch an HSK word's recording ahead of the tap. Phones only let audio start
+ * close to the tap, so a download in between can leave the first Listen silent.
+ */
+export function prepareRecording(word: string): void {
+	void recordingFor(word.trim());
+}
+
 export interface SpeakOptions {
 	/**
 	 * The reading, numbered ("cong2 ling2") or tone-marked ("cóng líng"). With
@@ -63,6 +71,11 @@ export async function speak(text: string, opts: SpeakOptions = {}): Promise<bool
 	if (!t && !opts.pinyin) return false;
 
 	if (t && !opts.skipRecording) {
+		const prepared = cache.get(t);
+		if (prepared) {
+			playUrl(prepared);
+			return true;
+		}
 		await loadHskMeanings();
 		// The CDN only has HSK 2025 recordings — asking it about anything else is
 		// a fetch that can only 404.

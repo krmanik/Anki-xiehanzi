@@ -376,6 +376,17 @@ export function orderReadings<T extends { definition: string }>(readings: T[]): 
 }
 
 /**
+ * Move the reading a word list names to the front. The sense-length guess in
+ * `orderReadings` is wrong for a handful of HSK 1 words (了 liǎo, 写 xiè, 六 lù),
+ * and a learner opening 写 must not land on xiè.
+ * Case matters: 'Hao3' the surname is not 'hao3'.
+ */
+export function leadReading<T extends { syllable: string }>(readings: T[], numbered: string): T[] {
+	const i = readings.findIndex((r) => r.syllable === numbered);
+	return i > 0 ? [readings[i], ...readings.slice(0, i), ...readings.slice(i + 1)] : readings;
+}
+
+/**
  * Zhuyin as text. `pinyinzhuyin` separates syllables with a literal `&nbsp;`
  * because its output is meant for a card's innerHTML; printed as text content
  * that is the entity itself ("ㄇY&nbsp;ㄇY").

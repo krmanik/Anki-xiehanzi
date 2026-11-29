@@ -40,13 +40,16 @@
 		char,
 		onOpenWord,
 		onOpenChar,
-		showSentences = true
+		showSentences = true,
+		showWriting = true
 	}: {
 		char: string;
 		onOpenWord?: (word: string) => void;
 		onOpenChar?: (char: string) => void;
 		/** Off when the entry above is the same single character and already prints them. */
 		showSentences?: boolean;
+		/** Off when the entry above already draws this character's strokes. */
+		showWriting?: boolean;
 	} = $props();
 
 	let info = $state<CharInfo | null>(null);
@@ -136,26 +139,28 @@
 	const panel = 'rounded-[24px] bg-surface p-5 shadow-object sm:rounded-tile sm:p-6';
 </script>
 
-<div class="grid gap-4 lg:grid-cols-[220px_1fr]">
+<div class="grid grid-cols-1 gap-4 {showWriting ? 'lg:grid-cols-[220px_1fr]' : ''}">
 	<!-- Identity + writing -->
-	<div class="flex flex-col items-center gap-3">
-		<StrokeAnimation {char} size={200} color={strokeInk} />
-		<div class="text-center">
-			<p class="text-lg font-semibold tone{tone}">{info?.pinyin || '—'}</p>
-			{#if info?.definition}
-				<p class="text-sm text-muted">{info.definition}</p>
-			{/if}
-			<button
-				type="button"
-				onclick={() => speak(char, { pinyin: info?.pinyin?.split(/[\s/]+/)[0] })}
-				class="mx-auto mt-2 flex items-center gap-1.5 rounded-full bg-sunk px-2.5 py-1.5 text-[13px] text-muted transition hover:text-ink font-semibold"
-			>
-				<Volume2 size={13} /> Listen
-			</button>
+	{#if showWriting}
+		<div class="flex flex-col items-center gap-3">
+			<StrokeAnimation {char} size={200} color={strokeInk} />
+			<div class="text-center">
+				<p class="text-lg font-semibold tone{tone}">{info?.pinyin || '—'}</p>
+				{#if info?.definition}
+					<p class="text-sm text-muted">{info.definition}</p>
+				{/if}
+				<button
+					type="button"
+					onclick={() => speak(char, { pinyin: info?.pinyin?.split(/[\s/]+/)[0] })}
+					class="mx-auto mt-2 flex items-center gap-1.5 rounded-full bg-sunk px-2.5 py-1.5 text-[13px] text-muted transition hover:text-ink font-semibold"
+				>
+					<Volume2 size={13} /> Listen
+				</button>
+			</div>
 		</div>
-	</div>
+	{/if}
 
-	<div class="grid gap-4">
+	<div class="grid min-w-0 grid-cols-1 gap-4">
 		<!-- Structure & components -->
 		{#if info?.decomposition}
 			<section class={panel}>

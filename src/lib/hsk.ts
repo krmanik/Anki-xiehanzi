@@ -84,6 +84,26 @@ export function loadHskLevel(listId: string, level: string): Promise<HskEntry[]>
 	return hit;
 }
 
+/** The levels `findHskEntry` looks through: the small files, 96 + 73 + 153 KB. */
+const QUICK_LEVELS = ['1', '2', '3'];
+
+/**
+ * A word from the first New HSK levels, with its level. What the dictionary
+ * shows while cedict.db (10 MB) is still downloading — on a phone opening a word
+ * link, that is the difference between an answer and a wait.
+ */
+export async function findHskEntry(word: string): Promise<{ entry: HskEntry; level: string } | null> {
+	for (const level of QUICK_LEVELS) {
+		try {
+			const entry = (await loadHskLevel('new', level)).find((e) => e.s === word);
+			if (entry) return { entry, level };
+		} catch {
+			levelCache.delete(`new-${level}`); // offline: the full dictionary still answers
+		}
+	}
+	return null;
+}
+
 /** "7-9" -> "HSK 7–9" (en dash), "1" -> "HSK 1". */
 export function levelLabel(level: string): string {
 	return `HSK ${level.replace('-', '–')}`;

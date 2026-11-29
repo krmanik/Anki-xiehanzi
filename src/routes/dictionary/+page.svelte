@@ -14,10 +14,10 @@
 	import { base } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import WordEntry from '$lib/components/dict/WordEntry.svelte';
 	import { loadCedict, searchDictionary } from '$lib/dict/cedict';
-	import { frequencyBand, levelLabels, queryKind, selectOnSearch, type SearchHit } from '$lib/dictionary';
+	import { autoPick, levelLabels, queryKind, selectOnSearch, type SearchHit } from '$lib/dictionary';
 	import { colorizeHanzi } from '$lib/tone';
 	import { setPendingWords } from '$lib/hskHandoff';
 	import { BAG_KEY } from '$lib/myWords';
@@ -26,6 +26,7 @@
 	import X from '@lucide/svelte/icons/x';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Check from '@lucide/svelte/icons/check';
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Layers from '@lucide/svelte/icons/layers';
 
 	const RECENT_KEY = 'xiehanzi:dict-recent';
@@ -37,6 +38,12 @@
 	let selected = $state<string | null>(null);
 	/** The query `selected` was picked under; a different query replaces it. */
 	let selectedFor: string | null = null;
+	/**
+	 * Below lg there is room for one of the two. A word the reader named — by
+	 * link or exact hanzi — is the entry; anything to choose from is
+	 * the list.
+	 */
+	let view = $state<'list' | 'entry'>('list');
 	let searching = $state(false);
 	let ready = $state(false);
 	let loadError = $state('');
@@ -79,14 +86,21 @@
 		const initial = page.url.searchParams.get('q') ?? '';
 		const word = page.url.searchParams.get('w');
 		if (initial) query = initial;
-		if (word) {
-			selected = word;
+		// A link to `?q=学生` names its word: that word is the answer, and it is
+		// shown now, not after the database has been searched.
+		const named = word ?? (queryKind(initial) === 'hanzi' ? initial.trim() : null);
+		if (named) {
+			selected = named;
 			selectedFor = initial;
+			view = 'entry';
 		}
 		loadCedict()
 			.then(() => {
 				ready = true;
-				if (query) void run(query);
+				if (query)
+					void run(query).then(() => {
+						if (named && selected === named) remember(named);
+					});
 			})
 			.catch((e) => (loadError = e instanceof Error ? e.message : String(e)));
 	});
@@ -99,6 +113,7 @@
 		if (!q.trim()) {
 			hits = [];
 			searching = false;
+			view = 'list';
 			return;
 		}
 		searching = true;
@@ -109,6 +124,7 @@
 				// 你好 typed → 你好 open, no "Pick a result" in between; a new
 				// query never leaves the last query's word on screen.
 				const next = selectOnSearch(q, found, { word: selected, query: selectedFor });
+				if (selectedFor !== q || next !== selected) view = autoPick(q, found) ? 'entry' : 'list';
 				selectedFor = q;
 				if (next !== selected) {
 					selected = next;
@@ -139,14 +155,25 @@
 		});
 	}
 
-	function open(word: string): void {
-		selected = word;
-		selectedFor = query;
+	function remember(word: string): void {
 		recent = [word, ...recent.filter((w) => w !== word)].slice(0, 12);
 		writeList(RECENT_KEY, recent);
+	}
+
+	function showList(): void {
+		view = 'list';
+		window.scrollTo?.({ top: 0 });
+	}
+
+	async function open(word: string): Promise<void> {
+		selected = word;
+		selectedFor = query;
+		view = 'entry';
+		remember(word);
 		syncUrl(query, word);
-		// On a phone the results list fills the screen, so the entry has to be
-		// scrolled to; `scrollIntoView` is missing in jsdom and old webviews.
+		// After the phone layout has swapped the list for the entry;
+		// `scrollIntoView` is missing in jsdom and old webviews.
+		await tick();
 		const entry = document.getElementById('entry');
 		entry?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
 	}
@@ -173,6 +200,8 @@
 		void goto(`${base}/create`);
 	}
 
+	const entryOnly = $derived(view === 'entry' && selected !== null);
+
 	const chip = 'rounded-full bg-sunk px-2.5 py-0.5 text-xs font-semibold text-muted';
 </script>
 
@@ -185,7 +214,9 @@
 </svelte:head>
 
 <div class={PAGE}>
-	<PageHeader title="Dictionary" subtitle="Hanzi, pinyin or English. Tap a character to see how it is written." />
+	<div class={entryOnly ? 'max-lg:sr-only' : ''}>
+		<PageHeader title="Dictionary" subtitle="Hanzi, pinyin or English. Tap a character to see how it is written." />
+	</div>
 
 	<!-- Search -->
 	<div class="sticky top-[76px] z-20 -mx-4 bg-ground/90 px-4 py-3 backdrop-blur sm:top-[84px] sm:-mx-7 sm:px-7">
@@ -213,15 +244,25 @@
 			{/if}
 		</div>
 
-		<div class="mt-2 flex flex-wrap items-center gap-2">
+		<div class="mt-2 flex flex-wrap items-center gap-2 empty:hidden">
+			{#if entryOnly && (hits.length > 1 || !query)}
+				<button
+					type="button"
+					onclick={showList}
+					class="-ml-1 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent px-1 text-sm font-semibold text-muted hover:text-ink lg:hidden"
+				>
+					<ArrowLeft size={15} />
+					{query ? `${hits.length} results` : 'Search'}
+				</button>
+			{/if}
 			{#if !ready && !loadError}
-				<span class="text-xs text-muted">Loading the dictionary database (10 MB, once)…</span>
+				<span class="text-xs text-muted">Loading the full dictionary (10 MB, once)…</span>
 			{:else if loadError}
 				<span class="text-xs text-err-ink">Dictionary failed to load: {loadError}</span>
 			{:else if searching}
 				<span class="text-xs text-muted">Searching…</span>
 			{:else if query && hits.length}
-				<span class="text-xs text-muted">{hits.length} result{hits.length === 1 ? '' : 's'}</span>
+				<span class="text-xs text-muted {entryOnly ? 'max-lg:hidden' : ''}">{hits.length} result{hits.length === 1 ? '' : 's'}</span>
 			{/if}
 			{#if bag.length}
 				<button type="button" onclick={makeDeck} class="{buttonClass('primary', 'sm')} ml-auto">
@@ -231,9 +272,9 @@
 		</div>
 	</div>
 
-	<div class="mt-4 grid gap-6 lg:grid-cols-[320px_1fr]">
+	<div class="mt-4 grid grid-cols-1 gap-6 {entryOnly ? 'max-lg:mt-1' : ''} lg:grid-cols-[320px_1fr]">
 		<!-- Results -->
-		<aside class="lg:sticky lg:top-[180px] lg:max-h-[calc(100vh-12rem)] lg:overflow-y-auto">
+		<aside class="{entryOnly ? 'max-lg:hidden' : ''} lg:sticky lg:top-[180px] lg:max-h-[calc(100vh-12rem)] lg:overflow-y-auto">
 			{#if hits.length}
 				<ul class="m-0 grid list-none gap-0.5 rounded-tile bg-surface p-2 shadow-object">
 					{#each hits as hit (hit.simplified + hit.syllables)}
@@ -336,21 +377,22 @@
 		</aside>
 
 		<!-- Entry -->
-		<section id="entry" class="min-w-0">
+		<section id="entry" class="min-w-0 scroll-mt-[190px] {!entryOnly && (hits.length || selected) ? 'max-lg:hidden' : ''}">
 			{#if selected}
 				{@const inBag = bag.includes(selected)}
-				<div class="mb-3 flex justify-end">
-					<button
-						type="button"
-						aria-pressed={inBag}
-						onclick={() => toggleBag(selected!)}
-						class={buttonClass(inBag ? 'soft' : 'secondary', 'sm')}
-					>
-						{#if inBag}<Check class="size-4" /> In your deck list{:else}<Plus class="size-4" /> Add to deck{/if}
-					</button>
-				</div>
 				{#key selected}
-					<WordEntry word={selected} onOpenWord={open} />
+					<WordEntry word={selected} onOpenWord={open}>
+						{#snippet actions()}
+							<button
+								type="button"
+								aria-pressed={inBag}
+								onclick={() => toggleBag(selected!)}
+								class={buttonClass(inBag ? 'soft' : 'secondary')}
+							>
+								{#if inBag}<Check class="size-4" /> In your deck list{:else}<Plus class="size-4" /> Add to deck{/if}
+							</button>
+						{/snippet}
+					</WordEntry>
 				{/key}
 			{:else if hits.length}
 				<p class="text-sm text-muted">Pick a result to see the full entry.</p>

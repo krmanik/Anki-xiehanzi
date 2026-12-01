@@ -1,0 +1,292 @@
+# Kangxi radicals (`/radicals` + the radical deck)
+
+Moved from CLAUDE.md; that file links here.
+
+
+Same shape as the HSK browser — committed JSON, no `cedict.db` at runtime.
+
+- **`scripts/build-radical-data.mjs`** (`npm run build:radicals`) — merges four
+  sources into `static/data/radicals/index.json` plus `glyphs/*.svg` (2,016
+  files, ~11 MB, committed):
+  `scripts/data/chinese_radicals.json` (the 214 radicals, vendored from the
+  hanzi-slides project) · the Wikipedia Kangxi table (Hán-Việt / Hiragana-Romaji
+  / Hangul-Romaja / variant + simplified forms) · `cedict.db` (pinyin and a
+  short gloss for every example character) · zdic.net (字源演变 and 字形对比 glyph
+  SVGs). Network responses cache under `.cache/radicals/`, so only the first run
+  is slow (~25 min; zdic 403s anything that is not a browser UA and is crawled
+  with a delay). `--no-zdic` builds without the images. It also writes
+  `strokes.json` — Hanzi Writer data for the radicals and their variant forms
+  (~460 KB), so neither `/radicals` nor the in-browser deck builder pulls the
+  32 MB blob to animate 214 glyphs.
+  **The "Simplified" column says two opposite things**, and reading both as
+  "simplified" made the 儿 card print `simplified 兒` — 兒 is the *traditional*
+  form. A bare glyph is the radical's simplified form (見 → 见); `(pr. 兒)` means
+  the radical *is* a simplified character and names the traditional one it stands
+  in for (7 radicals: 儿 厂 尸 干 广 气 虫). `splitSimplified` files them as
+  `simplified` and `traditional`, two fields the card labels separately. The bare
+  column also lists *combining* forms that are not simplifications at all (肉 → 月,
+  艸 → ⺾, 角 → ⻆, 骨 → ⻣, 糸 → 纟 — 肉, 角 and 骨 were never simplified), so each
+  pairing is checked against cedict's own traditional↔simplified columns and
+  anything it will not confirm goes to `variants` instead. 21 radicals end up with
+  a real `simplified`; before the check they were all sitting in `variants` under
+  "also written", which is why the audio resolver's "speak it through the
+  simplified form" branch never fired.
+  Examples cedict has no reading *or* gloss for (匼, 屰, 韰, 鼧, …) are dropped
+  rather than rendered as a bare hanzi between two blanks; every radical still
+  keeps at least two.
+
+  **Two things about parsing that table**, both of which corrupted readings that
+  then shipped: (a) tags are walked with a scanner that tracks quotes, not
+  `/<[^>]+>/` — Wikipedia's `data-mw='{"parts":[…]}'` attributes contain `>`, and
+  stopping at the first one left JSON in the cell (radical 13's Hán-Việt read
+  `khuynh"}},"i":0}}]}'>quynhkhuynh`); (b) `<br>` becomes ` / ` — two readings in
+  one cell were otherwise welded together (`quynhkhuynh`). The Hiragana-Romaji and
+  Hangul-Romaja columns hold both forms in one cell, in inconsistent shapes, so
+  `splitReading` drops any bracketed alternatives and tells the native reading
+  from the romanization **by script** rather than by position.
+- **`scripts/build-radical-deck.mjs`** (`npm run build:radical-deck`) — packages
+  both editions into `dist-decks/` and writes `static/data/radicals/deck.json`,
+  the manifest the site reads, plus `audio.json` (see Audio below;
+  `--speech-only` regenerates just that, in a second).
+  Each edition is packaged as **two decks with two note types** — `…::Recognize`
+  and `…::Write` — so either can be studied or suspended alone; the same note
+  fields are written once per deck (214 notes each). *premium*
+  (`…-Radicals.apkg`) adds the zdic glyph rows, the radical's zhuyin, what it
+  means as a standalone word and the Unicode/Kangxi-block codepoints, and is
+  sold on Patreon rather than released. `--edition free|premium` builds one.
+  **Each edition is its own note type** (`1969669521` premium / `1969669522`
+  free) with its own note guids and deck name — sharing a model id would make
+  importing one rewrite the other's card templates.
+- **The free deck is generated in the browser** from `/radicals`
+  (`RadicalDeckModal` → `src/lib/radicalDeckBuild.ts`): the reader picks cards,
+  audio, stroke order, readings, teaching name, examples and tone colours, and
+  gets the `.apkg` straight back. The offline free build stays for the release
+  asset. `radicalOptions()` in `radicalDeck.ts` is the one place editions and
+  switches resolve; free never gets `glyphs`/`asWord` however it is configured.
+- **Card order**: genanki-js writes every card `due = 0` and every note
+  `sfld = 0`, so an imported deck comes out shuffled and the browser has no sort
+  column. `orderByKangxi()` (in `radicalDeck.ts`, shared by both builders)
+  rewrites both from the note's `Number` field after `pkg.write()`.
+  `notes.sfld` is declared `integer` in Anki's schema, so the number stores as a
+  number and sorts numerically — no zero-padding needed.
+- **`/radicals` UI**: one "Get the deck" button opens `RadicalDeckModal`, which
+  leads with the free-vs-premium comparison table (a reader who only sees a
+  download button never learns premium exists), then the build controls. Premium
+  is the filled button, the free build the outlined one.
+- **`src/lib/radicals.ts`** — types, cached loaders (`index.json`,
+  `strokes.json`, `deck.json`), pure filter/sort helpers.
+- **`src/lib/radicalDeck.ts`** — pure options, note fields, card templates and
+  CSS for the deck, unit-tested (`deckTemplate.ts` is to `deck.ts` what this is
+  to the builder scripts). Its model id `1969669521` must stay distinct from the
+  HSK note types.
+- **Card layout**: the answer opens with one grid — the stroke animation on the
+  left, the identity column on the right (glyph, pinyin, meaning, the metadata
+  line, the forms, the teaching name and the Hán-Việt/Japanese/Korean readings) —
+  then the control bar, then one column of blocks. There is no
+  full-width header above the grid and no 中文 row in the readings table: both
+  printed the same pinyin a second time.
+- **The palette is Material, the layout is panels.** The page is a tinted ground
+  (`--bg`), every part of the answer is a raised `--surface` panel with a 16px
+  radius and one soft shadow, and each panel carries **one accent colour** on the
+  3px rule left of its title (`--acc`, set per `.block--*`: stroke order blue,
+  as-a-word teal, evolution orange, regional violet, examples pink). `--p` is the
+  indigo the chrome runs on — the metadata pills, the chips, the bar's action
+  buttons, the panel checkboxes — with `--p-soft` as its 12% tint. Body text
+  stays near-black on near-white; a card of five identical grey hairlines was
+  what this replaced. Tone colours are untouched, and stay the only colour on the
+  *content*: `.ex-char` deliberately does not take the accent, because the pinyin
+  beside it is already tone-coloured.
+- **Block titles are labels, not sentences**: `Evolution 字源演变`,
+  `Regional forms 字形对比`, `Examples`, `As a word`, `Readings`. English leads
+  with the Chinese name as a footnote — a beginner cannot read 字源演变, and the
+  same goes for `/radicals` and the deck modal — and they are short enough to
+  double as the sidebar's row labels (`PART_LABELS`).
+- **The review sidebar (premium only)**: the leftmost tool button in the control
+  bar opens a left drawer of
+  switches that show and hide parts of the card — stroke order, grid lines,
+  glyph, pinyin, zhuyin, meaning, the Kangxi line, other forms, teaching name,
+  readings, as-a-word, evolution, regional forms, examples, buttons, codepoints.
+  How it hangs together:
+  - Every switchable element carries `data-xhz="<key>"`; `PART_LABELS` is the one
+    list of keys and their short names, and `radicalCss` generates one
+    `.card-body.xhz-h-<key> [data-xhz='<key>'] { display: none }` rule per key.
+    `grid` is the exception — it takes the guide lines off the writer box and
+    leaves the animation.
+  - **Per side, and every field on both sides.** A question side carries the
+    whole note too — `extras()` renders the same stack as the answer, minus what
+    the question already prints (`FRONT_SKIP`) and minus the writer, which the
+    writing front owns in quiz mode — with every extra part **default-hidden via
+    an `xhz-h-*` class on `.card-body`**. So the reader can put the pinyin, the
+    readings or the examples on a front, the way the HSK deck ships every field
+    on both sides with the deselected ones simply hidden. Free ships no extras
+    at all — dead markup without a panel to work it.
+  - **One storage entry per side, keyed by `data-side`** (`recognize` / `write` /
+    `back`), a comma-separated key list under `localStorage['xhz.hide2.<side>']`.
+    **Not front/back**: the two question sides hide opposite things (a
+    recognition front *prints* the glyph, a writing front *asks* for it), so one
+    shared "front" entry had each of them undoing the other's defaults — the
+    writing card came up showing the glyph, so pinyin or readings could not be
+    switched on without the answer coming with them.
+  - **`SIDEBAR_SCRIPT` seeds the entry from the template's classes on first run**,
+    then treats a stored entry as authoritative in both directions (it *removes*
+    the template's default classes before applying it) — otherwise a part
+    switched on would be re-hidden by the next card, and the first toggle would
+    rewrite a list built from nothing. The key is `hide2` because a stored
+    `xhz.hide.front` from an earlier build would read as "show everything on the
+    front". A row whose part is missing from *this note* (no variant forms, say)
+    is hidden on load.
+  - **A switch means the whole card.** `PART_SELECTORS` names the classes the
+    *note's own HTML* uses for the same thing (`.ex-zhuyin`, `.ex-pinyin`,
+    `.coll-pinyin`, `.word-pinyin`, `.ex-meaning`, `.word-meaning`), because
+    `examplesHtml` / `asWordHtml` build their rows from the fields where no
+    `data-xhz` marker can reach. Switching zhuyin off and still reading it under
+    every example is the switch lying.
+  - **`outline` is a call, not a hide** — like `grid`, it gets no generated CSS
+    rule. Its `onchange` toggles the class and then asks the engine
+    (`window.xhzWriterAction('outline')`, guarded), and the writer reads the same
+    class at boot, so panel and engine cannot disagree. It starts **off on the
+    writing front** (tracing is not recall) and on everywhere else, and its
+    marker rides on `.writer-wrap`, so the row only exists where a writer does.
+    This is the word decks' outline control, which the radical deck was missing.
+  - **`window.xhzSync`** collapses a panel a switch has just emptied (the
+    identity column, the prompt and the extras wrap are each one surface with a
+    shadow, so an empty one is a blank white box). The CSS handles the states
+    known in advance — `identCollapseCss` and the `.prompt` rule — and this
+    covers the rest, such as a row left on for a part the *next* note has not
+    got. Switches call it guarded, so they work the same when it is absent.
+  - **`.ident` collapses when empty.** The identity column is one panel with a
+    shadow, and its default state on a question side is every row off, so
+    `identCollapseCss` emits one compound selector per side ("all of this side's
+    ident parts are hidden → `display: none`"). Plain CSS on purpose: `:has()`
+    is not old enough for every Anki webview.
+  - **Each switch's `onchange` carries its own code**, like the bar's buttons, and
+    `try`/`catch`es storage. Only *restoring* the choices needs `SIDEBAR_SCRIPT`.
+  - **The drawer carries the branding**: `Anki-xiehanzi` / `Radicals` at the top,
+    a "View on GitHub" row (`PROJECT_URL`) at the bottom. It is the only chrome
+    with room for a name, and a card otherwise says nothing about where it came
+    from. Free has no drawer, so it has neither.
+  - Free never gets it however it is configured (`radicalOptions` forces
+    `fieldToggles: false`), and it is listed in `premiumExtras()`, the modal's
+    comparison table and the manifest's `features.fieldToggles`.
+- **Card chrome**: the control bar is the card's one row of controls and sits in
+  the card's flow under the top grid, like the word decks' buttons — not pinned
+  to the bottom of the webview, where it covered the last row of a long answer.
+  It is a **three-lane grid** (`1fr auto 1fr`), each lane always present even
+  when empty: the switches panel opens from the left of the card so its button
+  sits in the left lane, the dictionary drawer opens from the right so its button
+  sits in the right lane, and what the card can *do* (play audio · replay strokes
+  · practise writing) is centred between them. **"Buttons" hides the centre lane
+  and the lookup button** (both carry `data-xhz="buttons"`) but never the panel
+  switch — with that gone there would be nothing left to switch anything back on
+  with. **Each button is wrapped in the field it needs** (`{{#Audio}}`,
+  `{{#StrokeData}}`): a button that presses to no effect is bad enough, but Anki
+  reuses one webview across cards, so a writer button on a card with no writer of
+  its own reaches the *previous* card's engine — which is also why
+  `WRITER_SCRIPT` nulls `window.xhzWriterAction` before it boots. Tool buttons are neutral (`--soft`/`--muted`), action buttons
+  tonal indigo, so the two groups do not read as one. Pure HTML/CSS with
+  inline-SVG icons — no Material Icons font, no logo PNGs, unlike the word decks.
+  `window.xhzWriterAction` is the one seam between the bar and Hanzi Writer, and
+  the buttons check for it rather than assume it (see below).
+- **Every control carries `class="tappable"`.** AnkiMobile reads a tap anywhere
+  on the card as "show answer" unless the element says otherwise, which is why
+  tapping the writing grid flipped the card instead of drawing a stroke; the
+  writer's click handler also stops the event for clients with no such rule. The
+  grid additionally takes `touch-action: none` so a stroke is not read as a
+  scroll. Night mode is matched on **four** selectors (`.card.nightMode`,
+  `.card.night_mode`, and both as ancestors): desktop and AnkiDroid spell it
+  differently, and the card was staying light on one of them.
+- **The dictionary drawer** (`MORE_DRAWER`, both editions, **answers only** — on
+  a question side, looking the glyph up would answer the card) is the right-hand
+  counterpart of the switches panel: `MORE_LINKS` rendered as text rows (Pleco ·
+  zdic · MDBG · HanziCraft · Wiktionary · Youdao · Forvo · Tatoeba), each
+  `href`-ing `{{text:Radical}}`. Text, not the word decks' one-PNG-per-site: a
+  214-note deck should not carry seven logos to draw a list. Opening it is
+  `classList.toggle('xhz-more')` on `.card-body` and nothing else — no script,
+  same as the panel.
+- **Card scripts are one awaited chain, and templates in a collection are
+  sticky.** Anki re-inserts every `<script>` on the card in order and awaits each
+  one, so one throw leaves every later script undefined; and **re-importing a
+  deck does not update a note type the collection already has**, so a card can
+  keep calling into a script that no longer exists no matter how many times the
+  deck is imported. Together those produced `Unexpected token '<'` followed by
+  `xhzPlayAudio is not defined` on every button. Four rules follow, all
+  unit-tested in `radicalDeck.test.ts`:
+  1. **A button's `onclick` carries its own code** and calls nothing a script
+     defines. Audio works with no script on the card at all; the writer calls go
+     through `if(window.xhzWriterAction)`, so a card without the engine does
+     nothing rather than throwing. There is no bar script any more — one script
+     per side, the writer's.
+  2. **No `<script src=…>` in a template.** A missing media file gets Anki's 404
+     *page* back, which parses as HTML. `withEngine()` **fetches** the engine and
+     checks the bytes for `HanziWriter` before injecting them as an inline
+     script, so a wrong file is never parsed as JS; a tag is the fallback for
+     clients where `fetch` cannot read media (AnkiDroid, file URLs). Loading is
+     shared across cards via `window.xhzEngineLoading`/`xhzEngineQueue` — Anki
+     reuses one webview, so only the first card of a session pays.
+  3. **The engine has this deck's own media name** (`ENGINE_FILE` =
+     `_xhz-hanzi-writer.js`), not the word decks' `_hanzi-writer.min.js`. Anki
+     keys media by name across the whole collection, so a shared name meant
+     loading whatever another import had left there. Both builders check the
+     bytes before packaging it.
+  4. **Nothing but JavaScript inside a `<script>`, and no tag-shaped `<` even in
+     a comment** — a `<script type="application/json">` throws on eval, and the
+     HTML tokenizer has its own rules inside script data. The stroke data rides
+     in a hidden `<div id="xhz-stroke-data">`.
+
+  When a card in Anki still misbehaves after a rebuild, the collection is holding
+  the old note type: **Tools → Manage Note Types → delete `Kangxi Radical …`**
+  (this deletes its notes), then import. Editing the template by hand or
+  re-importing will not replace it.
+- **`scripts/preview-radical-card.mjs`** (`npm run preview:radical-card`) —
+  renders all four sides into `dist-decks/radical-card.html`, one iframe each
+  (the card scripts look their grid up by a fixed id). `--radical N`,
+  `--edition free`, `--night`. Check design changes here before rebuilding a
+  4 MB `.apkg`.
+- **`src/lib/radicalDeckBuild.ts`** — the impure half: sql.js + genanki-js +
+  JSZip + Edge TTS in the browser. Keep it out of anything the radical page
+  imports eagerly (that is why `loadRadicalStrokes` lives in `radicals.ts`).
+- Stroke data rides in each note's hidden `StrokeData` field (342 KB across 214
+  notes) instead of the shared 32 MB `_hanzi-writer-data.json`, so cards render
+  instantly and two decks never fight over one media name.
+- Audio: most radicals are not words anyone speaks, so `makeSpeechResolver`
+  returns a *ranked list* of characters carrying the same syllable and tone (丨
+  gǔn → 滚, 勹 bāo → 包, 車 chē → its own simplified 车), and `clipFor` offers every
+  one of them to the HSK audio CDN before synthesizing anything — 丶 zhǔ resolves
+  to 主, which the CDN does not have, and to 煮, which it does. Edge TTS **does not
+  work under Node** ("the file buffer is empty"), so the last resort is macOS
+  `say`, whose output has to be checked: the Siri voices macOS *offers*
+  (`Eddy (Chinese (China mainland))`) write a valid 0.01-second file of silence
+  until they are downloaded, which is how 56 radicals once shipped silent. So
+  `say` runs through the classic voices (Tingting first) and every clip — new or
+  cached — is rejected under `MIN_SECONDS` via `afinfo`. Clips cache in
+  `.cache/radical-audio/`. Resolving needs `cedict.db`, which the site never
+  loads, so the character each radical is spoken through is committed as
+  `static/data/radicals/audio.json` (written *after* the clips, so it names the
+  file the CDN actually has) and the browser builder only looks it up.
+  `--speech-only` rewrites just that map and the clip cache.
+- **A radical is only ever spoken through a character there is no doubt about.**
+  A candidate qualifies two ways: cedict gives it **exactly one reading**, or it
+  is a single-character **HSK word whose listed pinyin is the card's reading** (the
+  CDN *is* the New HSK 2025 audio set, so its word lists say what each recording
+  says — that is what lets 大 dà, 女 nǚ, 色 sè, 血 xuè use their own recordings).
+  Matching on *any* cedict reading is what shipped 亅 jué as 脚 "jiǎo", 己 jǐ as 给
+  "gěi", 豆 dòu as 读 "dú", 工 gōng as 红 "hóng" and 行 háng as its own "xíng":
+  cedict's `pinyin` array is **not** ordered by commonness (女 lists `ru3` first,
+  行 lists `heng2` first), and a recording says the common reading. `radical-audio.json`
+  is checked the same way — 24 of its hand-written alternatives named a character
+  that reads differently (冖 mì → 盖 gài, 卩 jié → 印 yìn, 釆 biàn → 采 cǎi) — and it
+  now records the character each radical is actually spoken through. A radical
+  with a genuine simplified form is spoken through it (見 → 见, 車 → 车, 魚 → 鱼),
+  which only started working once `simplified` stopped being empty — see below.
+  After the clips are fetched the build **re-checks every one and refuses to
+  package** on a wrong reading, a missing clip, or a file extension Anki will not
+  play; that check is why none of the above can come back quietly.
+- **`say` writes WAV, transcoded to mp3 when `lame` is installed** — never AAC.
+  `say --data-format=aac -o x.m4a` produces valid, correct-length, QuickTime-playable
+  files that **Anki plays as silence**, which is how 14 radicals (犬, 竹, 耳, 皿, 缶,
+  赤, 鼻, …) shipped with a dead play button. Old `.m4a` clips are read from the
+  cache but never written, and the packaging check rejects anything but
+  mp3/wav/ogg.
+
+Data assets the app fetches at runtime live in `static/data/` (`cedict.db.zip`, `hsk_sentences.db.zip`, `*.wasm`, `hsk_words.json`, etc.). They are served from `${base}/data/...` — always go through `base` from `$app/paths` because of the GitHub Pages base path (see below).
+

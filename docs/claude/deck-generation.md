@@ -1,0 +1,75 @@
+# Deck-generation architecture
+
+Moved from CLAUDE.md; that file links here.
+
+
+The deck generator is the heart of the app. Layering matters because correctness is unit-tested at the pure layer and the exported `.apkg` byte output must not drift.
+
+- **`src/lib/deckTemplate.ts`** — pure. Builds Anki note templates + CSS from a `TemplateOpts`. No genanki-js / sql.js / DOM / `$app/paths`. This is where card layout, element ordering, groups, and per-card-type element styles are computed. Heavily unit-tested.
+- **`src/lib/deck.ts`** — the impure orchestrator. Pulls in `genanki-js` (`.apkg` packaging), `sql.js` (dictionary DBs), `jieba-wasm` (segmentation), `@kingdanx/edge-tts-browser` (audio). Re-exports much of `deckTemplate.ts` for back-compat. **Model IDs, templates, and media list must stay identical** — extracted verbatim from the original React `create.tsx`.
+- **`src/lib/noteFields.ts`** — pure. One word → the HTML of every note field.
+  **The card leads with the reading the word list names.** CEDICT's `pinyin`
+  array is not ordered by commonness (和 lists hè first, 行 lists héng first),
+  and the hero leans on the order twice over: `colorChars()` colours the hanzi by
+  copying the tone spans out of the *first* `.meaning-container`, while the hero
+  pinyin comes from `commonReadingIndex`. When those disagreed 和 came up blue
+  for the fourth tone over a hé the recording says in the second — a buyer
+  reported exactly that. `commonReadingIndex(readings, listSyllable)` now takes
+  the list's own reading (numbered as the 2012 lists carry it, tone-marked as the
+  2025 lists do; a lowercase reading beats CEDICT's capitalised proper-noun one),
+  and `buildNoteFields` reorders the four parallel per-reading arrays so that one
+  reading sits at index 0 everywhere. Every reading still ships — this reorders,
+  it does not drop. `lookupWord` fills `listSyllable` from `hsk_words.json`
+  (`listReadingOf` in `dict/cedict.ts`, the HSK 2025 list's `pinyin_tone`:
+  了 le, 的 de) — for `/create` and the offline deck builder alike; a word on no
+  HSK list falls back to the longest-definition heuristic. The `/create` word
+  rows print only this reading.
+  **Every reading can be heard.** With `readingAudio` (decks that carry audio),
+  a word with more than one reading gets a speaker after each reading's pinyin
+  in the definitions box (`readingAudioButton`): the lead reading clicks the
+  note's own replay button in `#audio` and falls back to its syllable clips;
+  every other reading plays its syllable clips back to back. The clips ship as
+  `_xhz-syl-<syllable>.mp3` (from `static/data/audio/syllables/`, identical
+  bytes in every deck, so one name per clip); `readingClipMedia()` is the list a
+  builder packs. The button sits *beside* `.pinyin` in a `.reading-line`, never
+  inside it — the card script tone-colours `.pinyin` by rebuilding it from its
+  text, which flattened the icon into the word "volume_up", and a collection
+  holding an older template keeps doing that. Its onclick carries its own code.
+  **Measure words and cross references print as the card does**
+  (`formatDefinition`): CEDICT writes `冊|册[ce4]`, traditional first and
+  numbered, and the chip said "冊/册 ce4" — it now leads with 册, keeps 冊 as an
+  aside when they differ, and says cè; `書經|书经[Shu1 jing1]` becomes
+  `书经 [Shū jīng]`. `toToneMarked` / `markNumberedPinyin` (`syllables.ts`) do
+  the conversion. **Radical chips name the radical** (辶 chuò · walk):
+  `characterBreakdown` looks each radical up in `static/data/radicals/index.json`
+  via `radicalsByGlyph`, which also maps the 15 alternate glyphs cedict uses
+  (⺼ → 肉, 釒 → 金, …).
+- **`src/lib/cardPresets.ts`** — pure data + builder for one-click front/back presets (Beginner / Intermediate / …). Chrome tokens (`CONTROL_BUTTONS_TOKEN`, `SEPARATOR_TOKEN`) default to the back side per Anki convention.
+- **`src/lib/tone.ts` / `tonePresets.ts`** — pure tone-color palettes + hanzi/pinyin colorization.
+- **`src/lib/cardThemes.ts`** — pure visual theme groups + element-style merging.
+- **`src/lib/dict/cedict.ts`** — impure dictionary layer. Loads `cedict.db` + `hsk_sentences.db` (SQLite via sql.js, unzipped from `static/data/*.zip`) plus JSON glosses. Provides lookup, POS, classifiers, HSK level, frequency, per-reading definitions, example sentences.
+- **`src/lib/dict/sentences.ts`** — pure example-sentence ranking (difficulty + length score); DB lookup stays in `cedict.ts`.
+- **`src/routes/create/+page.svelte`** — the UI orchestrator (~400 lines) wiring all of the above: word/paragraph/file input → segmentation → dict lookup → live `CardPreview` → `.apkg` export. The bulk of the UI lives in extracted components under `src/lib/components/` (`WordSourceInput`, `WordReviewTable`, `CardCustomizer`, `AppearancePanel`, `ExportPreview`, `ExportSuccess`, …).
+  **Three steps: Words → Card style → Export** (`create/CreateSteps`). Words
+  come first and stay mounted (hidden) on the other steps, so the `/hsk`
+  hand-off and a running import are never cut off — `WordSourceInput` consumes
+  the hand-off in its own `onMount` (which runs before the page's) and reports
+  it through `onimport`. Card style leads with **tiles** (`STYLE_PRESETS` in
+  `cardPresets.ts`: Standard = `newCard()`, Beginner, Writing, Reading,
+  Sentences, HSK Exam); `matchPreset` lights the tile the deck is, and a
+  hand-edited deck gets a replace/add confirm instead. A tile whose card
+  carries Audio (`presetNeedsAudio`) turns the audio switch on; a tile
+  without it leaves the switch alone. Under the tiles, **On the card**
+  (`create/CardSides`, pure half `cardSides.ts`) shows a Front and a Back
+  column of what each side prints, plus "Add to the <side>" chips; drag
+  reorders or moves across, ←/→ ↑/↓ Delete from the keyboard. A column is the
+  shared `order` filtered to its side, so a reorder moves the item on both
+  sides. The preview beside it is one frame flipped Front/Back and follows
+  the column in focus. Card types, appearance and the customiser sit under
+  "Advanced". The deck name (`defaultDeckName`: "My words — 6 Nov", "HSK 3 —
+  6 Nov") and download live on Export; deck ids hash the name, so a second
+  export the same day updates the same deck.
+  Every step ends in `create/StepBar`, pinned to the bottom of the viewport
+  (Back · middle slot · Next); on Words the middle slot is the word `Pager`
+  (`$lib/ui/Pager.svelte`) and the rows scroll in their own box above it.
+

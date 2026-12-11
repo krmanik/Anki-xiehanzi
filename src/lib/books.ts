@@ -12,6 +12,8 @@ import { base } from '$app/paths';
 export interface Book {
 	id: string;
 	title: string;
+	/** Sidebar label: "HSK 1", "Vol 1 · HSK 1–3". Falls back to the title. */
+	short?: string;
 	subtitle: string;
 	/** Filename under `static/img/books/`. */
 	cover: string;

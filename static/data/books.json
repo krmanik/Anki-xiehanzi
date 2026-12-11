@@ -8,6 +8,7 @@
         {
           "id": "hsk1-workbook",
           "title": "HSK 1 Vocabulary Workbook",
+          "short": "HSK 1",
           "subtitle": "All 300 words of the new HSK 3.0 syllabus",
           "cover": "hsk1-workbook.jpg",
           "chips": [
@@ -20,6 +21,7 @@
         {
           "id": "hsk2-workbook",
           "title": "HSK 2 Vocabulary Workbook",
+          "short": "HSK 2",
           "subtitle": "All 200 words of the new HSK 3.0 syllabus",
           "cover": "hsk2-workbook.jpg",
           "chips": [
@@ -32,6 +34,7 @@
         {
           "id": "hsk3-workbook",
           "title": "HSK 3 Vocabulary Workbook",
+          "short": "HSK 3",
           "subtitle": "All 500 words of the new HSK 3.0 syllabus",
           "cover": "hsk3-workbook.jpg",
           "chips": [
@@ -44,6 +47,7 @@
         {
           "id": "hsk4-workbook",
           "title": "HSK 4 Vocabulary Workbook",
+          "short": "HSK 4",
           "subtitle": "All 1,000 words of the new HSK 3.0 syllabus",
           "cover": "hsk4-workbook.jpg",
           "chips": [
@@ -55,6 +59,7 @@
         {
           "id": "hsk5-workbook",
           "title": "HSK 5 Vocabulary Workbook",
+          "short": "HSK 5",
           "subtitle": "All 1,600 words of the new HSK 3.0 syllabus",
           "cover": "hsk5-workbook.jpg",
           "chips": [
@@ -66,6 +71,7 @@
         {
           "id": "hsk6-workbook",
           "title": "HSK 6 Vocabulary Workbook",
+          "short": "HSK 6",
           "subtitle": "All 1,800 words of the new HSK 3.0 syllabus",
           "cover": "hsk6-workbook.jpg",
           "chips": [
@@ -83,6 +89,7 @@
         {
           "id": "picture-dictionary-1",
           "title": "Chinese Picture Dictionary, Volume 1",
+          "short": "Vol 1 · HSK 1–3",
           "subtitle": "HSK 1–3 with pictures, pinyin and tone colours",
           "cover": "picture-dictionary-1.jpg",
           "chips": [
@@ -96,6 +103,7 @@
         {
           "id": "picture-dictionary-2",
           "title": "Chinese Picture Dictionary, Volume 2",
+          "short": "Vol 2 · HSK 4–5",
           "subtitle": "HSK 4–5 with pictures, pinyin and tone colours",
           "cover": "picture-dictionary-2.jpg",
           "chips": [
@@ -109,6 +117,7 @@
         {
           "id": "picture-dictionary-3",
           "title": "Chinese Picture Dictionary, Volume 3",
+          "short": "Vol 3 · HSK 6",
           "subtitle": "HSK 6 with pictures, pinyin and tone colours",
           "cover": "picture-dictionary-3.jpg",
           "chips": [
@@ -128,6 +137,7 @@
         {
           "id": "kangxi-radicals",
           "title": "The 214 Kangxi Radicals",
+          "short": "214 Kangxi Radicals",
           "subtitle": "Meaning, stroke order, origins and 1,800 example characters",
           "cover": "kangxi-radicals.jpg",
           "chips": [

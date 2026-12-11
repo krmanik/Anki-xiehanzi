@@ -5,7 +5,7 @@
 
 import { dueWords, weakWords } from './progress';
 import { MODE_LABEL, pickWords, type Mode } from './quiz';
-import { path, progress } from './store.svelte';
+import { path, progress } from '$lib/learn/store.svelte';
 import type { LearnWord, Topic } from './types';
 
 export interface SessionSpec {

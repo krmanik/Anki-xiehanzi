@@ -1,0 +1,121 @@
+/**
+ * Question building for the Learn practice modes: which words a session asks,
+ * and the wrong answers offered beside the right one. Pure; randomness comes
+ * in as `rng` so tests can fix it.
+ */
+
+import { toToneMarked } from '$lib/syllables';
+import type { LearnWord } from './types';
+
+export type Rng = () => number;
+
+export type Mode = 'learn' | 'meaning' | 'listen' | 'tones' | 'write' | 'match' | 'check';
+/** The question a check or a mixed session puts for one word. */
+export type Ask = 'meaning' | 'listen' | 'tones';
+
+export const MODE_LABEL: Record<Mode, string> = {
+	learn: 'Flashcards',
+	meaning: 'Meaning',
+	listen: 'Listening',
+	tones: 'Tones',
+	write: 'Writing',
+	match: 'Match',
+	check: 'Topic check'
+};
+
+export function shuffle<T>(items: readonly T[], rng: Rng = Math.random): T[] {
+	const a = [...items];
+	for (let i = a.length - 1; i > 0; i--) {
+		const j = Math.floor(rng() * (i + 1));
+		[a[i], a[j]] = [a[j], a[i]];
+	}
+	return a;
+}
+
+/**
+ * Up to `n - 1` distractors plus the answer, shuffled. Distractors are drawn
+ * from `pool`, never repeat the answer's text, and prefer `similar` words when
+ * there are enough of them (same level, same length).
+ */
+function withDistractors(
+	answer: string,
+	pool: LearnWord[],
+	text: (w: LearnWord) => string,
+	similar: (w: LearnWord) => boolean,
+	rng: Rng,
+	n = 4
+): string[] {
+	const seen = new Set([answer]);
+	const picked: string[] = [];
+	for (const group of [pool.filter(similar), pool]) {
+		for (const w of shuffle(group, rng)) {
+			if (picked.length >= n - 1) break;
+			const t = text(w);
+			if (!t || seen.has(t)) continue;
+			seen.add(t);
+			picked.push(t);
+		}
+	}
+	return shuffle([answer, ...picked], rng);
+}
+
+export function meaningOptions(word: LearnWord, pool: LearnWord[], rng: Rng = Math.random): string[] {
+	return withDistractors(word.m, pool, (w) => w.m, (w) => w.level === word.level, rng);
+}
+
+export function hanziOptions(word: LearnWord, pool: LearnWord[], rng: Rng = Math.random): string[] {
+	return withDistractors(word.s, pool, (w) => w.s, (w) => w.s.length === word.s.length && w.level === word.level, rng);
+}
+
+/** Tone-marked readings that differ from the word's in one syllable's tone. */
+export function toneOptions(word: Pick<LearnWord, 'p'>, rng: Rng = Math.random, n = 4): string[] {
+	const syl = word.p.trim().split(/\s+/);
+	const mark = (s: string[]) => s.map(toToneMarked).join(' ');
+	const right = mark(syl);
+	const out = new Set([right]);
+	const variants: string[] = [];
+	syl.forEach((s, k) => {
+		const base = s.replace(/[0-5]$/, '');
+		for (const t of [1, 2, 3, 4]) {
+			const v = [...syl];
+			v[k] = `${base}${t}`;
+			const m = mark(v);
+			if (!out.has(m)) {
+				out.add(m);
+				variants.push(m);
+			}
+		}
+	});
+	return shuffle([right, ...shuffle(variants, rng).slice(0, n - 1)], rng);
+}
+
+/** What a topic check asks of its `i`th word: meaning, listening and tones in turn. */
+export const checkAsk = (i: number): Ask => (['meaning', 'listen', 'tones'] as const)[i % 3];
+
+/** Session lengths per mode. */
+export const SESSION_SIZE: Record<Mode, number> = { learn: 10, meaning: 10, listen: 10, tones: 10, write: 5, match: 6, check: 10 };
+
+/**
+ * The words a session asks, from the words in scope. Flashcards start the
+ * words not yet started, then the ones due soonest; the quizzes shuffle.
+ */
+export function pickWords(
+	mode: Mode,
+	scope: LearnWord[],
+	cards: Record<string, { b: number; d: number }>,
+	rng: Rng = Math.random
+): LearnWord[] {
+	const n = SESSION_SIZE[mode];
+	if (mode === 'learn') {
+		const fresh = scope.filter((w) => !cards[w.s]?.b);
+		if (fresh.length) return fresh.slice(0, n);
+		return [...scope].sort((a, b) => (cards[a.s]?.d ?? 0) - (cards[b.s]?.d ?? 0)).slice(0, n);
+	}
+	if (mode === 'write') {
+		// Weakest first, so writing practice goes where it is needed.
+		return shuffle(scope, rng)
+			.sort((a, b) => (cards[a.s]?.b ?? 0) - (cards[b.s]?.b ?? 0))
+			.slice(0, n);
+	}
+	return shuffle(scope, rng).slice(0, n);
+}

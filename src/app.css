@@ -46,7 +46,7 @@
 	--color-primary-400: #a3a3a3;
 	--color-primary-500: #7a7a7a;
 	--color-primary-600: #474747;
-	--color-primary-700: #0a0a0a;
+	--color-primary-700: #262626;
 	--color-primary-800: #080808;
 	--color-primary-900: #050505;
 	--color-primary-950: #000000;
@@ -113,17 +113,19 @@
 }
 
 :root {
-	--xhz-ground: #fafafa;
+	/* A soft charcoal, not jet black: ink, buttons and the island. The ground
+	   sits a step below white so white objects read without heavy shadows. */
+	--xhz-ground: #f5f5f5;
 	--xhz-surface: #ffffff;
 	--xhz-sunk: #f2f2f2;
-	--xhz-ink: #111111;
+	--xhz-ink: #1c1c1c;
 	--xhz-muted: #636363;
 	--xhz-line: #e5e5e5;
 	--xhz-edge: #888888;
-	--xhz-accent: #0a0a0a;
+	--xhz-accent: #262626;
 	--xhz-on-accent: #ffffff;
-	--xhz-scrim: rgb(0 0 0 / 0.42);
-	--xhz-island: #0a0a0a;
+	--xhz-scrim: rgb(0 0 0 / 0.38);
+	--xhz-island: #262626;
 
 	--xhz-gold: #ffc93d;
 	--xhz-gold-soft: #fff5d6;
@@ -162,17 +164,18 @@
 }
 
 :root[data-theme='dark'] {
-	--xhz-ground: #0a0a0a;
-	--xhz-surface: #141414;
-	--xhz-sunk: #1f1f1f;
-	--xhz-ink: #f5f5f5;
+	/* Dark greys, lifted off pure black so surfaces and lines stay visible. */
+	--xhz-ground: #161616;
+	--xhz-surface: #1f1f1f;
+	--xhz-sunk: #2a2a2a;
+	--xhz-ink: #f2f2f2;
 	--xhz-muted: #a3a3a3;
-	--xhz-line: #2a2a2a;
+	--xhz-line: #333333;
 	--xhz-edge: #6b6b6b;
-	--xhz-accent: #f5f5f5;
-	--xhz-on-accent: #0a0a0a;
-	--xhz-scrim: rgb(0 0 0 / 0.66);
-	--xhz-island: #1c1c1c;
+	--xhz-accent: #f2f2f2;
+	--xhz-on-accent: #1c1c1c;
+	--xhz-scrim: rgb(0 0 0 / 0.6);
+	--xhz-island: #2a2a2a;
 
 	--xhz-gold: #ffcd4d;
 	--xhz-gold-soft: #2b2310;

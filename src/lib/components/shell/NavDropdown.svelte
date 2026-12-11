@@ -1,12 +1,12 @@
 <!--
-  A top-bar entry that opens a submenu (Tools) instead of a page: a disclosure
-  button and a panel of links, one line each. Closes on a pick, Escape, or a
+  A top-bar menu (Learn, Anki decks, Print): a disclosure button and a panel
+  of links, an icon and one line each. Closes on a pick, Escape, or a
   click anywhere else.
 -->
 <script lang="ts">
 	import { base } from '$app/paths';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
-	import { isActive, withBase, type NavItem } from '$lib/nav';
+	import { activeChild, withBase, type NavItem } from '$lib/nav';
 	import { NAV_ICONS } from './navIcons';
 
 	let {
@@ -25,7 +25,8 @@
 	let root = $state<HTMLElement>();
 	let button = $state<HTMLButtonElement>();
 
-	const on = $derived(isActive(current, item));
+	const here = $derived(activeChild(current, item.children ?? []));
+	const on = $derived(here !== undefined);
 	const panelId = $derived(`nav-sub-${item.path.replace(/\W/g, '')}`);
 
 	function close(refocus = false) {
@@ -61,18 +62,17 @@
 	{#if open}
 		<div
 			id={panelId}
-			class="absolute top-full right-0 z-50 mt-3 w-72 origin-top-right rounded-panel bg-surface p-2 shadow-raised motion-safe:animate-[xhz-pop_0.3s_var(--ease-spring)]"
+			class="absolute top-full left-0 z-50 mt-3 w-72 origin-top-left rounded-panel bg-surface p-2 shadow-raised motion-safe:animate-[xhz-pop_0.3s_var(--ease-spring)]"
 		>
 			<ul class="m-0 flex list-none flex-col gap-0.5 p-0">
 				{#each item.children ?? [] as child (child.path)}
 					{@const Icon = NAV_ICONS[child.icon]}
-					{@const here = isActive(current, child)}
-					<li>
+										<li>
 						<a
 							href={withBase(child.path, base)}
-							aria-current={here ? 'page' : undefined}
+							aria-current={here === child ? 'page' : undefined}
 							onclick={() => close()}
-							class="flex items-center gap-3 rounded-card px-2.5 py-2 no-underline transition-colors focus-visible:outline-3 focus-visible:outline-accent {here
+							class="flex items-center gap-3 rounded-card px-2.5 py-2 no-underline transition-colors focus-visible:outline-3 focus-visible:outline-accent {here === child
 								? 'bg-sunk'
 								: 'hover:bg-sunk'}"
 						>

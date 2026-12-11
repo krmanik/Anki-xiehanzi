@@ -82,7 +82,7 @@
 		class="flex h-14 items-center gap-0.5 rounded-[18px] bg-surface/85 pr-2 pl-3 shadow-object backdrop-blur-md sm:h-[60px] sm:rounded-[22px] sm:pl-[18px]"
 	>
 		<Logo />
-		<nav aria-label="Main" class="ml-auto hidden items-center gap-0.5 lg:flex">
+		<nav aria-label="Main" class="ml-6 hidden items-center gap-0.5 lg:flex xl:ml-10">
 			{#each TOPBAR as item (item.path)}
 				{@const on = isActive(current, item)}
 				{#if item.children}
@@ -96,15 +96,17 @@
 					>
 				{/if}
 			{/each}
-			<a
-				href={withBase(SHOP.path, base)}
-				aria-current={isActive(current, SHOP) ? 'page' : undefined}
-				class="{link} gap-2 font-semibold text-ink hover:bg-sunk aria-[current=page]:bg-sunk"
-				><span class="size-2 rounded-full bg-gold shadow-[0_0_0_3px_var(--xhz-gold-soft)]" aria-hidden="true"
-				></span>{SHOP.label}</a
-			>
 		</nav>
-		<div class="ml-auto flex items-center lg:ml-1">
+		<div class="ml-auto flex items-center gap-0.5">
+			<span class="hidden lg:contents">
+				<a
+					href={withBase(SHOP.path, base)}
+					aria-current={isActive(current, SHOP) ? 'page' : undefined}
+					class="{link} gap-2 font-semibold text-ink hover:bg-sunk aria-[current=page]:bg-sunk"
+					><span class="size-2 rounded-full bg-gold shadow-[0_0_0_3px_var(--xhz-gold-soft)]" aria-hidden="true"
+					></span>{SHOP.label}</a
+				>
+			</span>
 			<HeaderLinks buttonClass={iconButton} {showThemeToggle} />
 			<button
 				bind:this={menuButton}

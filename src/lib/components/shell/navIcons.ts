@@ -10,6 +10,10 @@ import Wrench from '@lucide/svelte/icons/wrench';
 import Star from '@lucide/svelte/icons/star';
 import Bookmark from '@lucide/svelte/icons/bookmark';
 import Library from '@lucide/svelte/icons/library';
+import Route from '@lucide/svelte/icons/route';
+import Target from '@lucide/svelte/icons/target';
+import BookCheck from '@lucide/svelte/icons/book-check';
+import Printer from '@lucide/svelte/icons/printer';
 import Gauge from '@lucide/svelte/icons/gauge';
 import PencilLine from '@lucide/svelte/icons/pencil-line';
 import GalleryVerticalEnd from '@lucide/svelte/icons/gallery-vertical-end';
@@ -25,6 +29,10 @@ export const NAV_ICONS: Record<NavIcon | ToolIcon, Component<{ class?: string }>
 	star: Star,
 	bookmark: Bookmark,
 	library: Library,
+	route: Route,
+	target: Target,
+	check: BookCheck,
+	printer: Printer,
 	reader: BookOpenText,
 	gauge: Gauge,
 	pencil: PencilLine,

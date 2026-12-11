@@ -1,6 +1,6 @@
 <!--
   The full site navigation for the ☰ drawer (below 1024px, where the top bar
-  has no room for its links): search, the Learn / Make groups, Premium, and
+  has no room for its links): search, Home and Dictionary, the Learn / Anki decks / Print groups, Premium, and
   the small links at the foot. The same entries as the top bar, from nav.ts.
 -->
 <script lang="ts">
@@ -10,7 +10,7 @@
 	import Moon from '@lucide/svelte/icons/moon';
 	import Sun from '@lucide/svelte/icons/sun';
 	import Logo from './Logo.svelte';
-	import { isActive, SHOP, searchHref, SIDEBAR, withBase, type NavItem } from '$lib/nav';
+	import { activeChild, isActive, SHOP, searchHref, SIDEBAR, withBase, type NavItem } from '$lib/nav';
 	import { NAV_ICONS } from './navIcons';
 	import { REPO } from '$lib/share.svelte';
 	import { currentTheme, toggleTheme } from '$lib/theme.svelte';
@@ -31,6 +31,8 @@
 	} = $props();
 
 	let query = $state('');
+	/** One entry lit: `/learn/practice` is Practice, not also the path at `/learn`. */
+	const here = $derived(activeChild(current, SIDEBAR.flatMap((g) => g.items)));
 
 	function search(e: SubmitEvent) {
 		e.preventDefault();
@@ -47,7 +49,7 @@
 
 {#snippet entry(item: NavItem, shop = false)}
 	{@const Icon = NAV_ICONS[item.icon]}
-	{@const on = isActive(current, item)}
+	{@const on = shop ? isActive(current, item) : here === item}
 	<a
 		href={withBase(item.path, base)}
 		onclick={onnavigate}
@@ -90,9 +92,11 @@
 
 	<nav aria-label="Main" class="flex flex-col gap-1">
 		{#each SIDEBAR as group (group.label)}
-			<h2 class="m-0 px-2.5 pt-4 pb-1 font-sans text-xs font-semibold tracking-normal text-muted">
-				{group.label}
-			</h2>
+			{#if group.label}
+				<h2 class="m-0 px-2.5 pt-4 pb-1 font-sans text-xs font-semibold tracking-normal text-muted">
+					{group.label}
+				</h2>
+			{/if}
 			{#each group.items as item (item.path)}
 				{@render entry(item)}
 			{/each}

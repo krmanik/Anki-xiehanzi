@@ -11,6 +11,7 @@
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"build:hsk": "node scripts/build-hsk-data.mjs",
+		"build:learn": "node scripts/build-learn-data.mjs",
 		"build:hsk-decks": "node --max-old-space-size=8192 scripts/build-hsk-decks.mjs",
 		"build:dict": "node scripts/build-dict-data.mjs",
 		"build:syllables": "python3 scripts/build_syllable_audio.py",

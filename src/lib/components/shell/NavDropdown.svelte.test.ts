@@ -1,27 +1,34 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import NavDropdown from './NavDropdown.svelte';
-import { TOOLS } from '$lib/nav';
+import { LEARN_MENU, PRINT_MENU } from '$lib/nav';
 
 describe('NavDropdown', () => {
-	it('opens the tools as links and closes on Escape', async () => {
-		render(NavDropdown, { props: { item: TOOLS, current: '/', linkClass: '' } });
-		const button = screen.getByRole('button', { name: 'Tools' });
+	it('opens the menu as links and closes on Escape', async () => {
+		render(NavDropdown, { props: { item: LEARN_MENU, current: '/', linkClass: '' } });
+		const button = screen.getByRole('button', { name: 'Learn' });
 		expect(screen.queryByRole('link', { name: /Reader/ })).toBeNull();
 
 		await fireEvent.click(button);
 		expect(button).toHaveAttribute('aria-expanded', 'true');
 		expect(screen.getByRole('link', { name: /Reader/ })).toHaveAttribute('href', '/tools/reader');
-		expect(screen.getAllByRole('link')).toHaveLength(4);
+		expect(screen.getAllByRole('link')).toHaveLength(5);
 
 		await fireEvent.keyDown(window, { key: 'Escape' });
 		expect(screen.queryByRole('link', { name: /Reader/ })).toBeNull();
 		expect(button).toHaveFocus();
 	});
 
-	it('marks the open tool as the current page', async () => {
-		render(NavDropdown, { props: { item: TOOLS, current: '/tools/worksheets', linkClass: '' } });
-		await fireEvent.click(screen.getByRole('button', { name: 'Tools' }));
+	it('marks the open page as current, and only that one', async () => {
+		render(NavDropdown, { props: { item: PRINT_MENU, current: '/tools/worksheets', linkClass: '' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Print' }));
 		expect(screen.getByRole('link', { name: /Worksheets/ })).toHaveAttribute('aria-current', 'page');
+	});
+
+	it('lights Practice alone under /learn/practice', async () => {
+		render(NavDropdown, { props: { item: LEARN_MENU, current: '/learn/practice', linkClass: '' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Learn' }));
+		expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
+		expect(screen.getByRole('link', { name: /Practice/ })).toHaveAttribute('aria-current', 'page');
 	});
 });

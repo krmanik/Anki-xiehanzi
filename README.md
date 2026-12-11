@@ -1,3 +1,5 @@
+<p align="center"><img src="static/img/brand/icon-512.png" width="128" height="128" alt="Anki-xiehanzi icon: 写 on a practice sheet"></p>
+
 # Anki xiě hànzì (写汉字)
 
 > Learn, read, write and pronounce Mandarin by drawing stroke order in

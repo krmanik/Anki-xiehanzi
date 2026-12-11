@@ -21,7 +21,7 @@
 <div class="mx-auto max-w-2xl px-4 py-8 sm:px-6">
 	<PageHeader title="Tools" />
 	<ul class="m-0 flex list-none flex-col gap-2 p-0">
-		{#each TOOLS.children ?? [] as tool (tool.path)}
+		{#each TOOLS as tool (tool.path)}
 			{@const Icon = NAV_ICONS[tool.icon]}
 			<li>
 				<a

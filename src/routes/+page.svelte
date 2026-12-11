@@ -11,6 +11,7 @@
 	import SquarePlus from '@lucide/svelte/icons/square-plus';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import Check from '@lucide/svelte/icons/check';
+	import Library from '@lucide/svelte/icons/library';
 	import { Button, PAGE, SECTION_H2 } from '$lib/ui';
 	import HeroStudyCard from '$lib/components/home/HeroStudyCard.svelte';
 	import { findDeck, loadHskDecks, type HskDeckEntry } from '$lib/hskDecks';
@@ -65,6 +66,9 @@
 				>
 				<Button size="lg" variant="premium" href="{base}/shop"
 					><Sparkles class="size-[18px]" />Premium</Button
+				>
+				<Button size="lg" variant="secondary" href="{base}/books"
+					><Library class="size-[18px]" />Books</Button
 				>
 			</div>
 			<p class="mt-6 mb-0 text-[15px] text-muted">

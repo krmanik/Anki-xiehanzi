@@ -39,7 +39,7 @@ describe('isActive', () => {
 });
 
 it('the top bar carries the main destinations, home being the logo', () => {
-	expect(TOPBAR.map((i) => i.path)).toEqual(['/create', '/hsk', '/dictionary', '/radicals', '/tools', '/words']);
+	expect(TOPBAR.map((i) => i.path)).toEqual(['/create', '/hsk', '/dictionary', '/radicals', '/tools', '/words', '/books']);
 });
 
 it('Tools is a submenu in the top bar and a group in the drawer', () => {

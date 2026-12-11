@@ -5,7 +5,7 @@
  */
 import type { Hue } from './ui/styles';
 
-export type NavIcon = 'home' | 'layers' | 'grid' | 'book' | 'plus' | 'wrench' | 'star' | 'bookmark';
+export type NavIcon = 'home' | 'layers' | 'grid' | 'book' | 'plus' | 'wrench' | 'star' | 'bookmark' | 'library';
 /** The tools submenu's icons. */
 export type ToolIcon = 'reader' | 'gauge' | 'pencil' | 'cards';
 
@@ -34,7 +34,8 @@ export const LEARN: NavGroup = {
 		// `/decks` is the older URL of the HSK landing page and renders the same page.
 		{ label: 'HSK', path: '/hsk', icon: 'layers', hue: 'sky', aliases: ['/decks'] },
 		{ label: 'Radicals', path: '/radicals', icon: 'grid', hue: 'apricot' },
-		{ label: 'Dictionary', path: '/dictionary', icon: 'book', hue: 'mint' }
+		{ label: 'Dictionary', path: '/dictionary', icon: 'book', hue: 'mint' },
+		{ label: 'Books', path: '/books', icon: 'library', hue: 'apricot' }
 	]
 };
 
@@ -70,7 +71,7 @@ export const SIDEBAR: NavGroup[] = [MAKE, LEARN, { label: 'Tools', items: TOOLS.
  * links inline from 1024px, the drawer below). Home is the logo.
  */
 // Create leads: making a deck is what the site is for.
-export const TOPBAR: NavItem[] = [MAKE.items[0], LEARN.items[1], LEARN.items[3], LEARN.items[2], TOOLS, MAKE.items[1]];
+export const TOPBAR: NavItem[] = [MAKE.items[0], LEARN.items[1], LEARN.items[3], LEARN.items[2], TOOLS, MAKE.items[1], LEARN.items[4]];
 
 /** Drop the base path and any trailing slash: `/Anki-xiehanzi/hsk/` → `/hsk`. */
 export function stripBase(pathname: string, base: string): string {

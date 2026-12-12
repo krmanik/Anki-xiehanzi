@@ -17,6 +17,8 @@ export interface Book {
 	subtitle: string;
 	/** Filename under `static/img/books/`. */
 	cover: string;
+	/** A page from inside the book, under `static/img/books/`; shown beside the cover. */
+	inside?: string;
 	/** Short facts under the title: "300 words", "Paperback". */
 	chips: string[];
 	/** Amazon.com list price in USD; omitted when not yet priced. */
@@ -48,6 +50,28 @@ export function formatBookPrice(book: Pick<Book, 'price' | 'amazon'>): string | 
 
 export function coverSrc(book: Pick<Book, 'cover'>, root = base): string {
 	return `${root}/img/books/${book.cover}`;
+}
+
+/** The inside-page picture, or null when the book has none. */
+export function insideSrc(book: Pick<Book, 'inside'>, root = base): string | null {
+	return book.inside ? `${root}/img/books/${book.inside}` : null;
+}
+
+/** The tags under a title, led by the HSK range when the title lacks it (picture dictionaries). */
+export function bookTags(book: Pick<Book, 'title' | 'short' | 'chips'>): string[] {
+	const hsk = book.short?.match(/HSK [\d–-]+/)?.[0];
+	return hsk && !book.title.includes(hsk) ? [hsk, ...book.chips] : book.chips;
+}
+
+/** One book per series for a shelf: the first on Amazon, else the first. */
+export function shelfBooks(catalog: BookCatalog | null): Book[] {
+	return (catalog?.series ?? []).map((s) => s.books.find((b) => amazonHref(b)) ?? s.books[0]).filter(Boolean);
+}
+
+/** Every book in catalog order, the ones on Amazon first. */
+export function allBooks(catalog: BookCatalog | null): Book[] {
+	const books = (catalog?.series ?? []).flatMap((s) => s.books);
+	return [...books.filter((b) => amazonHref(b)), ...books.filter((b) => !amazonHref(b))];
 }
 
 /** Keep only well-formed series that still hold a book. */

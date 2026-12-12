@@ -5,10 +5,9 @@
 	 * `static/data/books.json` (see `$lib/books`).
 	 */
 	import { onMount } from 'svelte';
-	import { amazonHref, coverSrc, formatBookPrice, loadBooks, type BookCatalog } from '$lib/books';
-	import { buttonClass, chipClass, PAGE, PageHeader } from '$lib/ui';
-	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
-	import Clock from '@lucide/svelte/icons/clock';
+	import { amazonHref, loadBooks, type BookCatalog } from '$lib/books';
+	import BookCard from '$lib/components/BookCard.svelte';
+	import { chipClass, PAGE, PageHeader } from '$lib/ui';
 
 	let catalog = $state<BookCatalog | null>(null);
 	let loading = $state(true);
@@ -88,9 +87,13 @@
 	<PageHeader title="Books" subtitle="Workbooks and picture dictionaries for every HSK level. Paperback on Amazon." />
 
 	{#if loading}
-		<div class="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
-			{#each [0, 1, 2, 3] as n (n)}
-				<div class="aspect-[480/621] animate-pulse rounded-card bg-sunk"></div>
+		<div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+			{#each [0, 1, 2] as n (n)}
+				<div class="rounded-[22px] bg-surface p-2 shadow-object ring-1 ring-line">
+					<div class="aspect-[2/1.4] animate-pulse rounded-[16px] bg-sunk"></div>
+					<div class="mx-2 mt-3 h-4 w-3/4 animate-pulse rounded bg-sunk"></div>
+					<div class="mx-2 mt-2 mb-2 h-9 animate-pulse rounded-full bg-sunk"></div>
+				</div>
 			{/each}
 		</div>
 	{:else if catalog}
@@ -150,52 +153,10 @@
 						>
 							{series.name}
 						</h2>
-						<ul class="m-0 grid list-none grid-cols-2 gap-x-5 gap-y-8 p-0 sm:grid-cols-3 xl:grid-cols-4">
+						<ul class="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:gap-4 md:grid-cols-3">
 						{#each series.books as book (book.id)}
-							{@const href = amazonHref(book)}
-							{@const price = formatBookPrice(book)}
-							<li id={book.id} class="flex scroll-mt-[136px] flex-col lg:scroll-mt-24">
-								<svelte:element
-									this={href ? 'a' : 'div'}
-									href={href ?? undefined}
-									target={href ? '_blank' : undefined}
-									rel={href ? 'noopener noreferrer' : undefined}
-									tabindex={href ? -1 : undefined}
-									aria-hidden={href ? 'true' : undefined}
-									class="group block overflow-hidden rounded-card bg-sunk shadow-object"
-								>
-									<img
-										src={coverSrc(book)}
-										alt=""
-										width="480"
-										height="621"
-										loading="lazy"
-										class="block aspect-[480/621] h-auto w-full object-cover transition duration-300 motion-safe:group-hover:scale-[1.03] {href
-											? ''
-											: 'opacity-70 saturate-50'}"
-									/>
-								</svelte:element>
-								<h3 class="mt-3 mb-0 text-[15px] leading-snug font-bold text-ink">{book.title}</h3>
-								<p class="mt-1 mb-0 hidden text-[13px] leading-snug text-muted sm:block">{book.subtitle}</p>
-								<p class="mt-2 mb-0 flex flex-wrap gap-1.5">
-									{#each book.chips as chip (chip)}
-										<span class="rounded-md bg-sunk px-2 py-0.5 text-xs font-semibold text-muted">{chip}</span>
-									{/each}
-								</p>
-								<div class="mt-auto pt-3">
-									{#if href}
-										<a class="{buttonClass('premium', 'sm')} w-full" {href} target="_blank" rel="noopener noreferrer">
-											{price ? `Amazon · ${price}` : 'Buy on Amazon'}
-											<ArrowUpRight class="size-4" />
-										</a>
-									{:else}
-										<span
-											class="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-full bg-sunk px-3 text-sm font-semibold whitespace-nowrap text-muted"
-										>
-											<Clock class="size-4 shrink-0" /> <span>Coming soon<span class="hidden sm:inline">{' on Amazon'}</span></span>
-										</span>
-									{/if}
-								</div>
+							<li id={book.id} class="flex scroll-mt-[136px] lg:scroll-mt-24">
+								<BookCard {book} class="w-full" />
 							</li>
 						{/each}
 						</ul>

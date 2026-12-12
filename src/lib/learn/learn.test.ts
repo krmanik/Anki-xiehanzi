@@ -22,7 +22,7 @@ import {
 	NEW_PER_DAY,
 	REVIEW_CAP
 } from './progress';
-import { checkAsk, hanziOptions, meaningOptions, pickWords, shuffle, toneOptions } from './quiz';
+import { checkAsk, hanziOptions, meaningOptions, pickWords, shuffle, toneAnswer, toneOptions } from './quiz';
 import { parseTopics, TOPIC_COUNTS, type LearnWord, type TopicsFile } from './types';
 import { emptyProgress, parseProgress } from './saved';
 import { cloze } from './examples';
@@ -33,7 +33,7 @@ function seeded(seed = 1) {
 	let s = seed;
 	return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 }
-const w = (s: string, m: string, p = 'a1', level = '1'): LearnWord => ({ s, m, p, y: '', level });
+const w = (s: string, m: string, p = s, level = '1'): LearnWord => ({ s, m, p, y: '', level });
 
 describe('srs', () => {
 	it('moves a word up a box per right answer and schedules by box', () => {
@@ -144,6 +144,31 @@ describe('quiz', () => {
 		expect(opts).toHaveLength(4);
 		expect(opts).toContain('péng you');
 		for (const o of opts) expect(o.normalize('NFD').replace(/[̀-ͯ]/g, '')).toBe('peng you');
+	});
+	it('never offers a word that sounds the same as the answer when listening', () => {
+		const ta = [
+			{ s: '她', y: 'tā', p: 'ta1', m: 'she', level: '1' },
+			{ s: '他', y: 'tā', p: 'ta1', m: 'he', level: '1' },
+			{ s: '它', y: 'tā', p: 'ta1', m: 'it', level: '1' }
+		];
+		const opts = hanziOptions(ta[0], [...ta, ...pool], seeded(1));
+		expect(opts).toContain('她');
+		expect(opts).not.toContain('他');
+		expect(opts).not.toContain('它');
+	});
+	it('every Learn word: the tone answer is offered, matches its stored pinyin, and is the only right one', () => {
+		const file = JSON.parse(readFileSync('static/data/learn/topics.json', 'utf8'));
+		const rows: string[][] = file.chapters.flatMap((c: { topics: { words: unknown }[] }) => c.topics.flatMap((t) => t.words));
+		const off: string[] = [];
+		for (const r of rows) {
+			const word = Array.isArray(r) ? { s: r[0], y: r[1], p: r[2] } : (r as unknown as { s: string; y: string; p: string });
+			const right = toneAnswer(word);
+			const opts = toneOptions(word, seeded(7));
+			expect(opts.filter((o) => o === right), word.s).toHaveLength(1);
+			if (right !== word.y) off.push(`${word.s} ${word.y} ≠ ${right}`);
+		}
+		expect(rows.length).toBeGreaterThan(1000);
+		expect(off).toEqual([]);
 	});
 	it('cycles a check through meaning, listening and tones', () => {
 		expect([0, 1, 2, 3].map(checkAsk)).toEqual(['meaning', 'listen', 'tones', 'meaning']);

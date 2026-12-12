@@ -12,7 +12,7 @@
 	import { playHskWord } from '$lib/hskAudio';
 	import { castSrc } from '$lib/learn/art';
 	import { CHECK_LENGTH, PASS_SCORE } from '$lib/learn/progress';
-	import { checkAsk, hanziOptions, meaningOptions, MODE_LABEL, shuffle, toneOptions, type Ask } from '$lib/learn/quiz';
+	import { checkAsk, hanziOptions, meaningOptions, MODE_LABEL, shuffle, toneAnswer, toneOptions, type Ask } from '$lib/learn/quiz';
 	import { endSession, type NextStep, type SessionSpec } from '$lib/learn/session.svelte';
 	import type { Rating } from '$lib/learn/srs';
 	import { progress } from '$lib/learn/store.svelte';
@@ -46,7 +46,7 @@
 	// ── choice questions ──
 	let options = $state<string[]>([]);
 	let picked = $state<string | null>(null);
-	const answer = $derived(ask === 'meaning' ? word.m : ask === 'listen' || ask === 'cloze' ? word.s : ask === 'tones' ? word.y : '');
+	const answer = $derived(ask === 'meaning' ? word.m : ask === 'listen' || ask === 'cloze' ? word.s : ask === 'tones' ? toneAnswer(word) : '');
 
 	// Example sentences: on the flashcard's back, and the whole of a gap-fill.
 	void examples.ensure(words.map((w) => w.level));
@@ -88,8 +88,7 @@
 		record(word, ok);
 		if (ask === 'cloze' && ex) sayExample(ex);
 		else if (ask !== 'listen' || !ok) say(word);
-		// A filled sentence is worth a moment longer to read.
-		setTimeout(advance, ask === 'cloze' ? (ok ? 1800 : 2600) : ok ? 750 : 1600);
+		// No auto-advance: a miss needs time to see why. Continue (Enter) moves on.
 	}
 
 	// ── flashcards ──
@@ -200,8 +199,12 @@
 			if (revealed && n >= 1 && n <= 4) rateCard((['again', 'hard', 'good', 'easy'] as const)[n - 1]);
 			return;
 		}
+		if (ask && picked !== null && (e.key === 'Enter' || e.key === ' ')) {
+			e.preventDefault();
+			return advance();
+		}
 		const n = Number(e.key);
-		if (ask && n >= 1 && n <= options.length) choose(options[n - 1]);
+		if (ask && picked === null && n >= 1 && n <= options.length) choose(options[n - 1]);
 	}
 
 	const progressShare = $derived(finished ? 1 : mode === 'match' ? matched.length / words.length : i / words.length);
@@ -405,9 +408,16 @@
 								</button>
 							{/each}
 						</div>
-						{#if picked !== null && ask !== 'meaning'}
-							<div class="mt-4 text-center text-[15px] text-muted">
-								<Hanzi s={word.s} p={word.p} class="font-semibold" /> · {word.y} · {word.m}
+						{#if picked !== null}
+							{@const ok = picked === answer}
+							<div class="mt-5 flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
+								<div class="text-center text-[15px] sm:text-left {ok ? 'text-ok-ink' : 'text-err-ink'}">
+									<b>{ok ? 'Right' : 'Not quite'}</b>
+									<span class="text-muted">· <Hanzi s={word.s} p={word.p} class="font-semibold text-ink" /> · {toneAnswer(word)} · {word.m}</span>
+								</div>
+								<button type="button" class="{buttonClass('primary', 'lg')} w-full sm:w-auto" onclick={advance}>
+									{i + 1 >= words.length ? 'See results' : 'Continue'}<ArrowRight class="size-[18px]" />
+								</button>
 							</div>
 						{/if}
 					</div>

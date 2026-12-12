@@ -78,7 +78,7 @@ for (const level of LEVELS) {
 					problems.push(`HSK ${level} topic ${i + 1} (${name}): ${s} is not in new-${level}.json`);
 					return null;
 				}
-				return [s, e.y, e.p, shortMeaning(listMeanings.get(s), e.m)];
+				return [s, e.y.normalize('NFC'), e.p, shortMeaning(listMeanings.get(s), e.m)];
 			})
 			.filter(Boolean);
 		const icon = icons[`${level}-${i}`];

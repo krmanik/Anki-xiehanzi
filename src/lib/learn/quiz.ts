@@ -64,15 +64,35 @@ export function meaningOptions(word: LearnWord, pool: LearnWord[], rng: Rng = Ma
 	return withDistractors(word.m, pool, (w) => w.m, (w) => w.level === word.level, rng);
 }
 
+/**
+ * Hanzi choices. A word read exactly like the answer (他 / 她 / 它) is never a
+ * distractor: by ear the two are the same answer.
+ */
 export function hanziOptions(word: LearnWord, pool: LearnWord[], rng: Rng = Math.random): string[] {
-	return withDistractors(word.s, pool, (w) => w.s, (w) => w.s.length === word.s.length && w.level === word.level, rng);
+	const sound = word.p.trim().toLowerCase();
+	return withDistractors(
+		word.s,
+		pool.filter((w) => w.p.trim().toLowerCase() !== sound),
+		(w) => w.s,
+		(w) => w.s.length === word.s.length && w.level === word.level,
+		rng
+	);
 }
+
+const syllables = (p: string) => p.trim().split(/\s+/);
+const marked = (syl: string[]) => syl.map(toToneMarked).join(' ').normalize('NFC');
+
+/**
+ * The right answer to "How is it read?", built from the numbered pinyin the
+ * same way as the options. The stored tone-marked `y` is decomposed (a +
+ * combining macron), so it never equals an option.
+ */
+export const toneAnswer = (word: Pick<LearnWord, 'p'>): string => marked(syllables(word.p));
 
 /** Tone-marked readings that differ from the word's in one syllable's tone. */
 export function toneOptions(word: Pick<LearnWord, 'p'>, rng: Rng = Math.random, n = 4): string[] {
-	const syl = word.p.trim().split(/\s+/);
-	const mark = (s: string[]) => s.map(toToneMarked).join(' ');
-	const right = mark(syl);
+	const syl = syllables(word.p);
+	const right = toneAnswer(word);
 	const out = new Set([right]);
 	const variants: string[] = [];
 	syl.forEach((s, k) => {
@@ -80,7 +100,7 @@ export function toneOptions(word: Pick<LearnWord, 'p'>, rng: Rng = Math.random, 
 		for (const t of [1, 2, 3, 4]) {
 			const v = [...syl];
 			v[k] = `${base}${t}`;
-			const m = mark(v);
+			const m = marked(v);
 			if (!out.has(m)) {
 				out.add(m);
 				variants.push(m);

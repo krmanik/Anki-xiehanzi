@@ -11,11 +11,11 @@
 import { browser } from '$app/environment';
 import { firebaseConfig, SYNC_READY } from './firebaseConfig';
 import { progress } from './store.svelte';
-import { syncWith, type SyncBackend } from './sync';
+import { syncStep, syncWith, type SyncBackend } from './sync';
 
 const FLAG = 'xhz-sync';
-/** Quiet time after the last answer before the account is updated. */
-const PUSH_AFTER_MS = 4000;
+/** Quiet time after the last answer before the account is updated (a session end pushes at once). */
+const PUSH_AFTER_MS = 30_000;
 
 export type CloudStatus = 'off' | 'connecting' | 'syncing' | 'synced' | 'offline' | 'error';
 
@@ -44,7 +44,11 @@ class Cloud {
 	#timer: ReturnType<typeof setTimeout> | undefined;
 	#running: Promise<void> | null = null;
 	#again = false;
+	#wantPull = false;
 	#watching = false;
+	/** Last pull from the account, and the `t` of the last copy sent: most syncs then need one write and no read. */
+	#lastPull: number | null = null;
+	#pushedT: number | null = null;
 
 	readonly ready = SYNC_READY;
 
@@ -112,15 +116,22 @@ class Cloud {
 		} finally {
 			localStorage.removeItem(FLAG);
 			progress.onSave = null;
+			this.#lastPull = null;
+			this.#pushedT = null;
 			this.user = null;
 			this.status = 'off';
 			this.last = null;
 		}
 	}
 
-	/** One pull–merge–push. Calls made while one runs fold into a single follow-up. */
-	syncNow(): Promise<void> {
+	/**
+	 * Brings the account up to date: a full pull–merge–push when the last pull
+	 * is old (or `pull` asks for one and the limit allows), else a push of what
+	 * changed, else nothing. Calls made while one runs fold into one follow-up.
+	 */
+	syncNow(pull = false): Promise<void> {
 		if (!this.user) return Promise.resolve();
+		if (pull) this.#wantPull = true;
 		if (this.#running) {
 			this.#again = true;
 			return this.#running;
@@ -150,10 +161,20 @@ class Cloud {
 				},
 				push: (json) => s.fs.setDoc(ref, { learn: json, updated: s.fs.serverTimestamp() }, { merge: true })
 			};
-			const r = await syncWith($state.snapshot(progress.data), backend);
-			if (r.changed) {
-				progress.data = r.merged;
-				progress.persist();
+			const local = $state.snapshot(progress.data);
+			const step = syncStep({ now: Date.now(), lastPull: this.#lastPull, localT: local.t, pushedT: this.#pushedT, wantPull: this.#wantPull });
+			this.#wantPull = false;
+			if (step === 'push') {
+				await backend.push(JSON.stringify(local));
+				this.#pushedT = local.t;
+			} else if (step === 'full') {
+				const r = await syncWith(local, backend);
+				this.#lastPull = Date.now();
+				if (r.changed) {
+					progress.data = r.merged;
+					progress.persist();
+				}
+				this.#pushedT = r.merged.t;
 			}
 			this.status = 'synced';
 			this.last = Date.now();
@@ -180,7 +201,8 @@ class Cloud {
 		document.addEventListener('visibilitychange', () => {
 			if (!this.user) return;
 			clearTimeout(this.#timer);
-			void this.syncNow();
+			// Leaving: send what changed. Coming back: another device may have studied.
+			void this.syncNow(document.visibilityState === 'visible');
 		});
 		window.addEventListener('online', () => void this.syncNow());
 	}

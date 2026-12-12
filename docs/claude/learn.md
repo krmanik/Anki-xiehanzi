@@ -39,7 +39,12 @@
   (the JSON as a string, < 900 KB; all HSK words are ~220 KB). Firebase is a
   dynamic import: visitors who never sign in never download it. Flag
   `xhz-sync` marks a signed-in browser so the next visit reconnects.
-  Pushes 4 s after the last answer, on tab hide, on reconnect.
+  `syncStep()` keeps it cheap: a full pull–merge–push on sign-in, on load,
+  when the last pull is over 10 min old, or on returning to the tab (at most
+  every 5 min); otherwise a push only if `t` changed, else nothing. Pushes
+  30 s after the last answer, at session end, on tab hide, on reconnect.
+  Pushing without pulling is safe: every device keeps its own copy and
+  merges it back at its next full sync.
 - `firestore.rules` (repo root): a learner touches only their own doc and
   only `learn` + `updated`. A future subscription `plan` field would be
   server-written only.

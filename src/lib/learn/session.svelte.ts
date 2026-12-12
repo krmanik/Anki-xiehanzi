@@ -7,6 +7,7 @@ import { dayKey, dueWords, todayPlan, topicStats, topicStatus, weakWords } from 
 import { MODE_LABEL, pickWords, type Mode } from './quiz';
 import { path, progress } from '$lib/learn/store.svelte';
 import { examples } from './examples.svelte';
+import { cloud } from './cloud.svelte';
 import { topicKey, type LearnWord, type Topic } from './types';
 
 export interface SessionSpec {
@@ -40,6 +41,8 @@ export function startSession(spec: SessionSpec) {
 
 export function endSession() {
 	session.spec = null;
+	// Send the session's answers now rather than after the quiet time.
+	void cloud.syncNow();
 }
 
 

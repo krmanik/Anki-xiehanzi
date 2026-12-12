@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mergeProgress, pickCard, sameProgress } from './merge';
 import { emptyProgress, type SavedProgress } from './saved';
-import { syncWith, type SyncBackend } from './sync';
+import { FRESH_PULL_MS, PULL_EVERY_MS, syncStep, syncWith, type SyncBackend } from './sync';
 
 const card = (r: number, x: number, d: number, b = 1) => ({ b, d, r, x });
 const prog = (p: Partial<SavedProgress>): SavedProgress => ({ ...emptyProgress(), ...p });
@@ -66,5 +66,21 @@ describe('sync', () => {
 		const be = fakeBackend('not json');
 		const local = prog({ cards: { 一: card(1, 0, 5) } });
 		expect((await syncWith(local, be)).pushed).toBe(true);
+	});
+});
+
+describe('sync step', () => {
+	const base = { now: 1_000_000, localT: 5, pushedT: 5, wantPull: false };
+	it('pulls first on the first sync and once the last pull is stale', () => {
+		expect(syncStep({ ...base, lastPull: null })).toBe('full');
+		expect(syncStep({ ...base, lastPull: base.now - FRESH_PULL_MS })).toBe('full');
+	});
+	it('only pushes after a recent pull, and only when something changed', () => {
+		expect(syncStep({ ...base, lastPull: base.now - 1000, localT: 6 })).toBe('push');
+		expect(syncStep({ ...base, lastPull: base.now - 1000 })).toBe('none');
+	});
+	it('pulls on returning to the tab, but not more often than the limit', () => {
+		expect(syncStep({ ...base, lastPull: base.now - PULL_EVERY_MS, wantPull: true })).toBe('full');
+		expect(syncStep({ ...base, lastPull: base.now - 1000, wantPull: true })).toBe('none');
 	});
 });

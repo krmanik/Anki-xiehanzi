@@ -27,6 +27,8 @@ interface Account {
 	name: string;
 	email: string;
 	photo: string | null;
+	/** Signed in with a password (deleting asks for it again) rather than Google. */
+	password: boolean;
 }
 
 type Sdk = Awaited<ReturnType<typeof loadSdk>>;
@@ -91,8 +93,9 @@ class Cloud {
 		return this.#sdk;
 	}
 
-	#account(u: { displayName: string | null; email: string | null; photoURL: string | null }) {
-		this.user = { name: u.displayName ?? u.email ?? 'You', email: u.email ?? '', photo: u.photoURL };
+	#account(u: { displayName: string | null; email: string | null; photoURL: string | null; providerData?: { providerId: string }[] }) {
+		const password = (u.providerData ?? []).some((p) => p.providerId === 'password');
+		this.user = { name: u.displayName ?? u.email ?? 'You', email: u.email ?? '', photo: u.photoURL, password };
 	}
 
 	/** On page load: reconnect a learner who signed in before. */
@@ -186,14 +189,42 @@ class Cloud {
 			const s = await this.#load();
 			await s.auth.signOut(s.a);
 		} finally {
-			localStorage.removeItem(FLAG);
-			progress.onSave = null;
-			this.#lastPull = null;
-			this.#pushedT = null;
-			this.user = null;
-			this.status = 'off';
-			this.last = null;
+			this.#forget();
 		}
+	}
+
+	/**
+	 * Deletes the account and its synced copy. Firebase wants a fresh sign-in
+	 * for this, so it asks again first (the password, or the Google popup).
+	 * Progress in this browser stays. Resolves to an error line, or '' when done.
+	 */
+	async deleteAccount(password = ''): Promise<string> {
+		clearTimeout(this.#timer);
+		progress.onSave = null;
+		try {
+			const s = await this.#load();
+			const u = s.a.currentUser;
+			if (!u) return 'Sign in first.';
+			if (this.user?.password) await s.auth.reauthenticateWithCredential(u, s.auth.EmailAuthProvider.credential(u.email ?? '', password));
+			else await s.auth.reauthenticateWithPopup(u, new s.auth.GoogleAuthProvider());
+			await s.fs.deleteDoc(s.fs.doc(s.db, 'users', u.uid));
+			await s.auth.deleteUser(u);
+			this.#forget();
+			return '';
+		} catch (e) {
+			if (this.user) this.#watch();
+			return authMessage(e);
+		}
+	}
+
+	#forget() {
+		localStorage.removeItem(FLAG);
+		progress.onSave = null;
+		this.#lastPull = null;
+		this.#pushedT = null;
+		this.user = null;
+		this.status = 'off';
+		this.last = null;
 	}
 
 	/**

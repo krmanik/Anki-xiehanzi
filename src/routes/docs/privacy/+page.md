@@ -40,7 +40,7 @@ The tone trainer listens to your voice to show your pitch. The sound is analysed
 
 - **Back up or move your progress** any time from [Learn → Studied]({base}/learn/studied) (Back up / Restore).
 - **Sign out** keeps your progress on that device.
-- **Delete your account and its data:** open an issue on [GitHub](https://github.com/krmanik/Anki-xiehanzi/issues) asking for deletion, and we will delete it within 30 days. You can also clear your progress on a device by clearing the site's data in your browser.
+- **Delete your account and its data** any time: account menu (top right) → Delete account. It removes your account and synced progress at once. To clear progress on a device, clear the site's data in your browser.
 
 ## Children
 

@@ -123,6 +123,11 @@
 							<span class="block text-[12.5px] text-muted">Progress stays on this device</span>
 						</span>
 					</button>
+					<a
+						href="{base}/signin?delete=1"
+						class="mt-1 block rounded-card px-2.5 py-2 text-[13px] text-muted no-underline hover:bg-sunk hover:text-err-ink"
+						onclick={() => (open = false)}>Delete account</a
+					>
 				</div>
 			{/if}
 		</div>

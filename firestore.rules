@@ -17,7 +17,7 @@ service cloud.firestore {
         && (resource == null
           ? request.resource.data.keys().hasOnly(['p', 'updated'])
           : request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p', 'updated']));
-      allow delete: if false;
+      allow delete: if request.auth != null && request.auth.uid == uid;
     }
   }
 }

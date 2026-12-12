@@ -18,6 +18,18 @@
 	let reveal = $state(false);
 	let note = $state('');
 	let tried = $state(false);
+	let deleting = $state(page.url.searchParams.get('delete') === '1');
+	let deleteError = $state('');
+	let deleted = $state(false);
+	let working = $state(false);
+
+	async function remove(e: SubmitEvent) {
+		e.preventDefault();
+		working = true;
+		deleteError = await cloud.deleteAccount(password);
+		working = false;
+		if (!deleteError) deleted = true;
+	}
 
 	const next = $derived.by(() => {
 		const n = page.url.searchParams.get('next') ?? '';
@@ -53,11 +65,36 @@
 
 <section class="mx-auto grid min-h-[70vh] max-w-[1180px] place-items-center px-4 py-10 sm:py-16">
 	<div class="w-full max-w-[420px] rounded-panel bg-surface p-6 shadow-raised sm:p-9">
-		{#if cloud.user && !tried}
+		{#if deleted}
+			<h1 class="mt-0 mb-1.5 text-[26px] font-bold tracking-[-0.03em] text-ink">Account deleted</h1>
+			<p class="mt-0 mb-6 text-[15px] text-muted">Your account and synced progress are gone. Progress in this browser stays.</p>
+			<a href="{base}/learn" class="{buttonClass('primary', 'md')} w-full">Back to Learn</a>
+		{:else if cloud.user && deleting}
+			<h1 class="mt-0 mb-1.5 text-[26px] font-bold tracking-[-0.03em] text-ink">Delete account?</h1>
+			<p class="mt-0 mb-6 text-[15px] text-muted">
+				This removes {cloud.user.email || 'your account'} and its synced progress for good. Progress in this browser stays.
+			</p>
+			<form class="grid gap-4" onsubmit={remove}>
+				{#if cloud.user.password}
+					<div>
+						<label for="delete-password" class={LABEL}>Password, to confirm</label>
+						<div class={FIELD}>
+							<input id="delete-password" class={FIELD_INPUT} type="password" autocomplete="current-password" required bind:value={password} />
+						</div>
+					</div>
+				{/if}
+				{#if deleteError}<p class="m-0 rounded-card bg-err-soft px-3.5 py-2.5 text-[14px] text-err-ink" role="alert">{deleteError}</p>{/if}
+				<button type="submit" class="{buttonClass('primary', 'md')} w-full !bg-err !text-white" disabled={working}>
+					{working ? 'Deleting…' : 'Delete my account'}
+				</button>
+				<button type="button" class="{buttonClass('text', 'md')} w-full text-muted" onclick={() => (deleting = false)}>Keep my account</button>
+			</form>
+		{:else if cloud.user && !tried}
 			<h1 class="mt-0 mb-1.5 text-[26px] font-bold tracking-[-0.03em] text-ink">You're signed in</h1>
 			<p class="mt-0 mb-6 text-[15px] text-muted">{cloud.user.email || cloud.user.name}</p>
 			<a href="{base}{next}" class="{buttonClass('primary', 'md')} w-full">Continue</a>
 			<button type="button" class="{buttonClass('text', 'md')} mt-2 w-full text-muted" onclick={() => cloud.signOut()}>Sign out</button>
+			<button type="button" class="{buttonClass('text', 'sm')} mt-4 w-full text-err-ink" onclick={() => (deleting = true)}>Delete account</button>
 		{:else}
 			<h1 class="mt-0 mb-1.5 text-[26px] font-bold tracking-[-0.03em] text-ink">{create ? 'Create your account' : 'Welcome back'}</h1>
 			<p class="mt-0 mb-7 text-[15px] text-muted">Keep your words, reviews and streak on every device. Free.</p>

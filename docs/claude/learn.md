@@ -52,7 +52,7 @@
   Pushing without pulling is safe: every device keeps its own copy and
   merges it back at its next full sync.
 - `firestore.rules` (repo root): a learner touches only their own doc and
-  only `p` (bytes) + `updated`. A future subscription `plan` field would be
+  only `p` (bytes) + `updated`. A learner may delete their own doc (Delete account). A future subscription `plan` field would be
   server-written only.
 - UI: `shell/AccountButton.svelte` in the site header (top right, before the
   theme toggle): "Sign in" → `/signin?next=<page>`; signed in → avatar menu

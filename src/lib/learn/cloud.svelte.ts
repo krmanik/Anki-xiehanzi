@@ -115,7 +115,9 @@ class Cloud {
 	signInEmail(email: string, password: string, create = false): Promise<void> {
 		return this.#signInWith(async (s) => {
 			const go = create ? s.auth.createUserWithEmailAndPassword : s.auth.signInWithEmailAndPassword;
-			return (await go(s.a, email.trim(), password)).user;
+			const { user } = await go(s.a, email.trim(), password);
+			if (create) await s.auth.sendEmailVerification(user);
+			return user;
 		});
 	}
 
@@ -201,8 +203,18 @@ class Cloud {
 		progress.load();
 		try {
 			const s = await this.#load();
-			const uid = s.a.currentUser?.uid;
-			if (!uid) throw new Error('signed out');
+			const u = s.a.currentUser;
+			if (!u) throw new Error('signed out');
+			const uid = u.uid;
+			// Email accounts sync once confirmed (the rules refuse writes before): keeps bots out.
+			if (!u.emailVerified) {
+				await u.reload();
+				if (!u.emailVerified) {
+					this.status = 'error';
+					this.error = `Confirm your email to sync: open the link sent to ${u.email}.`;
+					return;
+				}
+			}
 			const ref = s.fs.doc(s.db, 'users', uid);
 			const today = dayKey(new Date());
 			const backend: SyncBackend = {

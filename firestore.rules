@@ -11,8 +11,9 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null
         && request.auth.uid == uid
+        && request.auth.token.email_verified == true
         && request.resource.data.p is bytes
-        && request.resource.data.p.size() < 900000
+        && request.resource.data.p.size() < 200000
         && (resource == null
           ? request.resource.data.keys().hasOnly(['p', 'updated'])
           : request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p', 'updated']));

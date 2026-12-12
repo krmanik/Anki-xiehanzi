@@ -42,7 +42,7 @@
   the localStorage JSON (1,000 words: ~7 KB; all HSK words, 2 years: ~38 KB). Change the shape →
   bump `v` and keep reading the old one.
 - `cloud.svelte.ts`: Google or email/password sign-in + Firestore `users/{uid}`, field `p`
-  (the packed bytes, < 900 KB). Firebase is a
+  (the packed bytes, < 200 KB; email accounts must confirm their email first). Firebase is a
   dynamic import: visitors who never sign in never download it. Flag
   `xhz-sync` marks a signed-in browser so the next visit reconnects.
   `syncStep()` keeps it cheap: a full pull–merge–push on sign-in, on load,

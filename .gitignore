@@ -43,3 +43,6 @@ hsk_sentences.db
 # Local Claude Code settings (machine-specific paths).
 .claude/
 
+
+# Firebase emulator logs
+*-debug.log

@@ -4,7 +4,19 @@
 	import Shuffle from '@lucide/svelte/icons/shuffle';
 	import type { Mode } from '$lib/learn/quiz';
 
-	let { onpick, compact = false }: { onpick: (mode: Mode) => void; compact?: boolean } = $props();
+	let {
+		onpick,
+		compact = false,
+		disabled = false,
+		note
+	}: {
+		onpick: (mode: Mode) => void;
+		compact?: boolean;
+		/** Nothing to practise: tiles stay visible but inert. */
+		disabled?: boolean;
+		/** A short line under each tile, e.g. how many questions it asks. */
+		note?: (mode: Mode) => string;
+	} = $props();
 
 	const MODES: { id: Mode; name: string; sub: string }[] = [
 		{ id: 'learn', name: 'Flashcards', sub: 'See, hear, rate' },
@@ -22,8 +34,9 @@
 	{#each MODES as m (m.id)}
 		<button
 			type="button"
+			{disabled}
 			onclick={() => onpick(m.id)}
-			class="group flex cursor-pointer flex-col items-start rounded-card border-0 bg-sunk p-4 text-left transition-[transform,background-color] duration-300 ease-spring hover:-translate-y-0.5 hover:bg-line/70 active:scale-[0.97]"
+			class="group flex cursor-pointer flex-col items-start rounded-card border-0 bg-sunk p-4 text-left transition-[transform,background-color,opacity] duration-300 ease-spring hover:-translate-y-0.5 hover:bg-line/70 active:scale-[0.97] disabled:cursor-default disabled:opacity-45 disabled:hover:translate-y-0 disabled:hover:bg-sunk"
 		>
 			<span class="flex h-10 items-center gap-1 text-ink" aria-hidden="true">
 				{#if m.id === 'learn'}<span class="font-zh text-[28px] font-bold text-tone-3">你</span><span class="text-sm font-semibold text-muted">→ nǐ</span>
@@ -35,6 +48,7 @@
 			</span>
 			<b class="mt-2 text-[15px] text-ink">{m.name}</b>
 			<span class="text-[13px] leading-snug text-muted">{m.sub}</span>
+			{#if note}<span class="mt-2 text-[12px] font-semibold text-ink/70">{note(m.id)}</span>{/if}
 		</button>
 	{/each}
 </div>

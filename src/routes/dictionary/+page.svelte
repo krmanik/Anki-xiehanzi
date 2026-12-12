@@ -28,6 +28,11 @@
 	import Check from '@lucide/svelte/icons/check';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Layers from '@lucide/svelte/icons/layers';
+	import GraduationCap from '@lucide/svelte/icons/graduation-cap';
+	import Volume2 from '@lucide/svelte/icons/volume-2';
+	import { path, progress } from '$lib/learn/store.svelte';
+	import { dayKey, wordOfTheDay } from '$lib/learn/progress';
+	import { playHskWord } from '$lib/hskAudio';
 
 	const RECENT_KEY = 'xiehanzi:dict-recent';
 
@@ -81,6 +86,9 @@
 	// `page.url`, which this page rewrites on every keystroke, and re-run the
 	// search each time it did.
 	onMount(() => {
+		// The Learn path (120 KB): the Learn button and the word of the day.
+		progress.load();
+		void path.ensure();
 		recent = readList(RECENT_KEY);
 		bag = readList(BAG_KEY);
 		const initial = page.url.searchParams.get('q') ?? '';
@@ -201,6 +209,12 @@
 	}
 
 	const entryOnly = $derived(view === 'entry' && selected !== null);
+
+	/** Today's word, from the Learn path: the same one all day for everyone. */
+	const daily = $derived(path.chapters ? wordOfTheDay(path.chapters.flatMap((c) => c.topics.flatMap((t) => t.words)), dayKey(new Date())) : undefined);
+	/** Whether a word is on the Learn path, and whether it is in the reviews already. */
+	const onPath = (w: string) => !!path.chapters && !!path.word(w);
+	const learning = (w: string) => !!progress.data.cards[w]?.b;
 
 	const chip = 'rounded-full bg-sunk px-2.5 py-0.5 text-xs font-semibold text-muted';
 </script>
@@ -363,15 +377,6 @@
 							</div>
 						</div>
 					{/if}
-
-					<div class="rounded-panel bg-surface p-5 text-sm text-muted shadow-object">
-						<p class="m-0 font-semibold text-ink">Three ways to search</p>
-						<ul class="mt-2 grid gap-1.5">
-							<li><span class="font-semibold text-ink">汉字</span> — any word or character</li>
-							<li><span class="font-semibold text-ink">pinyin</span> — with tones (hao3, hǎo) or without</li>
-							<li><span class="font-semibold text-ink">english</span> — a meaning, e.g. “to love”</li>
-						</ul>
-					</div>
 				</div>
 			{/if}
 		</aside>
@@ -391,15 +396,52 @@
 							>
 								{#if inBag}<Check class="size-4" /> In your deck list{:else}<Plus class="size-4" /> Add to deck{/if}
 							</button>
+							{#if onPath(selected!)}
+								{#if learning(selected!)}
+									<a href="{base}/learn" class={buttonClass('soft')} title="It comes up in your Learn reviews"><Check class="size-4" /> In Learn</a>
+								{:else}
+									<button type="button" onclick={() => progress.addWord(selected!)} class={buttonClass('secondary')} title="Add it to today's Learn reviews">
+										<GraduationCap class="size-4" /> Learn it
+									</button>
+								{/if}
+							{/if}
 						{/snippet}
 					</WordEntry>
 				{/key}
 			{:else if hits.length}
 				<p class="text-sm text-muted">Pick a result to see the full entry.</p>
 			{:else}
-				<div class="rounded-tile bg-surface px-6 py-12 text-center shadow-object">
-					<p class="m-0 text-muted">Readings, stroke order, components, origin and example sentences.</p>
-					<a href="{base}/create" class="{buttonClass('text', 'sm')} mt-2">Or build a deck from your own words →</a>
+				<div class="overflow-hidden rounded-tile bg-surface shadow-object">
+					{#if daily}
+						<div class="grid items-center gap-6 p-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:p-9">
+							<button type="button" onclick={() => open(daily.s)} class="cursor-pointer border-0 bg-transparent p-0 text-left" aria-label="Open {daily.s}">
+								<span class="font-zh text-[88px] leading-none font-bold sm:text-[112px]" lang="zh-Hans">
+									{#each colorizeHanzi(daily.s, daily.p) as part, i (i)}<span class="tone{part.tone}">{part.ch}</span>{/each}
+								</span>
+							</button>
+							<div class="min-w-0">
+								<div class="text-[11.5px] font-semibold tracking-[0.11em] text-muted uppercase">Word of the day · HSK {daily.level}</div>
+								<div class="mt-2 flex items-center gap-2 text-[24px] font-semibold text-ink">
+									{daily.y}
+									<button type="button" onclick={() => playHskWord(daily.s, daily.p)} class="grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-sunk text-ink hover:bg-line" aria-label="Play {daily.s}"><Volume2 class="size-4" /></button>
+								</div>
+								<p class="mt-1 mb-4 text-[16px] text-muted">{daily.m}</p>
+								<div class="flex flex-wrap gap-2">
+									<button type="button" onclick={() => open(daily.s)} class={buttonClass('primary', 'sm')}>Open entry</button>
+									{#if learning(daily.s)}
+										<span class={buttonClass('soft', 'sm')}><Check class="size-4" /> In Learn</span>
+									{:else}
+										<button type="button" onclick={() => progress.addWord(daily.s)} class={buttonClass('secondary', 'sm')}><GraduationCap class="size-4" /> Learn it</button>
+									{/if}
+								</div>
+							</div>
+						</div>
+					{/if}
+					<div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line/70 bg-sunk/40 px-6 py-4 text-[14px] sm:px-9">
+						<a href="{base}/hsk" class="font-semibold text-ink no-underline hover:underline">HSK word lists →</a>
+						<a href="{base}/radicals" class="font-semibold text-ink no-underline hover:underline">214 radicals →</a>
+						<a href="{base}/create" class="font-semibold text-ink no-underline hover:underline">Make a deck from your words →</a>
+					</div>
 				</div>
 			{/if}
 		</section>

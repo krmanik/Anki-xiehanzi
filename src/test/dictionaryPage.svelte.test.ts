@@ -77,11 +77,11 @@ beforeEach(() => {
 });
 
 describe('Dictionary page', () => {
-	it('shows the search box and the three ways to search', () => {
+	it('shows the search box and ways in before a search', () => {
 		render(Page);
 		expect(screen.getByRole('heading', { name: 'Dictionary' })).toBeInTheDocument();
 		expect(screen.getByLabelText('Search the dictionary')).toBeInTheDocument();
-		expect(screen.getByText('Three ways to search')).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: /HSK word lists/ })).toBeInTheDocument();
 	});
 
 	it('labels what kind of query was typed', async () => {

@@ -1,1 +1,0 @@
-import{m as e}from"./CSp8ca2r.js";var t={1:`meadow`,2:`courtyard`,3:`lakeside`,4:`market`,5:`city`,6:`karst`},n=n=>`${e}/img/learn/land/${t[n]??`meadow`}.webp`,r=t=>`${e}/img/learn/cast/${t}.webp`,i=t=>`${e}/img/learn/topics/${t}.webp`;export{n,i as r,r as t};

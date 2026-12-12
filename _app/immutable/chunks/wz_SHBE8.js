@@ -1,0 +1,1 @@
+function e(e){return`https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/${e}.json`}var t=new Map;function n(n){let r=t.get(n);if(r)return r;let i=fetch(e(n)).then(e=>{if(!e.ok)throw Error(`No stroke data for ${n} (HTTP ${e.status})`);return e.json()});return t.set(n,i),i.catch(()=>{t.get(n)===i&&t.delete(n)}),i}function r(e,t,r){n(e).then(t,r)}export{r as t};

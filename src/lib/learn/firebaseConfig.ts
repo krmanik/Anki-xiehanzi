@@ -5,10 +5,10 @@
  * empty, the site has no sync and never loads Firebase.
  */
 export const firebaseConfig = {
-	apiKey: '',
-	authDomain: '',
-	projectId: '',
-	appId: ''
+	apiKey: 'AIzaSyBfEkqNBZYvq7D-kJkZ5N4q1s0ANh7FyQs',
+	authDomain: 'anki-xiehanzi.firebaseapp.com',
+	projectId: 'anki-xiehanzi',
+	appId: '1:734727904815:web:8fc62317f5a957698130da'
 };
 
 export const SYNC_READY = !!firebaseConfig.apiKey;

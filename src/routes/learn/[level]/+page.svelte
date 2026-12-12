@@ -48,13 +48,13 @@
 			<a
 				href="{base}/learn/{lv}"
 				aria-current={lv === level ? 'page' : undefined}
-				class="min-w-[112px] shrink-0 rounded-card p-3 no-underline transition-transform duration-300 ease-spring hover:-translate-y-0.5 {lv === level
-					? 'bg-surface shadow-object ring-2 ring-ink/30 ring-inset'
-					: 'bg-surface/70 shadow-object'}"
+				class="min-w-[112px] shrink-0 rounded-card p-3 no-underline transition-[transform,background-color,box-shadow] duration-300 ease-spring {lv === level
+					? '-translate-y-1 bg-surface shadow-raised dark:bg-line'
+					: 'bg-sunk hover:-translate-y-0.5 hover:bg-surface hover:shadow-object dark:bg-surface dark:hover:bg-sunk'}"
 			>
-				<b class="block text-[17px] font-bold text-ink">HSK {lv}</b>
+				<b class="block text-[17px] font-bold {lv === level ? 'text-ink' : 'text-ink/70'}">HSK {lv}</b>
 				<span class="text-[12px] text-muted">{c?.topics.length} topics</span>
-				<span class="mt-2 block h-1 overflow-hidden rounded-full bg-line"><span class="block h-full rounded-full bg-ok" style="width:{st ? (st.learned / st.total) * 100 : 0}%"></span></span>
+				<span class="mt-2 block h-1 overflow-hidden rounded-full bg-line {lv === level ? 'dark:bg-ground/70' : ''}"><span class="block h-full rounded-full bg-ok" style="width:{st ? (st.learned / st.total) * 100 : 0}%"></span></span>
 			</a>
 		{/each}
 	</nav>
@@ -68,7 +68,7 @@
 			<li>
 				<a
 					href="{base}/learn/{level}/{t.index + 1}"
-					class="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-card px-2 py-3 no-underline transition-colors hover:bg-sunk sm:grid-cols-[52px_minmax(0,1.2fr)_minmax(0,1fr)_140px_104px] sm:gap-4 sm:px-3 {here ? 'bg-sunk' : ''}"
+					class="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-card px-2 py-3 no-underline transition-colors hover:bg-sunk sm:grid-cols-[52px_minmax(0,1.2fr)_minmax(0,1fr)_140px_104px] sm:gap-4 sm:px-3 {here ? 'relative bg-ok-soft/60 before:absolute before:inset-y-3 before:left-0 before:w-[3px] before:rounded-full before:bg-ok hover:bg-ok-soft' : ''}"
 				>
 					<span class="relative block size-12">
 						{#if t.icon}<img src={topicIconSrc(t.icon)} alt="" loading="lazy" class="size-12 rounded-xl bg-sunk p-1 dark:bg-[#d4d4d4]" />{/if}
@@ -78,7 +78,7 @@
 					</span>
 					<span class="min-w-0">
 						<b class="block truncate text-[15.5px] font-semibold text-ink">{t.name}</b>
-						<span class="text-[12.5px] text-muted">{t.words.length} words{#if here}<span class="mx-1">·</span><b class="text-ink">you are here</b>{/if}</span>
+						<span class="text-[12.5px] text-muted">{t.words.length} words{#if here}<span class="mx-1">·</span><b class="text-ok-ink">you are here</b>{/if}</span>
 					</span>
 					<span class="hidden truncate font-zh text-[16px] tracking-wide text-muted sm:block" lang="zh-CN">{t.words.slice(0, 7).map((w) => w.s).join(' ')}</span>
 					<span class="col-span-2 col-start-2 sm:col-span-1 sm:col-start-auto">

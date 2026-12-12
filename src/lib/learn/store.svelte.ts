@@ -1,6 +1,7 @@
 /**
- * Learn progress, saved in this browser (localStorage). No account: the
- * learner can download it as a JSON backup and load it on another device.
+ * Learn progress, saved in this browser (localStorage). No account needed:
+ * the learner can download a JSON backup, or sign in to sync it between
+ * devices (`$lib/learn/cloud.svelte`).
  */
 
 import { base } from '$app/paths';
@@ -27,7 +28,17 @@ class LearnProgress {
 		}
 	}
 
+	/** Called after every save: the account sync listens here. */
+	onSave: (() => void) | null = null;
+
 	save() {
+		this.data.t = Date.now();
+		this.persist();
+		this.onSave?.();
+	}
+
+	/** Writes to this browser only: no new timestamp, no sync. For progress the sync itself brought in. */
+	persist() {
 		try {
 			localStorage.setItem(KEY, JSON.stringify($state.snapshot(this.data)));
 		} catch {
@@ -36,9 +47,21 @@ class LearnProgress {
 	}
 
 	answer(word: string, rating: Rating, now = Date.now()) {
-		this.data.cards[word] = rate(this.data.cards[word], rating, now);
 		const today = dayKey(new Date(now));
+		if (!this.data.cards[word]?.b) this.data.started[today] = (this.data.started[today] ?? 0) + 1;
+		this.data.cards[word] = rate(this.data.cards[word], rating, now);
 		this.data.hist[today] = (this.data.hist[today] ?? 0) + 1;
+		this.save();
+	}
+
+	/**
+	 * Puts a word into the reviews from outside a session (the dictionary's
+	 * Learn button): box 1, due now, so today's session asks it. A word already
+	 * started is left alone.
+	 */
+	addWord(word: string, now = Date.now()) {
+		if (this.data.cards[word]?.b) return;
+		this.data.cards[word] = { b: 1, d: now, r: 0, x: 0 };
 		this.save();
 	}
 

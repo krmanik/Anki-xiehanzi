@@ -152,3 +152,105 @@ export function dueWithin(cards: Cards, now: number, days: number): number {
 	const until = now + days * DAY_MS;
 	return Object.values(cards).filter((c) => c.b > 0 && c.d <= until).length;
 }
+
+// ─── gentle streak ──────────────────────────────────────────────────────
+
+/** Days studied that earn one rest day, and how many can be saved up. */
+export const REST_EVERY = 7;
+export const MAX_REST = 2;
+
+export interface StreakInfo {
+	/** Days in the current run, rest days not counted. */
+	days: number;
+	/** Rest days saved up for the next missed day. */
+	rest: number;
+	/** Missed days a rest day covered, inside the current run. */
+	rested: string[];
+}
+
+/**
+ * A streak that forgives: every `REST_EVERY` days studied earn a rest day (up
+ * to `MAX_REST`), and a missed day spends one instead of ending the run. A
+ * missed day with none saved ends it. Today never breaks it: the day is not
+ * over yet.
+ */
+export function streakInfo(hist: History, today: string): StreakInfo {
+	const studied = Object.keys(hist).filter((k) => hist[k] > 0 && k <= today).sort();
+	if (!studied.length) return { days: 0, rest: 0, rested: [] };
+	let days = 0;
+	let rest = 0;
+	let total = 0;
+	let rested: string[] = [];
+	for (let day = studied[0]; day <= today; day = shiftDay(day, -1)) {
+		if (hist[day] > 0) {
+			days++;
+			total++;
+			if (total % REST_EVERY === 0) rest = Math.min(MAX_REST, rest + 1);
+		} else if (day !== today) {
+			if (rest > 0 && days > 0) {
+				rest--;
+				rested.push(day);
+			} else {
+				days = 0;
+				rested = [];
+			}
+		}
+	}
+	return { days, rest, rested };
+}
+
+// ─── today's plan ───────────────────────────────────────────────────────
+
+/** Reviews a day asks at most; the rest wait for tomorrow, oldest first. */
+export const REVIEW_CAP = 30;
+/** New words a day. */
+export const NEW_PER_DAY = 10;
+/** With more reviews than this waiting, new words take a day off. */
+export const BACKLOG_PAUSE = 60;
+/** Rough seconds an answer takes, for the minutes shown before starting. */
+const SECONDS_PER_REVIEW = 8;
+const SECONDS_PER_NEW = 15;
+
+export interface TodayPlan {
+	/** Due words to review now, oldest due first. */
+	reviews: string[];
+	/** Due words left for another day by the cap. */
+	later: number;
+	/** New words to start now. */
+	fresh: LearnWord[];
+	/** New words held back because the reviews piled up. */
+	paused: boolean;
+	minutes: number;
+}
+
+/**
+ * One session's worth for today: the due reviews, capped so a missed week
+ * does not become a wall, then new words from the topic, up to the day's
+ * allowance less those already started today. A big pile gives the day to
+ * reviews only.
+ */
+export function todayPlan(cards: Cards, topicWords: LearnWord[], now: number, startedToday = 0): TodayPlan {
+	const due = dueWords(cards, now);
+	const reviews = due.slice(0, REVIEW_CAP);
+	const paused = due.length > BACKLOG_PAUSE;
+	const room = Math.max(0, NEW_PER_DAY - startedToday);
+	const fresh = paused ? [] : topicWords.filter((w) => !isLearned(cards[w.s])).slice(0, room);
+	const seconds = reviews.length * SECONDS_PER_REVIEW + fresh.length * SECONDS_PER_NEW;
+	return { reviews, later: due.length - reviews.length, fresh, paused, minutes: seconds ? Math.max(1, Math.round(seconds / 60)) : 0 };
+}
+
+/** Monday-first days of the week holding `today`. */
+export function weekDays(today: string): string[] {
+	const [y, m, d] = today.split('-').map(Number);
+	const back = (new Date(y, m - 1, d, 12).getDay() + 6) % 7;
+	return Array.from({ length: 7 }, (_, k) => shiftDay(today, back - k));
+}
+
+/** The same word all day, a new one each day: `words[day number mod length]`. */
+export function wordOfTheDay<T>(words: readonly T[], today: string): T | undefined {
+	if (!words.length) return undefined;
+	const [y, m, d] = today.split('-').map(Number);
+	const day = Math.floor(Date.UTC(y, m - 1, d) / DAY_MS);
+	// A stride coprime with most list lengths walks the list out of order.
+	return words[(day * 7919) % words.length];
+}

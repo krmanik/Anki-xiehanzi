@@ -13,7 +13,14 @@ import {
 	streak,
 	topicStats,
 	topicStatus,
-	weakWords
+	streakInfo,
+	todayPlan,
+	weakWords,
+	weekDays,
+	wordOfTheDay,
+	BACKLOG_PAUSE,
+	NEW_PER_DAY,
+	REVIEW_CAP
 } from './progress';
 import { checkAsk, hanziOptions, meaningOptions, pickWords, shuffle, toneOptions } from './quiz';
 import { parseTopics, TOPIC_COUNTS, type LearnWord, type TopicsFile } from './types';
@@ -146,6 +153,71 @@ describe('quiz', () => {
 		expect(pickWords('learn', pool.slice(0, 2), cards).map((x) => x.s)).toEqual(['人', '家']);
 		expect(pickWords('meaning', pool, {}, seeded())).toHaveLength(6);
 		expect(shuffle([1, 2, 3], seeded()).sort()).toEqual([1, 2, 3]);
+	});
+});
+
+describe('gentle streak', () => {
+	/** `n` days in a row ending on `last`. */
+	const run = (last: string, n: number) => Object.fromEntries(Array.from({ length: n }, (_, k) => [shiftDay(last, k), 5]));
+	it('counts a plain run and survives until tonight', () => {
+		expect(streakInfo(run('2026-12-10', 3), '2026-12-11')).toEqual({ days: 3, rest: 0, rested: [] });
+		expect(streakInfo({}, '2026-12-11').days).toBe(0);
+	});
+	it('earns a rest day per seven days studied and spends it on a missed day', () => {
+		// Seven days to 12-07, 12-08 missed, 12-09 and 12-10 studied.
+		const hist = { ...run('2026-12-07', 7), ...run('2026-12-10', 2) };
+		expect(streakInfo(hist, '2026-12-11')).toEqual({ days: 9, rest: 0, rested: ['2026-12-08'] });
+	});
+	it('ends the run on a missed day with nothing saved', () => {
+		const hist = { ...run('2026-12-05', 3), ...run('2026-12-10', 2) };
+		expect(streakInfo(hist, '2026-12-11')).toEqual({ days: 2, rest: 0, rested: [] });
+	});
+	it('saves at most two rest days', () => {
+		expect(streakInfo(run('2026-12-11', 28), '2026-12-11').rest).toBe(2);
+	});
+	it('lays the week out Monday first', () => {
+		// 2026-12-11 is a Friday.
+		expect(weekDays('2026-12-11')).toEqual(['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13']);
+		expect(weekDays('2026-12-13')[0]).toBe('2026-12-07');
+	});
+});
+
+describe('today plan', () => {
+	const topic = Array.from({ length: 15 }, (_, k) => w(`t${k}`, `m${k}`));
+	const due = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, k) => [`d${k}`, { b: 1, d: NOW - (n - k) * 1000, r: 1, x: 0 }]));
+	it('reviews the due words, oldest first, then starts new ones', () => {
+		const p = todayPlan(due(3), topic, NOW);
+		expect(p.reviews).toEqual(['d0', 'd1', 'd2']);
+		expect(p.fresh).toHaveLength(NEW_PER_DAY);
+		expect(p).toMatchObject({ later: 0, paused: false });
+		expect(p.minutes).toBeGreaterThan(0);
+	});
+	it('caps the reviews and leaves the rest for later', () => {
+		const p = todayPlan(due(REVIEW_CAP + 5), topic, NOW);
+		expect(p.reviews).toHaveLength(REVIEW_CAP);
+		expect(p.later).toBe(5);
+		expect(p.fresh).toHaveLength(NEW_PER_DAY);
+	});
+	it('offers only what is left of the day\'s new words', () => {
+		expect(todayPlan({}, topic, NOW, 7).fresh).toHaveLength(NEW_PER_DAY - 7);
+		expect(todayPlan({}, topic, NOW, NEW_PER_DAY).fresh).toHaveLength(0);
+	});
+	it('pauses new words when the reviews pile up', () => {
+		const p = todayPlan(due(BACKLOG_PAUSE + 1), topic, NOW);
+		expect(p).toMatchObject({ paused: true, fresh: [] });
+	});
+	it('has nothing to do once everything is learned and nothing is due', () => {
+		const cards = Object.fromEntries(topic.map((x) => [x.s, { b: 2, d: NOW + 1e9, r: 1, x: 0 }]));
+		expect(todayPlan(cards, topic, NOW)).toMatchObject({ reviews: [], fresh: [], minutes: 0 });
+	});
+});
+
+describe('word of the day', () => {
+	it('keeps one word all day and moves on the next', () => {
+		const list = ['a', 'b', 'c', 'd', 'e'];
+		expect(wordOfTheDay(list, '2026-12-11')).toBe(wordOfTheDay(list, '2026-12-11'));
+		expect(wordOfTheDay(list, '2026-12-11')).not.toBe(wordOfTheDay(list, '2026-12-12'));
+		expect(wordOfTheDay([], '2026-12-11')).toBeUndefined();
 	});
 });
 

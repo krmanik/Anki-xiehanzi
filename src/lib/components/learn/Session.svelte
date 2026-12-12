@@ -8,11 +8,12 @@
 	import X from '@lucide/svelte/icons/x';
 	import Volume2 from '@lucide/svelte/icons/volume-2';
 	import Play from '@lucide/svelte/icons/play';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import { playHskWord } from '$lib/hskAudio';
 	import { castSrc } from '$lib/learn/art';
 	import { CHECK_LENGTH, PASS_SCORE } from '$lib/learn/progress';
 	import { checkAsk, hanziOptions, meaningOptions, MODE_LABEL, shuffle, toneOptions, type Ask } from '$lib/learn/quiz';
-	import { endSession, type SessionSpec } from '$lib/learn/session.svelte';
+	import { endSession, type NextStep, type SessionSpec } from '$lib/learn/session.svelte';
 	import type { Rating } from '$lib/learn/srs';
 	import { progress } from '$lib/learn/store.svelte';
 	import { topicKey, type LearnWord } from '$lib/learn/types';
@@ -141,6 +142,8 @@
 	// ── end ──
 	const score = $derived(results.filter((r) => r.ok).length);
 	const passed = $derived(mode === 'check' && score >= Math.min(PASS_SCORE, Math.ceil(words.length * 0.8)));
+	/** The follow-up offered on the result screen, worked out once the answers are in. */
+	let next = $state<NextStep | null>(null);
 	function finish() {
 		finished = true;
 		if (mode === 'check' && spec.topic) {
@@ -148,11 +151,18 @@
 			// A short topic is checked out of its own length, scaled to ten.
 			if (score >= needed) progress.recordCheck(topicKey(spec.topic), Math.round((score / words.length) * CHECK_LENGTH));
 		}
+		next = spec.then?.() ?? null;
 	}
 
 	function onkey(e: KeyboardEvent) {
 		if (e.key === 'Escape') return endSession();
-		if (finished) return;
+		if (finished) {
+			if (e.key === 'Enter' && next) {
+				e.preventDefault();
+				if (!next.run()) endSession();
+			}
+			return;
+		}
 		if (mode === 'learn') {
 			if (e.key === ' ' || e.key === 'Enter') {
 				e.preventDefault();
@@ -222,7 +232,12 @@
 							{/each}
 						</div>
 						<div class="flex flex-col justify-center gap-2 sm:flex-row">
-							<button type="button" class={buttonClass('primary', 'lg')} onclick={() => endSession()}>Done</button>
+							{#if next}
+								<button type="button" class={buttonClass('primary', 'lg')} onclick={() => next!.run() || endSession()}>{next.label}<ArrowRight class="size-[18px]" /></button>
+								<button type="button" class={buttonClass('secondary', 'lg')} onclick={() => endSession()}>Done for now</button>
+							{:else}
+								<button type="button" class={buttonClass('primary', 'lg')} onclick={() => endSession()}>Done</button>
+							{/if}
 						</div>
 					</div>
 				{:else if mode === 'learn'}

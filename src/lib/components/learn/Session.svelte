@@ -19,6 +19,9 @@
 	import { topicKey, type LearnWord } from '$lib/learn/types';
 	import { buttonClass, ICON_BUTTON } from '$lib/ui/styles';
 	import Hanzi from './Hanzi.svelte';
+	import { speak } from '$lib/dict/audio';
+	import { cloze, type Example } from '$lib/learn/examples';
+	import { examples } from '$lib/learn/examples.svelte';
 	import WriteQuiz from './WriteQuiz.svelte';
 
 	let { spec }: { spec: SessionSpec } = $props();
@@ -37,13 +40,21 @@
 	const word = $derived(words[Math.min(i, words.length - 1)]);
 	/** What this step asks, for the quiz modes. */
 	const ask = $derived<Ask | null>(
-		mode === 'check' ? checkAsk(i) : mode === 'meaning' || mode === 'listen' || mode === 'tones' ? mode : null
+		mode === 'check' ? checkAsk(i) : mode === 'meaning' || mode === 'listen' || mode === 'tones' || mode === 'cloze' ? mode : null
 	);
 
 	// ── choice questions ──
 	let options = $state<string[]>([]);
 	let picked = $state<string | null>(null);
-	const answer = $derived(ask === 'meaning' ? word.m : ask === 'listen' ? word.s : ask === 'tones' ? word.y : '');
+	const answer = $derived(ask === 'meaning' ? word.m : ask === 'listen' || ask === 'cloze' ? word.s : ask === 'tones' ? word.y : '');
+
+	// Example sentences: on the flashcard's back, and the whole of a gap-fill.
+	void examples.ensure(words.map((w) => w.level));
+	const ex = $derived<Example | undefined>(examples.of(word.s, word.level)[0]);
+	const gap = $derived(ex ? cloze(ex[0], word.s) : null);
+	function sayExample(e: Example) {
+		void speak(e[0], { pinyin: e[1], spacing: 0.055, skipRecording: true });
+	}
 
 	$effect(() => {
 		void i;
@@ -51,7 +62,7 @@
 		revealed = false;
 		if (!ask) return;
 		options =
-			ask === 'meaning' ? meaningOptions(word, spec.pool) : ask === 'listen' ? hanziOptions(word, spec.pool) : toneOptions(word);
+			ask === 'meaning' ? meaningOptions(word, spec.pool) : ask === 'listen' || ask === 'cloze' ? hanziOptions(word, spec.pool) : toneOptions(word);
 		// The listening question speaks first; tones speak after, or the audio gives it away.
 		if (ask === 'listen') setTimeout(() => say(word), 250);
 	});
@@ -75,8 +86,10 @@
 		picked = o;
 		const ok = o === answer;
 		record(word, ok);
-		if (ask !== 'listen' || !ok) say(word);
-		setTimeout(advance, ok ? 750 : 1600);
+		if (ask === 'cloze' && ex) sayExample(ex);
+		else if (ask !== 'listen' || !ok) say(word);
+		// A filled sentence is worth a moment longer to read.
+		setTimeout(advance, ask === 'cloze' ? (ok ? 1800 : 2600) : ok ? 750 : 1600);
 	}
 
 	// ── flashcards ──
@@ -100,10 +113,24 @@
 
 	// ── writing ──
 	let writer = $state<{ showMe: () => void }>();
+	/**
+	 * Stroke matching is strict, and a shaky finger is not a wrong answer: a
+	 * finished word with many misses asks before it counts as missed.
+	 */
+	let unsure = $state(false);
 	function wrote(misses: number, gaveUp: boolean) {
 		const ok = !gaveUp && misses <= 3 * [...word.s].length;
-		record(word, ok);
 		say(word);
+		if (!ok && !gaveUp) {
+			unsure = true;
+			return;
+		}
+		record(word, ok);
+		advance();
+	}
+	function judge(ok: boolean) {
+		unsure = false;
+		record(word, ok);
 		advance();
 	}
 
@@ -188,6 +215,22 @@
 		'relative flex min-h-14 w-full cursor-pointer items-center rounded-card border-0 px-4 py-3 text-left text-[16px] font-semibold text-ink transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:cursor-default';
 </script>
 
+{#snippet example(e: Example, small: boolean)}
+	{@const parts = cloze(e[0], word.s)}
+	<button
+		type="button"
+		onclick={() => sayExample(e)}
+		class="mx-auto mt-4 block max-w-full cursor-pointer rounded-card border-0 bg-sunk px-4 py-3 text-center transition-colors hover:bg-line/70"
+		aria-label="Play the sentence"
+	>
+		<span class="block font-zh leading-snug text-ink {small ? 'text-[20px]' : 'text-[28px] font-semibold sm:text-[32px]'}" lang="zh-CN">
+			{#if parts}{parts.before}<b class="text-ok-ink">{word.s}</b>{parts.after}{:else}{e[0]}{/if}
+		</span>
+		<span class="block text-[13.5px] text-muted">{e[1]}</span>
+		<span class="block text-[14.5px] text-ink/80">{e[2]}</span>
+	</button>
+{/snippet}
+
 <svelte:window onkeydown={onkey} />
 
 <div class="fixed inset-0 z-50 flex flex-col bg-ground" role="dialog" aria-modal="true" aria-label="{MODE_LABEL[mode]} practice">
@@ -252,6 +295,7 @@
 						<div class="min-h-[64px] transition-opacity duration-200 {revealed ? 'opacity-100' : 'opacity-0'}" aria-hidden={!revealed}>
 							<div class="text-2xl font-semibold text-ink">{word.y}</div>
 							<div class="text-[17px] text-muted">{word.m}</div>
+							{#if revealed && ex}{@render example(ex, true)}{/if}
 						</div>
 						{#if !revealed}
 							<button type="button" class="{buttonClass('primary', 'lg')} mt-6 w-full sm:w-auto" onclick={reveal}>
@@ -273,10 +317,18 @@
 						<div class="mt-2 text-2xl font-semibold text-ink">{word.y}</div>
 						<div class="mb-4 text-[16px] text-muted">{word.m}</div>
 						<WriteQuiz bind:this={writer} word={word.s} size={[...word.s].length > 2 ? 150 : 220} ondone={wrote} />
-						<div class="mt-4 flex justify-center gap-2">
-							<button type="button" class={buttonClass('secondary', 'sm')} onclick={() => writer?.showMe()}>Show me</button>
-							<button type="button" class={buttonClass('ghost', 'sm')} onclick={() => wrote(99, true)}>Skip</button>
-						</div>
+						{#if unsure}
+							<p class="mt-4 mb-2 text-[14.5px] text-muted">Quite a few strokes missed. Did you know it?</p>
+							<div class="flex justify-center gap-2">
+								<button type="button" class={buttonClass('primary', 'sm')} onclick={() => judge(true)}>I knew it</button>
+								<button type="button" class={buttonClass('secondary', 'sm')} onclick={() => judge(false)}>Count as missed</button>
+							</div>
+						{:else}
+							<div class="mt-4 flex justify-center gap-2">
+								<button type="button" class={buttonClass('secondary', 'sm')} onclick={() => writer?.showMe()}>Show me</button>
+								<button type="button" class={buttonClass('ghost', 'sm')} onclick={() => wrote(99, true)}>Skip</button>
+							</div>
+						{/if}
 					</div>
 				{:else if mode === 'match'}
 					<div class="rounded-tile bg-surface p-4 shadow-raised sm:p-7">
@@ -310,7 +362,7 @@
 					<!-- meaning / listening / tones -->
 					<div class="rounded-tile bg-surface p-5 shadow-raised sm:p-8">
 						<div class="text-center text-xs font-semibold tracking-[0.11em] text-muted uppercase">
-							{ask === 'meaning' ? 'What does it mean?' : ask === 'listen' ? 'Which word do you hear?' : 'How is it read?'}
+							{ask === 'meaning' ? 'What does it mean?' : ask === 'listen' ? 'Which word do you hear?' : ask === 'cloze' ? 'Which word fills the gap?' : 'How is it read?'}
 						</div>
 						<div class="my-5 text-center">
 							{#if ask === 'listen'}
@@ -318,6 +370,15 @@
 									<Play class="size-8 fill-current" />
 								</button>
 								<div class="mt-2 text-[13px] text-muted">Tap to hear it again</div>
+							{:else if ask === 'cloze'}
+								{#if picked !== null && ex}
+									{@render example(ex, false)}
+								{:else if gap && ex}
+									<p class="m-0 font-zh text-[28px] leading-snug font-semibold text-ink sm:text-[32px]" lang="zh-CN">
+										{gap.before}<span class="mx-1 inline-block w-[2.2em] border-b-[3px] border-ink/70 align-[-0.1em]" aria-label="gap"></span>{gap.after}
+									</p>
+									<p class="mt-2 mb-0 text-[15.5px] text-muted">{ex[2]}</p>
+								{/if}
 							{:else if ask === 'tones'}
 								<div class="font-zh text-[72px] leading-[1.1] font-bold text-ink sm:text-[84px]" lang="zh-CN">{word.s}</div>
 								<div class="text-[16px] text-muted">{word.m}</div>
@@ -336,11 +397,11 @@
 										? 'bg-ok-soft text-ok-ink ring-2 ring-ok'
 										: picked === o
 											? 'bg-err-soft text-err-ink'
-											: 'bg-sunk hover:bg-line'} {ask === 'listen' ? 'justify-center text-[26px]' : ''}"
+											: 'bg-sunk hover:bg-line'} {ask === 'listen' || ask === 'cloze' ? 'justify-center text-[26px]' : ''}"
 								>
 									<kbd class="mr-3 hidden size-6 shrink-0 place-items-center rounded-md bg-surface font-sans text-[11px] font-semibold text-muted shadow-pop sm:grid">{k + 1}</kbd>
-									{#if ask === 'listen'}<span class="font-zh" lang="zh-CN">{o}</span>{:else}{o}{/if}
-									{#if picked !== null && isAnswer && ask !== 'listen'}<Volume2 class="ml-auto size-4 shrink-0" />{/if}
+									{#if ask === 'listen' || ask === 'cloze'}<span class="font-zh" lang="zh-CN">{o}</span>{:else}{o}{/if}
+									{#if picked !== null && isAnswer && ask !== 'listen' && ask !== 'cloze'}<Volume2 class="ml-auto size-4 shrink-0" />{/if}
 								</button>
 							{/each}
 						</div>

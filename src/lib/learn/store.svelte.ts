@@ -81,6 +81,11 @@ class LearnProgress {
 		this.save();
 	}
 
+	setPrefs(prefs: Partial<SavedProgress['prefs']>) {
+		this.data.prefs = { ...this.data.prefs, ...prefs };
+		this.save();
+	}
+
 	replace(next: SavedProgress) {
 		this.data = next;
 		this.save();

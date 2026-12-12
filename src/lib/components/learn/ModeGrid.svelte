@@ -23,6 +23,7 @@
 		{ id: 'meaning', name: 'Meaning', sub: 'Pick what it means' },
 		{ id: 'listen', name: 'Listening', sub: 'Hear it, pick the word' },
 		{ id: 'tones', name: 'Tones', sub: 'Pick the right pinyin' },
+		{ id: 'cloze', name: 'Fill the gap', sub: 'The word in a sentence' },
 		{ id: 'write', name: 'Writing', sub: 'Draw it stroke by stroke' },
 		{ id: 'match', name: 'Match', sub: 'Pair six, against the clock' }
 	];
@@ -30,7 +31,7 @@
 
 <!-- columns follow the grid's own width (container query): it sits in narrow columns too -->
 <div class="@container">
-<div class="grid grid-cols-2 gap-2.5 @lg:grid-cols-3 {compact ? '@4xl:grid-cols-6' : ''}">
+<div class="grid grid-cols-2 gap-2.5 @lg:grid-cols-4 {compact ? '@5xl:grid-cols-7' : ''}">
 	{#each MODES as m (m.id)}
 		<button
 			type="button"
@@ -43,6 +44,7 @@
 				{:else if m.id === 'meaning'}<span class="font-zh text-[28px] font-bold">家</span><span class="text-sm font-semibold text-muted">= home</span>
 				{:else if m.id === 'listen'}<Volume2 class="size-7" />
 				{:else if m.id === 'tones'}<span class="text-[22px] font-bold"><span class="text-tone-1">ā</span> <span class="text-tone-2">á</span> <span class="text-tone-3">ǎ</span> <span class="text-tone-4">à</span></span>
+				{:else if m.id === 'cloze'}<span class="font-zh text-[24px] font-bold">我<span class="mx-0.5 inline-block w-7 border-b-[3px] border-ink/70 align-[-2px]"></span>你</span>
 				{:else if m.id === 'write'}<span class="font-zh text-[28px] font-bold"><span class="text-line">写</span>写</span>
 				{:else}<Shuffle class="size-6" />{/if}
 			</span>

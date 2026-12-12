@@ -229,11 +229,11 @@ export interface TodayPlan {
  * allowance less those already started today. A big pile gives the day to
  * reviews only.
  */
-export function todayPlan(cards: Cards, topicWords: LearnWord[], now: number, startedToday = 0): TodayPlan {
+export function todayPlan(cards: Cards, topicWords: LearnWord[], now: number, startedToday = 0, newPerDay = NEW_PER_DAY): TodayPlan {
 	const due = dueWords(cards, now);
 	const reviews = due.slice(0, REVIEW_CAP);
 	const paused = due.length > BACKLOG_PAUSE;
-	const room = Math.max(0, NEW_PER_DAY - startedToday);
+	const room = Math.max(0, newPerDay - startedToday);
 	const fresh = paused ? [] : topicWords.filter((w) => !isLearned(cards[w.s])).slice(0, room);
 	const seconds = reviews.length * SECONDS_PER_REVIEW + fresh.length * SECONDS_PER_NEW;
 	return { reviews, later: due.length - reviews.length, fresh, paused, minutes: seconds ? Math.max(1, Math.round(seconds / 60)) : 0 };

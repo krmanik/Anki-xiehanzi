@@ -12,10 +12,20 @@
 - Every session's result screen offers one next step (`nextStep()` in
   `session.svelte.ts`): more new words → topic check → next topic.
 
+## Example sentences
+- `npm run build:learn-sentences` → `static/data/learn/sentences-<N>.json`
+  from `hsk_sentences.db.zip`: up to 2 per word, the word as a whole token,
+  nothing above its level (then one level up, then any level ≤ 20 chars).
+  ~90% of path words have one. One file per level, fetched on demand by
+  `examples.svelte.ts`; flashcard backs and the Fill-the-gap mode use them.
+  Fill the gap keeps only words that have a sentence.
+
 ## Saved progress
 - localStorage `xhz-learn-v1`, shape `SavedProgress` (`saved.ts`). `t` is the
   last change on this device. New fields need a default in `emptyProgress()`:
   `parseProgress` spreads saved data over it.
+- `prefs` (new words a day, tone colours) live in the progress so they sync;
+  `parseProgress` merges saved prefs over the defaults.
 - `progress.save()` stamps `t` and calls `onSave` (the sync hook);
   `progress.persist()` writes without either: use it for data a sync brought in.
 

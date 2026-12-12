@@ -6,6 +6,7 @@
 import { dayKey, dueWords, todayPlan, topicStats, topicStatus, weakWords } from './progress';
 import { MODE_LABEL, pickWords, type Mode } from './quiz';
 import { path, progress } from '$lib/learn/store.svelte';
+import { examples } from './examples.svelte';
 import { topicKey, type LearnWord, type Topic } from './types';
 
 export interface SessionSpec {
@@ -70,7 +71,7 @@ export function nextStep(mode: Mode, topic: Topic): NextStep | null {
  */
 export function practiseToday(topic: Topic | undefined): boolean {
 	const cards = progress.data.cards;
-	const plan = todayPlan(cards, topic?.words ?? [], Date.now(), progress.data.started[dayKey(new Date())] ?? 0);
+	const plan = todayPlan(cards, topic?.words ?? [], Date.now(), progress.data.started[dayKey(new Date())] ?? 0, progress.data.prefs.newPerDay);
 	const reviews = plan.reviews.map((s) => path.word(s)).filter((w): w is NonNullable<typeof w> => !!w);
 	const words = [...reviews, ...plan.fresh];
 	if (!words.length) return false;
@@ -84,9 +85,31 @@ export function practiseToday(topic: Topic | undefined): boolean {
 	});
 }
 
+/**
+ * Fill-the-gap needs each word's sentence: load the levels, keep the words
+ * that have one, then start. Returns false only when none could have one.
+ */
+function startCloze(words: LearnWord[], start: (withSentence: LearnWord[]) => boolean): boolean {
+	if (!words.length) return false;
+	void examples.ensure(words.map((w) => w.level)).then(() => {
+		start(words.filter((w) => examples.of(w.s, w.level).length));
+	});
+	return true;
+}
+
 /** Practise a topic in one mode. A check asks every word of a short topic, ten of a long one. */
 export function practiseTopic(mode: Mode, topic: Topic): boolean {
 	progress.setCurrent(topic.level, topic.index);
+	if (mode === 'cloze')
+		return startCloze(topic.words, (words) =>
+			startSession({
+				mode,
+				words: pickWords(mode, words, progress.data.cards),
+				pool: poolFor(topic.level),
+				label: `${MODE_LABEL[mode]} · ${topic.name}`,
+				then: () => nextStep(mode, topic)
+			})
+		);
 	return startSession({
 		mode,
 		words: pickWords(mode, topic.words, progress.data.cards),
@@ -103,6 +126,16 @@ export function practiseScope(mode: Mode, scope: Exclude<Scope, 'topic'>): boole
 	const keys = scope === 'due' ? dueWords(cards, Date.now()) : scope === 'weak' ? weakWords(cards) : Object.keys(cards).filter((s) => cards[s].b > 0);
 	const words = keys.map((s) => path.word(s)).filter((w): w is NonNullable<typeof w> => !!w);
 	if (!words.length) return false;
+	if (mode === 'cloze')
+		return startCloze(words, (ws) =>
+			startSession({
+				mode,
+				words: pickWords(mode, ws, cards),
+				pool: poolFor(progress.data.current.level).concat(ws),
+				label: `${MODE_LABEL[mode]} · ${scope === 'due' ? 'due reviews' : scope === 'weak' ? 'weak words' : 'all studied words'}`,
+				then: () => ({ label: 'Another round', run: () => practiseScope(mode, scope) })
+			})
+		);
 	// Due reviews keep their order (oldest first); flashcards would otherwise start "new" words first.
 	const picked = scope === 'due' && mode === 'learn' ? words.slice(0, 20) : pickWords(mode === 'check' ? 'meaning' : mode, words, cards);
 	return startSession({

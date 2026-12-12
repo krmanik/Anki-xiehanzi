@@ -34,6 +34,9 @@
 	import Hanzi from '$lib/components/learn/Hanzi.svelte';
 	import ModeGrid from '$lib/components/learn/ModeGrid.svelte';
 	import WorkbookCard from '$lib/components/learn/WorkbookCard.svelte';
+	import LearnSettings from '$lib/components/learn/LearnSettings.svelte';
+	import Settings from '@lucide/svelte/icons/settings-2';
+	import { ICON_BUTTON } from '$lib/ui/styles';
 
 	const now = Date.now();
 	const today = dayKey(new Date());
@@ -55,7 +58,7 @@
 	const tStats = $derived(topic ? topicStats(topic.words, cards) : null);
 	const tStatus = $derived(topic && tStats ? topicStatus(tStats, d.checks[topicKey(topic)]) : 'new');
 
-	const plan = $derived(todayPlan(cards, topic?.words ?? [], now, d.started?.[today] ?? 0));
+	const plan = $derived(todayPlan(cards, topic?.words ?? [], now, d.started?.[today] ?? 0, d.prefs.newPerDay));
 	const todo = $derived(plan.reviews.length + plan.fresh.length);
 	/** After today's session: the next thing worth doing, offered but never pushed. */
 	const extra = $derived(todo === 0 && topic ? nextStep('learn', topic) : null);
@@ -92,6 +95,7 @@
 		return `${n} new word${n === 1 ? '' : 's'}`;
 	});
 
+	let settingsOpen = $state(false);
 	const card = 'rounded-panel bg-surface shadow-object';
 	const eyebrow = 'text-[11.5px] font-semibold tracking-[0.11em] text-muted uppercase';
 </script>
@@ -102,9 +106,10 @@
 	<div>
 		<div class="text-sm text-muted">{new Date().toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric' })}</div>
 		<h1 class="m-0 text-[30px] leading-tight font-bold tracking-[-0.035em] text-ink sm:text-[36px]">
-			{fresh ? 'Learn Chinese, ten words a day' : greeting}
+			{fresh ? `Learn Chinese, ${d.prefs.newPerDay} words a day` : greeting}
 		</h1>
 	</div>
+	<button type="button" class="{ICON_BUTTON} bg-surface shadow-object" aria-label="Settings" title="Settings" onclick={() => (settingsOpen = true)}><Settings class="size-5" /></button>
 </header>
 
 <div class="grid grid-cols-1 gap-3 sm:gap-4">
@@ -331,3 +336,5 @@
 		</section>
 	{/if}
 </div>
+
+{#if settingsOpen}<LearnSettings onclose={() => (settingsOpen = false)} />{/if}

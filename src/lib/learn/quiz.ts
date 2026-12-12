@@ -9,15 +9,16 @@ import type { LearnWord } from './types';
 
 export type Rng = () => number;
 
-export type Mode = 'learn' | 'meaning' | 'listen' | 'tones' | 'write' | 'match' | 'check';
+export type Mode = 'learn' | 'meaning' | 'listen' | 'tones' | 'cloze' | 'write' | 'match' | 'check';
 /** The question a check or a mixed session puts for one word. */
-export type Ask = 'meaning' | 'listen' | 'tones';
+export type Ask = 'meaning' | 'listen' | 'tones' | 'cloze';
 
 export const MODE_LABEL: Record<Mode, string> = {
 	learn: 'Flashcards',
 	meaning: 'Meaning',
 	listen: 'Listening',
 	tones: 'Tones',
+	cloze: 'Fill the gap',
 	write: 'Writing',
 	match: 'Match',
 	check: 'Topic check'
@@ -93,7 +94,7 @@ export function toneOptions(word: Pick<LearnWord, 'p'>, rng: Rng = Math.random, 
 export const checkAsk = (i: number): Ask => (['meaning', 'listen', 'tones'] as const)[i % 3];
 
 /** Session lengths per mode. */
-export const SESSION_SIZE: Record<Mode, number> = { learn: 10, meaning: 10, listen: 10, tones: 10, write: 5, match: 6, check: 10 };
+export const SESSION_SIZE: Record<Mode, number> = { learn: 10, meaning: 10, listen: 10, tones: 10, cloze: 10, write: 5, match: 6, check: 10 };
 
 /**
  * The words a session asks, from the words in scope. Flashcards start the

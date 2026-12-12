@@ -25,6 +25,7 @@ import {
 import { checkAsk, hanziOptions, meaningOptions, pickWords, shuffle, toneOptions } from './quiz';
 import { parseTopics, TOPIC_COUNTS, type LearnWord, type TopicsFile } from './types';
 import { emptyProgress, parseProgress } from './saved';
+import { cloze } from './examples';
 
 const NOW = Date.UTC(2026, 11, 11, 12);
 /** A seeded rng, so shuffles repeat. */
@@ -202,6 +203,10 @@ describe('today plan', () => {
 		expect(todayPlan({}, topic, NOW, 7).fresh).toHaveLength(NEW_PER_DAY - 7);
 		expect(todayPlan({}, topic, NOW, NEW_PER_DAY).fresh).toHaveLength(0);
 	});
+	it('follows the learner\'s new-words setting', () => {
+		expect(todayPlan({}, topic, NOW, 0, 5).fresh).toHaveLength(5);
+		expect(todayPlan({}, topic, NOW, 3, 5).fresh).toHaveLength(2);
+	});
 	it('pauses new words when the reviews pile up', () => {
 		const p = todayPlan(due(BACKLOG_PAUSE + 1), topic, NOW);
 		expect(p).toMatchObject({ paused: true, fresh: [] });
@@ -221,12 +226,23 @@ describe('word of the day', () => {
 	});
 });
 
+describe('examples', () => {
+	it('cuts a sentence around the word', () => {
+		expect(cloze('我在学习。', '学习')).toEqual({ before: '我在', after: '。' });
+		expect(cloze('你好吗？', '学习')).toBeNull();
+	});
+});
+
 describe('saved progress', () => {
 	it('starts fresh from anything unreadable', () => {
 		expect(parseProgress(null)).toEqual(emptyProgress());
 		expect(parseProgress({ v: 2 })).toEqual(emptyProgress());
 		const saved = { ...emptyProgress(), goal: 50, cards: { 一: { b: 1, d: 0, r: 1, x: 0 } } };
 		expect(parseProgress(saved)).toEqual(saved);
+		// A save from before settings existed gets the default settings.
+		const { prefs: _prefs, ...old } = saved;
+		expect(parseProgress(old).prefs).toEqual(emptyProgress().prefs);
+		expect(parseProgress({ ...saved, prefs: { tones: false } }).prefs).toEqual({ newPerDay: 10, tones: false });
 	});
 });
 

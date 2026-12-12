@@ -42,6 +42,7 @@ export function mergeProgress(a: SavedProgress, b: SavedProgress): SavedProgress
 		checks,
 		current: later.current,
 		goal: later.goal,
+		prefs: later.prefs,
 		t: Math.max(a.t, b.t)
 	};
 }

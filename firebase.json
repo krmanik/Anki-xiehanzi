@@ -4,7 +4,7 @@
 			"emailPassword": true,
 			"googleSignIn": {
 				"oAuthBrandDisplayName": "Anki-xiehanzi",
-				"supportEmail": "krmanik@outlook.com",
+				"supportEmail": "krmaniksystems@gmail.com",
 				"authorizedRedirectUris": [
 					"https://anki-xiehanzi.firebaseapp.com/__/auth/handler",
 					"http://localhost",

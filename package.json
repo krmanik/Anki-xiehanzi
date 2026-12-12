@@ -21,7 +21,8 @@
 		"build:pdf-fonts": "python3 scripts/build_pdf_fonts.py",
 		"preview:radical-card": "node scripts/preview-radical-card.mjs",
 		"shoot:card-previews": "node scripts/shoot-card-previews.mjs",
-		"shop:sync": "node scripts/sync-shop.mjs"
+		"shop:sync": "node scripts/sync-shop.mjs",
+		"check:tones": "node scripts/check-tones.mjs"
 	},
 	"dependencies": {
 		"@fontsource-variable/noto-sans-sc": "^5.3.1",

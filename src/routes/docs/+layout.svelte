@@ -13,6 +13,8 @@
 		{ href: `${base}/docs/send-to-anki`, slug: '/docs/send-to-anki', label: 'Send to Anki' },
 		{ href: `${base}/docs/studying`, slug: '/docs/studying', label: 'Studying cards' },
 		{ href: `${base}/docs/faq`, slug: '/docs/faq', label: 'FAQ' },
+		{ href: `${base}/docs/privacy`, slug: '/docs/privacy', label: 'Privacy' },
+		{ href: `${base}/docs/terms`, slug: '/docs/terms', label: 'Terms' },
 		{ href: `${base}/docs/contributing`, slug: '/docs/contributing', label: 'Contributing' }
 	];
 

@@ -10,6 +10,8 @@
 		class="mx-auto flex max-w-[1180px] flex-wrap items-center gap-x-5 gap-y-2 px-4 pt-8 pb-10 text-[14.5px] text-muted sm:px-7"
 	>
 		<a class={link} href="{base}/docs">Docs</a>
+		<a class={link} href="{base}/docs/privacy">Privacy</a>
+		<a class={link} href="{base}/docs/terms">Terms</a>
 		<a class={link} href={REPO}>GitHub</a>
 		<a class={link} href="https://forums.ankiweb.net/">Anki Forums</a>
 		<a class={link} href="https://discord.gg/A3HGPw9UuA">Discord</a>

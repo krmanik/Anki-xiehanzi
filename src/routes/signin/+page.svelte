@@ -140,6 +140,6 @@
 		{/if}
 	</div>
 	<p class="mt-5 mb-0 max-w-[420px] text-center text-[12.5px] text-muted">
-		Learning needs no account. Signing in only syncs your progress; nothing else is stored.
+		Learning needs no account. By signing in you agree to the <a href="{base}/docs/terms" class="text-ink">terms</a> and <a href="{base}/docs/privacy" class="text-ink">privacy policy</a>.
 	</p>
 </section>

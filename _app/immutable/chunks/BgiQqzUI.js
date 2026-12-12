@@ -1,1 +1,0 @@
-import{c as e,s as t}from"./BwlOBz9E.js";import"./xihTtKlq.js";import{t as n}from"./CES-AjNU.js";var r=new Set([`$$slots`,`$$events`,`$$legacy`]);function i(i,a){let o=t(a,r),s=[[`rect`,{width:`14`,height:`20`,x:`5`,y:`2`,rx:`2`,ry:`2`}],[`path`,{d:`M12 18h.01`}]];n(i,e({name:`smartphone`},()=>o,{get iconNode(){return s}}))}export{i as t};

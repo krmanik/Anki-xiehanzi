@@ -15,7 +15,6 @@
 		bestStreak,
 		dayKey,
 		dueWithin,
-		heatmap,
 		nextTopic,
 		REST_EVERY,
 		streakInfo,
@@ -35,6 +34,7 @@
 	import ModeGrid from '$lib/components/learn/ModeGrid.svelte';
 	import WorkbookCard from '$lib/components/learn/WorkbookCard.svelte';
 	import LearnSettings from '$lib/components/learn/LearnSettings.svelte';
+	import ActivityCalendar from '$lib/components/learn/ActivityCalendar.svelte';
 	import Settings from '@lucide/svelte/icons/settings-2';
 	import { ICON_BUTTON } from '$lib/ui/styles';
 
@@ -73,7 +73,6 @@
 	const best = $derived(Math.max(run.days, bestStreak(d.hist)));
 	const week = $derived(weekDays(today));
 	const tomorrow = $derived(dueWithin(cards, now, 1) - plan.reviews.length - plan.later);
-	const cells = $derived(heatmap(d.hist, today, 26));
 	const weak = $derived(weakWords(cards, 5).map((s) => path.word(s)).filter((w) => !!w));
 	const fresh = $derived(learnedN === 0);
 
@@ -83,7 +82,6 @@
 	const hour = new Date().getHours();
 	const greeting = hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 	const RING = 2 * Math.PI * 44;
-	const HEAT = ['bg-line/70', 'bg-ok/30', 'bg-ok/55', 'bg-ok/80', 'bg-ok'];
 
 	const headline = $derived.by(() => {
 		const r = plan.reviews.length;
@@ -307,8 +305,8 @@
 	<!-- progress: one quiet strip -->
 	{#if !fresh}
 		<section class="{card} px-5 py-5 sm:px-6">
-			<div class="flex flex-wrap items-center gap-x-10 gap-y-5">
-				<dl class="m-0 grid grid-cols-2 gap-x-8 gap-y-3 sm:flex sm:gap-8">
+			<div class="flex flex-wrap items-start gap-x-10 gap-y-6">
+				<dl class="m-0 grid grid-cols-2 gap-x-8 gap-y-3 sm:flex sm:gap-8 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-4">
 					{#each [
 						['Words learned', learnedN.toLocaleString(), `of ${pathTotal.toLocaleString()}`],
 						['Mastered', masteredN.toLocaleString(), ''],
@@ -321,11 +319,7 @@
 						</div>
 					{/each}
 				</dl>
-				<div class="ml-auto grid grid-flow-col grid-rows-7 gap-[3px] max-sm:w-full max-sm:overflow-hidden" role="img" aria-label="Answers per day, last 26 weeks">
-					{#each cells as c (c.key)}
-						<i class="size-[10px] rounded-[2.5px] {c.future ? 'invisible' : HEAT[c.level]} {c.key === today ? 'ring-1 ring-ink/35' : ''}" title="{c.key}: {c.count}"></i>
-					{/each}
-				</div>
+				<div class="min-w-0 flex-1 lg:max-w-[520px] lg:ml-auto"><ActivityCalendar hist={d.hist} {today} weeks={26} /></div>
 			</div>
 		</section>
 	{/if}

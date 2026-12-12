@@ -14,11 +14,12 @@
 	import Archive from '@lucide/svelte/icons/archive';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { cloud, syncedAgo } from '$lib/learn/cloud.svelte';
-	import { accuracy, bestStreak, dayKey, heatmap, streakInfo } from '$lib/learn/progress';
+	import { accuracy, bestStreak, dayKey, streakInfo } from '$lib/learn/progress';
 	import { isLearned, isMastered } from '$lib/learn/srs';
 	import { path, progress } from '$lib/learn/store.svelte';
 	import { buttonClass, FIELD, FIELD_INPUT } from '$lib/ui/styles';
 	import LearnSettings from '$lib/components/learn/LearnSettings.svelte';
+	import ActivityCalendar from '$lib/components/learn/ActivityCalendar.svelte';
 
 	onMount(() => {
 		progress.load();
@@ -35,8 +36,6 @@
 	const activeDays = $derived(Object.values(d.hist).filter((v) => v > 0).length);
 	const run = $derived(streakInfo(d.hist, today));
 	const best = $derived(bestStreak(d.hist));
-	const cells = $derived(heatmap(d.hist, today, 26));
-	const HEAT = ['bg-line/70', 'bg-ok/30', 'bg-ok/55', 'bg-ok/80', 'bg-ok'];
 
 	const levels = $derived(
 		(path.chapters ?? []).map((c) => {
@@ -50,7 +49,7 @@
 		{ label: 'Mastered', value: mastered.toLocaleString() },
 		{ label: 'Days in a row', value: String(run.days) },
 		{ label: 'Best run', value: `${best} ${best === 1 ? 'day' : 'days'}` },
-		{ label: 'Accuracy', value: acc === null ? '–' : `${Math.round(acc * 100)}%` },
+		{ label: 'Accuracy', value: acc === null ? '–' : `${acc}%` },
 		{ label: 'Answers', value: answers.toLocaleString() }
 	]);
 
@@ -138,11 +137,11 @@
 		</div>
 
 		<!-- How it's going -->
-		<div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-			{#each stats as s (s.label)}
-				<div class="rounded-card bg-surface px-4 py-3.5 shadow-object">
-					<b class="block text-[24px] leading-tight font-bold tracking-[-0.02em] text-ink tabular-nums">{s.value}</b>
-					<span class="text-[13px] text-muted">{s.label}</span>
+		<div class="mt-5 grid grid-cols-2 overflow-hidden rounded-panel bg-surface shadow-object sm:grid-cols-3 lg:grid-cols-6">
+			{#each stats as s, i (s.label)}
+				<div class="border-line px-5 py-4 {i % 2 ? 'border-l' : ''} {i >= 2 ? 'border-t' : ''} sm:border-t-0 sm:border-l sm:first:border-l-0 sm:[&:nth-child(4)]:border-l-0 sm:[&:nth-child(n+4)]:border-t lg:[&:nth-child(4)]:border-l lg:[&:nth-child(n+4)]:border-t-0">
+					<span class="block text-[12.5px] text-muted">{s.label}</span>
+					<b class="block text-[22px] leading-tight font-extrabold tracking-[-0.03em] text-ink tabular-nums">{s.value}</b>
 				</div>
 			{/each}
 		</div>
@@ -150,13 +149,9 @@
 		<div class="{CARD} mt-5">
 			<div class="mb-4 flex items-baseline justify-between gap-3">
 				<h2 class="{H2} !mb-0">Activity</h2>
-				<span class="text-[13px] text-muted">{activeDays} active {activeDays === 1 ? 'day' : 'days'}</span>
+				<span class="text-[13px] text-muted">{activeDays} active {activeDays === 1 ? 'day' : 'days'}{run.rest ? ` · ${run.rest} rest ${run.rest === 1 ? 'day' : 'days'} saved` : ''}</span>
 			</div>
-			<div class="grid grid-flow-col grid-rows-7 justify-start gap-[3px] overflow-hidden" role="img" aria-label="Answers per day, last 26 weeks">
-				{#each cells as c (c.key)}
-					<i class="size-[11px] rounded-[2.5px] {c.future ? 'invisible' : HEAT[c.level]} {c.key === today ? 'ring-1 ring-ink/35' : ''}" title="{c.key}: {c.count}"></i>
-				{/each}
-			</div>
+			<ActivityCalendar hist={d.hist} {today} weeks={53} />
 		</div>
 
 		{#if levels.length}

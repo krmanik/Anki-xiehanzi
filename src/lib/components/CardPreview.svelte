@@ -11,6 +11,7 @@
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import EllipsisVertical from '@lucide/svelte/icons/ellipsis-vertical';
+	import { charDataLoader } from '$lib/ui/hanziCharData';
 
 	const WRITING = 'writingComponent';
 
@@ -393,7 +394,8 @@
 			const firstSyll = (src.pinyin ?? '').split(/\s+/)[0] ?? '';
 			writer = HanziWriter.create(writerEl, src.Simplified[0], {
 				width: 80, height: 80, padding: 4, showOutline: true,
-				strokeColor: colorize ? paletteColor(toneOfPinyin(firstSyll)) : '#333'
+				strokeColor: colorize ? paletteColor(toneOfPinyin(firstSyll)) : '#333',
+				charDataLoader
 			});
 			writer.loopCharacterAnimation();
 		});

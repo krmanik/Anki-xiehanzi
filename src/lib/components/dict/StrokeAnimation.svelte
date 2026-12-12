@@ -11,6 +11,7 @@
 	import Eye from '@lucide/svelte/icons/eye';
 	import { cssVar } from '$lib/ui/cssVar';
 	import { currentTheme } from '$lib/theme.svelte';
+	import { charDataLoader } from '$lib/ui/hanziCharData';
 
 	let {
 		char,
@@ -87,7 +88,8 @@
 					outlineColor: line,
 					// The tone colour is the character's own; a re-render for a new
 					// character re-creates the writer, so this is read once per glyph.
-					delayBetweenStrokes: 180
+					delayBetweenStrokes: 180,
+					charDataLoader
 				});
 				writer = w;
 				if (autoplay) w.animateCharacter();

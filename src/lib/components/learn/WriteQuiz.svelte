@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
 	import { cssVar } from '$lib/ui/cssVar';
+	import { charDataLoader } from '$lib/ui/hanziCharData';
 
 	let { word, size = 220, ondone }: { word: string; size?: number; ondone: (misses: number, gaveUp: boolean) => void } = $props();
 
@@ -34,7 +35,8 @@
 				outlineColor: cssVar('--xhz-line', '#e5e5e5'),
 				highlightColor: cssVar('--xhz-ok', '#2f9e64'),
 				drawingWidth: 22,
-				showHintAfterMisses: 3
+				showHintAfterMisses: 3,
+				charDataLoader
 			});
 			writer.quiz({
 				onMistake: () => {

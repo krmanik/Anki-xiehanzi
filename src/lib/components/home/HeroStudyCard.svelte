@@ -8,7 +8,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Volume2 from '@lucide/svelte/icons/volume-2';
+	import type HanziWriter from 'hanzi-writer';
 	import { toneText, cx } from '$lib/ui/styles';
+	import { charDataLoader } from '$lib/ui/hanziCharData';
+	import { watchOnScreen } from '$lib/ui/onScreen';
 
 	const CHARS = [
 		{ h: '写', p: 'xiě', tone: 3, m: 'to write' },
@@ -24,15 +27,51 @@
 	onMount(() => {
 		let cancelled = false;
 		let timer: ReturnType<typeof setTimeout> | undefined;
+		let writer: HanziWriter | undefined;
+		// Paused while the tab is hidden or the card is scrolled away; `owed`
+		// marks a move to the next character that came due while paused.
+		let active = true;
+		let owed = false;
 		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const css = getComputedStyle(document.documentElement);
 		// The tone colour of the current theme, read once per character.
 		const stroke = (tone: number) => css.getPropertyValue(`--xhz-t${tone}`).trim() || 'currentColor';
+		let draw = () => {};
+
+		const next = () => {
+			timer = undefined;
+			if (cancelled) return;
+			if (!active) {
+				owed = true;
+				return;
+			}
+			i = (i + 1) % CHARS.length;
+			draw();
+		};
+
+		const stopWatching = still
+			? () => {}
+			: watchOnScreen(box!, (on) => {
+					active = on;
+					if (!on) {
+						writer?.pauseAnimation();
+						if (timer !== undefined) {
+							clearTimeout(timer);
+							timer = undefined;
+							owed = true;
+						}
+					} else if (owed) {
+						owed = false;
+						next();
+					} else {
+						writer?.resumeAnimation();
+					}
+				});
 
 		(async () => {
 			const { default: HanziWriter } = await import('hanzi-writer');
 			const size = Math.max(160, Math.min(240, (width || 260) - 24));
-			const draw = () => {
+			draw = () => {
 				if (cancelled || !box) return;
 				box.innerHTML = '';
 				const ch = CHARS[i];
@@ -45,17 +84,17 @@
 					strokeColor: stroke(ch.tone),
 					outlineColor: 'rgba(128,128,128,.16)',
 					strokeAnimationSpeed: 1.3,
-					delayBetweenStrokes: 140
+					delayBetweenStrokes: 140,
+					charDataLoader
 				});
+				writer = w;
 				if (still) return;
 				w.animateCharacter({
 					onComplete: () => {
-						timer = setTimeout(() => {
-							i = (i + 1) % CHARS.length;
-							draw();
-						}, 1400);
+						if (!cancelled) timer = setTimeout(next, 1400);
 					}
 				});
+				if (!active) w.pauseAnimation();
 			};
 			draw();
 		})();
@@ -63,6 +102,7 @@
 		return () => {
 			cancelled = true;
 			clearTimeout(timer);
+			stopWatching();
 		};
 	});
 </script>

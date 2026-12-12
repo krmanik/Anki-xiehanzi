@@ -78,10 +78,11 @@
 				<div
 					class="absolute top-full right-0 z-50 mt-3 w-72 origin-top-right rounded-panel bg-surface p-2 shadow-raised motion-safe:animate-[xhz-pop_0.3s_var(--ease-spring)]"
 				>
-					<div class="px-2.5 pt-2 pb-3 leading-tight">
+					<a href="{base}/account" class="mb-1 block rounded-card px-2.5 pt-2 pb-2.5 leading-tight no-underline hover:bg-sunk" onclick={() => (open = false)}>
 						<b class="block truncate text-[15px] text-ink">{cloud.user.name}</b>
 						{#if cloud.user.email && cloud.user.email !== cloud.user.name}<span class="block truncate text-[13px] text-muted">{cloud.user.email}</span>{/if}
-					</div>
+						<span class="mt-1 block text-[12.5px] font-semibold text-ink">View profile →</span>
+					</a>
 					<button
 						type="button"
 						class="flex w-full cursor-pointer items-center gap-3 rounded-card border-0 bg-transparent px-2.5 py-2 text-left hover:bg-sunk"
@@ -123,11 +124,6 @@
 							<span class="block text-[12.5px] text-muted">Progress stays on this device</span>
 						</span>
 					</button>
-					<a
-						href="{base}/signin?delete=1"
-						class="mt-1 block rounded-card px-2.5 py-2 text-[13px] text-muted no-underline hover:bg-sunk hover:text-err-ink"
-						onclick={() => (open = false)}>Delete account</a
-					>
 				</div>
 			{/if}
 		</div>

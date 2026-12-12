@@ -60,6 +60,10 @@
   then email + password (create account, reset link), back to `next` after.
   The root layout calls `cloud.resume()`; `#sync()` calls `progress.load()`
   first, because merging into a not-yet-read store would lose local progress.
+- `npm run test:firebase` (needs Java): the rules and the sign-up → confirm →
+  sync → delete flow against the emulators (demo project, nothing real).
+  Run it after any change to `firestore.rules` or the sign-in code.
+- `/account` is the profile: stats, settings, sign out, delete account.
 - Off until `src/lib/learn/firebaseConfig.ts` has a config; the header button
   still shows in `npm run dev` so it can be styled.
 

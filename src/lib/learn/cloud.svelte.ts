@@ -15,6 +15,7 @@ import { firebaseConfig, SYNC_READY } from './firebaseConfig';
 import { progress } from './store.svelte';
 import { dayKey } from './progress';
 import { syncStep, syncWith, type SyncBackend } from './sync';
+export { safeNext } from './sync';
 import { pack, unpack } from './wire';
 
 const FLAG = 'xhz-sync';
@@ -29,6 +30,8 @@ interface Account {
 	photo: string | null;
 	/** Signed in with a password (deleting asks for it again) rather than Google. */
 	password: boolean;
+	/** When the account was made, epoch ms (null if unknown). */
+	since: number | null;
 }
 
 type Sdk = Awaited<ReturnType<typeof loadSdk>>;
@@ -93,9 +96,16 @@ class Cloud {
 		return this.#sdk;
 	}
 
-	#account(u: { displayName: string | null; email: string | null; photoURL: string | null; providerData?: { providerId: string }[] }) {
+	#account(u: {
+		displayName: string | null;
+		email: string | null;
+		photoURL: string | null;
+		providerData?: { providerId: string }[];
+		metadata?: { creationTime?: string };
+	}) {
 		const password = (u.providerData ?? []).some((p) => p.providerId === 'password');
-		this.user = { name: u.displayName ?? u.email ?? 'You', email: u.email ?? '', photo: u.photoURL, password };
+		const made = u.metadata?.creationTime ? Date.parse(u.metadata.creationTime) : NaN;
+		this.user = { name: u.displayName ?? u.email ?? 'You', email: u.email ?? '', photo: u.photoURL, password, since: Number.isNaN(made) ? null : made };
 	}
 
 	/** On page load: reconnect a learner who signed in before. */

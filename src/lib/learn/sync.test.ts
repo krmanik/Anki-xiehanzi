@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mergeProgress, pickCard, sameProgress } from './merge';
 import { emptyProgress, type SavedProgress } from './saved';
-import { FRESH_PULL_MS, PULL_EVERY_MS, syncStep, syncWith, type SyncBackend } from './sync';
+import { FRESH_PULL_MS, PULL_EVERY_MS, safeNext, syncStep, syncWith, type SyncBackend } from './sync';
 import { fromWire, pack, toWire, unpack } from './wire';
 
 const TODAY = '2026-12-12';
@@ -123,5 +123,16 @@ describe('sync step', () => {
 	it('pulls on returning to the tab, but not more often than the limit', () => {
 		expect(syncStep({ ...base, lastPull: base.now - PULL_EVERY_MS, wantPull: true })).toBe('full');
 		expect(syncStep({ ...base, lastPull: base.now - 1000, wantPull: true })).toBe('none');
+	});
+});
+
+describe('return path after sign-in', () => {
+	it('keeps same-site paths', () => {
+		expect(safeNext('/learn/practice?x=1')).toBe('/learn/practice?x=1');
+		expect(safeNext('/')).toBe('/');
+	});
+	it('refuses anything that could leave the site', () => {
+		for (const bad of ['//evil.com', '/\\evil.com', '/\\/evil.com', 'https://evil.com', 'javascript:alert(1)', 'evil.com', '', '/ok\\..', '/a b'])
+			expect(safeNext(bad), bad).toBe('/learn');
 	});
 });

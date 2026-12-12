@@ -50,3 +50,8 @@ export function syncStep(opts: { now: number; lastPull: number | null; localT: n
 	if (lastPull === null || (wantPull && now - lastPull >= PULL_EVERY_MS) || now - lastPull >= FRESH_PULL_MS) return 'full';
 	return pushedT === localT ? 'none' : 'push';
 }
+
+/** A same-site path to return to after sign-in; anything else (another site, `//x`, `/\\x`) goes to Learn. */
+export function safeNext(n: string): string {
+	return /^\/(?![\/\\])[^\s]*$/.test(n) && !/[\\]/.test(n) ? n : '/learn';
+}

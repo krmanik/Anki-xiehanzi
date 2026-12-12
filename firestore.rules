@@ -14,6 +14,7 @@ service cloud.firestore {
         && request.auth.token.email_verified == true
         && request.resource.data.p is bytes
         && request.resource.data.p.size() < 200000
+        && request.resource.data.updated == request.time
         && (resource == null
           ? request.resource.data.keys().hasOnly(['p', 'updated'])
           : request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p', 'updated']));

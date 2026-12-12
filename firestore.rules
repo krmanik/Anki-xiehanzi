@@ -1,0 +1,22 @@
+rules_version = '2';
+
+// Learn progress sync: one document per learner, users/{uid}.
+// A learner reads and writes only their own document, and only the
+// `learn` (progress JSON) and `updated` fields. Anything else on the
+// document (for example a future `plan` for a subscription) is written by
+// the server alone.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.learn is string
+        && request.resource.data.learn.size() < 900000
+        && (resource == null
+          ? request.resource.data.keys().hasOnly(['learn', 'updated'])
+          : request.resource.data.diff(resource.data).affectedKeys().hasOnly(['learn', 'updated']));
+      allow delete: if false;
+    }
+  }
+}

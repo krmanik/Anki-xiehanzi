@@ -5,12 +5,14 @@
 	import Session from '$lib/components/learn/Session.svelte';
 	import { session } from '$lib/learn/session.svelte';
 	import { path, progress } from '$lib/learn/store.svelte';
+	import { cloud } from '$lib/learn/cloud.svelte';
 
 	let { children } = $props();
 
 	onMount(() => {
 		progress.load();
 		void path.ensure();
+		void cloud.resume();
 	});
 
 	// Lock the page behind an open session.

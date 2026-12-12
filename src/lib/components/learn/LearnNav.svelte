@@ -12,6 +12,7 @@
 	import { dueWords, topicStats } from '$lib/learn/progress';
 	import { path, progress } from '$lib/learn/store.svelte';
 	import WorkbookCard from './WorkbookCard.svelte';
+	import SyncCard from './SyncCard.svelte';
 
 	const here = $derived(page.url.pathname.slice(base.length).replace(/\/$/, '') || '/');
 	const level = $derived(progress.data.current.level);
@@ -86,6 +87,7 @@
 	{/each}
 
 	<div class="mt-auto grid gap-2 pt-6">
+		<SyncCard compact />
 		<WorkbookCard level={openLevel ?? level} compact />
 	</div>
 </aside>

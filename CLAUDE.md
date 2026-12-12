@@ -65,6 +65,8 @@ things are the way they are (most of it learned from a bug that shipped).
   sends against a headless stand-in, never the user's Anki.
 - **Dictionary + syllable audio** (`/dictionary`, `dict/`, `build:syllables`) →
   `docs/claude/dictionary.md`.
+- **Learn path + progress sync** (`/learn`, `src/lib/learn/`, `firestore.rules`) →
+  `docs/claude/learn.md`. Learning needs no account; sync is optional and merges, never overwrites.
 - **Kangxi radicals + radical deck** (`/radicals`, `radicalDeck.ts`, `build-radical-*`) →
   `docs/claude/radicals.md`. Card scripts and audio rules there are unit-tested; read them first.
 - **Nothing in `scripts/` or `src/` reads from `premium/`**; the free decks are not a premium subset.

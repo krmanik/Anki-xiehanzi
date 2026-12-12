@@ -1,0 +1,46 @@
+# Learn (`/learn`) and progress sync
+
+## Today's session
+- `todayPlan()` (`src/lib/learn/progress.ts`) decides the one "Start today"
+  session: due reviews oldest first, capped at `REVIEW_CAP` (30), then up to
+  `NEW_PER_DAY` (10) new words less those already started today
+  (`SavedProgress.started`). Over `BACKLOG_PAUSE` (60) due, new words pause.
+  Why: a missed week must not turn into a wall of reviews (the most common
+  reason people quit Anki-style apps).
+- `streakInfo()` forgives: every `REST_EVERY` (7) days studied earn a rest
+  day (max 2) that covers a missed day. Today never breaks a streak.
+- Every session's result screen offers one next step (`nextStep()` in
+  `session.svelte.ts`): more new words → topic check → next topic.
+
+## Saved progress
+- localStorage `xhz-learn-v1`, shape `SavedProgress` (`saved.ts`). `t` is the
+  last change on this device. New fields need a default in `emptyProgress()`:
+  `parseProgress` spreads saved data over it.
+- `progress.save()` stamps `t` and calls `onSave` (the sync hook);
+  `progress.persist()` writes without either: use it for data a sync brought in.
+
+## Sync (optional, free; no account needed to learn)
+- `merge.ts` (pure, tested): per word the copy with more answers wins; days
+  and checks take the max (never sum: syncing twice must not double); topic and
+  goal come from the later `t`. Merging again changes nothing.
+- `sync.ts` `syncWith(local, backend)`: pull → merge → push only if the
+  account lacks something. Tested with a fake backend.
+- `cloud.svelte.ts`: Google sign-in + Firestore `users/{uid}`, field `learn`
+  (the JSON as a string, < 900 KB; all HSK words are ~220 KB). Firebase is a
+  dynamic import: visitors who never sign in never download it. Flag
+  `xhz-sync` marks a signed-in browser so the next visit reconnects.
+  Pushes 4 s after the last answer, on tab hide, on reconnect.
+- `firestore.rules` (repo root): a learner touches only their own doc and
+  only `learn` + `updated`. A future subscription `plan` field would be
+  server-written only.
+- Off until `src/lib/learn/firebaseConfig.ts` has a config; the card still
+  shows in `npm run dev` so it can be styled.
+
+### Turning sync on (Firebase console)
+1. Create a project; add a Web app; paste its config into `firebaseConfig.ts`.
+2. Authentication → Sign-in method → enable Google. Settings → Authorized
+   domains → add `krmanik.github.io` (localhost is there already).
+3. Firestore Database → create (production mode) → Rules → paste
+   `firestore.rules` → Publish.
+The free Spark plan covers this; a subscription later (Stripe extension,
+Cloud Functions) needs the pay-as-you-go Blaze plan.

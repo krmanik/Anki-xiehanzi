@@ -70,7 +70,7 @@
 <figure
 	role="img"
 	aria-label="A study card writing 写, 汉 and 字 stroke by stroke"
-	class="m-0 w-full max-w-[316px] rotate-2 rounded-tile bg-surface p-5 shadow-raised transition-transform duration-500 ease-spring hover:rotate-0"
+	class="m-0 w-full max-w-[316px] rotate-2 rounded-tile bg-surface p-5 shadow-object ring-1 ring-line transition-transform duration-500 ease-spring hover:rotate-0"
 >
 	<div class="mb-3 flex items-center gap-1.5">
 		<span class="text-[13px] font-semibold text-muted">HSK 1 · Verb</span>

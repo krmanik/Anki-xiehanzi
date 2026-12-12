@@ -50,7 +50,10 @@ export function authMessage(e: unknown): string {
 		'auth/too-many-requests': 'Too many tries. Wait a minute.',
 		'auth/network-request-failed': 'No connection. Try again.',
 		'auth/operation-not-allowed': 'This sign-in is not turned on yet.',
-		'auth/popup-blocked': 'The browser blocked the sign-in window. Allow pop-ups.'
+		'auth/popup-blocked': 'The browser blocked the sign-in window. Allow pop-ups.',
+		'auth/unauthorized-domain': 'Sign-in is not allowed on this site address yet.',
+		'permission-denied': 'The account refused this copy. Sign out and in again.',
+		unavailable: 'No connection. Will retry.'
 	};
 	return known[code] ?? (e instanceof Error ? e.message : String(e));
 }
@@ -61,6 +64,8 @@ class Cloud {
 	/** Last good sync, epoch ms. */
 	last = $state<number | null>(null);
 	error = $state('');
+	/** Set while an email account waits for its confirmation link: the address it was sent to. */
+	unconfirmed = $state('');
 
 	#sdk: Promise<Sdk> | null = null;
 	#timer: ReturnType<typeof setTimeout> | undefined;
@@ -119,6 +124,18 @@ class Cloud {
 			if (create) await s.auth.sendEmailVerification(user);
 			return user;
 		});
+	}
+
+	/** Sends the confirmation link again. Resolves to a line to show. */
+	async resendConfirmation(): Promise<string> {
+		try {
+			const s = await this.#load();
+			if (!s.a.currentUser) return 'Sign in first.';
+			await s.auth.sendEmailVerification(s.a.currentUser);
+			return `Sent. Check ${s.a.currentUser.email} (and spam).`;
+		} catch (e) {
+			return authMessage(e);
+		}
 	}
 
 	/** Emails a reset link. Resolves to a line to show either way. */
@@ -211,10 +228,12 @@ class Cloud {
 				await u.reload();
 				if (!u.emailVerified) {
 					this.status = 'error';
-					this.error = `Confirm your email to sync: open the link sent to ${u.email}.`;
+					this.unconfirmed = u.email ?? '';
+					this.error = `Confirm your email to sync. Open the link we sent to ${u.email}, then tap Sync now.`;
 					return;
 				}
 			}
+			this.unconfirmed = '';
 			const ref = s.fs.doc(s.db, 'users', uid);
 			const today = dayKey(new Date());
 			const backend: SyncBackend = {
@@ -254,7 +273,7 @@ class Cloud {
 	#fail(e: unknown) {
 		const offline = browser && !navigator.onLine;
 		this.status = offline ? 'offline' : 'error';
-		this.error = offline ? '' : e instanceof Error ? e.message : String(e);
+		this.error = offline ? '' : authMessage(e);
 	}
 
 	/** Push a little after each answer, when the tab is left, and when the connection returns; pull on return. */

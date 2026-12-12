@@ -18,6 +18,7 @@
 
 	const show = cloud.ready || import.meta.env.DEV;
 	let open = $state(false);
+	let sent = $state('');
 	let root = $state<HTMLElement>();
 	let now = $state(Date.now());
 	$effect(() => {
@@ -36,7 +37,9 @@
 			: cloud.status === 'offline'
 				? 'Offline · syncs when back'
 				: cloud.status === 'error'
-					? 'Sync failed · try again'
+					? cloud.unconfirmed
+						? 'Waiting for email confirmation'
+						: 'Sync failed'
 					: cloud.last
 						? `Progress synced ${syncedAgo(cloud.last, now)}`
 						: 'Progress synced'
@@ -93,6 +96,19 @@
 						</span>
 						<RefreshCw class="size-4 text-muted {cloud.status === 'syncing' ? 'animate-spin' : ''}" />
 					</button>
+					{#if cloud.status === 'error' && cloud.error}
+						<div class="mx-1 mb-1 rounded-card {cloud.unconfirmed ? 'bg-sunk text-ink' : 'bg-err-soft text-err-ink'} px-3 py-2.5 text-[13px] leading-snug">
+							{cloud.error}
+							{#if cloud.unconfirmed}
+								<button
+									type="button"
+									class="mt-1.5 block cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-ink underline underline-offset-4"
+									onclick={async () => (sent = await cloud.resendConfirmation())}>Resend link</button
+								>
+								{#if sent}<span class="mt-1 block text-muted">{sent}</span>{/if}
+							{/if}
+						</div>
+					{/if}
 					<button
 						type="button"
 						class="flex w-full cursor-pointer items-center gap-3 rounded-card border-0 bg-transparent px-2.5 py-2 text-left hover:bg-sunk"

@@ -11,7 +11,9 @@
 	import Menu from '@lucide/svelte/icons/menu';
 	import X from '@lucide/svelte/icons/x';
 	import ShareModal from '$lib/components/ShareModal.svelte';
+	import AccountButton from '$lib/components/shell/AccountButton.svelte';
 	import HeaderLinks from '$lib/components/shell/HeaderLinks.svelte';
+	import { cloud } from '$lib/learn/cloud.svelte';
 	import Logo from '$lib/components/shell/Logo.svelte';
 	import NavMenu from '$lib/components/shell/NavMenu.svelte';
 	import NavDropdown from '$lib/components/shell/NavDropdown.svelte';
@@ -37,6 +39,8 @@
 		// export-success popup with "Do not show again".
 		initSharePrefs();
 		initTheme();
+		// Reconnect a learner who signed in before (loads Firebase only for them).
+		void cloud.resume();
 	});
 
 	afterNavigate(() => (drawerOpen = false));
@@ -107,6 +111,7 @@
 					></span>{SHOP.label}</a
 				>
 			</span>
+			<AccountButton linkClass={link} />
 			<HeaderLinks buttonClass={iconButton} {showThemeToggle} />
 			<button
 				bind:this={menuButton}

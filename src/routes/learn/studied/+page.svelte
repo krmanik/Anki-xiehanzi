@@ -10,7 +10,6 @@
 	import { path, progress } from '$lib/learn/store.svelte';
 	import { buttonClass, chipClass, FIELD, FIELD_INPUT, SEG } from '$lib/ui/styles';
 	import WordList from '$lib/components/learn/WordList.svelte';
-	import SyncCard from '$lib/components/learn/SyncCard.svelte';
 
 	let query = $state('');
 	let filter = $state<'all' | 'learning' | 'mastered'>('all');
@@ -63,7 +62,7 @@
 <header class="mb-5 flex flex-wrap items-end justify-between gap-3">
 	<div>
 		<h1 class="m-0 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">{studied.length} words studied</h1>
-		<p class="mt-1 mb-0 text-[15px] text-muted">Saved in this browser. Sign in to sync, or back it up.</p>
+		<p class="mt-1 mb-0 text-[15px] text-muted">Saved in this browser. <a href="{base}/signin?next=/learn/studied" class="font-semibold text-ink">Sign in</a> to sync, or back it up.</p>
 	</div>
 	<div class="flex gap-2">
 		<button type="button" class={buttonClass('secondary', 'sm')} onclick={backup}><Download class="size-4" />Back up</button>
@@ -72,7 +71,6 @@
 	</div>
 </header>
 {#if note}<p class="mb-4 rounded-card bg-sunk p-3 text-[14.5px] text-ink">{note}</p>{/if}
-<div class="mb-4 lg:hidden"><SyncCard /></div>
 
 {#if studied.length}
 	<div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">

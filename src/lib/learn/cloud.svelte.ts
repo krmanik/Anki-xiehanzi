@@ -1,5 +1,5 @@
 /**
- * Optional account sync for Learn progress: Google sign-in + one Firestore
+ * Optional account sync for Learn progress: Google or email sign-in + one Firestore
  * document per learner (`users/{uid}`, field `p`: the gzipped compact form
  * from `wire.ts`, stored as bytes). Learning never needs
  * it; it only keeps devices in step.
@@ -34,6 +34,25 @@ async function loadSdk() {
 	const [app, auth, fs] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore')]);
 	const fb = app.getApps()[0] ?? app.initializeApp(firebaseConfig);
 	return { auth, fs, a: auth.getAuth(fb), db: fs.getFirestore(fb) };
+}
+
+/** A sign-in error, in words a learner can act on. */
+export function authMessage(e: unknown): string {
+	const code = (e as { code?: string }).code ?? '';
+	const known: Record<string, string> = {
+		'auth/invalid-credential': 'Wrong email or password.',
+		'auth/wrong-password': 'Wrong email or password.',
+		'auth/user-not-found': 'No account with that email. Create one?',
+		'auth/email-already-in-use': 'That email has an account. Sign in instead.',
+		'auth/weak-password': 'Use at least 6 characters.',
+		'auth/invalid-email': 'Check the email address.',
+		'auth/missing-password': 'Type a password.',
+		'auth/too-many-requests': 'Too many tries. Wait a minute.',
+		'auth/network-request-failed': 'No connection. Try again.',
+		'auth/operation-not-allowed': 'This sign-in is not turned on yet.',
+		'auth/popup-blocked': 'The browser blocked the sign-in window. Allow pop-ups.'
+	};
+	return known[code] ?? (e instanceof Error ? e.message : String(e));
 }
 
 class Cloud {
@@ -87,7 +106,32 @@ class Cloud {
 		}
 	}
 
-	async signIn() {
+	/** Sign in with Google (a popup). */
+	signIn(): Promise<void> {
+		return this.#signInWith(async (s) => (await s.auth.signInWithPopup(s.a, new s.auth.GoogleAuthProvider())).user);
+	}
+
+	/** Sign in with email and password, or make the account first when `create`. */
+	signInEmail(email: string, password: string, create = false): Promise<void> {
+		return this.#signInWith(async (s) => {
+			const go = create ? s.auth.createUserWithEmailAndPassword : s.auth.signInWithEmailAndPassword;
+			return (await go(s.a, email.trim(), password)).user;
+		});
+	}
+
+	/** Emails a reset link. Resolves to a line to show either way. */
+	async resetPassword(email: string): Promise<string> {
+		if (!email.trim()) return 'Type your email first.';
+		try {
+			const s = await this.#load();
+			await s.auth.sendPasswordResetEmail(s.a, email.trim());
+			return 'Check your inbox for a reset link.';
+		} catch (e) {
+			return authMessage(e);
+		}
+	}
+
+	async #signInWith(go: (s: Sdk) => Promise<{ displayName: string | null; email: string | null; photoURL: string | null }>) {
 		if (!SYNC_READY) {
 			this.status = 'error';
 			this.error = 'Sync is not set up on this site yet.';
@@ -96,8 +140,7 @@ class Cloud {
 		this.status = 'connecting';
 		this.error = '';
 		try {
-			const s = await this.#load();
-			const { user } = await s.auth.signInWithPopup(s.a, new s.auth.GoogleAuthProvider());
+			const user = await go(await this.#load());
 			localStorage.setItem(FLAG, '1');
 			this.#account(user);
 			this.#watch();
@@ -105,7 +148,10 @@ class Cloud {
 		} catch (e) {
 			const code = (e as { code?: string }).code ?? '';
 			if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') this.status = 'off';
-			else this.#fail(e);
+			else {
+				this.status = 'error';
+				this.error = authMessage(e);
+			}
 		}
 	}
 
@@ -151,6 +197,8 @@ class Cloud {
 
 	async #sync() {
 		this.status = 'syncing';
+		// Off /learn the saved progress may not be read yet: merging into an empty copy would lose it.
+		progress.load();
 		try {
 			const s = await this.#load();
 			const uid = s.a.currentUser?.uid;

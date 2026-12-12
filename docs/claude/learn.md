@@ -41,7 +41,7 @@
   daily counts, `started` keeps today + yesterday; gzipped. ~7x smaller than
   the localStorage JSON (1,000 words: ~7 KB; all HSK words, 2 years: ~38 KB). Change the shape →
   bump `v` and keep reading the old one.
-- `cloud.svelte.ts`: Google sign-in + Firestore `users/{uid}`, field `p`
+- `cloud.svelte.ts`: Google or email/password sign-in + Firestore `users/{uid}`, field `p`
   (the packed bytes, < 900 KB). Firebase is a
   dynamic import: visitors who never sign in never download it. Flag
   `xhz-sync` marks a signed-in browser so the next visit reconnects.
@@ -54,14 +54,22 @@
 - `firestore.rules` (repo root): a learner touches only their own doc and
   only `p` (bytes) + `updated`. A future subscription `plan` field would be
   server-written only.
-- Off until `src/lib/learn/firebaseConfig.ts` has a config; the card still
-  shows in `npm run dev` so it can be styled.
+- UI: `shell/AccountButton.svelte` in the site header (top right, before the
+  theme toggle): "Sign in" → `/signin?next=<page>`; signed in → avatar menu
+  with sync state, Sync now, Sign out. `/signin` is a full page: Google,
+  then email + password (create account, reset link), back to `next` after.
+  The root layout calls `cloud.resume()`; `#sync()` calls `progress.load()`
+  first, because merging into a not-yet-read store would lose local progress.
+- Off until `src/lib/learn/firebaseConfig.ts` has a config; the header button
+  still shows in `npm run dev` so it can be styled.
 
-### Turning sync on (Firebase console)
-1. Create a project; add a Web app; paste its config into `firebaseConfig.ts`.
-2. Authentication → Sign-in method → enable Google. Settings → Authorized
-   domains → add `krmanik.github.io` (localhost is there already).
-3. Firestore Database → create (production mode) → Rules → paste
-   `firestore.rules` → Publish.
+### Turning sync on
+Project `anki-xiehanzi` (`.firebaserc`; `firebase.json` points at the rules).
+1. Web app: `npx firebase-tools apps:create WEB anki-xiehanzi-web`, then
+   `apps:sdkconfig WEB <appId>` → paste into `firebaseConfig.ts`.
+2. Console → Authentication → Sign-in method → enable Google and
+   Email/Password. Settings → Authorized domains → add `krmanik.github.io`.
+3. Firestore Database → create (production mode), then
+   `npx firebase-tools deploy --only firestore:rules`.
 The free Spark plan covers this; a subscription later (Stripe extension,
 Cloud Functions) needs the pay-as-you-go Blaze plan.

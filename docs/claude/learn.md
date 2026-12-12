@@ -33,10 +33,16 @@
 - `merge.ts` (pure, tested): per word the copy with more answers wins; days
   and checks take the max (never sum: syncing twice must not double); topic and
   goal come from the later `t`. Merging again changes nothing.
-- `sync.ts` `syncWith(local, backend)`: pull → merge → push only if the
-  account lacks something. Tested with a fake backend.
-- `cloud.svelte.ts`: Google sign-in + Firestore `users/{uid}`, field `learn`
-  (the JSON as a string, < 900 KB; all HSK words are ~220 KB). Firebase is a
+- `sync.ts` `syncWith(local, backend, today)`: pull → merge → push only if
+  the account lacks something, compared in wire form (so hour-rounded due
+  times never cause a push). Tested with a fake backend.
+- `wire.ts` (pure, tested): what the account stores. Only progress, never word
+  data; a word is `[box, due hour, right, missed]`, history is a first day +
+  daily counts, `started` keeps today + yesterday; gzipped. ~7x smaller than
+  the localStorage JSON (1,000 words: ~7 KB; all HSK words, 2 years: ~38 KB). Change the shape →
+  bump `v` and keep reading the old one.
+- `cloud.svelte.ts`: Google sign-in + Firestore `users/{uid}`, field `p`
+  (the packed bytes, < 900 KB). Firebase is a
   dynamic import: visitors who never sign in never download it. Flag
   `xhz-sync` marks a signed-in browser so the next visit reconnects.
   `syncStep()` keeps it cheap: a full pull–merge–push on sign-in, on load,
@@ -46,7 +52,7 @@
   Pushing without pulling is safe: every device keeps its own copy and
   merges it back at its next full sync.
 - `firestore.rules` (repo root): a learner touches only their own doc and
-  only `learn` + `updated`. A future subscription `plan` field would be
+  only `p` (bytes) + `updated`. A future subscription `plan` field would be
   server-written only.
 - Off until `src/lib/learn/firebaseConfig.ts` has a config; the card still
   shows in `npm run dev` so it can be styled.

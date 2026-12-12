@@ -1,6 +1,7 @@
 /**
  * Optional account sync for Learn progress: Google sign-in + one Firestore
- * document per learner (`users/{uid}`, field `learn`). Learning never needs
+ * document per learner (`users/{uid}`, field `p`: the gzipped compact form
+ * from `wire.ts`, stored as bytes). Learning never needs
  * it; it only keeps devices in step.
  *
  * Firebase is imported on demand: a visitor who never signs in never
@@ -11,7 +12,9 @@
 import { browser } from '$app/environment';
 import { firebaseConfig, SYNC_READY } from './firebaseConfig';
 import { progress } from './store.svelte';
+import { dayKey } from './progress';
 import { syncStep, syncWith, type SyncBackend } from './sync';
+import { pack, unpack } from './wire';
 
 const FLAG = 'xhz-sync';
 /** Quiet time after the last answer before the account is updated (a session end pushes at once). */
@@ -153,22 +156,26 @@ class Cloud {
 			const uid = s.a.currentUser?.uid;
 			if (!uid) throw new Error('signed out');
 			const ref = s.fs.doc(s.db, 'users', uid);
+			const today = dayKey(new Date());
 			const backend: SyncBackend = {
 				pull: async () => {
 					const snap = await s.fs.getDoc(ref);
-					const learn = snap.exists() ? snap.get('learn') : null;
-					return typeof learn === 'string' ? learn : null;
+					const p = snap.exists() ? snap.get('p') : null;
+					return p instanceof s.fs.Bytes ? unpack(p.toUint8Array()) : null;
 				},
-				push: (json) => s.fs.setDoc(ref, { learn: json, updated: s.fs.serverTimestamp() }, { merge: true })
+				push: async (p) => {
+					const bytes = s.fs.Bytes.fromUint8Array(await pack(p, today));
+					await s.fs.setDoc(ref, { p: bytes, updated: s.fs.serverTimestamp() }, { merge: true });
+				}
 			};
 			const local = $state.snapshot(progress.data);
 			const step = syncStep({ now: Date.now(), lastPull: this.#lastPull, localT: local.t, pushedT: this.#pushedT, wantPull: this.#wantPull });
 			this.#wantPull = false;
 			if (step === 'push') {
-				await backend.push(JSON.stringify(local));
+				await backend.push(local);
 				this.#pushedT = local.t;
 			} else if (step === 'full') {
-				const r = await syncWith(local, backend);
+				const r = await syncWith(local, backend, today);
 				this.#lastPull = Date.now();
 				if (r.changed) {
 					progress.data = r.merged;

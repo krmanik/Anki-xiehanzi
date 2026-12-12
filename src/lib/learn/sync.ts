@@ -4,12 +4,13 @@
  */
 
 import { mergeProgress, sameProgress } from './merge';
-import { parseProgress, type SavedProgress } from './saved';
+import type { SavedProgress } from './saved';
+import { sameOnWire } from './wire';
 
 export interface SyncBackend {
-	/** The account's copy as JSON, or null before the first sync. */
-	pull(): Promise<string | null>;
-	push(json: string): Promise<void>;
+	/** The account's copy, or null before the first sync (or if it cannot be read). */
+	pull(): Promise<SavedProgress | null>;
+	push(p: SavedProgress): Promise<void>;
 }
 
 export interface SyncResult {
@@ -20,20 +21,15 @@ export interface SyncResult {
 	changed: boolean;
 }
 
-/** Pull, merge, and push back only what the account does not have yet. */
-export async function syncWith(local: SavedProgress, backend: SyncBackend): Promise<SyncResult> {
-	const raw = await backend.pull();
-	let remote: SavedProgress | null = null;
-	if (raw) {
-		try {
-			remote = parseProgress(JSON.parse(raw));
-		} catch {
-			remote = null;
-		}
-	}
+/**
+ * Pull, merge, and push back only what the account does not have yet. Compared
+ * as the account stores it (`wire.ts`), so rounding there never causes a push.
+ */
+export async function syncWith(local: SavedProgress, backend: SyncBackend, today: string): Promise<SyncResult> {
+	const remote = await backend.pull();
 	const merged = remote ? mergeProgress(local, remote) : local;
-	const pushed = !remote || !sameProgress(merged, remote);
-	if (pushed) await backend.push(JSON.stringify(merged));
+	const pushed = !remote || !sameOnWire(merged, remote, today);
+	if (pushed) await backend.push(merged);
 	return { merged, pushed, changed: !sameProgress(merged, local) };
 }
 

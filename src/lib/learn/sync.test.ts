@@ -2,20 +2,26 @@ import { describe, expect, it } from 'vitest';
 import { mergeProgress, pickCard, sameProgress } from './merge';
 import { emptyProgress, type SavedProgress } from './saved';
 import { FRESH_PULL_MS, PULL_EVERY_MS, syncStep, syncWith, type SyncBackend } from './sync';
+import { fromWire, pack, toWire, unpack } from './wire';
+
+const TODAY = '2026-12-12';
+const H = 3_600_000;
+const AT = Date.UTC(2026, 11, 12, 9);
 
 const card = (r: number, x: number, d: number, b = 1) => ({ b, d, r, x });
 const prog = (p: Partial<SavedProgress>): SavedProgress => ({ ...emptyProgress(), ...p });
 
-/** An in-memory account copy that counts pushes. */
-function fakeBackend(initial: string | null = null): SyncBackend & { data: string | null; pushes: number } {
+/** An in-memory account copy, stored packed like the real one, that counts pushes. */
+function fakeBackend(initial: SavedProgress | null = null): SyncBackend & { bytes: Uint8Array | null; pushes: number } {
 	return {
-		data: initial,
+		bytes: null,
 		pushes: 0,
 		async pull() {
-			return this.data;
+			if (!this.bytes && initial) this.bytes = await pack(initial, TODAY);
+			return this.bytes ? unpack(this.bytes) : null;
 		},
-		async push(json) {
-			this.data = json;
+		async push(p) {
+			this.bytes = await pack(p, TODAY);
 			this.pushes++;
 		}
 	};
@@ -48,24 +54,59 @@ describe('merge', () => {
 describe('sync', () => {
 	it('uploads the first time', async () => {
 		const be = fakeBackend();
-		const local = prog({ cards: { 一: card(1, 0, 5) }, t: 1 });
-		const r = await syncWith(local, be);
+		const local = prog({ cards: { 一: card(1, 0, AT) }, t: 1 });
+		const r = await syncWith(local, be, TODAY);
 		expect(r).toMatchObject({ pushed: true, changed: false });
-		expect(JSON.parse(be.data!).cards).toEqual(local.cards);
+		expect((await unpack(be.bytes!))!.cards).toEqual(local.cards);
 	});
 	it('brings another device\'s words in, and does not push when the account has it all', async () => {
-		const phone = prog({ cards: { 一: card(1, 0, 5), 二: card(2, 0, 5) }, t: 5 });
-		const be = fakeBackend(JSON.stringify(phone));
-		const laptop = prog({ cards: { 一: card(1, 0, 5) }, t: 1 });
-		const r = await syncWith(laptop, be);
+		const phone = prog({ cards: { 一: card(1, 0, AT), 二: card(2, 0, AT) }, t: 5 });
+		const be = fakeBackend(phone);
+		const laptop = prog({ cards: { 一: card(1, 0, AT) }, t: 1 });
+		const r = await syncWith(laptop, be, TODAY);
 		expect(r).toMatchObject({ pushed: false, changed: true });
 		expect(Object.keys(r.merged.cards)).toHaveLength(2);
 		expect(be.pushes).toBe(0);
 	});
+	it('does not push again because the account rounds due times to the hour', async () => {
+		const local = prog({ cards: { 一: card(3, 1, AT + 17 * 60_000) }, t: 3 });
+		const be = fakeBackend(local);
+		expect((await syncWith(local, be, TODAY)).pushed).toBe(false);
+	});
 	it('starts over from the local copy if the account holds something unreadable', async () => {
-		const be = fakeBackend('not json');
-		const local = prog({ cards: { 一: card(1, 0, 5) } });
-		expect((await syncWith(local, be)).pushed).toBe(true);
+		const be = fakeBackend();
+		be.bytes = new Uint8Array([1, 2, 3]);
+		const local = prog({ cards: { 一: card(1, 0, AT) } });
+		expect((await syncWith(local, be, TODAY)).pushed).toBe(true);
+	});
+});
+
+describe('wire', () => {
+	const full = prog({
+		cards: { 一: card(4, 1, AT), 学习: card(2, 0, AT + 30 * H) },
+		hist: { '2026-12-01': 12, '2026-12-05': 30, '2026-12-12': 4 },
+		started: { '2026-11-01': 10, '2026-12-11': 7, '2026-12-12': 3 },
+		checks: { '1-0': 9 },
+		current: { level: '2', index: 3 },
+		goal: 50,
+		t: 99,
+		prefs: { newPerDay: 15, tones: false }
+	});
+	it('round-trips everything the app reads', () => {
+		const back = fromWire(toWire(full, TODAY));
+		expect(back.cards).toEqual(full.cards);
+		expect(back.hist).toEqual(full.hist);
+		expect(back).toMatchObject({ checks: full.checks, current: full.current, goal: 50, t: 99, prefs: full.prefs });
+	});
+	it('keeps only today and yesterday of the words-started counts', () => {
+		expect(fromWire(toWire(full, TODAY)).started).toEqual({ '2026-12-11': 7, '2026-12-12': 3 });
+	});
+	it('packs and unpacks, and is much smaller than the saved form', async () => {
+		const cards = Object.fromEntries(Array.from({ length: 1000 }, (_, k) => [`词${k}`, card(3, 1, AT + k * H)]));
+		const big = prog({ cards, hist: full.hist, t: 1 });
+		const bytes = await pack(big, TODAY);
+		expect((await unpack(bytes))!.cards).toEqual(cards);
+		expect(bytes.length).toBeLessThan(JSON.stringify(big).length / 4);
 	});
 });
 

@@ -22,7 +22,7 @@
 		{ id: 'learn', name: 'Flashcards', sub: 'See, hear, rate' },
 		{ id: 'meaning', name: 'Meaning', sub: 'Pick what it means' },
 		{ id: 'listen', name: 'Listening', sub: 'Hear it, pick the word' },
-		// Tones is hidden until the speaking tone trainer lands beside it.
+		{ id: 'tones', name: 'Tones', sub: 'Pick the right pinyin' },
 		{ id: 'cloze', name: 'Fill the gap', sub: 'The word in a sentence' },
 		{ id: 'write', name: 'Writing', sub: 'Draw it stroke by stroke' },
 		{ id: 'match', name: 'Match', sub: 'Pair six, against the clock' }
@@ -31,7 +31,7 @@
 
 <!-- columns follow the grid's own width (container query): it sits in narrow columns too -->
 <div class="@container">
-<div class="grid grid-cols-2 gap-2.5 @lg:grid-cols-4 {compact ? '@5xl:grid-cols-6' : ''}">
+<div class="grid grid-cols-2 gap-2.5 @lg:grid-cols-4 {compact ? '@5xl:grid-cols-7' : ''}">
 	{#each MODES as m (m.id)}
 		<button
 			type="button"

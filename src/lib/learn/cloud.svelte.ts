@@ -10,6 +10,7 @@
  */
 
 import { browser } from '$app/environment';
+import { base } from '$app/paths';
 import { firebaseConfig, SYNC_READY } from './firebaseConfig';
 import { progress } from './store.svelte';
 import { dayKey } from './progress';
@@ -57,6 +58,9 @@ export function authMessage(e: unknown): string {
 	};
 	return known[code] ?? (e instanceof Error ? e.message : String(e));
 }
+
+/** Where the emailed links' Continue button leads: back to Learn on this site. */
+const backHere = () => ({ url: `${location.origin}${base}/learn` });
 
 class Cloud {
 	user = $state<Account | null>(null);
@@ -121,7 +125,7 @@ class Cloud {
 		return this.#signInWith(async (s) => {
 			const go = create ? s.auth.createUserWithEmailAndPassword : s.auth.signInWithEmailAndPassword;
 			const { user } = await go(s.a, email.trim(), password);
-			if (create) await s.auth.sendEmailVerification(user);
+			if (create) await s.auth.sendEmailVerification(user, backHere());
 			return user;
 		});
 	}
@@ -131,7 +135,7 @@ class Cloud {
 		try {
 			const s = await this.#load();
 			if (!s.a.currentUser) return 'Sign in first.';
-			await s.auth.sendEmailVerification(s.a.currentUser);
+			await s.auth.sendEmailVerification(s.a.currentUser, backHere());
 			return `Sent. Check ${s.a.currentUser.email} (and spam).`;
 		} catch (e) {
 			return authMessage(e);
@@ -143,7 +147,7 @@ class Cloud {
 		if (!email.trim()) return 'Type your email first.';
 		try {
 			const s = await this.#load();
-			await s.auth.sendPasswordResetEmail(s.a, email.trim());
+			await s.auth.sendPasswordResetEmail(s.a, email.trim(), backHere());
 			return 'Check your inbox for a reset link.';
 		} catch (e) {
 			return authMessage(e);

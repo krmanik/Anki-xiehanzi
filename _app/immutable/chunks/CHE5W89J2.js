@@ -1,0 +1,1 @@
+import{y as e}from"./Byu4QLdp.js";var t=e(`primary`,`sm`),n=e(`secondary`,`sm`);e(`danger`,`sm`);export{n,t};

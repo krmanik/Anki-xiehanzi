@@ -1,0 +1,1 @@
+function e(e){return e}function t(e){return--e*e*e*e*e+1}export{t as n,e as t};

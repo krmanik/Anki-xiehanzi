@@ -4,7 +4,6 @@
   is visible; the mode tiles say what they will ask of that choice.
 -->
 <script lang="ts">
-	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import Check from '@lucide/svelte/icons/check';
 	import { dueWords, weakWords } from '$lib/learn/progress';
 	import { SESSION_SIZE, type Mode } from '$lib/learn/quiz';
@@ -12,7 +11,7 @@
 	import { isLearned } from '$lib/learn/srs';
 	import { path, progress } from '$lib/learn/store.svelte';
 	import type { LearnWord } from '$lib/learn/types';
-	import { buttonClass } from '$lib/ui/styles';
+	import { LEARN_PICKED } from '$lib/ui/styles';
 	import Hanzi from '$lib/components/learn/Hanzi.svelte';
 	import ModeGrid from '$lib/components/learn/ModeGrid.svelte';
 
@@ -43,15 +42,6 @@
 	const scope = $derived(picked ?? sets.find((s) => s.words.length)?.id ?? 'topic');
 	const set = $derived(sets.find((s) => s.id === scope)!);
 
-	/** The one-tap suggestion: due reviews first, then weak words. */
-	const suggestion = $derived.by(() => {
-		const due = sets[0].words.length;
-		if (due) return { text: `Review ${due} due word${due === 1 ? '' : 's'}`, minutes: Math.max(1, Math.round((Math.min(due, 20) * 8) / 60)), go: () => practiseScope('learn', 'due') };
-		const weak = sets[1].words.length;
-		if (weak) return { text: `Drill ${Math.min(weak, 10)} weak word${weak === 1 ? '' : 's'}`, minutes: Math.max(1, Math.round((Math.min(weak, 10) * 6) / 60)), go: () => practiseScope('meaning', 'weak') };
-		return null;
-	});
-
 	function start(mode: Mode) {
 		if (scope === 'topic') topic && practiseTopic(mode, topic);
 		else practiseScope(mode, scope);
@@ -60,9 +50,10 @@
 	/** "10 questions" — or fewer when the set is small. */
 	function questions(mode: Mode): string {
 		const n = set.words.length;
-		if (mode === 'match') return `${Math.min(SESSION_SIZE.match, n)} pairs`;
+		if (mode === 'match') return `${Math.min(SESSION_SIZE.match, n)} pair${Math.min(SESSION_SIZE.match, n) === 1 ? '' : 's'}`;
 		const k = Math.min(SESSION_SIZE[mode], n);
-		return mode === 'learn' ? `${k} cards` : mode === 'write' ? `${k} word${k === 1 ? '' : 's'}` : `${k} questions`;
+		const s = k === 1 ? '' : 's';
+		return mode === 'learn' ? `${k} card${s}` : mode === 'write' ? `${k} word${s}` : `${k} question${s}`;
 	}
 </script>
 
@@ -70,21 +61,10 @@
 
 <h1 class="mt-0 mb-4 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">Practice</h1>
 
-<!-- the suggestion -->
-{#if suggestion}
-	<section class="mb-4 flex flex-col gap-4 rounded-panel bg-surface p-5 shadow-object sm:flex-row sm:items-center sm:p-6">
-		<div class="min-w-0 flex-1">
-			<div class="text-[11.5px] font-semibold tracking-[0.11em] text-muted uppercase">Suggested · about {suggestion.minutes} min</div>
-			<b class="mt-1 block text-[22px] leading-tight font-bold tracking-[-0.02em] text-ink sm:text-[26px]">{suggestion.text}</b>
-		</div>
-		<button type="button" class="{buttonClass('primary', 'lg')} sm:min-w-44" onclick={suggestion.go}>Start<ArrowRight class="size-[18px]" /></button>
-	</section>
-{/if}
-
-<section class="rounded-panel bg-surface p-5 shadow-object sm:p-6">
+<section class="rounded-card border border-line bg-surface p-5 shadow-object sm:p-6">
 	<!-- 1 · which words -->
 	<h2 class="mt-0 mb-3 flex items-center gap-2 text-[17px] font-bold text-ink"><span class="grid size-6 place-items-center rounded-full bg-ink text-[12px] text-ground">1</span>Which words</h2>
-	<div class="-mx-5 flex gap-3 overflow-x-auto px-5 pt-2 pb-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 xl:grid-cols-4" role="radiogroup" aria-label="Which words">
+	<div class="grid grid-cols-2 gap-2 pt-1 pb-4 sm:gap-2.5 xl:grid-cols-4" role="radiogroup" aria-label="Which words">
 		{#each sets as s (s.id)}
 			{@const on = s.id === scope}
 			{@const none = !s.words.length}
@@ -94,17 +74,17 @@
 				aria-checked={on}
 				disabled={none}
 				onclick={() => (picked = s.id)}
-				class="flex w-[200px] shrink-0 cursor-pointer flex-col rounded-card border-0 p-4 text-left transition-[transform,background-color,box-shadow] duration-300 ease-spring sm:w-auto {on
-					? '-translate-y-1 bg-surface shadow-raised dark:bg-line'
-					: 'bg-sunk hover:-translate-y-0.5'} disabled:cursor-default disabled:opacity-50 disabled:hover:translate-y-0"
+				class="flex min-w-0 cursor-pointer flex-col rounded-xl border p-3 text-left sm:p-3.5 text-ink transition-[transform,box-shadow,background-color] duration-300 ease-spring sm:w-auto {on
+					? LEARN_PICKED
+					: 'border-line bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.05)] hover:-translate-y-0.5 hover:shadow-object'} disabled:cursor-default disabled:opacity-50 disabled:hover:translate-y-0"
 			>
 				<span class="flex items-start gap-2">
 					{#if on}<span class="mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full bg-ok text-white"><Check class="size-3" strokeWidth={3.5} /></span>{/if}
 					<b class="min-w-0 flex-1 truncate text-[15.5px] leading-snug text-ink">{s.title}</b>
-					<span class="text-[15px] font-bold tabular-nums {on ? 'text-ink' : 'text-muted'}">{s.words.length}</span>
+					<span class="text-[15px] font-bold tabular-nums {on ? 'text-ok-ink' : 'text-muted'}">{s.words.length}</span>
 				</span>
-				<span class="truncate text-[12.5px] text-muted">{none ? s.empty : s.hint}</span>
-				<span class="mt-3 block h-7 overflow-hidden text-[19px] leading-7 font-semibold whitespace-nowrap [mask-image:linear-gradient(to_right,black_75%,transparent)]" aria-hidden="true">
+				<span class="hidden truncate text-[12.5px] text-muted sm:block">{none ? s.empty : s.hint}</span>
+				<span class="mt-2 hidden h-7 overflow-hidden sm:block text-[19px] leading-7 font-semibold whitespace-nowrap [mask-image:linear-gradient(to_right,black_75%,transparent)]" aria-hidden="true">
 					{#each s.words.slice(0, 8) as w (w.s)}<Hanzi s={w.s} p={w.p} class="mr-2" />{/each}
 				</span>
 			</button>
@@ -116,6 +96,6 @@
 		<span class="grid size-6 place-items-center rounded-full bg-ink text-[12px] text-ground">2</span>How
 		<span class="truncate font-medium text-muted">· {set.words.length} {set.id === 'topic' ? `words in ${set.title}` : `${set.title.toLowerCase()}`}</span>
 	</h2>
-	<ModeGrid compact disabled={!set.words.length} onpick={start} note={questions} />
+	<ModeGrid disabled={!set.words.length} onpick={start} note={questions} />
 </section>
 

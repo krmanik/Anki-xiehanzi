@@ -28,6 +28,7 @@
 		"test:firebase": "firebase-tools emulators:exec --only auth,firestore --project demo-xhz \"node --test tests/firebase/\""
 	},
 	"dependencies": {
+		"@fontsource-variable/fredoka": "^5.3.1",
 		"@fontsource-variable/noto-sans-sc": "^5.3.1",
 		"@fontsource-variable/onest": "^5.3.1",
 		"@hiseb/confetti": "^2.1.0",

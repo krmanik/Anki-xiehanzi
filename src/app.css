@@ -26,6 +26,8 @@
    The deck templates keep their own tone palettes (tonePresets.ts) untouched. */
 @theme {
 	--font-sans: 'Onest Variable', 'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	/* Learn's headings and big numbers: rounded and friendly, loaded by the Learn layout only */
+	--font-round: 'Fredoka Variable', 'Onest Variable', system-ui, sans-serif;
 	--font-display: 'Onest Variable', 'Onest', system-ui, sans-serif;
 	--font-zh: 'Noto Sans SC Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
 		sans-serif;
@@ -572,5 +574,20 @@
 		animation-duration: 0.01ms !important;
 		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
+	}
+}
+
+/* Learn: rounded headings and the cast's bubbles (Fredoka, loaded in the Learn layout) */
+.xhz-learn :where(h1, h2, h3:not([class*='tracking-[0.14em]'])) {
+	font-family: var(--font-round);
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+@keyframes xhz-fade {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
 	}
 }

@@ -37,7 +37,7 @@
 
 	<div class="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
 		<div class="grid min-w-0 grid-cols-1 gap-4">
-			<section class="overflow-hidden rounded-panel bg-surface shadow-object">
+			<section class="overflow-hidden rounded-card border border-line bg-surface shadow-object">
 				<img src={landSrc(level)} alt="" class="h-20 w-full object-cover object-bottom sm:h-24 dark:brightness-[.78] dark:saturate-[.85]" />
 				<div class="p-5 sm:p-7">
 					<div class="flex flex-wrap items-start justify-between gap-3">
@@ -45,7 +45,12 @@
 							{#if topic.icon}<img src={topicIconSrc(topic.icon)} alt="" class="size-16 shrink-0 rounded-2xl bg-sunk p-1.5 sm:size-20 dark:bg-[#d4d4d4]" />{/if}
 							<div class="min-w-0">
 							<h1 class="m-0 text-[28px] leading-tight font-bold tracking-[-0.035em] text-ink sm:text-[34px]">{topic.name}</h1>
-							<p class="mt-1 mb-0 text-[15px] text-muted">{st.total} words · {st.learned} started · {Math.round(st.strength * 100)}% strong</p>
+							<p class="mt-1 mb-0 flex flex-wrap items-center gap-x-2 text-[15px] text-muted">
+								{st.total} words<span>·</span>{st.learned} learned
+								<span class="ml-1 inline-flex gap-[3px]" title="Strength" aria-label="Strength {Math.round(st.strength * 5)} of 5">
+									{#each { length: 5 } as _, k (k)}<i class="h-1.5 w-3.5 rounded-full {Math.round(st.strength * 5) > k ? 'bg-ok' : 'bg-line'}"></i>{/each}
+								</span>
+							</p>
 							</div>
 						</div>
 						{#if status === 'done'}<span class="rounded-lg bg-ok-soft px-3 py-1.5 text-[13px] font-semibold text-ok-ink">Check ✓ {score}/10</span>{/if}
@@ -59,34 +64,31 @@
 						{:else}
 							<button type="button" class={buttonClass('primary', 'lg')} onclick={() => practiseTopic('learn', topic)}>Review with flashcards</button>
 						{/if}
-						<button type="button" class={buttonClass('secondary', 'lg')} onclick={() => practiseTopic('check', topic)}>{score ? 'Retake the check' : 'Topic check'}</button>
+						<button type="button" class={buttonClass('secondary', 'lg')} onclick={() => practiseTopic('check', topic)}>
+							{score ? 'Retake the check' : 'Topic check'}
+							<span class="rounded-full bg-sunk px-2 py-0.5 text-[12px] font-semibold text-muted">{Math.min(CHECK_LENGTH, st.total)} Qs · {Math.min(PASS_SCORE, Math.ceil(Math.min(CHECK_LENGTH, st.total) * 0.8))} to pass</span>
+						</button>
 					</div>
 				</div>
 			</section>
 
-			<section class="rounded-panel bg-surface p-4 shadow-object sm:p-6">
+			<section class="rounded-card border border-line bg-surface p-4 shadow-object sm:p-6">
 				<h2 class="mt-0 mb-3 text-[17px] font-bold text-ink">Practise</h2>
-				<ModeGrid compact onpick={(m) => practiseTopic(m, topic)} />
+				<ModeGrid onpick={(m) => practiseTopic(m, topic)} />
 			</section>
 
-			<section class="rounded-panel bg-surface p-2 shadow-object sm:p-4">
+			<section class="rounded-card border border-line bg-surface p-2 shadow-object sm:p-4">
 				<h2 class="mx-2 mt-2 mb-2 text-[17px] font-bold text-ink">Words</h2>
 				<WordList words={topic.words} />
 			</section>
 		</div>
 
 		<aside class="grid min-w-0 grid-cols-1 content-start gap-4">
-			<section class="rounded-panel bg-surface p-5 shadow-object">
-				<div class="text-[11.5px] font-semibold tracking-[0.11em] text-muted uppercase">Topic check</div>
-				<h3 class="mt-1.5 mb-1 text-lg font-bold text-ink">{Math.min(CHECK_LENGTH, st.total)} mixed questions</h3>
-				<p class="mt-0 mb-4 text-[14px] text-muted">Meaning, listening and tones. {Math.min(PASS_SCORE, Math.ceil(Math.min(CHECK_LENGTH, st.total) * 0.8))} right marks the topic done.</p>
-				<button type="button" class="{buttonClass('primary', 'md')} w-full" onclick={() => practiseTopic('check', topic)}>{score ? 'Retake' : 'Start'} check</button>
-			</section>
-			<section class="rounded-panel bg-surface p-5 shadow-object">
+			<section class="rounded-card border border-line bg-surface p-5 shadow-object">
 				<WorkbookCard {level} topic={topic.name} />
 			</section>
 			{#if next}
-				<a href="{base}/learn/{level}/{index + 2}" class="block rounded-panel bg-surface p-5 no-underline shadow-object transition-transform duration-300 ease-spring hover:-translate-y-0.5">
+				<a href="{base}/learn/{level}/{index + 2}" class="block rounded-card border border-line bg-surface p-5 no-underline shadow-object transition-transform duration-300 ease-spring hover:-translate-y-0.5">
 					<div class="text-[11.5px] font-semibold tracking-[0.11em] text-muted uppercase">Next topic</div>
 					<span class="mt-1 flex items-center gap-2.5">
 						{#if next.icon}<img src={topicIconSrc(next.icon)} alt="" loading="lazy" class="size-10 shrink-0 rounded-xl bg-sunk p-0.5 dark:bg-[#d4d4d4]" />{/if}

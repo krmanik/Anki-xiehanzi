@@ -4,6 +4,7 @@
 	import Shuffle from '@lucide/svelte/icons/shuffle';
 	import type { Mode } from '$lib/learn/quiz';
 	import { SENTENCES_LIVE } from '$lib/learn/examples';
+	import { LEARN_TILE } from '$lib/ui/styles';
 
 	let {
 		onpick,
@@ -31,29 +32,29 @@
 	const MODES = SENTENCES_LIVE ? ALL : ALL.filter((m) => m.id !== 'cloze');
 </script>
 
-<!-- columns follow the grid's own width (container query): it sits in narrow columns too -->
+<!-- columns follow the grid's own width (container query): it sits in narrow columns too.
+     Each tile is a row: the mode shown small on the left, its name and line on the right. -->
 <div class="@container">
-<div class="grid grid-cols-2 gap-2.5 @lg:grid-cols-4 {compact ? (MODES.length === 7 ? '@5xl:grid-cols-7' : '@5xl:grid-cols-6') : ''}">
-	{#each MODES as m (m.id)}
-		<button
-			type="button"
-			{disabled}
-			onclick={() => onpick(m.id)}
-			class="group flex cursor-pointer flex-col items-start rounded-card border-0 bg-sunk p-4 text-left transition-[transform,background-color,opacity] duration-300 ease-spring hover:-translate-y-0.5 hover:bg-line/70 active:scale-[0.97] disabled:cursor-default disabled:opacity-45 disabled:hover:translate-y-0 disabled:hover:bg-sunk"
-		>
-			<span class="flex h-10 items-center gap-1 text-ink" aria-hidden="true">
-				{#if m.id === 'learn'}<span class="font-zh text-[28px] font-bold text-tone-3">你</span><span class="text-sm font-semibold text-muted">→ nǐ</span>
-				{:else if m.id === 'meaning'}<span class="font-zh text-[28px] font-bold">家</span><span class="text-sm font-semibold text-muted">= home</span>
-				{:else if m.id === 'listen'}<Volume2 class="size-7" />
-				{:else if m.id === 'tones'}<span class="text-[22px] font-bold"><span class="text-tone-1">ā</span> <span class="text-tone-2">á</span> <span class="text-tone-3">ǎ</span> <span class="text-tone-4">à</span></span>
-				{:else if m.id === 'cloze'}<span class="font-zh text-[24px] font-bold">我<span class="mx-0.5 inline-block w-7 border-b-[3px] border-ink/70 align-[-2px]"></span>你</span>
-				{:else if m.id === 'write'}<span class="font-zh text-[28px] font-bold"><span class="text-line">写</span>写</span>
-				{:else}<Shuffle class="size-6" />{/if}
-			</span>
-			<b class="mt-2 text-[15px] text-ink">{m.name}</b>
-			<span class="text-[13px] leading-snug text-muted">{m.sub}</span>
-			{#if note}<span class="mt-2 text-[12px] font-semibold text-ink/70">{note(m.id)}</span>{/if}
-		</button>
-	{/each}
-</div>
+	<div class="grid grid-cols-1 gap-2 @md:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4">
+		{#each MODES as m (m.id)}
+			<button type="button" {disabled} onclick={() => onpick(m.id)} class="{LEARN_TILE} group flex items-center gap-3 p-2.5 pr-3 text-left disabled:opacity-45">
+				<span class="flex h-12 w-[68px] shrink-0 items-center justify-center gap-0.5 rounded-lg bg-sunk text-ink" aria-hidden="true">
+					{#if m.id === 'learn'}<span class="font-zh text-[22px] font-bold text-tone-3">你</span><span class="text-[12px] font-semibold text-muted">nǐ</span>
+					{:else if m.id === 'meaning'}<span class="font-zh text-[22px] font-bold">家</span><span class="text-[12px] font-semibold text-muted">=</span>
+					{:else if m.id === 'listen'}<Volume2 class="size-6" />
+					{:else if m.id === 'tones'}<span class="text-[15px] font-bold"><span class="text-tone-1">ā</span><span class="text-tone-2">á</span><span class="text-tone-3">ǎ</span><span class="text-tone-4">à</span></span>
+					{:else if m.id === 'cloze'}<span class="font-zh text-[18px] font-bold">我<span class="mx-0.5 inline-block w-4 border-b-[2.5px] border-ink/70 align-[-2px]"></span>你</span>
+					{:else if m.id === 'write'}<span class="font-zh text-[22px] font-bold"><span class="text-line">写</span>写</span>
+					{:else}<Shuffle class="size-5" />{/if}
+				</span>
+				<span class="min-w-0 flex-1">
+					<span class="flex items-baseline gap-2">
+						<b class="text-[15px] leading-tight text-ink">{m.name}</b>
+						{#if note}<span class="ml-auto shrink-0 text-[12px] font-semibold text-muted tabular-nums">{note(m.id)}</span>{/if}
+					</span>
+					<span class="block truncate text-[12.5px] leading-snug text-muted">{m.sub}</span>
+				</span>
+			</button>
+		{/each}
+	</div>
 </div>

@@ -188,3 +188,46 @@ export const SECTION_H2 = 'm-0 text-[32px] leading-none font-bold tracking-[-0.0
 
 /** The page column, lined up with the floating nav. */
 export const PAGE = 'mx-auto max-w-[1180px] px-4 sm:px-7';
+
+/**
+ * The Learn pages' surfaces. One rule for every card: it stays the surface
+ * colour, and hover lifts it (never a colour swap: grey cards that turned white
+ * or darker grey on hover read as broken).
+ */
+export const LEARN_CARD = 'rounded-card border border-line bg-surface shadow-object';
+/** A card that is a link: lifts and casts a deeper shadow on hover. */
+export const LEARN_CARD_LINK = `${LEARN_CARD} transition-[transform,box-shadow] duration-300 ease-spring hover:-translate-y-0.5 hover:shadow-raised`;
+/**
+ * Something to pick (a mode, a word): a white tile on a hairline that lifts on
+ * hover and squishes when pressed.
+ */
+export const LEARN_TILE =
+	'cursor-pointer rounded-xl border border-line bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-[transform,box-shadow] duration-300 ease-spring hover:-translate-y-0.5 hover:shadow-raised active:scale-[0.96] active:duration-75 disabled:cursor-default disabled:hover:translate-y-0 disabled:hover:shadow-[0_1px_2px_rgb(0_0_0/0.05)]';
+/**
+ * Selected, on the Learn pages: a green tint and ring (not a lift, which read
+ * the same as hover). Cards and tiles add it in place of their resting look.
+ */
+export const LEARN_PICKED = 'border-ok bg-ok-soft ring-1 ring-ok';
+/** A Learn chip (settings, filters): green when selected. */
+export function learnChipClass(selected: boolean): string {
+	return cx(
+		'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[10px] border-0 px-3.5 text-sm font-semibold no-underline transition-colors',
+		FOCUS,
+		selected ? 'bg-ok-soft text-ok-ink ring-1 ring-ok/60' : 'bg-sunk text-muted hover:text-ink'
+	);
+}
+
+/** HSK level colours, as on the workbook covers: 1 green, 2 blue, 3 purple, 4 orange, 5 red, 6 magenta. */
+const LEVEL_HUE: Record<string, [solid: string, soft: string]> = {
+	'1': ['bg-emerald-600 text-white', 'bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-200'],
+	'2': ['bg-blue-600 text-white', 'bg-blue-100 text-blue-800 dark:bg-blue-400/15 dark:text-blue-200'],
+	'3': ['bg-purple-600 text-white', 'bg-purple-100 text-purple-800 dark:bg-purple-400/15 dark:text-purple-200'],
+	'4': ['bg-orange-500 text-white', 'bg-orange-100 text-orange-800 dark:bg-orange-400/15 dark:text-orange-200'],
+	'5': ['bg-red-600 text-white', 'bg-red-100 text-red-800 dark:bg-red-400/15 dark:text-red-200'],
+	'6': ['bg-fuchsia-600 text-white', 'bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-400/15 dark:text-fuchsia-200']
+};
+/** The HSK level chip's colours, solid (on a card) or soft (in a list). */
+export function levelChip(level: string, solid = true): string {
+	const hue = LEVEL_HUE[level];
+	return hue ? hue[solid ? 0 : 1] : solid ? 'bg-ink text-surface' : 'bg-sunk text-muted';
+}

@@ -12,6 +12,12 @@
 - Every session's result screen offers one next step (`nextStep()` in
   `session.svelte.ts`): more new words → topic check → next topic.
 
+## Look
+- One card rule on every Learn page (`LEARN_CARD`, `LEARN_CARD_LINK`,
+  `LEARN_TILE` in `$lib/ui/styles`): cards and tiles stay the surface colour
+  and hover only lifts them. Grey tiles that turned white or darker grey on
+  hover read as broken.
+
 ## Example sentences
 - Three steps, in order; each writes `static/data/learn/sentences-<N>.json`
   (`[hanzi, pinyin, english, audioId?]`, one sentence per word):
@@ -108,3 +114,4 @@ Cloud Functions) needs the pay-as-you-go Blaze plan.
   mapping the box to a stability, so old progress keeps scheduling.
 - The account copy (`wire.ts`) appends `[s×100, k×100, last hour]` to each word; older
   copies without them still read.
+- Learn headings use Fredoka (`.xhz-learn`, loaded by the Learn layout only).

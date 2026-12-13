@@ -31,7 +31,11 @@
   3. `npm run build:learn-audio`: one mp3 per sentence (~8 KB) in
      `static/data/learn/audio/`, local Qwen3-TTS with the syllable clips'
      voice, each take checked by Whisper (up to 4 takes, best kept); ones
-     still off are listed in `.cache/learn-audio-review.json`. Only new or
+     still off are listed in `.cache/learn-audio-review.json`. The check
+     compares toned pinyin, not characters: Whisper writes homophones,
+     digits and drops erhua, which a character check flagged by the hundred
+     while missing a wrong tone. A sentence that keeps failing (摇 read
+     yǎo, 民歌 read míng) is reworded in the curated file. Only new or
      changed sentences are read; stale files are removed. Piper was tried:
      flat, and its g2pW reads Taiwan's standard.
 - The client plays the recording (`exampleAudio.ts`) and falls back to the

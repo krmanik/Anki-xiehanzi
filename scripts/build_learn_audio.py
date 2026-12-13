@@ -15,12 +15,16 @@ sentence in three, and the best still sounded flat next to Qwen.
 
   * Qwen is fed hanzi, never pinyin (see dictionary.md: latin text gets
     sentence-final intonation on every syllable).
-  * Every take is heard back by Whisper and compared with the sentence. A take
-    that drops or swaps characters (a TTS sometimes skips a word or repeats one)
-    is generated again, up to TAKES times; the closest take is kept, and any
-    sentence still off is listed in .cache/learn-audio-review.json to listen to.
-    Homophones count as a match (他/她/它, 的/地/得): Whisper cannot hear the
-    difference and neither can a learner.
+  * Every take is heard back by Whisper and compared with the sentence, sound
+    for sound: each heard character is turned into toned pinyin and lined up
+    with the sentence's own pinyin (the curated reading, not a fresh guess).
+    A take that drops, repeats or mis-tones a syllable is generated again, up
+    to TAKES times; the closest take is kept, and any sentence still off is
+    listed in .cache/learn-audio-review.json to listen to.
+    What Whisper writes differently but a learner hears the same counts as a
+    match: homophones (大雨/大禹), digits (3000 for 三千, 2 for 两), a dropped erhua
+    儿, and a neutral tone against any tone. An erhua 儿 voiced as its own
+    syllable (没法而) is a miss.
   * <id> hashes the sentence and AUDIO_VERSION: an unchanged sentence is not
     synthesized again, a changed one gets a new file, and files no sentence
     names are deleted.
@@ -57,8 +61,7 @@ ASR = "mlx-community/whisper-large-v3-turbo"
 # Bump to re-synthesize everything (new voice, new settings).
 AUDIO_VERSION = "qwen-1"
 TAKES = 4
-# Characters Whisper may get wrong without the audio being wrong.
-SAME = str.maketrans("她它地得哪", "他他的的那")
+DIGITS = "零一二三四五六七八九"
 
 
 def audio_id(text: str) -> str:
@@ -66,16 +69,79 @@ def audio_id(text: str) -> str:
 
 
 def han(text: str) -> str:
-    return "".join(re.findall(r"[㐀-鿿]", text)).translate(SAME)
+    return "".join(re.findall(r"[㐀-鿿]", text))
 
 
-def distance(a: str, b: str) -> int:
-    """Edit distance, in characters."""
+def cn_number(n: int) -> str:
+    """3000 -> 三千, 180 -> 一百八十, 12 -> 十二: what a digit Whisper wrote was heard as."""
+    if n < 10:
+        return DIGITS[n]
+    out, zero = "", False
+    for value, unit in ((10**8, "亿"), (10**4, "万")):
+        if n >= value:
+            out += cn_number(n // value) + unit
+            n %= value
+            zero = 0 < n < value // 10
+    for value, unit in ((1000, "千"), (100, "百"), (10, "十")):
+        d, n = divmod(n, value)
+        if d:
+            out += ("零" if zero else "") + ("" if unit == "十" and d == 1 and not out else DIGITS[d]) + unit
+            zero = False
+        elif out:
+            zero = True
+    if n:
+        out += ("零" if zero else "") + DIGITS[n]
+    return out
+
+
+def heard_sounds(heard: str) -> list[tuple[str, str]]:
+    """(character, toned pinyin) for each character Whisper wrote."""
+    from pypinyin import Style, lazy_pinyin
+
+    chars = han(re.sub(r"\d+", lambda m: cn_number(int(m.group())), heard))
+    return list(zip(chars, lazy_pinyin(chars, style=Style.TONE3, neutral_tone_with_five=True)))
+
+
+def sentence_sounds(text: str, pinyin: str) -> list[tuple[str, str | None]] | None:
+    """(character, toned pinyin) for each character of the sentence, from its own
+    pinyin. An erhua 儿 has None: Whisper may write it or drop it. None when the
+    pinyin does not line up with the characters."""
+    from pypinyin.contrib.tone_convert import to_tone3
+
+    sylls = [to_tone3(s, neutral_tone_with_five=True) for s in re.findall(r"[^\W\d_]+", pinyin.lower())]
+    out: list[tuple[str, str | None]] = []
+    k = 0
+    for c in han(text):
+        if c == "儿" and out and out[-1][1] and out[-1][1][:-1].endswith("r") and out[-1][1][:-1] != "er":
+            prev = out[-1][1]
+            out[-1] = (out[-1][0], prev[:-2] + prev[-1])
+            out.append((c, None))
+            continue
+        if k >= len(sylls):
+            return None
+        out.append((c, sylls[k]))
+        k += 1
+    return out if k == len(sylls) else None
+
+
+def same_sound(a: str, b: str) -> bool:
+    return a[:-1] == b[:-1] and (a[-1] == b[-1] or "5" in (a[-1], b[-1]))
+
+
+def distance(text: str, pinyin: str, heard: str) -> int:
+    """How many syllables a take got wrong: edit distance over sounds."""
+    a = sentence_sounds(text, pinyin)
+    b = heard_sounds(heard)
+    if a is None:  # fall back to characters
+        a = [(c, c) for c in han(text)]
+        b = [(c, c) for c, _ in b]
     row = list(range(len(b) + 1))
-    for i, ca in enumerate(a, 1):
-        prev, row[0] = row[0], i
-        for j, cb in enumerate(b, 1):
-            prev, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, prev + (ca != cb))
+    for ca, sa in a:
+        drop = sa is not None  # an erhua 儿 costs nothing to leave out
+        prev, row[0] = row[0], row[0] + drop
+        for j, (cb, sb) in enumerate(b, 1):
+            match = ca == cb or {ca, cb} == {"两", "二"} or (sa is not None and same_sound(sa, sb))
+            prev, row[j] = row[j], min(row[j] + drop, row[j - 1] + 1, prev + (not match))
     return row[-1]
 
 
@@ -116,7 +182,7 @@ def main() -> None:
 
     files = sorted(LEARN.glob("sentences-*.json"))
     data = {f: json.loads(f.read_text()) for f in files}
-    todo: dict[str, str] = {}
+    todo: dict[str, tuple[str, str]] = {}
     for d in data.values():
         for examples in d.values():
             for ex in examples:
@@ -124,7 +190,7 @@ def main() -> None:
                 del ex[3:]
                 ex.append(aid)
                 if not (AUDIO / f"{aid}.mp3").exists():
-                    todo.setdefault(aid, ex[0])
+                    todo.setdefault(aid, (ex[0], ex[1]))
     print(f"{len(todo)} sentences to read")
 
     review = json.loads(REVIEW.read_text()) if REVIEW.exists() else {}
@@ -135,7 +201,7 @@ def main() -> None:
         tts = load_model(str(MODEL))
         asr = None if args.no_check else load_asr()
         started = time.time()
-        for n, (aid, text) in enumerate(todo.items(), 1):
+        for n, (aid, (text, pinyin)) in enumerate(todo.items(), 1):
             if args.limit and n > args.limit:
                 break
             best = None
@@ -154,7 +220,7 @@ def main() -> None:
                         w.setframerate(rate)
                         w.writeframes((np.clip(audio, -1, 1) * 32767).astype(np.int16).tobytes())
                     heard = asr.generate(tmp.name, language="zh").text.strip()
-                off = distance(han(text), han(heard))
+                off = distance(text, pinyin, heard)
                 if best is None or off < best[0]:
                     best = (off, audio, rate, heard)
                 if off == 0:

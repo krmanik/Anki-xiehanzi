@@ -6537,8 +6537,8 @@
 			"We have a rabbit at home."
 		],
 		"尾巴": [
-			"小狗在摇尾巴。",
-			"The puppy is wagging its tail."
+			"这只猫的尾巴很长。",
+			"This cat has a long tail."
 		],
 		"鸭子": [
 			"湖上有几只鸭子。",
@@ -10353,8 +10353,8 @@
 			"This is a folk tale."
 		],
 		"民歌": [
-			"她会唱很多民歌。",
-			"She can sing many folk songs."
+			"这首民歌很好听。",
+			"This folk song sounds lovely."
 		],
 		"神": [
 			"他跑得像神一样快。",
@@ -12249,8 +12249,8 @@
 			"Language is no longer a barrier."
 		],
 		"阻碍": [
-			"大雪阻碍了交通。",
-			"The heavy snow held up traffic."
+			"大雾阻碍了交通。",
+			"The thick fog held up traffic."
 		],
 		"险": [
 			"好险，差点摔倒了。",
@@ -12723,6 +12723,18 @@
 		"由": [
 			"这件事由我负责。",
 			"I am in charge of this."
+		],
+		"没法儿": [
+			"这件事我没法儿帮你。",
+			"I can't help you with this."
+		],
+		"豆腐": [
+			"我忘记买豆腐了。",
+			"I forgot to buy tofu."
+		],
+		"内部": [
+			"我们还应该看一下这个房子的内部。",
+			"We should also take a look inside the house."
 		]
 	},
 	"block": [],

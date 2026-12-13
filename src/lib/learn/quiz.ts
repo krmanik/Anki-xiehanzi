@@ -61,7 +61,23 @@ function withDistractors(
 }
 
 export function meaningOptions(word: LearnWord, pool: LearnWord[], rng: Rng = Math.random): string[] {
-	return withDistractors(word.m, pool, (w) => w.m, (w) => w.level === word.level, rng);
+	// A distractor that shares a meaning word (孩子 "children" / 小朋友 "children") would be a second right answer.
+	const fair = pool.filter((w) => !glossOverlap(w.m, word.m));
+	return withDistractors(word.m, fair, (w) => w.m, (w) => w.level === word.level, rng);
+}
+
+const STOP = new Set(['the', 'and', 'for', 'one', 'used', 'with', 'something', 'someone', 'sth', 'sb', 'etc', 'also', 'kind', 'form', 'bound']);
+/** The content words of a gloss: "to call; to be named" → call, named. */
+const glossWords = (m: string): string[] =>
+	m
+		.toLowerCase()
+		.split(/[^a-z']+/)
+		.filter((x) => x.length >= 3 && !STOP.has(x));
+
+/** Whether two glosses share a content word, so one could pass for the other. */
+export function glossOverlap(a: string, b: string): boolean {
+	const set = new Set(glossWords(a));
+	return glossWords(b).some((x) => set.has(x));
 }
 
 /**
@@ -137,6 +153,13 @@ export function pickWords(
 		return shuffle(scope, rng)
 			.sort((a, b) => (cards[a.s]?.b ?? 0) - (cards[b.s]?.b ?? 0))
 			.slice(0, n);
+	}
+	if (mode === 'match') {
+		// No two pairs that mean the same: a match round has one right partner per word.
+		const out: LearnWord[] = [];
+		const rest: LearnWord[] = [];
+		for (const w of shuffle(scope, rng)) (out.some((o) => glossOverlap(o.m, w.m)) ? rest : out).push(w);
+		return [...out, ...rest].slice(0, n);
 	}
 	return shuffle(scope, rng).slice(0, n);
 }

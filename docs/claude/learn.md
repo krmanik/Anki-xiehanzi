@@ -17,6 +17,16 @@
   `LEARN_TILE` in `$lib/ui/styles`): cards and tiles stay the surface colour
   and hover only lifts them. Grey tiles that turned white or darker grey on
   hover read as broken.
+- The cast (`Cast.svelte`): ink_cast people in a pose with a matching face,
+  rendered by `python3 scripts/learn-art.py` (Flutter, inside
+  `../ink_brush_chinese`, via `scripts/learn_cast_test.dart`), cut to the
+  figure. Each pose has a `-blink` twin (eyes shut, same box); CSS lays it
+  over the still for two short blinks in ink_cast's 3.6 s idle loop and
+  breathes the figure from the feet. Not animated WebP: 1.1 MB a pose. A new
+  pose goes in the Dart file and `CastPose` (`art.ts`) together.
+- Where they appear: Teacher Lin over today's card (says one line), one of
+  the cast in the answer bar (cheer on right, think/shrug on wrong, Lin every
+  fifth right in a row), Chen Jia on listening, Lin on the result screen.
 
 ## Example sentences
 - Three steps, in order; each writes `static/data/learn/sentences-<N>.json`

@@ -566,6 +566,45 @@
 	}
 }
 
+/* The Learn cast, alive (Cast.svelte): ink_cast's idle loop, 3.6 s. A slow
+   breath from the feet, and two quick blinks: the eyes-shut frame laid over
+   the still. */
+@media (prefers-reduced-motion: no-preference) {
+	.xhz-cast {
+		transform-origin: 50% 100%;
+		animation: xhz-breathe 3.6s ease-in-out var(--cast-delay, 0s) infinite;
+	}
+	.xhz-cast > .xhz-blink {
+		animation: xhz-blink 3.6s linear var(--cast-delay, 0s) infinite;
+	}
+
+}
+@keyframes xhz-breathe {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(-1px);
+	}
+}
+@keyframes xhz-blink {
+	0%,
+	40%,
+	44%,
+	88%,
+	92%,
+	100% {
+		opacity: 0;
+	}
+	41%,
+	43%,
+	89%,
+	91% {
+		opacity: 1;
+	}
+}
+
 /* Reduced motion: no springs, floats or drawing loops. */
 @media (prefers-reduced-motion: reduce) {
 	*,

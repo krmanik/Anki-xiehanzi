@@ -254,7 +254,7 @@
 					<!-- result -->
 					<div class="rounded-tile bg-surface p-7 text-center shadow-raised sm:p-9">
 						<img
-							src={castSrc(mode === 'check' ? (passed ? 'anna-cheer' : 'mark-rest') : score >= results.length * 0.8 ? 'mark-cheer' : 'paul-point')}
+							src={castSrc(mode === 'check' ? (passed ? 'anna-cheer' : 'mark-shrug') : score >= results.length * 0.8 ? 'mark-cheer' : 'paul-shrug')}
 							alt=""
 							class="mx-auto -mt-2 mb-2 h-32 w-auto sm:h-36"
 						/>

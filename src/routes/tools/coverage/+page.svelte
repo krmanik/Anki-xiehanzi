@@ -96,32 +96,35 @@
 <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6">
 	<PageHeader title="HSK coverage" subtitle="How much of a text sits inside each HSK level." />
 
-	<textarea
-		bind:value={text}
-		rows={6}
-		placeholder="粘贴一段中文…"
-		lang="zh-Hans"
-		class="w-full rounded-card border-0 bg-sunk p-3 text-base text-ink outline-none placeholder:text-muted/70 transition-[background-color,box-shadow] focus:bg-surface focus:ring-2 focus:ring-accent"
-	></textarea>
-
-	<div class="mt-3 flex flex-wrap items-center gap-3">
-		{#if index}
-			<select bind:value={listId} class="min-h-10 rounded-card border-0 bg-surface py-1.5 pr-9 pl-3 text-sm text-ink ring-1 ring-line ring-inset transition-[background-color,box-shadow] focus:bg-surface focus:ring-2 focus:ring-accent">
-				{#each index.lists as list (list.id)}
-					<option value={list.id}>{list.name}</option>
-				{/each}
-			</select>
-		{/if}
-		<button type="button" onclick={analyze} disabled={analyzing || !text.trim()} class={btnPrimary}>
-			{analyzing ? 'Analyzing…' : 'Analyze'}
-		</button>
-		{#if !text}
-			<button type="button" onclick={loadSample} class="text-sm font-medium text-accent hover:text-ink">
-				Try a sample →
+	<!-- one composer: the text, then its tools in a bar along the bottom -->
+	<div class="rounded-[20px] bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.05)] ring-1 ring-line transition-shadow ring-inset focus-within:ring-2 focus-within:ring-ok">
+		<textarea
+			bind:value={text}
+			rows={6}
+			placeholder="粘贴一段中文… Paste any Chinese text: an article, a song, a chat."
+			lang="zh-Hans"
+			class="block w-full resize-y rounded-t-[20px] border-0 bg-transparent px-5 pt-4 pb-2 font-zh text-[18px] leading-relaxed text-ink outline-none placeholder:font-sans placeholder:text-[15px] placeholder:text-muted/70 focus:ring-0"
+		></textarea>
+		<div class="flex flex-wrap items-center gap-2 border-t border-line px-3 py-2.5">
+			{#if index}
+				<select bind:value={listId} aria-label="Word list" class="min-h-9 rounded-full border-0 bg-sunk py-1 pr-8 pl-3.5 text-[13.5px] font-semibold text-ink focus:ring-2 focus:ring-ok">
+					{#each index.lists as list (list.id)}
+						<option value={list.id}>{list.name}</option>
+					{/each}
+				</select>
+			{/if}
+			{#if text}
+				<span class="text-[13px] text-muted tabular-nums">{[...text.replace(/\s/g, '')].length} characters</span>
+				<button type="button" onclick={() => (text = '')} class="cursor-pointer rounded-full border-0 bg-transparent px-2.5 py-1.5 text-[13px] font-semibold text-muted hover:bg-sunk hover:text-ink">Clear</button>
+			{:else}
+				<button type="button" onclick={loadSample} class="cursor-pointer rounded-full border-0 bg-ok-soft px-3.5 py-1.5 text-[13px] font-semibold text-ok-ink hover:brightness-95">Try a sample</button>
+			{/if}
+			<button type="button" onclick={analyze} disabled={analyzing || !text.trim()} class="{btnPrimary} ml-auto">
+				{analyzing ? 'Analyzing…' : 'Analyze'}
 			</button>
-		{/if}
-		{#if error}<p class="text-sm text-err-ink">{error}</p>{/if}
+		</div>
 	</div>
+	{#if error}<p class="mt-2 text-sm text-err-ink">{error}</p>{/if}
 
 	{#if result}
 		<div class="mt-8">

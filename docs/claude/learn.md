@@ -99,3 +99,12 @@ Project `anki-xiehanzi` (`.firebaserc`; `firebase.json` points at the rules).
    `npx firebase-tools deploy --only firestore:rules`.
 The free Spark plan covers this; a subscription later (Stripe extension,
 Cloud Functions) needs the pay-as-you-go Blaze plan.
+
+## Scheduling and session feedback
+
+- `srs.ts` is FSRS-5 with default parameters, 90% target recall. A card keeps `s`
+  (stability), `k` (difficulty), `l` (last review); `b` is a 0–5 strength worked out from
+  `s` for word lists and "mastered". Cards saved before FSRS (box only) are read by
+  mapping the box to a stability, so old progress keeps scheduling.
+- The account copy (`wire.ts`) appends `[s×100, k×100, last hour]` to each word; older
+  copies without them still read.

@@ -3,7 +3,8 @@
  * worked out again, in short positional form, gzipped. Word data (pinyin,
  * meanings, sentences) is never in it: that comes from the site's own files.
  *
- * - a word is `[box, due hour, right, missed]` (hours since 2024, not ms)
+ * - a word is `[box, due hour, right, missed, stability ×100, difficulty ×100, last hour]`
+ *   (hours since 2024, not ms); the last three are FSRS and absent on older copies
  * - history is a first day plus one count a day
  * - "started today" keeps only today and yesterday (nothing older is read)
  *
@@ -19,8 +20,8 @@ const HOUR = 3_600_000;
 
 export interface Wire {
 	v: 2;
-	/** word → [box, due hour, right, missed] */
-	c: Record<string, [number, number, number, number]>;
+	/** word → [box, due hour, right, missed, stability ×100?, difficulty ×100?, last hour?] */
+	c: Record<string, number[]>;
 	/** [first day, counts from that day on] */
 	h: [string, number[]] | null;
 	s: Record<string, number>;
@@ -57,7 +58,12 @@ function unpackHistory(h: Wire['h']): Record<string, number> {
 
 export function toWire(p: SavedProgress, today: string): Wire {
 	const c: Wire['c'] = {};
-	for (const [w, x] of Object.entries(p.cards)) if (x.b > 0) c[w] = [x.b, Math.round((x.d - EPOCH) / HOUR), x.r, x.x];
+	for (const [w, x] of Object.entries(p.cards)) {
+		if (x.b <= 0) continue;
+		const row = [x.b, Math.round((x.d - EPOCH) / HOUR), x.r, x.x];
+		if (x.s && x.k) row.push(Math.round(x.s * 100), Math.round(x.k * 100), Math.round(((x.l ?? x.d) - EPOCH) / HOUR));
+		c[w] = row;
+	}
 	const yesterday = shiftDay(today, 1);
 	const s: Wire['s'] = {};
 	for (const day of [yesterday, today]) if (p.started[day]) s[day] = p.started[day];
@@ -77,7 +83,10 @@ export function toWire(p: SavedProgress, today: string): Wire {
 export function fromWire(w: Wire): SavedProgress {
 	const base = emptyProgress();
 	const cards: SavedProgress['cards'] = {};
-	for (const [word, [b, hour, r, x]] of Object.entries(w.c ?? {})) cards[word] = { b, d: EPOCH + hour * HOUR, r, x };
+	for (const [word, [b, hour, r, x, s, k, l]] of Object.entries(w.c ?? {})) {
+		cards[word] = { b, d: EPOCH + hour * HOUR, r, x };
+		if (s && k) Object.assign(cards[word], { s: s / 100, k: k / 100, l: EPOCH + l * HOUR });
+	}
 	return {
 		...base,
 		cards,

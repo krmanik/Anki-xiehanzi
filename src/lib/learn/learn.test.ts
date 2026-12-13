@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DAY_MS, INTERVAL_DAYS, isDue, isMastered, rate } from './srs';
+import { DAY_MS, intervalDays, isDue, isMastered, previewWait, rate, W } from './srs';
 import {
 	accuracy,
 	bestStreak,
@@ -36,24 +36,47 @@ function seeded(seed = 1) {
 const w = (s: string, m: string, p = s, level = '1'): LearnWord => ({ s, m, p, y: '', level });
 
 describe('srs', () => {
-	it('moves a word up a box per right answer and schedules by box', () => {
-		let c = rate(undefined, 'good', NOW);
-		expect(c).toMatchObject({ b: 1, r: 1, x: 0, d: NOW + INTERVAL_DAYS[1] * DAY_MS });
-		c = rate(c, 'easy', NOW);
-		expect(c.b).toBe(3);
-		c = rate(rate(rate(c, 'good', NOW), 'good', NOW), 'good', NOW);
-		expect(c.b).toBe(5);
-		expect(isMastered(c)).toBe(true);
+	it('starts a new word at the FSRS initial stability', () => {
+		const c = rate(undefined, 'good', NOW);
+		expect(c).toMatchObject({ b: 1, r: 1, x: 0, l: NOW });
+		expect(c.s).toBeCloseTo(W[2], 2);
+		expect(c.d).toBe(NOW + intervalDays(W[2]) * DAY_MS);
+		expect(rate(undefined, 'easy', NOW).s).toBeCloseTo(W[3], 2);
 	});
-	it('drops a miss to box 1, due now', () => {
-		const c = rate({ b: 4, d: NOW + 9 * DAY_MS, r: 5, x: 0 }, 'again', NOW);
+	it('grows the wait with each on-time right answer, faster for easy', () => {
+		let t = NOW;
+		let c = rate(undefined, 'good', t);
+		const waits: number[] = [];
+		for (let n = 0; n < 4; n++) {
+			t = c.d;
+			c = rate(c, 'good', t);
+			waits.push(c.d - t);
+		}
+		expect(waits).toEqual([...waits].sort((a, b) => a - b));
+		expect(waits[3]).toBeGreaterThan(60 * DAY_MS);
+		expect(isMastered(c)).toBe(true);
+		const t2 = rate(undefined, 'good', NOW).d;
+		const good = rate(rate(undefined, 'good', NOW), 'good', t2);
+		const easy = rate(rate(undefined, 'good', NOW), 'easy', t2);
+		const hard = rate(rate(undefined, 'good', NOW), 'hard', t2);
+		expect(easy.d).toBeGreaterThan(good.d);
+		expect(hard.d).toBeLessThan(good.d);
+		expect(easy.k!).toBeLessThan(hard.k!);
+	});
+	it('drops a miss to strength 1, due now, with lower stability', () => {
+		const c = rate({ b: 4, d: NOW, r: 5, x: 0, s: 40, k: 5, l: NOW - 40 * DAY_MS }, 'again', NOW);
 		expect(c).toMatchObject({ b: 1, d: NOW, x: 1, r: 5 });
+		expect(c.s!).toBeLessThan(40);
 		expect(isDue(c, NOW)).toBe(true);
 	});
-	it('keeps the box on hard and halves the wait', () => {
-		const c = rate({ b: 3, d: 0, r: 0, x: 0 }, 'hard', NOW);
-		expect(c.b).toBe(3);
-		expect(c.d).toBe(NOW + 3.5 * DAY_MS);
+	it('reads a Leitner-era card and keeps scheduling it', () => {
+		const c = rate({ b: 3, d: NOW, r: 3, x: 0 }, 'good', NOW);
+		expect(c.s!).toBeGreaterThan(7);
+		expect(c.d - NOW).toBeGreaterThan(7 * DAY_MS);
+	});
+	it('previews each rating as a short wait', () => {
+		expect(previewWait(undefined, 'again', NOW)).toBe('today');
+		expect(previewWait(undefined, 'good', NOW)).toBe('~3 days');
 	});
 	it('never schedules a word that was never started', () => {
 		expect(isDue(undefined, NOW)).toBe(false);

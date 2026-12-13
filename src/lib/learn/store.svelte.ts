@@ -7,10 +7,19 @@
 import { base } from '$app/paths';
 import { dayKey } from './progress';
 import { emptyProgress, parseProgress, type SavedProgress } from './saved';
-import { rate, type Rating } from './srs';
+import { rate, type CardState, type Rating } from './srs';
 import { parseTopics, type Chapter, type LearnWord, type Topic, type TopicsFile } from './types';
 
 export { emptyProgress, parseProgress, type SavedProgress };
+
+/** One answer's before-state, so Undo can put it back. */
+export interface AnswerUndo {
+	word: string;
+	card: CardState | undefined;
+	day: string;
+	started: number | undefined;
+	hist: number | undefined;
+}
 
 const KEY = 'xhz-learn-v1';
 
@@ -46,12 +55,34 @@ class LearnProgress {
 		}
 	}
 
-	answer(word: string, rating: Rating, now = Date.now()) {
+	/** Takes back one answer: the word's schedule and the day's counts as they were before it. */
+	undo(u: AnswerUndo) {
+		if (u.card) this.data.cards[u.word] = u.card;
+		else delete this.data.cards[u.word];
+		const set = (o: Record<string, number>, v: number | undefined) => {
+			if (v) o[u.day] = v;
+			else delete o[u.day];
+		};
+		set(this.data.started, u.started);
+		set(this.data.hist, u.hist);
+		this.save();
+	}
+
+	/** Answers a word and returns what it changed, for undo. */
+	answer(word: string, rating: Rating, now = Date.now()): AnswerUndo {
 		const today = dayKey(new Date(now));
+		const before: AnswerUndo = {
+			word,
+			card: this.data.cards[word] ? { ...$state.snapshot(this.data.cards[word]) } : undefined,
+			day: today,
+			started: this.data.started[today],
+			hist: this.data.hist[today]
+		};
 		if (!this.data.cards[word]?.b) this.data.started[today] = (this.data.started[today] ?? 0) + 1;
 		this.data.cards[word] = rate(this.data.cards[word], rating, now);
 		this.data.hist[today] = (this.data.hist[today] ?? 0) + 1;
 		this.save();
+		return before;
 	}
 
 	/**

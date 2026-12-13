@@ -25,7 +25,7 @@ import {
 import { checkAsk, hanziOptions, meaningOptions, pickWords, shuffle, toneAnswer, toneOptions } from './quiz';
 import { parseTopics, TOPIC_COUNTS, type LearnWord, type TopicsFile } from './types';
 import { emptyProgress, parseProgress } from './saved';
-import { cloze } from './examples';
+import { cloze, exampleAudioPath } from './examples';
 
 const NOW = Date.UTC(2026, 11, 11, 12);
 /** A seeded rng, so shuffles repeat. */
@@ -255,6 +255,13 @@ describe('examples', () => {
 	it('cuts a sentence around the word', () => {
 		expect(cloze('我在学习。', '学习')).toEqual({ before: '我在', after: '。' });
 		expect(cloze('你好吗？', '学习')).toBeNull();
+	});
+
+	it('names a sentence recording only when the sentence has one', () => {
+		expect(exampleAudioPath(['我在学习。', 'wǒ zài xué xí.', "I'm studying.", 'ab12cd34ef'], '/Anki-xiehanzi')).toBe(
+			'/Anki-xiehanzi/data/learn/audio/ab12cd34ef.mp3'
+		);
+		expect(exampleAudioPath(['我在学习。', 'wǒ zài xué xí.', "I'm studying."], '')).toBeNull();
 	});
 });
 

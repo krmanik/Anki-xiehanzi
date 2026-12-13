@@ -19,7 +19,7 @@
 	import { topicKey, type LearnWord } from '$lib/learn/types';
 	import { buttonClass, ICON_BUTTON } from '$lib/ui/styles';
 	import Hanzi from './Hanzi.svelte';
-	import { speak } from '$lib/dict/audio';
+	import { playExample } from '$lib/learn/exampleAudio';
 	import { cloze, type Example } from '$lib/learn/examples';
 	import { examples } from '$lib/learn/examples.svelte';
 	import WriteQuiz from './WriteQuiz.svelte';
@@ -53,7 +53,7 @@
 	const ex = $derived<Example | undefined>(examples.of(word.s, word.level)[0]);
 	const gap = $derived(ex ? cloze(ex[0], word.s) : null);
 	function sayExample(e: Example) {
-		void speak(e[0], { pinyin: e[1], spacing: 0.055, skipRecording: true });
+		void playExample(e);
 	}
 
 	$effect(() => {

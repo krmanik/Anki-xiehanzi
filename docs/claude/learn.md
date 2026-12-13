@@ -13,12 +13,30 @@
   `session.svelte.ts`): more new words → topic check → next topic.
 
 ## Example sentences
-- `npm run build:learn-sentences` → `static/data/learn/sentences-<N>.json`
-  from `hsk_sentences.db.zip`: up to 2 per word, the word as a whole token,
-  nothing above its level (then one level up, then any level ≤ 20 chars).
-  ~90% of path words have one. One file per level, fetched on demand by
-  `examples.svelte.ts`; flashcard backs and the Fill-the-gap mode use them.
-  Fill the gap keeps only words that have a sentence.
+- Three steps, in order; each writes `static/data/learn/sentences-<N>.json`
+  (`[hanzi, pinyin, english, audioId?]`, one sentence per word):
+  1. `npm run build:learn-sentences`: picks from `hsk_sentences.db.zip`, the
+     word as a whole token, nothing above its level (then one level up, then
+     any level ≤ 20 chars). Scores toward ~9 characters and away from a
+     sentence already used in the level: shortest-wins gave 我是你 and one
+     sentence for ten words. Rejects non-Han, Cantonese, untidy English.
+     `scripts/data/learn-sentences-curated.json` `replace` wins over the
+     corpus (about 3,200 hand-written: wrong sense, dark, Taiwan-only, too
+     hard); the word must be a substring, or Fill the gap breaks.
+  2. `npm run build:learn-pinyin` (python, pypinyin): corpus pinyin kept,
+     hand-written get pypinyin; then erhua joined, the word list's reading
+     for its words (neutral tones), 一/不 citation tones, and polyphone rules
+     (努力地 de, 这只猫 zhī, 我得去 děi …). One-offs go in the curated
+     file's `readings`: `"给我[量]了体温": "liáng"`.
+  3. `npm run build:learn-audio`: one mp3 per sentence (~8 KB) in
+     `static/data/learn/audio/`, local Qwen3-TTS with the syllable clips'
+     voice, each take checked by Whisper (up to 4 takes, best kept); ones
+     still off are listed in `.cache/learn-audio-review.json`. Only new or
+     changed sentences are read; stale files are removed. Piper was tried:
+     flat, and its g2pW reads Taiwan's standard.
+- The client plays the recording (`exampleAudio.ts`) and falls back to the
+  syllable clips when a sentence has none. Flashcard backs and Fill the gap
+  use the sentences; Fill the gap keeps only words that have one.
 
 ## Saved progress
 - localStorage `xhz-learn-v1`, shape `SavedProgress` (`saved.ts`). `t` is the

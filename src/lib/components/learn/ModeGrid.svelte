@@ -3,6 +3,7 @@
 	import Volume2 from '@lucide/svelte/icons/volume-2';
 	import Shuffle from '@lucide/svelte/icons/shuffle';
 	import type { Mode } from '$lib/learn/quiz';
+	import { SENTENCES_LIVE } from '$lib/learn/examples';
 
 	let {
 		onpick,
@@ -18,7 +19,7 @@
 		note?: (mode: Mode) => string;
 	} = $props();
 
-	const MODES: { id: Mode; name: string; sub: string }[] = [
+	const ALL: { id: Mode; name: string; sub: string }[] = [
 		{ id: 'learn', name: 'Flashcards', sub: 'See, hear, rate' },
 		{ id: 'meaning', name: 'Meaning', sub: 'Pick what it means' },
 		{ id: 'listen', name: 'Listening', sub: 'Hear it, pick the word' },
@@ -27,11 +28,12 @@
 		{ id: 'write', name: 'Writing', sub: 'Draw it stroke by stroke' },
 		{ id: 'match', name: 'Match', sub: 'Pair six, against the clock' }
 	];
+	const MODES = SENTENCES_LIVE ? ALL : ALL.filter((m) => m.id !== 'cloze');
 </script>
 
 <!-- columns follow the grid's own width (container query): it sits in narrow columns too -->
 <div class="@container">
-<div class="grid grid-cols-2 gap-2.5 @lg:grid-cols-4 {compact ? '@5xl:grid-cols-7' : ''}">
+<div class="grid grid-cols-2 gap-2.5 @lg:grid-cols-4 {compact ? (MODES.length === 7 ? '@5xl:grid-cols-7' : '@5xl:grid-cols-6') : ''}">
 	{#each MODES as m (m.id)}
 		<button
 			type="button"

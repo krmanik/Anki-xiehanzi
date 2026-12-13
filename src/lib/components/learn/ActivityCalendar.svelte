@@ -1,13 +1,23 @@
 <!--
   Answers per day as a calendar: one column a week, months along the top,
   Mon / Wed / Fri down the side, a Less–More key. It fills the width it is
-  given; on a narrow screen it scrolls and starts at today.
+  given: `weeks` is the least it shows, and a wider card shows more weeks (up
+  to a year) rather than leaving the right side empty. On a narrow screen it
+  scrolls and starts at today.
 -->
 <script lang="ts">
 	import { heatmap } from '$lib/learn/progress';
 	import type { History } from '$lib/learn/progress';
 
-	let { hist, today, weeks = 26 }: { hist: History; today: string; weeks?: number } = $props();
+	let { hist, today, weeks: least = 26 }: { hist: History; today: string; weeks?: number } = $props();
+
+	/** Day labels column, a cell aimed at about 13 px, the gap between. */
+	const LABEL = 26;
+	const CELL = 13;
+	const GAP = 3;
+	const MAX_WEEKS = 53;
+	let width = $state(0);
+	const weeks = $derived(Math.max(least, Math.min(MAX_WEEKS, Math.floor((width - LABEL) / (CELL + GAP)))));
 
 	const HEAT = ['bg-sunk dark:bg-line/70', 'bg-ok/30', 'bg-ok/55', 'bg-ok/80', 'bg-ok'];
 	const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -28,13 +38,14 @@
 
 	let scroller = $state<HTMLElement>();
 	$effect(() => {
+		void weeks; // scroll to today again when the width changes the weeks shown
 		if (scroller) scroller.scrollLeft = scroller.scrollWidth;
 	});
 </script>
 
-<div>
+<div bind:clientWidth={width}>
 	<div bind:this={scroller} class="overflow-x-auto pb-1">
-		<div class="grid min-w-max gap-x-[3px] gap-y-[3px] sm:min-w-0" style="grid-template-columns: 26px repeat({weeks}, minmax(9px, 14px))">
+		<div class="grid min-w-max gap-x-[3px] gap-y-[3px] sm:min-w-0" style="grid-template-columns: 26px repeat({weeks}, minmax(9px, 1fr))">
 			<span class="sticky left-0 bg-surface"></span>
 			{#each labels as l, w (w)}
 				<span class="h-4 overflow-visible text-[11px] leading-none whitespace-nowrap text-muted">{l}</span>

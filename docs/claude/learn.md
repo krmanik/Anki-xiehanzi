@@ -9,6 +9,8 @@
   reason people quit Anki-style apps).
 - `streakInfo()` forgives: every `REST_EVERY` (7) days studied earn a rest
   day (max 2) that covers a missed day. Today never breaks a streak.
+- `ActivityCalendar`: `weeks` is the minimum shown; a wider card shows more
+  weeks (up to 53) so it fills the width instead of leaving it empty.
 - Every session's result screen offers one next step (`nextStep()` in
   `session.svelte.ts`): more new words → topic check → next topic.
 

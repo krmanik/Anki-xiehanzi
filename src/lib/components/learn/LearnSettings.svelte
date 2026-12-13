@@ -1,8 +1,10 @@
-<!-- Learn settings: three choices, saved (and synced) with the progress. -->
+<!-- Learn settings: saved (and synced) with the progress; sounds stay in this browser. -->
 <script lang="ts">
 	import X from '@lucide/svelte/icons/x';
 	import { progress } from '$lib/learn/store.svelte';
-	import { chipClass, DIALOG, ICON_BUTTON, SCRIM, SEG } from '$lib/ui/styles';
+	import { sfx } from '$lib/learn/sfx.svelte';
+	import { modalFocus } from '$lib/ui/modalFocus';
+	import { learnChipClass, DIALOG, ICON_BUTTON, SCRIM, SEG } from '$lib/ui/styles';
 	import Hanzi from './Hanzi.svelte';
 
 	let { onclose }: { onclose: () => void } = $props();
@@ -16,21 +18,21 @@
 
 <div class="fixed inset-0 z-[60] grid place-items-end p-0 sm:place-items-center sm:p-4">
 	<button type="button" class="absolute inset-0 border-0 {SCRIM}" aria-label="Close" tabindex="-1" onclick={onclose}></button>
-	<div role="dialog" aria-modal="true" aria-label="Learn settings" class="relative w-full max-w-md p-6 max-sm:rounded-b-none sm:p-7 {DIALOG}">
+	<div use:modalFocus role="dialog" aria-modal="true" aria-label="Learn settings" class="outline-none relative w-full max-w-md p-6 max-sm:rounded-b-none sm:p-7 {DIALOG}">
 		<button type="button" class="{ICON_BUTTON} absolute top-3 right-3" aria-label="Close" onclick={onclose}><X class="size-5" /></button>
 		<h2 class="m-0 text-xl font-bold text-ink">Settings</h2>
 
 		<h3 class="mt-5 mb-2 text-[14px] font-semibold text-ink">New words a day</h3>
 		<div class="{SEG} flex gap-1" role="radiogroup" aria-label="New words a day">
 			{#each NEW as n (n)}
-				<button type="button" role="radio" aria-checked={d.prefs.newPerDay === n} class="{chipClass(d.prefs.newPerDay === n)} flex-1 justify-center" onclick={() => progress.setPrefs({ newPerDay: n })}>{n}</button>
+				<button type="button" role="radio" aria-checked={d.prefs.newPerDay === n} class="{learnChipClass(d.prefs.newPerDay === n)} flex-1 justify-center" onclick={() => progress.setPrefs({ newPerDay: n })}>{n}</button>
 			{/each}
 		</div>
 
-		<h3 class="mt-5 mb-2 text-[14px] font-semibold text-ink">Daily goal <span class="font-medium text-muted">· answers</span></h3>
+		<h3 class="mt-5 mb-2 text-[14px] font-semibold text-ink">Daily goal <span class="font-medium text-muted"><span class="mx-1">·</span>cards a day</span></h3>
 		<div class="{SEG} flex gap-1" role="radiogroup" aria-label="Daily goal">
 			{#each GOALS as g (g)}
-				<button type="button" role="radio" aria-checked={d.goal === g} class="{chipClass(d.goal === g)} flex-1 justify-center" onclick={() => progress.setGoal(g)}>{g}</button>
+				<button type="button" role="radio" aria-checked={d.goal === g} class="{learnChipClass(d.goal === g)} flex-1 justify-center" onclick={() => progress.setGoal(g)}>{g}</button>
 			{/each}
 		</div>
 
@@ -39,8 +41,17 @@
 				<b class="block text-[14px] text-ink">Tone colours on hanzi</b>
 				<span class="text-[13px] text-muted">Off makes you recall the tones yourself</span>
 			</span>
-			<Hanzi s="你好" p="ni3 hao3" class="text-[22px] font-semibold" />
+			<Hanzi s="中文" p="zhong1 wen2" class="text-[22px] font-semibold" />
 			<input type="checkbox" class="peer sr-only" checked={d.prefs.tones} onchange={(e) => progress.setPrefs({ tones: e.currentTarget.checked })} />
+			<span class="relative h-7 w-12 shrink-0 rounded-full bg-line transition-colors peer-checked:bg-ok peer-focus-visible:ring-2 peer-focus-visible:ring-ink/40 after:absolute after:top-1 after:left-1 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5" aria-hidden="true"></span>
+		</label>
+
+		<label class="mt-4 flex cursor-pointer items-center gap-3">
+			<span class="min-w-0 flex-1">
+				<b class="block text-[14px] text-ink">Sounds</b>
+				<span class="text-[13px] text-muted">Chimes for right answers and finished sessions</span>
+			</span>
+			<input type="checkbox" class="peer sr-only" checked={sfx.on} onchange={(e) => { sfx.set(e.currentTarget.checked); sfx.play('right'); }} />
 			<span class="relative h-7 w-12 shrink-0 rounded-full bg-line transition-colors peer-checked:bg-ok peer-focus-visible:ring-2 peer-focus-visible:ring-ink/40 after:absolute after:top-1 after:left-1 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5" aria-hidden="true"></span>
 		</label>
 	</div>

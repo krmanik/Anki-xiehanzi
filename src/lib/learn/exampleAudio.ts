@@ -11,13 +11,15 @@ import { exampleAudioPath, type Example } from './examples';
 
 let current: HTMLAudioElement | null = null;
 
-export async function playExample(e: Example): Promise<void> {
+/** `rate` below 1 is the slow replay: the recording slowed, pitch kept. */
+export async function playExample(e: Example, rate = 1): Promise<void> {
 	current?.pause();
 	current = null;
 	stopSpeaking();
 	const path = exampleAudioPath(e, base);
 	if (path) {
 		const audio = new Audio(path);
+		audio.playbackRate = rate;
 		current = audio;
 		try {
 			// play() inside the tap, before any await: phones block late starts.
@@ -29,5 +31,5 @@ export async function playExample(e: Example): Promise<void> {
 			current = null;
 		}
 	}
-	await speak(e[0], { pinyin: e[1], spacing: 0.055, skipRecording: true });
+	await speak(e[0], { pinyin: e[1], spacing: rate < 1 ? 0.2 : 0.055, skipRecording: true });
 }

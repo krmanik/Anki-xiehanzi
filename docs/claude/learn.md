@@ -124,4 +124,15 @@ Cloud Functions) needs the pay-as-you-go Blaze plan.
   mapping the box to a stability, so old progress keeps scheduling.
 - The account copy (`wire.ts`) appends `[s×100, k×100, last hour]` to each word; older
   copies without them still read.
+- `sfx.svelte.ts`: Web Audio tones, no files. The mute switch is per browser
+  (`xhz-learn-sound`), not synced.
+- Result screen: "+N learned" counts up to the next word milestone; a passed topic check
+  stamps a 合格 seal; a session with no misses turns the bar warm.
+- Undo (Z / Backspace, or the top-bar button) takes back flashcard ratings: `progress.answer`
+  returns the before-state, `progress.undo` restores the card and the day's counts.
+- The cast speaks in bubbles (`Bubble.svelte`); lines and personalities live in `art.ts`
+  (`castLine`, `endLine`), short HSK 1–2 Chinese. Cast motion stays simple: blink and a 1px
+  breath, plain fades on pose swaps. A talking bob and spring pops were tried and read as
+  jittery.
+- New words open revealed (nothing to recall yet); reviews keep the Show answer step.
 - Learn headings use Fredoka (`.xhz-learn`, loaded by the Learn layout only).

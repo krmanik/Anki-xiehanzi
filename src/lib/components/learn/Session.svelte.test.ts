@@ -3,19 +3,20 @@ import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import type { LearnWord } from '$lib/learn/types';
 
-const answer = vi.fn();
+const answer = vi.fn((word: string) => ({ word, card: undefined, day: '2026-12-13', started: undefined, hist: undefined }));
+const undo = vi.fn();
 vi.mock('$lib/hskAudio', () => ({ playHskWord: vi.fn() }));
 vi.mock('$lib/dict/audio', () => ({ speak: vi.fn() }));
 vi.mock('$lib/learn/examples.svelte', () => ({ examples: { ensure: async () => {}, of: () => [] } }));
 vi.mock('$lib/learn/session.svelte', () => ({ endSession: vi.fn() }));
-vi.mock('$lib/learn/store.svelte', () => ({ progress: { answer: (...a: unknown[]) => answer(...a), recordCheck: vi.fn(), data: { cards: {}, prefs: { tones: true } } } }));
+vi.mock('$lib/learn/store.svelte', () => ({ progress: { answer: (...a: unknown[]) => answer(...(a as [string])), undo: (...a: unknown[]) => undo(...a), recordCheck: vi.fn(), data: { cards: {}, prefs: { tones: true } } } }));
 
 const { default: Session } = await import('./Session.svelte');
 
 // Stored pinyin is decomposed, as it shipped: the bug was a right pick judged wrong.
 const ta: LearnWord = { s: '她', y: 'tā', p: 'ta1', m: 'she; her', level: '1' };
 const hao: LearnWord = { s: '好', y: 'hǎo', p: 'hao3', m: 'good', level: '1' };
-const spec = (mode: 'tones' | 'meaning' | 'listen', words = [ta, hao]) => ({
+const spec = (mode: 'tones' | 'meaning' | 'listen' | 'learn', words = [ta, hao]) => ({
 	mode,
 	words,
 	pool: [ta, hao, { s: '他', y: 'tā', p: 'ta1', m: 'he; him', level: '1' }, { s: '人', y: 'rén', p: 'ren2', m: 'person', level: '1' }],
@@ -66,5 +67,21 @@ describe('Session choice questions', () => {
 	it('listening never offers a word that sounds the same', () => {
 		render(Session, { props: { spec: spec('listen') } });
 		expect(screen.queryByText('他')).toBeNull();
+	});
+});
+
+describe('Session flashcards', () => {
+	it('undo takes back the last rating and shows the card again, revealed', async () => {
+		const user = userEvent.setup();
+		render(Session, { props: { spec: spec('learn') } });
+		// a new word opens with its answer showing: no Show answer step
+		expect(screen.queryByRole('button', { name: /Show answer/ })).toBeNull();
+		await user.click(screen.getByRole('button', { name: /Good/ }));
+		expect(screen.getByText('2/2')).toBeTruthy();
+		await user.click(screen.getByRole('button', { name: /Undo/ }));
+		expect(undo).toHaveBeenCalledWith(expect.objectContaining({ word: '她' }));
+		expect(screen.getByText('1/2')).toBeTruthy();
+		expect(screen.queryByRole('button', { name: /Undo/ })).toBeNull();
+		expect(await screen.findByRole('button', { name: /Good/ })).toBeTruthy();
 	});
 });

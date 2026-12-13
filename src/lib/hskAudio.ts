@@ -22,11 +22,13 @@ let current: HTMLAudioElement | null = null;
  * (numbered or tone-marked pinyin) from the syllable clips. Resolves false when
  * neither made a sound.
  */
-export async function playHskWord(word: string, pinyin: string): Promise<boolean> {
+export async function playHskWord(word: string, pinyin: string, rate = 1): Promise<boolean> {
 	const { speakSyllables, stopSyllables } = await import('./dict/syllableAudio');
 	current?.pause();
 	stopSyllables();
 	const audio = new Audio(hskRecordingUrl(word));
+	// Slow replay keeps the voice's pitch (browsers preserve it by default).
+	audio.playbackRate = rate;
 	current = audio;
 	try {
 		await audio.play();

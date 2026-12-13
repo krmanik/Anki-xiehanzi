@@ -135,4 +135,5 @@ Cloud Functions) needs the pay-as-you-go Blaze plan.
   breath, plain fades on pose swaps. A talking bob and spring pops were tried and read as
   jittery.
 - New words open revealed (nothing to recall yet); reviews keep the Show answer step.
+- `/learn/stats` (pure numbers in `stats.ts`): memory now is FSRS retrievability averaged.
 - Learn headings use Fredoka (`.xhz-learn`, loaded by the Learn layout only).

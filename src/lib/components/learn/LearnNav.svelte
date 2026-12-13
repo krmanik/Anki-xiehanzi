@@ -9,6 +9,7 @@
 	import Route from '@lucide/svelte/icons/route';
 	import Target from '@lucide/svelte/icons/target';
 	import BookCheck from '@lucide/svelte/icons/book-check';
+	import ChartColumn from '@lucide/svelte/icons/chart-column';
 	import { dueWords, topicStats } from '$lib/learn/progress';
 	import { path, progress } from '$lib/learn/store.svelte';
 	import WorkbookCard from './WorkbookCard.svelte';
@@ -18,10 +19,11 @@
 	const due = $derived(dueWords(progress.data.cards, Date.now()).length);
 
 	const items = $derived([
-		{ href: '/learn', label: 'Overview', icon: LayoutDashboard, on: here === '/learn' },
+		{ href: '/learn', label: 'Overview', icon: LayoutDashboard, on: here === '/learn', badge: due },
 		{ href: `/learn/${level}`, label: 'Path', icon: Route, on: /^\/learn\/\d/.test(here) },
-		{ href: '/learn/practice', label: 'Practice', icon: Target, on: here === '/learn/practice', badge: due },
-		{ href: '/learn/studied', label: 'Studied', icon: BookCheck, on: here === '/learn/studied' }
+		{ href: '/learn/practice', label: 'Practice', icon: Target, on: here === '/learn/practice' },
+		{ href: '/learn/studied', label: 'Studied', icon: BookCheck, on: here === '/learn/studied' },
+		{ href: '/learn/stats', label: 'Stats', icon: ChartColumn, on: here === '/learn/stats' }
 	]);
 
 	function chapterShare(lv: string): number {
@@ -33,19 +35,19 @@
 	const openLevel = $derived(here.match(/^\/learn\/(\d)/)?.[1]);
 </script>
 
-<!-- phones: tabs -->
-<nav aria-label="Learn" class="-mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:hidden">
+<!-- phones: one segmented bar, all five tabs visible (icon over a short label) -->
+<nav aria-label="Learn" class="mb-4 grid grid-cols-5 gap-1 rounded-2xl bg-surface p-1 shadow-object lg:hidden">
 	{#each items as it (it.href)}
 		{@const Icon = it.icon}
 		<a
 			href="{base}{it.href}"
 			aria-current={it.on ? 'page' : undefined}
-			class="flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[15px] font-semibold no-underline transition-colors {it.on
-				? 'bg-accent text-on-accent'
-				: 'bg-surface text-ink shadow-object'}"
+			class="relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[12px] font-semibold no-underline transition-colors {it.on
+				? 'bg-ok-soft text-ok-ink ring-1 ring-ok/60'
+				: 'text-muted hover:text-ink'}"
 		>
-			<Icon class="size-4" />{it.label}
-			{#if it.badge}<span class="grid min-w-5 place-items-center rounded-full bg-err px-1.5 text-[11px] font-bold text-white">{it.badge}</span>{/if}
+			<Icon class="size-[18px]" />{it.label}
+			{#if it.badge}<span class="absolute top-1 right-1.5 grid min-w-4 place-items-center rounded-full bg-ok px-1 text-[10px] leading-4 font-bold text-white">{it.badge}</span>{/if}
 		</a>
 	{/each}
 </nav>
@@ -58,11 +60,11 @@
 			href="{base}{it.href}"
 			aria-current={it.on ? 'page' : undefined}
 			class="flex min-h-10 items-center gap-3 rounded-xl px-3 text-[15px] no-underline transition-colors {it.on
-				? 'bg-surface font-semibold text-ink shadow-object'
-				: 'font-medium text-muted hover:bg-surface/60 hover:text-ink'}"
+				? 'bg-ok-soft font-semibold text-ok-ink'
+				: 'font-medium text-muted hover:text-ink'}"
 		>
 			<Icon class="size-[18px]" />{it.label}
-			{#if it.badge}<span class="ml-auto grid min-w-6 place-items-center rounded-full bg-accent px-1.5 text-[11.5px] font-bold text-on-accent">{it.badge}</span>{/if}
+			{#if it.badge}<span class="ml-auto grid min-w-6 place-items-center rounded-full bg-ok px-1.5 text-[11.5px] font-bold text-white" title="{it.badge} due today">{it.badge}</span>{/if}
 		</a>
 	{/each}
 
@@ -71,8 +73,8 @@
 		{@const share = chapterShare(lv)}
 		<a
 			href="{base}/learn/{lv}"
-			class="flex min-h-9 items-center gap-3 rounded-xl px-3 text-[14.5px] no-underline transition-colors hover:bg-surface/60 {openLevel === lv
-				? 'font-semibold text-ink'
+			class="flex min-h-9 items-center gap-3 rounded-xl px-3 text-[14.5px] no-underline transition-colors {openLevel === lv
+				? 'font-semibold text-ok-ink'
 				: 'text-muted hover:text-ink'}"
 		>
 			<span
@@ -85,7 +87,10 @@
 		</a>
 	{/each}
 
-	<div class="mt-auto grid gap-2 pt-6">
-		<WorkbookCard level={openLevel ?? level} compact />
-	</div>
+	<!-- the workbook, once per page: chapter and topic pages show their own full card -->
+	{#if !openLevel}
+		<div class="mt-4 grid gap-2">
+			<WorkbookCard {level} compact />
+		</div>
+	{/if}
 </aside>

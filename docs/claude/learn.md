@@ -9,6 +9,12 @@
   reason people quit Anki-style apps).
 - `streakInfo()` forgives: every `REST_EVERY` (7) days studied earn a rest
   day (max 2) that covers a missed day. Today never breaks a streak.
+- Overview (`/learn`): each action is offered once. With work due, the top card
+  is today's session. Once the day is done it shrinks to one row (title, cards
+  today, reviews tomorrow, weak-word drill) and the Continue card carries the
+  `nextStep()` button. The streak pill and goal ring sit by the greeting. The
+  card's foot shows 3 days back, today, then 3 days ahead with reviews due
+  (`dueByDay()`, by calendar day; tomorrow adds what `REVIEW_CAP` left over).
 - `ActivityCalendar`: `weeks` is the minimum shown; a wider card shows more
   weeks (up to 53) so it fills the width instead of leaving it empty.
 - Every session's result screen offers one next step (`nextStep()` in

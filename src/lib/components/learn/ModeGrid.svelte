@@ -8,12 +8,10 @@
 
 	let {
 		onpick,
-		compact = false,
 		disabled = false,
 		note
 	}: {
 		onpick: (mode: Mode) => void;
-		compact?: boolean;
 		/** Nothing to practise: tiles stay visible but inert. */
 		disabled?: boolean;
 		/** A short line under each tile, e.g. how many questions it asks. */

@@ -239,6 +239,22 @@ export function todayPlan(cards: Cards, topicWords: LearnWord[], now: number, st
 	return { reviews, later: due.length - reviews.length, fresh, paused, minutes: seconds ? Math.max(1, Math.round(seconds / 60)) : 0 };
 }
 
+/**
+ * Reviews falling due on each of the `days` local days after `today`, by
+ * calendar day (not 24-hour windows), so a forecast row matches its labels.
+ * Words due today or earlier are today's, not counted here.
+ */
+export function dueByDay(cards: Cards, today: string, days: number): number[] {
+	const out = new Array<number>(days).fill(0);
+	const ahead = Array.from({ length: days }, (_, k) => shiftDay(today, -(k + 1)));
+	for (const c of Object.values(cards)) {
+		if (c.b <= 0) continue;
+		const k = ahead.indexOf(dayKey(new Date(c.d)));
+		if (k >= 0) out[k]++;
+	}
+	return out;
+}
+
 /** Monday-first days of the week holding `today`. */
 export function weekDays(today: string): string[] {
 	const [y, m, d] = today.split('-').map(Number);

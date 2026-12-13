@@ -5,6 +5,7 @@ import {
 	accuracy,
 	bestStreak,
 	dayKey,
+	dueByDay,
 	dueWords,
 	heatmap,
 	lastDays,
@@ -262,6 +263,23 @@ describe('today plan', () => {
 	it('has nothing to do once everything is learned and nothing is due', () => {
 		const cards = Object.fromEntries(topic.map((x) => [x.s, { b: 2, d: NOW + 1e9, r: 1, x: 0 }]));
 		expect(todayPlan(cards, topic, NOW)).toMatchObject({ reviews: [], fresh: [], minutes: 0 });
+	});
+});
+
+describe('due by day', () => {
+	it('counts learned words by the calendar day they fall due', () => {
+		const today = '2026-12-13';
+		const at = (key: string, h: number) => new Date(`${key}T${String(h).padStart(2, '0')}:00`).getTime();
+		const cards = {
+			a: { b: 1, d: at('2026-12-14', 1), r: 1, x: 0 },
+			b: { b: 2, d: at('2026-12-14', 23), r: 1, x: 0 },
+			c: { b: 1, d: at('2026-12-16', 9), r: 1, x: 0 },
+			late: { b: 1, d: at('2026-12-13', 22), r: 1, x: 0 },
+			past: { b: 1, d: at('2026-12-01', 9), r: 1, x: 0 },
+			far: { b: 1, d: at('2026-12-30', 9), r: 1, x: 0 },
+			unlearned: { b: 0, d: at('2026-12-14', 9), r: 0, x: 1 }
+		};
+		expect(dueByDay(cards, today, 3)).toEqual([2, 0, 1]);
 	});
 });
 

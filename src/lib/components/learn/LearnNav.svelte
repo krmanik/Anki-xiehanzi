@@ -10,7 +10,8 @@
 	import Target from '@lucide/svelte/icons/target';
 	import BookCheck from '@lucide/svelte/icons/book-check';
 	import ChartColumn from '@lucide/svelte/icons/chart-column';
-	import { dueWords, topicStats } from '$lib/learn/progress';
+	import { dueWords, topicStats, topicStatus } from '$lib/learn/progress';
+	import { topicKey } from '$lib/learn/types';
 	import { path, progress } from '$lib/learn/store.svelte';
 	import WorkbookCard from './WorkbookCard.svelte';
 
@@ -31,6 +32,12 @@
 		if (!c) return 0;
 		const st = topicStats(c.topics.flatMap((t) => t.words), progress.data.cards);
 		return st.total ? st.learned / st.total : 0;
+	}
+	/** Topics passed (check done) in a chapter, for "3/25". */
+	function chapterDone(lv: string): number {
+		const c = path.chapter(lv);
+		if (!c) return 0;
+		return c.topics.filter((t) => topicStatus(topicStats(t.words, progress.data.cards), progress.data.checks[topicKey(t)]) === 'done').length;
 	}
 	const openLevel = $derived(here.match(/^\/learn\/(\d)/)?.[1]);
 </script>
@@ -71,6 +78,8 @@
 	<div class="mt-5 mb-1 px-3 text-[11.5px] font-semibold tracking-[0.11em] text-muted uppercase">Chapters</div>
 	{#each ['1', '2', '3', '4', '5', '6'] as lv (lv)}
 		{@const share = chapterShare(lv)}
+		{@const n = path.chapter(lv)?.topics.length ?? 0}
+		{@const passed = chapterDone(lv)}
 		<a
 			href="{base}/learn/{lv}"
 			class="flex min-h-9 items-center gap-3 rounded-xl px-3 text-[14.5px] no-underline transition-colors {openLevel === lv
@@ -83,7 +92,7 @@
 				aria-hidden="true"><span class="size-[11px] rounded-full bg-ground"></span></span
 			>
 			HSK {lv}
-			<span class="ml-auto text-xs text-muted/80">{path.chapter(lv)?.topics.length ?? ''} topics</span>
+			<span class="ml-auto text-xs text-muted/80 tabular-nums" title="{passed} of {n} topics passed">{#if passed}<b class="font-semibold text-ink">{passed}</b>/{n}{:else}{n} topics{/if}</span>
 		</a>
 	{/each}
 

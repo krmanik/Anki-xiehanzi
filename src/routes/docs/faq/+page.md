@@ -68,7 +68,7 @@ is slower because TTS is fetched in small batches — keep the tab open until th
 Stroke colors map to the tone of the first pinyin, making tones easier to remember while you
 practice writing.
 
-### Is it free and open source?
+### Is it free?
 
-Yes. The project is licensed under GPL-3.0. Source is on
+Yes. The free decks and the site cost nothing. Source is on
 [GitHub](https://github.com/krmanik/Anki-xiehanzi).

@@ -8,7 +8,7 @@ title: Introduction
 
 # Introduction
 
-Anki-xiehanzi is a free, open-source Anki deck and deck generator for learning to read, write and pronounce Mandarin Chinese.
+Anki-xiehanzi is a free Anki deck and deck generator for learning to read, write and pronounce Mandarin Chinese.
 
 ## Getting started
 
@@ -55,4 +55,4 @@ It is kept for reference only and is no longer updated — use these docs for an
 
 ## Source
 
-Licensed under GPL-3.0. Source on [GitHub](https://github.com/krmanik/Anki-xiehanzi).
+© Anki-xiehanzi. Source on [GitHub](https://github.com/krmanik/Anki-xiehanzi).

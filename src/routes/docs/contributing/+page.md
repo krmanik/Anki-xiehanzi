@@ -8,7 +8,7 @@ title: Contributing
 
 # Contributing
 
-Anki-xiehanzi is free and open source. Fixes, bug reports and features are all
+Anki-xiehanzi is free. Fixes, bug reports and features are all
 welcome. This page is a quick map; the full guide is in
 [CONTRIBUTING.md](https://github.com/krmanik/Anki-xiehanzi/blob/main/CONTRIBUTING.md).
 

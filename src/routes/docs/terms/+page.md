@@ -23,7 +23,7 @@ Do not misuse the site: no attempts to break it, overload it, get into other peo
 
 ## Content and licences
 
-- The site's source code is open source under GPL-3.0 ([source on GitHub](https://github.com/krmanik/Anki-xiehanzi)).
+- The site's source code is © Anki-xiehanzi ([source on GitHub](https://github.com/krmanik/Anki-xiehanzi)).
 - Free decks, word lists and dictionary data come from open sources and keep their own licences, credited in the [docs]({base}/docs).
 - Decks you make from your own word lists are yours.
 

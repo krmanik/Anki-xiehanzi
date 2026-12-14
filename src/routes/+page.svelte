@@ -109,7 +109,7 @@
 			</div>
 			<p class="mt-6 mb-0 text-[15px] text-muted">
 				{deck ? `${deck.words.toLocaleString()} words` : 'Every HSK word'} · HSK 1–9 · Browser, iPhone, Android, desktop ·
-				Free and open source
+				Free
 			</p>
 		</div>
 		<div class="flex justify-center md:justify-end">

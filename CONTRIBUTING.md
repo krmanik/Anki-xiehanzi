@@ -116,5 +116,5 @@ ships on [Anki xiehanzi](https://krmanik.github.io/Anki-xiehanzi). Thank you!
 
 ## License
 
-By contributing you agree your work is licensed under the project's terms
-(MIT and GPL-3.0). See [License.md](License.md).
+By contributing you agree your work becomes part of Anki-xiehanzi under its
+terms. Third-party licenses are in [License.md](License.md).

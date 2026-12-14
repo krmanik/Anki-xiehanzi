@@ -22,6 +22,7 @@
 		findDeck,
 		formatBytes,
 		loadHskDecks,
+		roundWords,
 		type HskDeckEntry,
 		type HskDeckManifest
 	} from '$lib/hskDecks';
@@ -198,7 +199,7 @@
 						<!-- The deck's own word count when there is a deck: the list total
 						     differs (words with no dictionary data are left out). -->
 						<p class="relative mt-0 mb-6 text-[15px] {dark ? 'text-ground/65' : 'text-muted'}">
-							{(deck?.words ?? list.total).toLocaleString()} words · {list.levels.length} levels{#if deck}{' · '}<span class="font-semibold {dark ? 'text-ok' : 'text-ok-ink'}">Free</span>{/if}
+							{roundWords(deck?.words ?? list.total)} words · {list.levels.length} levels{#if deck}{' · '}<span class="font-semibold {dark ? 'text-ok' : 'text-ok-ink'}">Free</span>{/if}
 						</p>
 
 						{#if deck && decks}

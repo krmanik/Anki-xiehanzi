@@ -10,7 +10,7 @@
 	 * phone, and how to hear about updates.
 	 */
 	import { onMount } from 'svelte';
-	import { deckSummary, deckUrl, formatBytes, type HskDeckEntry, type HskDeckManifest } from '$lib/hskDecks';
+	import { deckSummary, deckUrl, formatBytes, roundWords, type HskDeckEntry, type HskDeckManifest } from '$lib/hskDecks';
 	import type { HskListMeta } from '$lib/hsk';
 	import { Button, DIALOG, ICON_BUTTON, SCRIM } from '$lib/ui';
 	import Bell from '@lucide/svelte/icons/bell';
@@ -163,7 +163,7 @@
 
 	// The comparison. `free` is what the download button actually delivers.
 	const rows = $derived([
-		{ label: `Every ${list.name} word (${list.total.toLocaleString()}), one file`, free: true },
+		{ label: `Every ${list.name} word (${roundWords(deck.words)}), one file`, free: true },
 		{ label: 'Native pronunciation audio', free: true },
 		{ label: 'Example sentences, each with its own audio', free: true },
 		{ label: 'Full definitions, character breakdown, radical, HSK band, frequency', free: true },
@@ -370,7 +370,7 @@
 	<SendToAnkiModal
 		fixed
 		deckName={ankiDeck}
-		subtitle="{deck.words.toLocaleString()} words · Anki downloads {formatBytes(deck.bytes)}"
+		subtitle="{roundWords(deck.words)} words · Anki downloads {formatBytes(deck.bytes)}"
 		loadDecks={loadAnkiDecks}
 		countNotes={countAnkiNotes}
 		checkTarget={checkLayout}

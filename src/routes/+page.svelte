@@ -17,17 +17,11 @@
 	import { topicIconSrc } from '$lib/learn/art';
 	import { allBooks, loadBooks, type Book } from '$lib/books';
 	import BookCard from '$lib/components/BookCard.svelte';
-	import { findDeck, loadHskDecks, type HskDeckEntry } from '$lib/hskDecks';
 
-	// Word and level counts come from the deck manifest, so they never drift
-	// from what the download holds.
-	let deck = $state<HskDeckEntry | null>(null);
 	/** Every book, the ones on Amazon first. */
 	let books = $state<Book[]>([]);
 	onMount(async () => {
-		const [decks, catalog] = await Promise.all([loadHskDecks(), loadBooks()]);
-		deck = findDeck(decks, 'new');
-		books = allBooks(catalog);
+		books = allBooks(await loadBooks());
 	});
 
 	/**
@@ -108,7 +102,7 @@
 				>
 			</div>
 			<p class="mt-6 mb-0 text-[15px] text-muted">
-				{deck ? `${deck.words.toLocaleString()} words` : 'Every HSK word'} · HSK 1–9 · Browser, iPhone, Android, desktop ·
+				11,000 words · HSK 1–9 · Browser, iPhone, Android, desktop ·
 				Free
 			</p>
 		</div>

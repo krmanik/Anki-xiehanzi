@@ -71,6 +71,14 @@ export function formatBytes(bytes: number): string {
 }
 
 /**
+ * A deck's word count for headlines, to the nearest thousand: 10,900 → "11,000",
+ * 4,995 → "5,000". Level counts stay exact.
+ */
+export function roundWords(n: number): string {
+	return (n >= 1000 ? Math.round(n / 1000) * 1000 : n).toLocaleString('en-US');
+}
+
+/**
  * One-line summary of what is inside a prebuilt deck.
  *
  * Audio and examples are read off the manifest rather than assumed — a deck can
@@ -78,7 +86,7 @@ export function formatBytes(bytes: number): string {
  * every build, offline, because the deck carries the stroke data itself.
  */
 export function deckSummary(manifest: HskDeckManifest, deck: HskDeckEntry): string {
-	const parts = [`${deck.words.toLocaleString()} words`];
+	const parts = [`${roundWords(deck.words)} words`];
 	if (deck.levels > 0) parts.push(`${deck.levels} levels`);
 	if (manifest.options.audio && deck.audio > 0) parts.push('audio');
 	if (manifest.options.examples) parts.push('example sentences');

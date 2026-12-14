@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	deckSummary,
+	roundWords,
 	deckUrl,
 	findDeck,
 	formatBytes,
@@ -69,15 +70,23 @@ describe('formatBytes', () => {
 	});
 });
 
+describe('roundWords', () => {
+	it('rounds to the nearest thousand from 1,000 up', () => {
+		expect(roundWords(10900)).toBe('11,000');
+		expect(roundWords(4995)).toBe('5,000');
+		expect(roundWords(301)).toBe('301');
+	});
+});
+
 describe('deckSummary', () => {
 	it('lists what the deck contains', () => {
 		expect(deckSummary(manifest, manifest.decks[0])).toBe(
-			'10,900 words · 7 levels · audio · example sentences · stroke order'
+			'11,000 words · 7 levels · audio · example sentences · stroke order'
 		);
 	});
 
 	it('drops audio and examples when the build had neither', () => {
 		const silent: HskDeckManifest = { ...manifest, options: { audio: false, examples: false } };
-		expect(deckSummary(silent, manifest.decks[0])).toBe('10,900 words · 7 levels · stroke order');
+		expect(deckSummary(silent, manifest.decks[0])).toBe('11,000 words · 7 levels · stroke order');
 	});
 });

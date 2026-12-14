@@ -1,6 +1,10 @@
 {
 	"replace": {
 		"喂": [
+			"喂，你好！我是小王。",
+			"Hello? Hi, this is Xiao Wang."
+		],
+		"喂@5": [
 			"我每天早上喂猫。",
 			"I feed the cat every morning."
 		],

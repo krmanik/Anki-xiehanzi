@@ -46,7 +46,9 @@
      sentence for ten words. Rejects non-Han, Cantonese, untidy English.
      `scripts/data/learn-sentences-curated.json` `replace` wins over the
      corpus (about 3,200 hand-written: wrong sense, dark, Taiwan-only, too
-     hard); the word must be a substring, or Fill the gap breaks.
+     hard); the word must be a substring, or Fill the gap breaks. A key
+     `word@level` wins over `word` in that level, for a word taught in two
+     senses (喂 "hello" in HSK 1, "to feed" in HSK 5).
   2. `npm run build:learn-pinyin` (python, pypinyin): corpus pinyin kept,
      hand-written get pypinyin; then erhua joined, the word list's reading
      for its words (neutral tones), 一/不 citation tones, and polyphone rules

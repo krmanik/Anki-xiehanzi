@@ -112,8 +112,10 @@ for (const chapter of topics.chapters) {
 		for (const [word] of t.words) {
 			if (out[word]) continue;
 			total++;
-			if (curated.replace[word]) {
-				const [h, en] = curated.replace[word];
+			// `word@level` picks the sense a level teaches: 喂 is "hello" in HSK 1, "to feed" in HSK 5.
+			const own = curated.replace[`${word}@${level}`] ?? curated.replace[word];
+			if (own) {
+				const [h, en] = own;
 				out[word] = [[h, '', en]];
 				used.add(h);
 				covered++;

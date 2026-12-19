@@ -14,15 +14,15 @@ fonts and sizes are CSS variables at the top of each `Styling.css`.
 
 ## Media these templates expect
 
-Put these in the collection's media folder. Without them the feature
-falls back or shows "unavailable":
+Put these in the collection's media folder. File names are set in the `XHZ`
+config block at the top of each Front/Back template.
 
-| File | Used for | Without it |
-| --- | --- | --- |
-| `_xhz-cedict.json` | Dictionary | "Dictionary unavailable" |
-| `_xhz-sentences.json` | Example sentences ("Load more") | no extra sentences |
-| `_xhz-strokes.json` | Stroke order | loads from jsDelivr (needs internet) |
-| `_phonemize.js` | Piper offline voice | Piper voice off |
-| `_MaterialIcons-Regular.woff2`, `_press.mp3`, link icons | icons, sounds | missing icons |
+| File | Used for |
+| --- | --- |
+| `_xhz-cedict.json` | Dictionary (shows "Dictionary unavailable" without it) |
+| `_xhz-sentences.json` | Example sentences, "Load more" |
+| `_xhz-strokes.json` | Writing quiz stroke data |
+| `_press.mp3` | Writing quiz button sound |
+| `_MaterialIcons-Regular.woff2` | Icons |
 
-The decks made at `/create` don't ship the first four files.
+The decks made at `/create` don't ship the three `_xhz-*.json` files.

@@ -183,6 +183,10 @@ page. Wrong word, pinyin or meaning? Those live in the
 [HSK-3.0-words-list](https://github.com/krmanik/HSK-3.0-words-list) submodule —
 fix them there.
 
+## Contributors
+
+- [M. Rizki (@rizkym389)](https://github.com/rizkym389) — optimized card templates with ruby pinyin ([`card templates/New (rizkym389)`](<card templates/New (rizkym389)>))
+
 More decks by the author: [AnkiWeb](https://ankiweb.net/shared/byauthor/119943820).
 
 ## License

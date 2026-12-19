@@ -186,6 +186,8 @@ fix them there.
 ## Contributors
 
 - [M. Rizki (@rizkym389)](https://github.com/rizkym389) — optimized card templates with ruby pinyin ([`card templates/New (rizkym389)`](<card templates/New (rizkym389)>))
+- [Roy Crihfield (@roysc)](https://github.com/roysc) — Wiktionary link in the card sidebar, script to update card design
+- [Vlad Volkov (@koynoyno)](https://github.com/koynoyno) — HSK 2, 3 and 5 word list fixes
 
 More decks by the author: [AnkiWeb](https://ankiweb.net/shared/byauthor/119943820).
 

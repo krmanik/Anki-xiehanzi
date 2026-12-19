@@ -6,8 +6,8 @@ card type in Anki (Tools → Manage Note Types → Cards).
 
 - `voc.v-optim/recognition` — recognition card
 - `voc.v-optim/writing` — writing card
-- `rad.v-optim/recognition` — radical recog. card
-- `rad.v-optim/writing` — radical writ. card
+- `rad.v-optim/recognition` — Kangxi radical deck, Recognize card
+- `rad.v-optim/writing` — Kangxi radical deck, Write card
 - `cloze.v-optim` — cloze card
 
 Adds ruby pinyin over hanzi in Definitions and Dictionary (tap to cycle
@@ -28,3 +28,6 @@ config block at the top of each Front/Back template.
 | `_MaterialIcons-Regular.woff2` | Icons |
 
 The decks made at `/create` don't ship the three `_xhz-*.json` files.
+
+The radical templates (`rad.v-optim`) need only `_xhz-hanzi-writer.js`, which
+the Kangxi radical deck already ships.

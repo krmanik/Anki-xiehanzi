@@ -6,6 +6,8 @@ card type in Anki (Tools → Manage Note Types → Cards).
 
 - `voc.v-optim/recognition` — recognition card
 - `voc.v-optim/writing` — writing card
+- `rad.v-optim/recognition` — radical recog. card
+- `rad.v-optim/writing` — radical writ. card
 - `cloze.v-optim` — cloze card
 
 Adds ruby pinyin over hanzi in Definitions and Dictionary (tap to cycle

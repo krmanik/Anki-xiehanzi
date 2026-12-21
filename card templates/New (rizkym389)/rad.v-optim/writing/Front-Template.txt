@@ -9,6 +9,7 @@
   {{#StrokeData}}
   <div class="writer-wrap" data-xhz="outline">
     <div id="xhz-writer" class="writer tappable" data-xhz="grid" data-char="{{text:Radical}}" data-mode="quiz"></div>
+    <div class="ident-glyph front-glyph" data-xhz="glyph">{{Radical}}</div>
     <div id="xhz-writer-hint" class="writer-hint">Write it</div>
   </div>
   <div id="xhz-stroke-data" class="stroke-data">{{text:StrokeData}}</div>
@@ -28,12 +29,6 @@
 
   <div class="extras">
     <div class="ident">
-      <div class="ident-head">
-        <span class="ident-glyph" data-xhz="glyph">{{Radical}}</span>
-        <span class="ident-say">
-          {{#Zhuyin}}<span class="zhuyin" data-xhz="zhuyin">{{Zhuyin}}</span>{{/Zhuyin}}
-        </span>
-      </div>
   {{#Variants}}<div class="forms" data-xhz="forms"><span class="forms-label">also written</span>{{Variants}}</div>{{/Variants}}
   {{#Simplified}}<div class="forms" data-xhz="forms"><span class="forms-label">simplified</span>{{Simplified}}</div>{{/Simplified}}
   {{#Traditional}}<div class="forms" data-xhz="forms"><span class="forms-label">traditional</span>{{Traditional}}</div>{{/Traditional}}

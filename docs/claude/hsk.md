@@ -7,7 +7,7 @@ A separate, much lighter stack from the deck generator — it must never pull th
 10 MB `cedict.db.zip` just to show a word list.
 
 - **`scripts/build-hsk-data.mjs`** (`npm run build:hsk`) — offline generator. Reads
-  `static/data/cedict.db`, the Old HSK 2012 lists in `HSK Wordlist/`, and the New
+  `static/data/cedict.db`, the Old HSK 2012 lists in `data/hsk-2012/`, and the New
   HSK 2025 lists in the submodule, and writes `static/data/hsk/{old|new}-{level}.json`
   plus `index.json`. Committed output; rerun it when any of those sources change.
   Runs on Node's `node:sqlite` and imports `src/lib/dict/pinyinzhuyin.ts` directly

@@ -7,7 +7,7 @@ Builds the fonts the PDF exporter embeds, into `static/fonts/`.
 Needs fontTools (`pip install fonttools`) and only has to be rerun when the HSK
 word data changes enough to introduce new characters. The outputs are committed.
 
-Why this exists: a PDF has to carry its own glyphs, and neither font in `fonts/`
+Why this exists: a PDF has to carry its own glyphs, and neither font in `scripts/fonts/`
 covers what the word lists need on its own.
 
   hsk-cjk.ttf     AR PL KaitiM GB (simplified) merged with AR PL KaitiM Big5
@@ -129,8 +129,8 @@ def main() -> None:
 
     merged = Merger().merge(
         [
-            os.path.join(ROOT, "fonts", "_GBZenKai-Medium.ttf"),
-            os.path.join(ROOT, "fonts", "_ZenKai-Medium.ttf"),
+            os.path.join(ROOT, "scripts", "fonts", "_GBZenKai-Medium.ttf"),
+            os.path.join(ROOT, "scripts", "fonts", "_ZenKai-Medium.ttf"),
         ]
     )
     covered = set(merged.getBestCmap())

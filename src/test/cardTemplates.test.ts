@@ -2,11 +2,11 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
-// Reference Anki card designs live in the repo's "card templates" folder. Some
+// Reference Anki card designs live in the repo's "legacy/card-templates" folder. Some
 // fronts are huge (Card 5 is ~80 KB), so we don't snapshot them — we assert the
 // per-field markers ({{Field}} placeholders + element ids) each design must
 // carry. That catches a field being dropped/renamed in a redesign.
-const DIR = path.resolve('card templates');
+const DIR = path.resolve('legacy/card-templates');
 
 function readFronts(card: string): string {
 	const d = path.join(DIR, card);

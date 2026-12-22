@@ -5,7 +5,7 @@
  *
  * Two vocabulary lists are emitted, one JSON file per level plus an index:
  *
- *   old-1 … old-6    Old HSK (2012), from `HSK Wordlist/HSK Official With
+ *   old-1 … old-6    Old HSK (2012), from `data/hsk-2012/HSK Official With
  *                    Definitions 2012 L*.txt` (simp, trad, numbered pinyin,
  *                    tone-marked pinyin, meaning), enriched from cedict.db.
  *   new-1 … new-7-9  New HSK 3.0 (2025), ordered by the official list in the
@@ -27,7 +27,7 @@ import pinzhu from '../src/lib/dict/pinyinzhuyin.ts';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'static', 'data', 'hsk');
 const cedictPath = join(root, 'static', 'data', 'cedict.db');
-const oldDir = join(root, 'HSK Wordlist');
+const oldDir = join(root, 'data', 'hsk-2012');
 const newDir = join(root, 'HSK-3.0-words-list', 'New HSK (2025)', 'Anki xiehanzi');
 
 const OLD_LEVELS = ['1', '2', '3', '4', '5', '6'];

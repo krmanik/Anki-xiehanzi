@@ -16,6 +16,7 @@
 	import { path, progress } from '$lib/learn/store.svelte';
 	import { LEVELS, type LearnWord } from '$lib/learn/types';
 	import { buttonClass, LEARN_CARD, LEARN_TILE } from '$lib/ui/styles';
+	import LevelArt from '$lib/components/scene/LevelArt.svelte';
 	import Hanzi from '$lib/components/learn/Hanzi.svelte';
 
 	let steps = $state<LevelStep[]>([]);
@@ -73,19 +74,21 @@
 
 <svelte:window {onkeydown} />
 
-<div class="mx-auto max-w-[860px]">
+<div class="mx-auto max-w-[760px]">
 {#if !over}
 	<div class="mb-4 flex items-center justify-between gap-4">
 		<h1 class="m-0 text-[24px] font-bold tracking-[-0.03em] text-ink">Level test</h1>
 		<a href="{base}/learn/tests" class={buttonClass('ghost', 'sm')}>Stop</a>
 	</div>
 	<div class="mb-5 h-2 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={Math.round(bar)} aria-valuemin="0" aria-valuemax="100" aria-label="Progress">
-		<div class="h-full rounded-full bg-ok transition-[width] duration-500 ease-spring" style="width:{bar}%"></div>
+		<div class="h-full rounded-full bg-accent transition-[width] duration-500 ease-spring" style="width:{bar}%"></div>
 	</div>
-	<section class="{LEARN_CARD} p-5 sm:p-8" aria-label="Question {steps.length + 1}">
-		<div class="grid min-h-32 place-items-center sm:min-h-44">
-			<div class="font-zh text-[64px] leading-none font-semibold text-ink sm:text-[84px]" lang="zh-CN">{q.word.s}</div>
+	<section class="{LEARN_CARD} overflow-hidden" aria-label="Question {steps.length + 1}">
+		<!-- the word on a card -->
+		<div class="xhz-tint grid place-items-center px-5 py-8 sm:py-10">
+			<div class="grid min-h-28 min-w-44 place-items-center rounded-2xl bg-surface px-8 font-zh text-[60px] leading-none font-semibold text-ink shadow-raised sm:min-h-36 sm:min-w-56 sm:text-[80px]" lang="zh-CN">{q.word.s}</div>
 		</div>
+		<div class="p-5 sm:p-7">
 		<div class="grid gap-2.5 sm:grid-cols-2" role="group" aria-label="What does it mean?">
 			{#each q.options as o, i (q.word.s + o)}
 				<button type="button" class="{LEARN_TILE} flex min-h-14 items-center gap-3 px-4 py-2.5 text-left text-[16px] font-medium" onclick={() => answer(o)}>
@@ -94,9 +97,12 @@
 			{/each}
 		</div>
 		<button type="button" class="{buttonClass('soft', 'lg')} mt-3 w-full" onclick={() => answer(null)}>Not sure</button>
+		</div>
 	</section>
 {:else}
-	<section class="{LEARN_CARD} p-5 sm:p-8">
+	<section class="{LEARN_CARD} overflow-hidden {start ? 'grid sm:grid-cols-[300px_minmax(0,1fr)]' : ''}" data-level={start}>
+		{#if start}<LevelArt level={start} class="h-[190px] sm:h-full" />{/if}
+		<div class="p-5 sm:p-8">
 			<div class="text-[14px] text-muted">{steps.length} words asked</div>
 			<h1 class="mt-1 mb-0 text-[32px] leading-tight font-bold tracking-[-0.035em] text-ink sm:text-[42px]">{start ? `Start at HSK ${start}` : 'You know HSK 1 to 6'}</h1>
 			<div class="mt-5 flex flex-wrap gap-2">
@@ -106,6 +112,7 @@
 				<a href="{base}/learn/tests" class={buttonClass(start ? 'secondary' : 'primary', 'lg')}>Take a full HSK test</a>
 				<button type="button" class={buttonClass('ghost', 'lg')} onclick={again}>Again</button>
 			</div>
+		</div>
 	</section>
 	<div class="mt-4 grid gap-4 lg:grid-cols-2">
 		<section class="{LEARN_CARD} p-5 sm:p-6">

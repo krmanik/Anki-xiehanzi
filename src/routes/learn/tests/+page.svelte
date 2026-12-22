@@ -4,19 +4,23 @@
 	import { base } from '$app/paths';
 	import BookOpenCheck from '@lucide/svelte/icons/book-open-check';
 	import Check from '@lucide/svelte/icons/check';
-	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Clock from '@lucide/svelte/icons/clock';
-	import Headphones from '@lucide/svelte/icons/headphones';
 	import BookOpen from '@lucide/svelte/icons/book-open';
+	import Headphones from '@lucide/svelte/icons/headphones';
 	import Languages from '@lucide/svelte/icons/languages';
+	import PenLine from '@lucide/svelte/icons/pen-line';
 	import Mic from '@lucide/svelte/icons/mic';
-	import PencilLine from '@lucide/svelte/icons/pencil-line';
 	import { LEVEL_PAPERS, type TestMode, type TestPaper } from '$lib/learn/hskTest';
 	import { hskTests, loadPaper } from '$lib/learn/hskTestStore.svelte';
-	import { buttonClass, FOCUS, LEARN_CARD_LINK, levelChip } from '$lib/ui/styles';
-	import ScoreRing from '$lib/components/learn/ScoreRing.svelte';
+	import { FOCUS, SECTION_BUTTON, SECTION_LINK } from '$lib/ui/styles';
+	import CardArt from '$lib/components/scene/CardArt.svelte';
+	import LevelArt from '$lib/components/scene/LevelArt.svelte';
+	import SceneCard from '$lib/components/scene/SceneCard.svelte';
+	import LevelPrep from '$lib/components/learn/test/LevelPrep.svelte';
 	import TestRunner from '$lib/components/learn/test/TestRunner.svelte';
+	import TestTable from '$lib/components/learn/test/TestTable.svelte';
 
+	let { data } = $props();
 	let run = $state.raw<{ paper: TestPaper; mode: TestMode; only?: number[]; k: number } | null>(null);
 	let error = $state('');
 	let k = 0;
@@ -38,17 +42,27 @@
 
 	const mode = $derived(hskTests.data.mode ?? 'exam');
 	const found = $derived(hskTests.data.level?.start);
+	/** The level to get ready for. */
+	let picked = $state<string>();
+	const level = $derived(picked ?? (found && found !== 'done' ? found : '1'));
+	const sections = $derived(Object.fromEntries(Object.entries(data.papers).map(([id, p]) => [id, p.sections])));
 	const SKILL: Record<string, { name: string; icon: typeof Clock }> = {
 		L: { name: 'Listening', icon: Headphones },
 		R: { name: 'Reading', icon: BookOpen },
-		W: { name: 'Writing', icon: PencilLine },
+		W: { name: 'Writing', icon: PenLine },
 		T: { name: 'Translation', icon: Languages },
 		S: { name: 'Speaking', icon: Mic }
 	};
-	/** The levels' Chinese names, as printed on the papers. */
-	const NAMES: Record<string, string> = { '1': '一级', '2': '二级', '3': '三级', '4': '四级', '5': '五级', '6': '六级', '7-9': '七至九级' };
-	/** The card clips an outside ring. */
-	const INSET = 'focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-accent';
+	/** Each level's name in Chinese, on its card's label. */
+	const NUMBERS: Record<string, { zh: string; pinyin: string }> = {
+		'1': { zh: '一', pinyin: 'yī' },
+		'2': { zh: '二', pinyin: 'èr' },
+		'3': { zh: '三', pinyin: 'sān' },
+		'4': { zh: '四', pinyin: 'sì' },
+		'5': { zh: '五', pinyin: 'wǔ' },
+		'6': { zh: '六', pinyin: 'liù' },
+		'7-9': { zh: '七至九', pinyin: '' }
+	};
 
 	// Lock the page behind an open test.
 	$effect(() => {
@@ -57,16 +71,19 @@
 	});
 </script>
 
-<div class="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-	<h1 class="m-0 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">HSK tests</h1>
+<div class="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+	<div>
+		<h1 class="m-0 text-[34px] leading-tight font-bold tracking-[-0.035em] text-ink sm:text-[44px]">HSK tests</h1>
+		<p class="mt-1 mb-0 text-[17px] text-muted">The official HSK 3.0 sample papers, with audio and a score.</p>
+	</div>
 	<div class="w-full sm:w-auto">
-		<div class="grid grid-cols-2 gap-1 rounded-2xl bg-line/60 p-1" role="group" aria-label="Mode">
+		<div class="grid grid-cols-2 gap-1 rounded-2xl bg-surface p-1 shadow-object" role="group" aria-label="Mode">
 			{#each MODES as m (m.mode)}
 				{@const Icon = m.icon}
 				{@const on = m.mode === mode}
-				<button type="button" aria-pressed={on} onclick={() => hskTests.setMode(m.mode)} class="{FOCUS} cursor-pointer rounded-xl border-0 px-4 py-2 text-left transition-colors {on ? 'bg-surface text-ink shadow-pop' : 'bg-transparent text-muted hover:text-ink'}">
-					<span class="flex items-center gap-2 text-[15.5px] font-bold"><Icon class="size-4 {on ? 'text-ok-ink' : ''}" />{m.name}</span>
-					<span class="block text-[13px] text-muted">{m.hint}</span>
+				<button type="button" aria-pressed={on} onclick={() => hskTests.setMode(m.mode)} class="{FOCUS} cursor-pointer rounded-xl border-0 px-4 py-2 text-left transition-colors {on ? 'bg-(--section) text-white' : 'bg-transparent text-ink hover:bg-sunk'}">
+					<span class="flex items-center gap-2 text-[15.5px] font-bold"><Icon class="size-4" />{m.name}</span>
+					<span class="block text-[13px] {on ? 'text-white/90' : 'text-muted'}">{m.hint}</span>
 				</button>
 			{/each}
 		</div>
@@ -74,69 +91,44 @@
 </div>
 {#if error}<p class="rounded-card bg-err-soft p-4 text-err-ink" role="alert">{error}</p>{/if}
 
-<a href="{base}/learn/tests/level" class="{LEARN_CARD_LINK} mb-4 flex items-center gap-4 p-4 no-underline sm:p-5">
-	<span class="flex h-12 items-end gap-1" aria-hidden="true">
-		{#each ['1', '2', '3', '4', '5', '6'] as l, i (l)}<span class="w-2 rounded-full {levelChip(l)} {found && found !== 'done' && found !== l ? 'opacity-25' : ''}" style="height:{30 + i * 14}%"></span>{/each}
-	</span>
-	<span class="min-w-0 flex-1">
-		<span class="block font-display text-[19px] font-bold text-ink">Which level am I?</span>
-		<span class="block text-[14.5px] text-muted">{found ? (found === 'done' ? 'Last time: HSK 1 to 6 known' : `Last time: start at HSK ${found}`) : 'About 20 words · 2 min'}</span>
-	</span>
-	<span class="{buttonClass('soft', 'md', 'mint')} max-sm:hidden">{found ? 'Again' : 'Find out'}</span>
-	<ChevronRight class="size-5 shrink-0 text-muted sm:hidden" />
-</a>
-
-{#snippet chip(minutes: number)}
-	<!-- which mode a tap opens; pops when the switch changes it -->
-	{#key mode}
-		<span class="mt-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[13px] font-bold whitespace-nowrap motion-safe:animate-[xhz-pop_0.35s_var(--ease-spring)] {mode === 'exam' ? 'bg-warn-soft text-warn-ink' : 'bg-ok-soft text-ok-ink'}">
-			{#if mode === 'exam'}<Clock class="size-3.5" />Exam · {minutes} min{:else}<BookOpenCheck class="size-3.5" />Test · no clock{/if}
-		</span>
-	{/key}
-{/snippet}
-{#snippet score(id: string, big: boolean)}
+<!-- what is known about a paper: a saved run, a best score, or nothing yet -->
+{#snippet score(id: string)}
 	{@const best = hskTests.result(id, mode)?.best}
-	{#if hskTests.attempt(id, mode)}
-		<span class="rounded-full bg-fill px-3 py-1 text-[13px] font-bold text-on-fill">Continue</span>
-	{:else if best?.total}
-		{#if big}<ScoreRing pct={(best.right / best.total) * 100} class="size-[54px]"><b class="text-[16px] text-ink tabular-nums" aria-label="Best {best.right} of {best.total}">{best.right}</b></ScoreRing>
-		{:else}<span class="text-[14px] font-bold text-ok-ink tabular-nums">Best {best.right}/{best.total}</span>{/if}
-	{:else if best}<Check class="size-5 text-ok-ink" strokeWidth={3} aria-label="Done" />
-	{:else}<ChevronRight class="size-5 text-muted transition-transform group-hover:translate-x-0.5" />{/if}
+	{#if best?.total}<span class="font-bold tabular-nums">Best {best.right}/{best.total}</span>{:else if best}<Check class="size-5" strokeWidth={3} aria-label="Done" />{/if}
 {/snippet}
 
-<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+<div class="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
 	{#each LEVEL_PAPERS as { level, papers } (level)}
 		{@const [main, ...more] = papers}
-		<section class="{LEARN_CARD_LINK} flex overflow-hidden {level === '7-9' ? 'sm:col-span-2 lg:col-span-3' : ''}" aria-label="HSK {level}">
-			<div class="relative grid w-[92px] shrink-0 content-center justify-items-center gap-0.5 overflow-hidden py-5 sm:w-[104px] {levelChip(level)}" aria-hidden="true">
-				<span class="text-[12px] font-bold tracking-[0.14em]">HSK</span>
-				<span class="font-display leading-none font-extrabold tracking-[-0.04em] {level === '7-9' ? 'text-[36px]' : 'text-[50px]'}">{level.replace('-', '–')}</span>
-				<span class="mt-1 font-zh text-[14px]" lang="zh-CN">{NAMES[level]}</span>
-			</div>
-			<div class="flex min-w-0 flex-1 flex-col">
-				<button type="button" onclick={() => open(main.id, mode)} aria-label="HSK {level} {mode}" class="group flex min-h-[116px] flex-1 cursor-pointer items-center gap-3 border-0 bg-transparent px-4 py-4 text-left hover:bg-sunk/60 sm:px-5 {INSET}">
-					<span class="min-w-0 flex-1">
-						<span class="block text-[19px] font-bold text-ink tabular-nums">{main.questions} questions</span>
-						{@render chip(main.minutes)}
-						<span class="mt-2.5 flex flex-wrap gap-1">
-							{#each main.skills as s (s)}{@const Icon = SKILL[s].icon}<span class="grid size-7 place-items-center rounded-lg bg-sunk text-muted" title={SKILL[s].name}><Icon class="size-[15px]" /><span class="sr-only">{SKILL[s].name}</span></span>{/each}
-						</span>
-					</span>
-					{@render score(main.id, true)}
-				</button>
+		<SceneCard zh="{NUMBERS[level].zh}级" pinyin={NUMBERS[level].pinyin && `${NUMBERS[level].pinyin} jí`} {level} label="HSK {level}" artClass="h-[140px] sm:h-[170px]">
+			{#snippet art()}<LevelArt {level} />{/snippet}
+			<h2 class="m-0 text-[28px] leading-tight font-bold tracking-[-0.035em] text-(--section-ink)">HSK {level.replace('-', '–')}</h2>
+			<p class="mt-0.5 mb-2.5 text-[16px] font-medium text-ink tabular-nums">{main.questions} questions{mode === 'exam' ? `, ${main.minutes} min` : ''}</p>
+			<ul class="m-0 mb-5 flex list-none flex-wrap justify-center gap-x-3.5 gap-y-1 p-0 text-[14px] text-muted">
+				{#each [...main.skills] as k (k)}{@const S = SKILL[k]}<li class="inline-flex items-center gap-1.5"><S.icon class="size-4" />{S.name}</li>{/each}
+			</ul>
+			<div class="mt-auto grid w-full gap-2.5 {more.length ? 'grid-cols-2' : ''}">
+				<button type="button" onclick={() => open(main.id, mode)} aria-label="Start HSK {level} {mode}" class={SECTION_BUTTON}>{hskTests.attempt(main.id, mode) ? 'Continue' : 'Start'}{@render score(main.id)}</button>
 				{#each more as p (p.id)}
-					<button type="button" onclick={() => open(p.id, mode)} aria-label="HSK {level} speaking {mode}" class="group flex min-h-12 cursor-pointer items-center gap-2.5 border-0 border-t border-line bg-transparent px-4 text-left hover:bg-sunk/60 sm:px-5 {INSET}">
-						<Mic class="size-[17px] text-muted" />
-						<span class="flex-1 text-[15px] font-semibold text-ink">{p.title}{#if mode === 'exam'}<span class="ml-1.5 font-normal whitespace-nowrap text-muted">{p.minutes} min</span>{/if}</span>
-						{@render score(p.id, false)}
-					</button>
+					<button type="button" onclick={() => open(p.id, mode)} aria-label="HSK {level} speaking {mode}" class="{SECTION_LINK} px-3!"><Mic class="size-[18px]" />{hskTests.attempt(p.id, mode) ? 'Continue' : p.title}{@render score(p.id)}</button>
 				{/each}
 			</div>
-		</section>
+		</SceneCard>
 	{/each}
+
+	<!-- fills the last row; first on a phone, where it would be far down -->
+	<SceneCard zh="水平" pinyin="shuǐpíng" section="autumn" label="Level test" class="max-sm:order-first lg:col-span-2" artClass="h-[140px] sm:h-[170px] lg:h-[215px]">
+		{#snippet art()}<div class="xhz-field grid h-full place-items-center" style="--field: #f0809f; --field-disc: #f0809f"><div class="aspect-[360/236] h-full"><CardArt id="dictionary" bare /></div></div>{/snippet}
+		<h2 class="m-0 text-[28px] leading-tight font-bold tracking-[-0.035em] text-(--section-ink)">Which level am I?</h2>
+		<p class="mt-0.5 mb-5 text-[16px] text-muted">{found ? (found === 'done' ? 'Last time: HSK 1 to 6 known' : `Last time: start at HSK ${found}`) : 'About 20 words, 2 minutes'}</p>
+		<a href="{base}/learn/tests/level" class="{SECTION_BUTTON} mt-auto max-sm:w-full sm:min-w-56">{found ? 'Test again' : 'Find my level'}</a>
+	</SceneCard>
 </div>
-<p class="mt-4 mb-0 text-[13.5px] text-muted">HSK 3.0 official sample papers.</p>
+
+<div class="mt-16 grid gap-16 sm:mt-24 sm:gap-24">
+	<LevelPrep {level} onpick={(l) => (picked = l)} sample={data.papers[LEVEL_PAPERS.find((l) => l.level === level)!.papers[0].id].sample!} prepare={data.prepare[level]} />
+	<TestTable {sections} />
+</div>
 
 {#if run}
 	{#key run.k}

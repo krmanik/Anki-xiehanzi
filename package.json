@@ -20,6 +20,7 @@
 		"build:dict": "node scripts/build-dict-data.mjs",
 		"build:tone-model": "node scripts/build-tone-model.mjs",
 		"build:syllables": "python3 scripts/build_syllable_audio.py",
+		"build:stories": "node scripts/build-stories.mjs",
 		"build:radicals": "node scripts/build-radical-data.mjs",
 		"build:radical-deck": "node scripts/build-radical-deck.mjs",
 		"build:pdf-fonts": "python3 scripts/build_pdf_fonts.py",

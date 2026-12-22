@@ -1,4 +1,4 @@
-<!-- The reader's shelf: open a file, paste a text, or go on with a book. -->
+<!-- The reader's shelf: open a file, paste a text, or go on with a book; stories to read when there is none. -->
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { fade } from 'svelte/transition';
@@ -7,9 +7,12 @@
 	import FolderOpen from '@lucide/svelte/icons/folder-open';
 	import Loader from '@lucide/svelte/icons/loader-circle';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import { base } from '$app/paths';
+	import StoryRow from '$lib/components/stories/StoryRow.svelte';
+	import { storyFile } from '$lib/stories';
 	import { BookError } from '$lib/reader/book';
 	import { addFile, addText, FILE_TYPES, listBooks, removeBook, type BookMeta } from '$lib/reader/library';
-	import { buttonClass, FOCUS, LEARN_CARD } from '$lib/ui/styles';
+	import { buttonClass, FOCUS, SECTION_H2 } from '$lib/ui/styles';
 
 	let { onopen }: { onopen: (id: string) => void } = $props();
 
@@ -87,9 +90,12 @@
 	onclick={(e) => binning && !(e.target as Element).closest?.('[data-bin]') && (binning = '')}
 />
 
-<section class="{LEARN_CARD} p-5 transition-[box-shadow,background-color] duration-200 sm:p-6 {over ? '!bg-ok-soft ring-2 ring-ok' : ''}" aria-label="Open something to read">
+<section class="relative isolate overflow-hidden rounded-[28px] bg-[#f0dfba] px-5 py-9 text-[#1f1b14] transition-shadow duration-200 sm:rounded-[36px] sm:px-10 sm:py-14 lg:px-14 dark:bg-[#26231d] dark:text-[#f4efe4] {over ? 'ring-4 ring-ok' : ''}" aria-label="Open something to read">
+	<img src={storyFile(base, 'reader.webp')} alt="" class="absolute inset-0 -z-10 size-full object-cover object-[80%_70%] max-sm:opacity-60 dark:brightness-[0.38]" />
+	<h1 class="m-0 max-w-[12ch] text-[42px] leading-[0.98] font-bold tracking-[-0.045em] sm:text-[60px]">Read any Chinese book</h1>
 	{#if pasting}
 		<form
+			class="mt-7 max-w-[640px] rounded-panel bg-surface p-4 text-ink shadow-raised sm:p-5"
 			onsubmit={(e) => {
 				e.preventDefault();
 				void add(() => addText(text), 'text');
@@ -103,12 +109,12 @@
 			</div>
 		</form>
 	{:else}
-		<div class="flex flex-wrap items-center gap-x-4 gap-y-3">
+		<p class="mt-5 mb-8 max-w-[36ch] text-[17px] opacity-80 sm:text-[19px]">{over ? 'Drop it here' : 'EPUB, PDF, text or subtitles. Tap any word. Files stay on this device.'}</p>
+		<div class="flex flex-wrap items-center gap-3">
 			<button type="button" class="{buttonClass('primary', 'lg')} max-sm:w-full" disabled={!!busy} onclick={() => input?.click()}>
 				{#if busy}<Loader class="size-5 animate-spin" />Opening…{:else}<FolderOpen class="size-5" />Open a file{/if}
 			</button>
 			<button type="button" class="{buttonClass('secondary', 'lg')} max-sm:w-full" disabled={!!busy} onclick={paste}><ClipboardPaste class="size-5" />Paste text</button>
-			<p class="m-0 text-[15px] text-muted">{over ? 'Drop it here' : 'EPUB, PDF, text or subtitles. Files stay on this device.'}</p>
 		</div>
 		<input bind:this={input} type="file" class="hidden" accept={touch ? undefined : FILE_TYPES.map((t) => `.${t}`).join(',')} aria-label="Open a file" onchange={(e) => ((file(e.currentTarget.files?.[0])), (e.currentTarget.value = ''))} />
 	{/if}
@@ -116,7 +122,8 @@
 </section>
 
 {#if books?.length}
-	<ul class="m-0 mt-8 grid list-none grid-cols-2 gap-x-5 gap-y-8 p-0 sm:grid-cols-3 sm:gap-x-8 md:grid-cols-4 lg:grid-cols-5" in:fade={{ duration: 150 }}>
+	<h2 class="{SECTION_H2} mt-12">Your books</h2>
+	<ul class="m-0 mt-7 grid list-none grid-cols-2 gap-x-5 gap-y-8 p-0 sm:grid-cols-3 sm:gap-x-8 md:grid-cols-4 lg:grid-cols-5" in:fade={{ duration: 150 }}>
 		{#each books as b (b.id)}
 			<li class="group relative">
 				<button type="button" class="{FOCUS} block w-full cursor-pointer rounded-lg border-0 bg-transparent p-0 text-left" onclick={() => onopen(b.id)}>
@@ -152,3 +159,5 @@
 		{/each}
 	</ul>
 {/if}
+
+<StoryRow class="mt-14" />

@@ -4,7 +4,7 @@
   bars fade while reading and a tap brings them back; nothing ever moves for it.
 -->
 <script lang="ts">
-	import { onMount, tick, untrack } from 'svelte';
+	import { onMount, tick, untrack, type Snippet } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import { goto } from '$app/navigation';
 	import { base } from '$app/paths';
@@ -15,6 +15,7 @@
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import FileText from '@lucide/svelte/icons/file-text';
+	import Info from '@lucide/svelte/icons/info';
 	import GraduationCap from '@lucide/svelte/icons/graduation-cap';
 	import Languages from '@lucide/svelte/icons/languages';
 	import Minus from '@lucide/svelte/icons/minus';
@@ -47,7 +48,17 @@
 	import TextView, { type Spot } from './TextView.svelte';
 	import WordsPanel from './WordsPanel.svelte';
 
-	let { id, onclose }: { id: string; onclose: () => void } = $props();
+	interface Props {
+		id: string;
+		onclose: () => void;
+		/** What the arrow at the top says. */
+		back?: string;
+		/** Who made it and its licence, for a text that comes with the site. */
+		about?: Snippet;
+		/** How far in the reader is, 0 to 1, each time it is saved. */
+		onread?: (share: number) => void;
+	}
+	let { id, onclose, back = 'Back to the shelf', about, onread }: Props = $props();
 
 	let book = $state.raw<BookMeta>();
 	let content = $state.raw<BookContent>();
@@ -63,7 +74,7 @@
 
 	let pop = $state.raw<{ word: string; info: WordInfo; rect: DOMRect; spot: { b: number; i: number } | null; reading?: string } | null>(null);
 	let full = $state<string | null>(null);
-	let sheet = $state<'words' | 'contents' | 'settings' | null>(null);
+	let sheet = $state<'words' | 'contents' | 'settings' | 'about' | null>(null);
 
 	let view = $state<TextView>();
 	let pdfView = $state<PdfPages>();
@@ -321,6 +332,7 @@
 		if (soon) return void saveBook(book).catch(() => {});
 		const end = now >= total - 1 && (doc || !!pos?.full);
 		if (total) book = { ...book, place: { s: at, ...(asPage || !view ? { b: 0 } : view.held()) }, read: end ? 1 : Math.max(0, now) / total };
+		onread?.(book.read);
 		saver = setTimeout(() => {
 			saver = undefined;
 			void saveBook(book!).catch(() => {});
@@ -457,7 +469,7 @@
 	<header class="relative z-10 shrink-0 border-b bg-surface transition-colors {calm ? 'border-transparent' : 'border-line'}">
 		<div class="grid h-13 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 px-1 sm:h-14 sm:grid-cols-[1fr_minmax(0,auto)_1fr] sm:px-3 [@media(max-height:480px)]:h-11 {fades}" inert={calm}>
 			<div class="flex items-center gap-1">
-				<button type="button" class="{ICON_BUTTON} size-11 sm:size-10" aria-label="Back to the shelf" onclick={onclose}><ArrowLeft class="size-5" /></button>
+				<button type="button" class="{ICON_BUTTON} size-11 sm:size-10" aria-label={back} onclick={onclose}><ArrowLeft class="size-5" /></button>
 				<span class="hidden sm:contents"><button type="button" class="{tool} {showContents ? on : ''}" aria-label="Contents" aria-pressed={showContents} disabled={!contents.length && !doc} onclick={() => panel('contents')}><TableOfContents class="size-[19px]" /></button></span>
 			</div>
 			<div class="min-w-0 px-1 sm:px-3 sm:text-center" lang="zh-Hans">
@@ -477,6 +489,7 @@
 				<button type="button" class="{tool} {showWords ? on : ''}" aria-label="Words on this page" aria-pressed={showWords} onclick={() => panel('words')} disabled={!words.length}>
 					<Languages class="size-[18px]" />{#if words.length && fresh}<span class="tabular-nums">{fresh}<span class="hidden lg:inline">{` new word${fresh === 1 ? '' : 's'}`}</span></span>{/if}
 				</button>
+				{#if about}<button type="button" class={tool} aria-label="About this text" onclick={() => ((pop = null), (sheet = 'about'))}><Info class="size-[19px]" /></button>{/if}
 				<button type="button" class="{tool} {sheet === 'settings' ? on : ''}" data-settings aria-label="Reading settings" aria-expanded={sheet === 'settings'} onclick={() => ((pop = null), (sheet = sheet === 'settings' ? null : 'settings'))}><ALargeSmall class="size-[22px]" /></button>
 			</div>
 		</div>
@@ -499,7 +512,7 @@
 					<div class="grid h-full place-items-center p-6 text-center">
 						<div>
 							<p class="mt-0 mb-4 text-lg text-ink" role="alert">{error}</p>
-							<button type="button" class={buttonClass('primary')} onclick={onclose}>Back to the shelf</button>
+							<button type="button" class={buttonClass('primary')} onclick={onclose}>{back}</button>
 						</div>
 					</div>
 				{:else if at < 0}
@@ -597,4 +610,8 @@
 			{/snippet}
 		</WordEntry>
 	</PickerModal>
+{/if}
+
+{#if about && sheet === 'about'}
+	<PickerModal title={book?.title ?? ''} onclose={() => (sheet = null)}>{@render about()}</PickerModal>
 {/if}

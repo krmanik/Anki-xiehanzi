@@ -25,9 +25,11 @@
 		speaking: { b: number; from: number; to: number } | null;
 		/** A book's paragraphs: indented, close together, even on both sides. */
 		book: boolean;
+		/** Letters this much bigger than the chosen size: a picture story has few of them. */
+		scale?: number;
 		onword: (token: PageToken, at: { b: number; i: number }, rect: DOMRect) => void;
 	}
-	let { id, blocks, lines, limit, open, saved, speaking, book, onword }: Props = $props();
+	let { id, blocks, lines, limit, open, saved, speaking, book, scale = 1, onword }: Props = $props();
 
 	const FONT: Record<ReaderFont, string> = {
 		sans: 'font-zh',
@@ -52,7 +54,7 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div class="touch-manipulation {FONT[font]} text-ink [-webkit-tap-highlight-color:transparent]" style="font-size: {PX[size]}px; line-height: {LEADING[pinyin === 'off' ? 'plain' : 'pinyin']}" lang="zh-Hans" onclick={click}>
+<div class="touch-manipulation {FONT[font]} text-ink [-webkit-tap-highlight-color:transparent]" style="font-size: {PX[size] * scale}px; line-height: {LEADING[pinyin === 'off' ? 'plain' : 'pinyin']}" lang="zh-Hans" onclick={click}>
 	{#each limit < blocks.length ? blocks.slice(0, limit) : blocks as b, bi (bi)}
 		{#if b.img}
 			<div data-b={bi} class="[break-inside:avoid]"><BookImage {id} path={b.img} /></div>

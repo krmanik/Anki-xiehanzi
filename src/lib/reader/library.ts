@@ -158,3 +158,12 @@ export async function addText(text: string): Promise<string> {
 	const id = await hash(new TextEncoder().encode(text).buffer as ArrayBuffer);
 	return (await getBook(id)) ? id : shelve(id, book);
 }
+
+/** A classic from the story library, on the shelf like any other book, so its place is kept. */
+export async function addStory(s: { id: string; title: string; author: string; lines?: string[] }, cover?: Blob): Promise<string> {
+	const id = `story-${s.id}`;
+	if (await getBook(id)) return id;
+	const { paginate } = await import('./book');
+	const { sections, toc } = paginate([{ title: s.title, blocks: [{ t: s.title, h: true }, { t: s.author }, ...(s.lines ?? []).map((t) => ({ t }))] }], []);
+	return shelve(id, { title: s.title, author: s.author, kind: 'text', sections, toc, cover });
+}

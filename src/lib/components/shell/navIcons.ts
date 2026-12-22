@@ -13,6 +13,8 @@ import Library from '@lucide/svelte/icons/library';
 import Route from '@lucide/svelte/icons/route';
 import Target from '@lucide/svelte/icons/target';
 import BookCheck from '@lucide/svelte/icons/book-check';
+import Headphones from '@lucide/svelte/icons/headphones';
+import Mic from '@lucide/svelte/icons/mic';
 import Printer from '@lucide/svelte/icons/printer';
 import Gauge from '@lucide/svelte/icons/gauge';
 import PencilLine from '@lucide/svelte/icons/pencil-line';
@@ -33,6 +35,8 @@ export const NAV_ICONS: Record<NavIcon | ToolIcon, Component<{ class?: string }>
 	target: Target,
 	check: BookCheck,
 	printer: Printer,
+	headphones: Headphones,
+	mic: Mic,
 	reader: BookOpenText,
 	gauge: Gauge,
 	pencil: PencilLine,

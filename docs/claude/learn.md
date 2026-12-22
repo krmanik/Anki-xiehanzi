@@ -174,3 +174,11 @@ Cloud Functions) needs the pay-as-you-go Blaze plan.
 - `grammar.ts` makes the drills: gaps are the regex groups; wrong choices share no character with the
   answer. Word order allows "Mine is fine too": Chinese often has a second order.
 - `skills.ts` is the one list of practice rooms: the sidebar and the Practice page both read it.
+
+## Listening (`/learn/listening`)
+
+- The recorded example sentences, one at a time: listen (Auto is hands-free), dictation, shadowing.
+  `listening.ts` is pure: play order, dictation marking (longest common run), tiles.
+- `mic.svelte.ts` records to memory only. `PitchLines` lays the two melodies over each other, each in
+  semitones around its own median, both stretched to the same length. No score: it is for looking.
+- `xhz-listening` keeps level, mode and the sentences written right (played last).

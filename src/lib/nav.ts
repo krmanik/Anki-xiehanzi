@@ -18,7 +18,9 @@ export type NavIcon =
 	| 'route'
 	| 'target'
 	| 'check'
-	| 'printer';
+	| 'printer'
+	| 'headphones'
+	| 'mic';
 /** The tools' icons. */
 export type ToolIcon = 'reader' | 'gauge' | 'pencil' | 'cards';
 
@@ -66,6 +68,7 @@ export const LEARN_MENU: NavItem = {
 		{ label: 'Learning path', path: '/learn', icon: 'route', hue: 'mint', blurb: 'HSK chapters, topic by topic' },
 		{ label: 'Practice', path: '/learn/practice', icon: 'target', hue: 'rose', blurb: 'Drills on any words' },
 		{ label: 'Grammar', path: '/learn/grammar', icon: 'layers', hue: 'mint', blurb: 'HSK 3.0 points and drills' },
+		{ label: 'Listening', path: '/learn/listening', icon: 'headphones', hue: 'sky', blurb: 'Dictation and shadowing' },
 		{ label: 'HSK tests', path: '/learn/tests', icon: 'pencil', hue: 'apricot', blurb: 'Exam or test mode' },
 		{ label: 'Studied', path: '/learn/studied', icon: 'check', hue: 'sky', blurb: 'Every word you have learned' },
 		TOOLS[0],

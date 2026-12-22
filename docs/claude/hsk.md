@@ -12,6 +12,11 @@ A separate, much lighter stack from the deck generator — it must never pull th
   plus `index.json`. Committed output; rerun it when any of those sources change.
   Runs on Node's `node:sqlite` and imports `src/lib/dict/pinyinzhuyin.ts` directly
   (Node ≥22 type stripping), so pinyin/zhuyin match the deck pipeline exactly.
+- **Traditional forms come from the word list, not `cedict.db`.** The database merged CC-CEDICT's
+  variants and kept the last one (昰 for 是, 箇 for 個). The 2025 column was reviewed word by word;
+  the 2012 levels borrow it. `/create`, the dictionary and the prebuilt decks still read
+  `cedict.db`. Note GUIDs are seeded with the traditional form, so correcting the database
+  duplicates notes on re-import unless the old GUIDs are kept.
 - **`src/lib/hsk.ts`** — types, cached JSON loaders, and pure search / sort /
   tone-pairing helpers. Unit-tested.
 - **`src/lib/hskExport.ts`** — the one field registry (`EXPORT_COLUMNS`) plus

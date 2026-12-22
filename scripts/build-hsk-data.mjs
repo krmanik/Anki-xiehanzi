@@ -195,7 +195,7 @@ async function buildEntry(word, seed) {
 
 	const entry = {
 		s: word,
-		t: row?.traditional || seed?.traditional || word,
+		t: seed?.traditional || row?.traditional || seed?.fallback || word,
 		p: numbered,
 		y: marked || seed?.marked || '',
 		z: zhuyin || seed?.zhuyin || '',
@@ -230,12 +230,36 @@ function readLines(path) {
 		.filter((l) => l.trim());
 }
 
+/**
+ * Traditional forms for the 2012 list. Neither source can be used as it is:
+ * cedict.db merged CC-CEDICT's variants and kept the last one (昰 for 是), and
+ * the 2012 file's own column was converted character by character (隻有 for
+ * 只有). The 2025 list was reviewed word by word, so its form wins where the
+ * word is in both. The rest come from cedict.db, and from the 2012 file for the
+ * few phrases cedict.db lacks; the entries below are the ones both get wrong.
+ */
+const reviewedTraditional = new Map([
+	['冬', '冬'],
+	['秋', '秋'],
+	['系领带', '繫領帶']
+]);
+for (const level of NEW_LEVELS) {
+	for (const { word, marked, traditional } of newSeeds(level)) {
+		for (const key of [`${word} ${pyKey(marked)}`, word]) {
+			if (!reviewedTraditional.has(key)) reviewedTraditional.set(key, traditional);
+		}
+	}
+}
+
 /** Old HSK (2012): simp \t trad \t numbered pinyin \t marked pinyin \t meaning */
 function oldSeeds(level) {
 	const path = join(oldDir, `HSK Official With Definitions 2012 L${level}.txt`);
 	return readLines(path).map((line) => {
-		const [simp, trad, numbered, marked, meaning] = line.split('\t');
-		return { word: simp?.trim(), traditional: trad?.trim(), numbered, marked, meaning };
+		const [simp, fallback, numbered, marked, meaning] = line.split('\t');
+		const word = simp?.trim();
+		const traditional =
+			reviewedTraditional.get(`${word} ${pyKey(marked)}`) ?? reviewedTraditional.get(word);
+		return { word, traditional, fallback: fallback?.trim(), numbered, marked, meaning };
 	});
 }
 

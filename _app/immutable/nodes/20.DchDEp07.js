@@ -1,0 +1,1 @@
+import{Ct as e,St as t}from"../chunks/C_yYg7MP.js";import"../chunks/xihTtKlq.js";import{t as n}from"../chunks/rJp12wD7.js";function r(r,i){e(i,!0),n(r,{get index(){return i.data.index},get decks(){return i.data.decks}}),t()}export{r as component};

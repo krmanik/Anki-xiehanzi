@@ -230,11 +230,13 @@
 	<div class="h-72 animate-pulse rounded-card border border-line bg-surface" aria-busy="true"></div>
 {:else}
 	<section class="{LEARN_CARD} p-5 sm:p-8" aria-label="Sentence">
-		<div class="flex items-center justify-center gap-3">
+		<div class="flex items-center justify-center gap-5">
 			<button type="button" class="{ICON_BUTTON} size-12" aria-label="Previous sentence" onclick={() => go(-1)}><ArrowLeft class="size-5" /></button>
 			<button type="button" class="{buttonClass('primary', 'lg')} size-16 !px-0" aria-label={playing ? 'Stop' : 'Play'} onclick={() => (playing || auto ? stopAuto() : play())}>{#if playing}<Pause class="size-6 fill-current" />{:else}<Play class="size-6 translate-x-0.5 fill-current" />{/if}</button>
-			<button type="button" class="{ICON_BUTTON} size-12" aria-label="Play slowly" title="Play slowly" onclick={() => ((auto = false), play(0.7))}><Snail class="size-5" /></button>
 			<button type="button" class="{ICON_BUTTON} size-12" aria-label="Next sentence" onclick={() => go(1)}><ArrowRight class="size-5" /></button>
+		</div>
+		<div class="mt-3 flex justify-center">
+			<button type="button" class={buttonClass('soft', 'sm')} onclick={() => ((auto = false), play(0.7))}><Snail class="size-4" />Slow</button>
 		</div>
 
 		{#snippet text()}

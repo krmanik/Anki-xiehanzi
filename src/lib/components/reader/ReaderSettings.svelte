@@ -62,20 +62,20 @@
 	{#if !page}
 		<div class={row}>
 			<span class="text-[15px] font-semibold text-ink">Pinyin</span>
-			<div class={SEG} role="group" aria-label="Pinyin">{#each PINYIN as [id, name] (id)}<button type="button" class={chipClass(prefs.data.pinyin === id)} aria-pressed={prefs.data.pinyin === id} onclick={() => prefs.set({ pinyin: id })}>{name}{#if id === 'new'}<span class="-ml-0.5 max-[359px]:hidden">words</span>{/if}</button>{/each}</div>
+			<div class={SEG} role="group" aria-label="Pinyin">{#each PINYIN as [id, name] (id)}<button type="button" aria-pressed={prefs.data.pinyin === id} onclick={() => prefs.set({ pinyin: id })}>{name}{#if id === 'new'}<span class="-ml-0.5 max-[359px]:hidden">words</span>{/if}</button>{/each}</div>
 		</div>
 		<div class={row}>
 			<span class="text-[15px] font-semibold text-ink">Size</span>
-			<div class={SEG} role="group" aria-label="Text size">{#each SIZES as [id, name, cls] (id)}<button type="button" class="{chipClass(prefs.data.size === id)} font-zh leading-none {cls}" aria-label={name} aria-pressed={prefs.data.size === id} onclick={() => prefs.set({ size: id })}>字</button>{/each}</div>
+			<div class={SEG} role="group" aria-label="Text size">{#each SIZES as [id, name, cls] (id)}<button type="button" class="font-zh leading-none {cls}" aria-label={name} aria-pressed={prefs.data.size === id} onclick={() => prefs.set({ size: id })}>字</button>{/each}</div>
 		</div>
 		<div class={row}>
 			<span class="text-[15px] font-semibold text-ink">Font</span>
-			<div class={SEG} role="group" aria-label="Font" lang="zh-Hans">{#each FONTS as [id, name, cls] (id)}<button type="button" class="{chipClass(prefs.data.font === id)} {cls} !text-[15px]" aria-pressed={prefs.data.font === id} onclick={() => prefs.set({ font: id })}>{name}</button>{/each}</div>
+			<div class={SEG} role="group" aria-label="Font" lang="zh-Hans">{#each FONTS as [id, name, cls] (id)}<button type="button" class="{cls} !text-[15px]" aria-pressed={prefs.data.font === id} onclick={() => prefs.set({ font: id })}>{name}</button>{/each}</div>
 		</div>
 		{#if pages}
 			<div class={row}>
 				<span class="text-[15px] font-semibold text-ink">Turn</span>
-				<div class={SEG} role="group" aria-label="Pages or scroll">{#each LAYOUTS as [id, name] (id)}<button type="button" class={chipClass(prefs.data.layout === id)} aria-pressed={prefs.data.layout === id} onclick={() => prefs.set({ layout: id })}>{name}</button>{/each}</div>
+				<div class={SEG} role="group" aria-label="Pages or scroll">{#each LAYOUTS as [id, name] (id)}<button type="button" aria-pressed={prefs.data.layout === id} onclick={() => prefs.set({ layout: id })}>{name}</button>{/each}</div>
 			</div>
 		{/if}
 	{/if}

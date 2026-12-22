@@ -1,5 +1,5 @@
 <!--
-  The site footer: a rounded panel with the brand line, one column per top-bar
+  The site footer: the last landscape running down into deep water, with the brand line, one column per top-bar
   menu (read from `$lib/nav`, so the footer never drifts from the header), the
   community links and a legal row.
 -->
@@ -9,6 +9,9 @@
 	import MessagesSquare from '@lucide/svelte/icons/messages-square';
 	import { ANKI_MENU, DICTIONARY, HSK_MENU, LEARN_MENU, PRINT_MENU, READ_MENU, SHOP, withBase, type NavItem } from '$lib/nav';
 	import { REPO } from '$lib/share.svelte';
+
+	/** The homepage ends in its own night river: the footer goes straight on from it. */
+	let { night = false }: { night?: boolean } = $props();
 
 	const PATREON = 'https://www.patreon.com/krmani';
 	const DISCORD = 'https://discord.gg/A3HGPw9UuA';
@@ -30,11 +33,11 @@
 		{ label: 'Patreon', href: PATREON, icon: 'patreon' }
 	];
 
-	const heading = 'mb-4 text-[12px] font-semibold tracking-[0.16em] text-muted uppercase';
+	const heading = 'm-0 mb-4 text-[16px] font-bold tracking-[-0.01em] text-[#ffd766]';
 	const link =
-		'inline-flex items-center gap-2.5 rounded-md text-[15px] text-ink/80 no-underline transition-colors hover:text-ink focus-visible:outline-3 focus-visible:outline-accent';
+		'inline-flex items-center gap-2.5 rounded-md text-[15px] text-white/90 no-underline underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-3 focus-visible:outline-white';
 	const small =
-		'text-[12.5px] font-medium tracking-[0.12em] text-muted uppercase no-underline transition-colors hover:text-ink';
+		'text-[12.5px] font-medium tracking-[0.12em] text-white/80 uppercase no-underline transition-colors hover:text-white';
 
 	function toTop() {
 		const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -63,25 +66,28 @@
 	{/if}
 {/snippet}
 
-<footer class="mx-auto mt-24 max-w-[1180px] px-3 pb-3 sm:px-7 sm:pb-6">
-	<div class="relative overflow-hidden rounded-tile bg-surface shadow-object">
-		<div class="grid gap-x-10 gap-y-12 px-6 pt-12 sm:px-10 sm:pt-14 lg:grid-cols-[1.25fr_2fr]">
+{#if !night}
+	<div class="xhz-scene mt-10 h-[340px] [--mist:210px] sm:h-[420px] sm:[--mist:260px]" data-shape="shore" data-mood="dusk" data-fade="top" aria-hidden="true"></div>
+{/if}
+<footer class="xhz-deep text-white" data-night={night || undefined}>
+	<div class="mx-auto max-w-[1180px] px-4 sm:px-7">
+		<div class="grid gap-x-10 gap-y-12 pt-10 sm:pt-12 lg:grid-cols-[1.25fr_2fr]">
 			<div>
 				<a
 					href="{base}/"
-					class="inline-flex items-center gap-2.5 text-lg font-bold tracking-[-0.02em] text-ink no-underline"
+					class="inline-flex items-center gap-2.5 text-lg font-bold tracking-[-0.02em] text-white no-underline"
 				>
 					<img src="{base}/img/brand/mark-64.png" alt="" width="32" height="32" class="size-8" />
 					Anki-xiehanzi
 				</a>
-				<p class="mt-5 max-w-[22ch] text-[26px] leading-[1.2] font-medium tracking-[-0.02em] text-ink sm:text-[30px]">
+				<p class="mt-5 max-w-[22ch] text-[26px] leading-[1.2] font-medium tracking-[-0.02em] text-white sm:text-[30px]">
 					Learn Chinese in the browser, in Anki and on paper.
 				</p>
 				<a
 					href={PATREON}
 					target="_blank"
 					rel="noopener"
-					class="mt-7 inline-flex h-11 items-center gap-2.5 rounded-full bg-gold-soft px-5 text-[15px] font-semibold text-gold-ink no-underline transition-transform duration-300 ease-spring hover:-translate-y-0.5"
+					class="mt-7 inline-flex h-11 items-center gap-2.5 rounded-full bg-gold px-5 text-[15px] font-semibold text-on-gold no-underline transition-transform duration-300 ease-spring hover:-translate-y-0.5"
 				>
 					{@render brandIcon('patreon')}
 					Support on Patreon
@@ -115,9 +121,9 @@
 		</div>
 
 		<div
-			class="mx-6 mt-14 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-6 sm:mx-10"
+			class="mt-14 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/20 pt-6"
 		>
-			<span class="text-[12.5px] font-medium tracking-[0.12em] text-muted uppercase"
+			<span class="text-[12.5px] font-medium tracking-[0.12em] text-white/80 uppercase"
 				>© {new Date().getFullYear()} Anki-xiehanzi</span
 			>
 			<a class={small} href="{base}/docs">Docs</a>
@@ -130,7 +136,7 @@
 			>
 				Back to top <ArrowUp class="size-3.5" />
 			</button>
-			<p class="m-0 w-full pb-8 text-[12.5px] text-muted">Not affiliated with Anki or Ankitects.</p>
+			<p class="m-0 w-full pb-8 text-[12.5px] text-white/80">Not affiliated with Anki or Ankitects.</p>
 		</div>
 	</div>
 </footer>

@@ -2,6 +2,7 @@
    try to scan the multi-MB binaries in static/data (cedict_ts.u8, *.idx, *.zip,
    *.db, *.wasm), which makes the build hang. Sources are declared explicitly. */
 @import 'tailwindcss' source(none);
+@import './lib/scenes.css';
 @plugin 'flowbite/plugin';
 
 @source '../src';
@@ -26,14 +27,12 @@
    The deck templates keep their own tone palettes (tonePresets.ts) untouched. */
 @theme {
 	--font-sans: 'Onest Variable', 'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-	/* Learn's headings and big numbers: rounded and friendly, loaded by the Learn layout only */
-	--font-round: 'Fredoka Variable', 'Onest Variable', system-ui, sans-serif;
 	--font-display: 'Onest Variable', 'Onest', system-ui, sans-serif;
 	--font-zh: 'Noto Sans SC Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
 		sans-serif;
 
 	/* Inputs, rows, small objects · cards and modals · bento tiles. */
-	--radius-card: 16px;
+	--radius-card: 12px;
 	--radius-panel: 24px;
 	--radius-tile: 30px;
 
@@ -67,8 +66,8 @@
 	--color-edge: var(--xhz-edge);
 	--color-accent: var(--xhz-accent);
 	--color-on-accent: var(--xhz-on-accent);
-	/* Filled things (buttons, picked chips): a muted green under white text. The
-	   accent itself is for rings, bars and links, which must stand out. */
+	/* Filled things (buttons, picked chips), under white text; the accent itself is for
+	   rings, bars and links, which must stand out. scenes.css gives both the section's colour. */
 	--color-fill: var(--xhz-fill);
 	--color-on-fill: var(--xhz-on-fill);
 	/* HSK levels, all dark enough for white text. */
@@ -129,7 +128,10 @@
 :root {
 	/* Text and the island are a soft charcoal; buttons are the brand green. The ground
 	   sits a step below white so white objects read without heavy shadows. */
-	--xhz-ground: #f5f5f5;
+	--xhz-ground: #f8f9fa;
+	--xhz-wash-1: #dcecfb;
+	--xhz-wash-2: #dff3e8;
+	--xhz-wash-3: #ece8f8;
 	--xhz-surface: #ffffff;
 	--xhz-sunk: #f2f2f2;
 	--xhz-ink: #1c1c1c;
@@ -141,12 +143,12 @@
 	--xhz-fill: #1b8052;
 	--xhz-on-fill: #ffffff;
 	--xhz-level-1: #1b8052;
-	--xhz-level-2: #3578b8;
-	--xhz-level-3: #7e63b1;
-	--xhz-level-4: #b7561c;
-	--xhz-level-5: #b05454;
-	--xhz-level-6: #a55584;
-	--xhz-level-7: #177f8e;
+	--xhz-level-2: #2470b8;
+	--xhz-level-3: #7451c4;
+	--xhz-level-4: #c94f00;
+	--xhz-level-5: #c2403a;
+	--xhz-level-6: #b53a7c;
+	--xhz-level-7: #2f4a8c;
 	--xhz-scrim: rgb(0 0 0 / 0.38);
 	--xhz-island: #262626;
 
@@ -167,7 +169,7 @@
 	/* Site tones: as bright as AA allows (≥4.5) on ground, surface and the
 	   sunk selected-row tint. The one tone set for all site UI. */
 	--xhz-t1: #d61f3d;
-	--xhz-t2: #b05500;
+	--xhz-t2: #cc4e00;
 	--xhz-t3: #007e48;
 	--xhz-t4: #0b6cd6;
 	--xhz-t5: #6e6e6e;
@@ -189,6 +191,9 @@
 :root[data-theme='dark'] {
 	/* Dark greys, lifted off pure black so surfaces and lines stay visible. */
 	--xhz-ground: #161616;
+	--xhz-wash-1: #1a2430;
+	--xhz-wash-2: #17251e;
+	--xhz-wash-3: #201d2a;
 	--xhz-surface: #1f1f1f;
 	--xhz-sunk: #2a2a2a;
 	--xhz-ink: #f2f2f2;
@@ -282,6 +287,22 @@
 	color: var(--tone-5);
 }
 
+/* The page's light: three faint washes, fixed behind everything. Not on the reader's paper. */
+body::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background:
+		radial-gradient(60vw 70vh at 8% 0%, var(--xhz-wash-1), transparent 70%),
+		radial-gradient(55vw 70vh at 100% 12%, var(--xhz-wash-2), transparent 70%),
+		radial-gradient(70vw 60vh at 60% 110%, var(--xhz-wash-3), transparent 70%);
+}
+:root[data-paper] body::before {
+	display: none;
+}
+
 @layer base {
 	body {
 		margin: 0;
@@ -346,7 +367,8 @@
 		gap: 2px;
 		padding: 4px;
 		border-radius: 14px;
-		background: var(--xhz-sunk);
+		background: var(--xhz-surface);
+		box-shadow: inset 0 0 0 1px var(--xhz-line);
 	}
 	.xhz-seg > :is(button, a, label),
 	.xhz-seg > li > :is(button, a) {
@@ -372,9 +394,8 @@
 	.xhz-seg > :is([aria-pressed='true'], [aria-selected='true'], [aria-current]),
 	.xhz-seg > li > :is([aria-pressed='true'], [aria-current]),
 	.xhz-seg > :has(input:checked) {
-		color: var(--xhz-ink);
-		background: var(--xhz-surface);
-		box-shadow: var(--xhz-shadow-pop);
+		color: var(--xhz-on-fill);
+		background: var(--xhz-fill);
 		animation: xhz-pop 0.35s var(--ease-spring);
 	}
 	.xhz-seg small {
@@ -392,7 +413,8 @@
 		align-items: center;
 		justify-content: center;
 		border-radius: 16px;
-		background: var(--xhz-sunk);
+		background: var(--xhz-surface);
+		box-shadow: inset 0 0 0 1px var(--xhz-line);
 		color: var(--xhz-ink);
 		font-weight: 700;
 		font-size: 17px;
@@ -415,8 +437,8 @@
 		transform: scale(0.92);
 	}
 	.xhz-key[aria-current] {
-		background: var(--xhz-accent);
-		color: var(--xhz-on-accent);
+		background: var(--xhz-fill);
+		color: var(--xhz-on-fill);
 	}
 	.xhz-key[aria-current] small {
 		color: inherit;
@@ -657,12 +679,6 @@
 	}
 }
 
-/* Learn: rounded headings and the cast's bubbles (Fredoka, loaded in the Learn layout) */
-.xhz-learn :where(h1, h2, h3:not([class*='tracking-[0.14em]'])) {
-	font-family: var(--font-round);
-	font-weight: 600;
-	letter-spacing: -0.01em;
-}
 @keyframes xhz-fade {
 	from {
 		opacity: 0;

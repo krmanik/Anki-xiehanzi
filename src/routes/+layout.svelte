@@ -21,7 +21,7 @@
 	import SiteFooter from '$lib/components/shell/SiteFooter.svelte';
 	import { initSharePrefs, popupHidden } from '$lib/share.svelte';
 	import { initTheme } from '$lib/theme.svelte';
-	import { isActive, SHOP, stripBase, TOPBAR, withBase } from '$lib/nav';
+	import { isActive, moodOf, SHOP, stripBase, TOPBAR, withBase } from '$lib/nav';
 	import { ICON_BUTTON, SCRIM } from '$lib/ui/styles';
 
 	let { children } = $props();
@@ -34,6 +34,9 @@
 	let menuButton = $state<HTMLButtonElement>();
 
 	const current = $derived(stripBase(page.url.pathname, base));
+
+	/** The homepage draws its own, taller landscape. Lessons, stories and papers get a low one. */
+	const scene = $derived(current === '/' ? 'none' : current.split('/').length > 3 ? 'low' : 'full');
 
 	onMount(() => {
 		// The Share entry appears only after the visitor dismisses the
@@ -84,12 +87,21 @@
 	}}
 />
 
+{#if scene !== 'none'}
+	<div
+		class="xhz-scene absolute inset-x-0 top-0 {scene === 'full' ? 'h-[270px] [--mist:150px] sm:h-[370px] sm:[--art:2150px] sm:[--mist:190px]' : 'h-[180px] [--art:1100px] [--mist:110px] sm:h-[200px]'}"
+		data-mood={moodOf(current)}
+		data-fade="bottom"
+		aria-hidden="true"
+	></div>
+{/if}
+
 <header class="sticky top-3 z-40 mx-auto mt-3 max-w-[1180px] px-3 sm:px-7">
 	<div
 		class="flex h-14 items-center gap-0.5 rounded-[18px] bg-surface/85 pr-2 pl-3 shadow-object backdrop-blur-md sm:h-[60px] sm:rounded-[22px] sm:pl-[18px]"
 	>
 		<Logo />
-		<nav aria-label="Main" class="ml-3 hidden items-center gap-0.5 lg:flex xl:ml-8">
+		<nav aria-label="Main" class="ml-3 hidden items-center gap-0.5 min-[1120px]:flex xl:ml-8">
 			{#each TOPBAR as item (item.path)}
 				{@const on = isActive(current, item)}
 				{#if item.children}
@@ -105,7 +117,7 @@
 			{/each}
 		</nav>
 		<div class="ml-auto flex items-center gap-0.5">
-			<span class="hidden lg:contents">
+			<span class="hidden min-[1120px]:contents">
 				<a
 					href={withBase(SHOP.path, base)}
 					aria-current={isActive(current, SHOP) ? 'page' : undefined}
@@ -119,7 +131,7 @@
 			<button
 				bind:this={menuButton}
 				type="button"
-				class="{iconButton} lg:hidden"
+				class="{iconButton} min-[1120px]:hidden"
 				aria-label="Open menu"
 				aria-expanded={drawerOpen}
 				aria-controls="site-drawer"
@@ -131,11 +143,14 @@
 	</div>
 </header>
 
-<main class="min-h-[70vh]">{@render children()}</main>
-<SiteFooter />
+<main
+	data-section={scene === 'none' ? undefined : moodOf(current)}
+	class="relative min-h-[70vh] {scene === 'full' ? 'pt-[136px] sm:pt-[214px]' : scene === 'low' ? 'pt-[60px] sm:pt-[78px]' : ''}"
+>{@render children()}</main>
+<SiteFooter night={current === '/'} />
 
 {#if drawerOpen}
-	<div class="fixed inset-0 z-50 lg:hidden">
+	<div class="fixed inset-0 z-50 min-[1120px]:hidden">
 		<button
 			type="button"
 			class="absolute inset-0 border-0 {SCRIM}"

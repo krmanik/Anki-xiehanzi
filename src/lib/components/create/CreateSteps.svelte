@@ -32,10 +32,10 @@
 			>
 				<span
 					class="grid size-6 place-items-center rounded-full text-[12.5px] font-bold {now
-						? 'bg-fill text-on-fill'
+						? 'bg-on-fill text-fill'
 						: ok
 							? 'bg-ok-soft text-ok-ink'
-							: 'bg-surface text-muted'}"
+							: 'bg-sunk text-muted'}"
 				>
 					{#if ok}<Check class="size-3.5" aria-label="Done" />{:else}{n}{/if}
 				</span>

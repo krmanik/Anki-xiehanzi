@@ -137,32 +137,26 @@ export function buttonClass(
 	);
 }
 
-/**
- * A filter chip. Unselected sits sunk; selected is raised — a white object with
- * a soft shadow that pops in, the segmented control's selected item. `onTint`
- * is for a chip on a sunk ground, where the sunk fill would vanish.
- */
-export function chipClass(selected: boolean, onTint = false): string {
+/** A filter chip: white on a hairline, filled with the section's colour once picked. */
+export function chipClass(selected: boolean): string {
 	return cx(
 		'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[10px] border-0 px-3.5 text-sm font-semibold no-underline transition-colors',
 		FOCUS,
 		selected
-			? 'bg-surface text-ink shadow-pop ring-1 ring-line motion-safe:animate-[xhz-pop_0.35s_var(--ease-spring)]'
-			: onTint
-				? 'bg-surface text-muted hover:text-ink'
-				: 'bg-sunk text-muted hover:text-ink'
+			? 'bg-fill text-on-fill motion-safe:animate-[xhz-pop_0.35s_var(--ease-spring)]'
+			: 'bg-surface text-muted ring-1 ring-line ring-inset hover:text-ink'
 	);
 }
 
-/** A row of chips that reads as one segmented control: the sunk track. */
+/** A row of plain buttons that reads as one segmented control; the pressed one is filled. */
 export const SEG = 'xhz-seg';
 
 /** The round checkbox (a native input; see `.xhz-check` in app.css). */
 export const CHECK = 'xhz-check';
 
-/** A search / text field: sunk at rest, white with an ink ring on focus. */
+/** A search / text field: white on a hairline, with a ring in the section's colour on focus. */
 export const FIELD =
-	'flex min-h-12 items-center gap-2.5 rounded-card bg-sunk px-4 text-muted transition-[background-color,box-shadow] focus-within:bg-surface focus-within:shadow-[0_0_0_2px_var(--xhz-accent)]';
+	'flex min-h-12 items-center gap-2.5 rounded-card bg-surface px-4 text-muted ring-1 ring-line transition-shadow ring-inset focus-within:ring-2 focus-within:ring-accent';
 /** The bare input inside a FIELD. */
 export const FIELD_INPUT =
 	'w-full border-0 bg-transparent p-0 text-[15px] text-ink placeholder:text-muted focus:ring-0 focus:outline-none';
@@ -194,6 +188,12 @@ export const PAGE = 'mx-auto max-w-[1180px] px-4 sm:px-7';
  * colour, and hover lifts it (never a colour swap: grey cards that turned white
  * or darker grey on hover read as broken).
  */
+/** The main button on a picture card, in the card's own colour (scenes.css). */
+export const SECTION_BUTTON =
+	'inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-(--section) px-6 text-[16px] font-semibold text-white no-underline transition hover:brightness-110 active:scale-[0.97] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent';
+/** The quieter one beside it. */
+export const SECTION_LINK =
+	'inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-surface px-5 text-[15px] font-semibold text-ink no-underline ring-1 ring-line transition-colors hover:bg-(--section) hover:text-white hover:ring-(--section) focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent';
 export const LEARN_CARD = 'rounded-card border border-line bg-surface shadow-object';
 /** A card that is a link: lifts and casts a deeper shadow on hover. */
 export const LEARN_CARD_LINK = `${LEARN_CARD} transition-[transform,box-shadow] duration-300 ease-spring hover:-translate-y-0.5 hover:shadow-raised`;
@@ -204,16 +204,16 @@ export const LEARN_CARD_LINK = `${LEARN_CARD} transition-[transform,box-shadow] 
 export const LEARN_TILE =
 	'cursor-pointer rounded-xl border border-line bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-[transform,box-shadow] duration-300 ease-spring hover:-translate-y-0.5 hover:shadow-raised active:scale-[0.96] active:duration-75 disabled:cursor-default disabled:hover:translate-y-0 disabled:hover:shadow-[0_1px_2px_rgb(0_0_0/0.05)]';
 /**
- * Selected, on the Learn pages: a green tint and ring (not a lift, which read
+ * Selected, on the Learn pages: a tint and ring in the section's colour (not a lift, which read
  * the same as hover). Cards and tiles add it in place of their resting look.
  */
-export const LEARN_PICKED = 'border-ok bg-ok-soft ring-1 ring-ok';
-/** A Learn chip (settings, filters): green when selected. Its edge is inside: a scrolling row would cut an outer one. */
+export const LEARN_PICKED = 'border-accent bg-sunk ring-1 ring-accent';
+/** A Learn chip (settings, filters). Its edge is inside: a scrolling row would cut an outer one. */
 export function learnChipClass(selected: boolean): string {
 	return cx(
 		'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[10px] border-0 px-3.5 text-sm font-semibold no-underline transition-colors',
 		FOCUS,
-		selected ? 'bg-ok-soft text-ok-ink ring-1 ring-ok/60 ring-inset' : 'bg-sunk text-muted hover:text-ink'
+		selected ? 'bg-fill text-on-fill' : 'bg-surface text-muted ring-1 ring-line ring-inset hover:text-ink'
 	);
 }
 

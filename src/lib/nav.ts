@@ -169,6 +169,24 @@ export function activeChild(current: string, items: NavItem[]): NavItem | undefi
 export const activeEntry = (current: string): NavItem | undefined =>
 	activeChild(current, TOPBAR.flatMap((m) => m.children ?? [m]));
 
+export type Mood = 'day' | 'jade' | 'sunset' | 'autumn' | 'spring' | 'dusk' | 'night';
+
+/**
+ * The light in the landscape above a page, and the section's colour (scenes.css): one per menu,
+ * the same as its picture on the homepage.
+ */
+export function moodOf(current: string): Mood {
+	if (isActive(current, SHOP)) return 'night';
+	const entry = activeEntry(current);
+	const menu = TOPBAR.find((m) => m === entry || m.children?.includes(entry!));
+	if (menu === READ_MENU) return 'jade';
+	if (menu === HSK_MENU) return 'autumn';
+	if (menu === ANKI_MENU) return 'sunset';
+	if (menu === PRINT_MENU) return 'dusk';
+	if (menu === DICTIONARY) return 'spring';
+	return 'day';
+}
+
 /** Whether the current path sits under an entry (`/hsk/new/3` lights "HSK"). */
 export function isActive(current: string, item: Pick<NavItem, 'path' | 'aliases'>): boolean {
 	return [item.path, ...(item.aliases ?? [])].some((p) =>

@@ -62,11 +62,10 @@ describe('buttonClass', () => {
 });
 
 describe('chipClass', () => {
-	it('raises the selected chip as a white object', () => {
-		expect(chipClass(true)).toContain('bg-surface');
-		expect(chipClass(true)).toContain('shadow-pop');
-		expect(chipClass(false)).toContain('bg-sunk');
-		expect(chipClass(false, true)).toContain('bg-surface');
+	it('fills the selected chip and leaves the rest white', () => {
+		expect(chipClass(true)).toContain('bg-fill');
+		expect(chipClass(true)).toContain('text-on-fill');
+		expect(chipClass(false)).toContain('bg-surface');
 	});
 });
 

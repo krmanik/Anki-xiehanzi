@@ -370,7 +370,7 @@
 {#snippet levels(all: string[], picked: Set<string>, prefix: string, toggle: (l: string) => void)}
 	<div class="xhz-seg" role="group" aria-label="{prefix} levels">
 		{#each all as lvl (lvl)}
-			<button type="button" aria-pressed={picked.has(lvl)} onclick={() => toggle(lvl)} class={chipClass(picked.has(lvl))}>
+			<button type="button" aria-pressed={picked.has(lvl)} onclick={() => toggle(lvl)}>
 				{prefix}
 				{lvl}
 			</button>
@@ -383,7 +383,6 @@
 		<button
 			type="button"
 			aria-pressed={selectType === st.value}
-			class={chipClass(selectType === st.value)}
 			onclick={() => (selectType = st.value)}>{st.name}</button
 		>
 	{/each}

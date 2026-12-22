@@ -13,5 +13,5 @@ export function cssVar(name: string, fallback: string): string {
 /** The site's tone colour for tone 1–5 (anything else is tone 5). */
 export function toneColor(tone: number): string {
 	const t = tone >= 1 && tone <= 4 ? tone : 5;
-	return cssVar(`--xhz-t${t}`, ['#d61f3d', '#b05500', '#007e48', '#0b6cd6', '#6e6e6e'][t - 1]);
+	return cssVar(`--xhz-t${t}`, ['#d61f3d', '#cc4e00', '#007e48', '#0b6cd6', '#6e6e6e'][t - 1]);
 }

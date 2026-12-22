@@ -36,6 +36,7 @@ npm run build:learn-sentences  # Learn example sentences; then build:learn-pinyi
 python3 scripts/build_hsk_tests.py --zip <HSK3.0.zip>  # HSK test pictures + audio; checks every paper.json against the official key
 npm run build:learn-grammar  # grammar points for /learn/grammar; then build:learn-pinyin, build:learn-audio
 npm run build:stories    # story library: text, pictures, recordings (ffmpeg + ImageMagick; slow first run)
+python3 scripts/build_scenes.py  # redraw the site's landscapes and level pictures (src/lib/assets/scenes)
 npm run build:pdf-fonts  # regenerate static/fonts/*.ttf (needs python3 + fonttools)
 npm run shop:sync        # pull post links and prices into static/data/shop.json (public API)
 npm run dev          # vite dev server
@@ -81,6 +82,8 @@ things are the way they are (most of it learned from a bug that shipped).
 - **Reader** (`/tools/reader`, `src/lib/reader/`, `components/reader/`) →
   `docs/claude/reader.md`. Opens EPUB, PDF, text and subtitles in the browser. Check page turns
   and PDFs in iOS Safari, not only Chrome: both have broken there alone.
+- **Landscapes, picture cards, section colours** (`scenes.css`, `components/scene/`,
+  `build_scenes.py`) → `docs/claude/design.md`. Sections dissolve into each other; no hard edges.
 - **Titles, descriptions, sitemap, prerendering** (`src/lib/seo.ts`, any new route) →
   `docs/claude/seo.md`. Every page is rendered in Node at build time and has one entry in `PAGES`.
 - **Kangxi radicals + radical deck** (`/radicals`, `radicalDeck.ts`, `build-radical-*`) →

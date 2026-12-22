@@ -1,0 +1,350 @@
+/* The illustrated river landscapes (drawn by scripts/build_scenes.py). The skies are gradients
+   here; the drawings on top are transparent. In dark mode every mood turns into the same night. */
+.xhz-scene {
+	--sky-1: #93d5f7;
+	--sky-2: #e6f7fc;
+	background-color: var(--sky-2);
+	background-image: url('./assets/scenes/strip-day.svg'), linear-gradient(var(--sky-1), var(--sky-2));
+	background-size: max(100%, var(--art, 1750px)) auto, 100% 100%;
+	background-position: var(--from, center) var(--y, bottom), center;
+	background-repeat: no-repeat;
+}
+.xhz-scene[data-mood='jade'] {
+	--sky-1: #8fe0cc;
+	--sky-2: #f0fbe6;
+	background-image: url('./assets/scenes/strip-jade.svg'), linear-gradient(var(--sky-1), var(--sky-2));
+}
+.xhz-scene[data-mood='sunset'] {
+	--sky-1: #ffb8a0;
+	--sky-2: #ffe9cf;
+	background-image: url('./assets/scenes/strip-sunset.svg'), linear-gradient(var(--sky-1), var(--sky-2));
+}
+.xhz-scene[data-mood='spring'] {
+	--sky-1: #bcdcfa;
+	--sky-2: #fde6f0;
+	background-image: url('./assets/scenes/strip-spring.svg'), linear-gradient(var(--sky-1), var(--sky-2));
+}
+.xhz-scene[data-mood='autumn'] {
+	--sky-1: #8fd0ee;
+	--sky-2: #ecf8fe;
+	background-image: url('./assets/scenes/strip-autumn.svg'), linear-gradient(var(--sky-1), var(--sky-2));
+}
+.xhz-scene[data-mood='dusk'] {
+	--sky-1: #aaa6ee;
+	--sky-2: #f5dcf5;
+	background-image: url('./assets/scenes/strip-dusk.svg'), linear-gradient(var(--sky-1), var(--sky-2));
+}
+.xhz-scene[data-shape='river'] {
+	--art: 1240px;
+	background-image: url('./assets/scenes/river-day.svg'), linear-gradient(var(--sky-1), var(--sky-2) 80%);
+}
+.xhz-scene[data-shape='river'][data-mood='sunset'] {
+	background-image: url('./assets/scenes/river-sunset.svg'), linear-gradient(var(--sky-1), var(--sky-2) 80%);
+}
+.xhz-scene[data-mood='night'],
+:root[data-theme='dark'] .xhz-scene {
+	--sky-1: #0e1b36;
+	--sky-2: #2b4a6b;
+	background-image: url('./assets/scenes/strip-night.svg'), linear-gradient(var(--sky-1), var(--sky-2));
+}
+.xhz-scene[data-shape='river'][data-mood='night'],
+:root[data-theme='dark'] .xhz-scene[data-shape='river'] {
+	background-image: url('./assets/scenes/river-night.svg'), linear-gradient(var(--sky-1), var(--sky-2) 80%);
+}
+
+/* The night strip over a section that has its own sky. */
+.xhz-scene[data-mood='night'][data-sky='none'],
+:root[data-theme='dark'] .xhz-scene[data-mood='night'][data-sky='none'] {
+	background-color: transparent;
+	background-image: url('./assets/scenes/shore-night.svg');
+}
+
+/* The landscape over the footer: this one has a near shore, which the footer goes on from. */
+.xhz-scene[data-shape='shore'] {
+	background-image: url('./assets/scenes/shore-dusk.svg'), linear-gradient(var(--sky-1), var(--sky-2));
+}
+:root[data-theme='dark'] .xhz-scene[data-shape='shore'] {
+	background-image: url('./assets/scenes/shore-night.svg'), linear-gradient(var(--sky-1), var(--sky-2));
+}
+
+/* Each section stands at its own bend of the river. */
+.xhz-scene[data-mood='jade'] {
+	--from: 100%;
+}
+.xhz-scene[data-mood='autumn'] {
+	--from: 82%;
+}
+.xhz-scene[data-mood='spring'] {
+	--from: 0%;
+}
+.xhz-scene[data-mood='sunset']:not([data-shape]) {
+	--from: 22%;
+}
+
+/* Each section's colour: under white text, and as text on the theme's surface. */
+[data-section] {
+	--section: #1d6fb0;
+	--section-ink: #1d6fb0;
+}
+[data-section='jade'] {
+	--section: #127a5c;
+	--section-ink: #127a5c;
+}
+[data-section='autumn'] {
+	--section: #7446c6;
+	--section-ink: #7446c6;
+}
+[data-section='sunset'] {
+	--section: #cc4a12;
+	--section-ink: #cc4a12;
+}
+[data-section='dusk'],
+[data-section='night'] {
+	--section: #4a5cc0;
+	--section-ink: #4a5cc0;
+}
+[data-section='spring'] {
+	--section: #b9335d;
+	--section-ink: #b9335d;
+}
+:root[data-theme='dark'] [data-section] {
+	--section-ink: #7cc4f5;
+}
+:root[data-theme='dark'] [data-section='jade'] {
+	--section-ink: #6fdcbb;
+}
+:root[data-theme='dark'] [data-section='autumn'] {
+	--section-ink: #c7b0ff;
+}
+:root[data-theme='dark'] [data-section='sunset'] {
+	--section-ink: #ffa883;
+}
+:root[data-theme='dark'] :is([data-section='dusk'], [data-section='night']) {
+	--section-ink: #adbbff;
+}
+:root[data-theme='dark'] [data-section='spring'] {
+	--section-ink: #ff9fb9;
+}
+/* An HSK level's colour, the same way. */
+[data-level='1'] {
+	--section: var(--xhz-level-1);
+	--section-ink: var(--xhz-level-1);
+}
+[data-level='2'] {
+	--section: var(--xhz-level-2);
+	--section-ink: var(--xhz-level-2);
+}
+[data-level='3'] {
+	--section: var(--xhz-level-3);
+	--section-ink: var(--xhz-level-3);
+}
+[data-level='4'] {
+	--section: var(--xhz-level-4);
+	--section-ink: var(--xhz-level-4);
+}
+[data-level='5'] {
+	--section: var(--xhz-level-5);
+	--section-ink: var(--xhz-level-5);
+}
+[data-level='6'] {
+	--section: var(--xhz-level-6);
+	--section-ink: var(--xhz-level-6);
+}
+[data-level='7-9'] {
+	--section: var(--xhz-level-7);
+	--section-ink: var(--xhz-level-7);
+}
+:root[data-theme='dark'] [data-level='1'] {
+	--section-ink: #6fdcbb;
+}
+:root[data-theme='dark'] [data-level='2'] {
+	--section-ink: #7cc4f5;
+}
+:root[data-theme='dark'] [data-level='3'] {
+	--section-ink: #c3b0ff;
+}
+:root[data-theme='dark'] [data-level='4'] {
+	--section-ink: #ffc46b;
+}
+:root[data-theme='dark'] [data-level='5'] {
+	--section-ink: #ff9f95;
+}
+:root[data-theme='dark'] [data-level='6'] {
+	--section-ink: #ff9fce;
+}
+:root[data-theme='dark'] [data-level='7-9'] {
+	--section-ink: #a9c0ff;
+}
+main[data-section] h1 {
+	color: var(--section-ink);
+}
+
+/* Inside a section (or a level's card) the working colours follow it: filled buttons, picked
+   chips, rings, and the quiet wells that would be grey. Level 4 takes its wells from
+   the sky, because a tint of orange is beige. A book on paper keeps its own. */
+:is([data-section], [data-level]) {
+	--tint: var(--section);
+	--xhz-fill: var(--section);
+	--xhz-accent: var(--section-ink);
+}
+[data-level='4'] {
+	--tint: #1d6fb0;
+}
+:root:not([data-paper]) :is([data-section], [data-level]) {
+	--xhz-sunk: color-mix(in oklab, var(--tint) 9%, #ffffff);
+	--xhz-line: color-mix(in oklab, var(--tint) 15%, #f1f3f5);
+}
+:root[data-theme='dark']:not([data-paper]) :is([data-section], [data-level]) {
+	--xhz-on-accent: #10202c;
+	--xhz-sunk: color-mix(in oklab, var(--tint) 24%, #242424);
+	--xhz-line: color-mix(in oklab, var(--tint) 24%, #333333);
+}
+
+/* The clear sky colour of each section and level, for soft washes; a tint of the dark button
+   colour turns grey. Set where the section or level is, so the nearest one wins. Level 4 takes the
+   blue sky: pale orange is beige. */
+:is([data-section], [data-level]) {
+	--wash: #4bb0ee;
+}
+:is([data-section='jade'], [data-level='1']) {
+	--wash: #4fd0ab;
+}
+:is([data-section='sunset'], [data-level='5']) {
+	--wash: #ff8d6b;
+}
+:is([data-section='spring'], [data-level='6']) {
+	--wash: #f57fa6;
+}
+:is([data-section='dusk'], [data-section='night'], [data-level='3'], [data-level='7-9']) {
+	--wash: #8f9cf5;
+}
+[data-section='autumn'] {
+	--wash: #a893f5;
+}
+/* A tile in that wash. */
+.xhz-tint {
+	background: linear-gradient(150deg, color-mix(in srgb, var(--wash) 20%, #ffffff), color-mix(in srgb, var(--wash) 42%, #ffffff));
+}
+:root[data-theme='dark'] .xhz-tint {
+	background: linear-gradient(150deg, color-mix(in oklab, var(--wash) 20%, #1c1c1c), color-mix(in oklab, var(--wash) 34%, #1c1c1c));
+}
+/* A glow of it behind a picture that stands on the page, with no box around it. */
+.xhz-glow {
+	background: radial-gradient(closest-side, color-mix(in srgb, var(--wash) 38%, transparent), color-mix(in srgb, var(--wash) 24%, transparent) 45%, color-mix(in srgb, var(--wash) 8%, transparent) 75%, transparent);
+}
+
+/* A bright field of one colour with a paler disc, like the pictures on the homepage's cards.
+   It stays bright in dark mode, so its text is always dark. */
+.xhz-field {
+	--field: #fbcf47;
+	--field-disc: #fddc70;
+	color: #1c1c1c;
+	background: radial-gradient(circle at var(--disc, 76% 62%), var(--field-disc) 0 min(290px, 60%), transparent calc(min(290px, 60%) + 1px)), var(--field);
+}
+main .xhz-field h1 {
+	color: inherit;
+}
+
+/* A scene has no edge: it thins out into the page like mist on the river. The stops follow a
+   smooth curve, slow at both ends, because a plain two-stop fade shows where it starts. */
+[data-fade] {
+	--mist: 300px;
+}
+[data-fade='bottom'] {
+	mask: linear-gradient(
+		#000 calc(100% - var(--mist-b, var(--mist))),
+		rgb(0 0 0 / 0.991) calc(100% - 0.9 * var(--mist-b, var(--mist))),
+		rgb(0 0 0 / 0.942) calc(100% - 0.8 * var(--mist-b, var(--mist))),
+		rgb(0 0 0 / 0.837) calc(100% - 0.7 * var(--mist-b, var(--mist))),
+		rgb(0 0 0 / 0.683) calc(100% - 0.6 * var(--mist-b, var(--mist))),
+		rgb(0 0 0 / 0.500) calc(100% - 0.5 * var(--mist-b, var(--mist))),
+		rgb(0 0 0 / 0.317) calc(100% - 0.4 * var(--mist-b, var(--mist))),
+		rgb(0 0 0 / 0.163) calc(100% - 0.3 * var(--mist-b, var(--mist))),
+		rgb(0 0 0 / 0.058) calc(100% - 0.2 * var(--mist-b, var(--mist))),
+		rgb(0 0 0 / 0.009) calc(100% - 0.1 * var(--mist-b, var(--mist))),
+		transparent
+	);
+}
+[data-fade='top'] {
+	mask: linear-gradient(
+		transparent,
+		rgb(0 0 0 / 0.009) calc(0.1 * var(--mist)),
+		rgb(0 0 0 / 0.058) calc(0.2 * var(--mist)),
+		rgb(0 0 0 / 0.163) calc(0.3 * var(--mist)),
+		rgb(0 0 0 / 0.317) calc(0.4 * var(--mist)),
+		rgb(0 0 0 / 0.500) calc(0.5 * var(--mist)),
+		rgb(0 0 0 / 0.683) calc(0.6 * var(--mist)),
+		rgb(0 0 0 / 0.837) calc(0.7 * var(--mist)),
+		rgb(0 0 0 / 0.942) calc(0.8 * var(--mist)),
+		rgb(0 0 0 / 0.991) calc(0.9 * var(--mist)),
+		#000 var(--mist)
+	);
+}
+[data-fade='both'] {
+	mask: linear-gradient(
+		transparent,
+		rgb(0 0 0 / 0.009) calc(0.1 * var(--mist)),
+		rgb(0 0 0 / 0.058) calc(0.2 * var(--mist)),
+		rgb(0 0 0 / 0.163) calc(0.3 * var(--mist)),
+		rgb(0 0 0 / 0.317) calc(0.4 * var(--mist)),
+		rgb(0 0 0 / 0.500) calc(0.5 * var(--mist)),
+		rgb(0 0 0 / 0.683) calc(0.6 * var(--mist)),
+		rgb(0 0 0 / 0.837) calc(0.7 * var(--mist)),
+		rgb(0 0 0 / 0.942) calc(0.8 * var(--mist)),
+		rgb(0 0 0 / 0.991) calc(0.9 * var(--mist)),
+		#000 var(--mist),
+		#000 calc(100% - var(--mist-b, var(--mist))),
+		rgb(0 0 0 / 0.991) calc(100% - 0.9 * var(--mist-b, var(--mist))),
+		rgb(0 0 0 / 0.942) calc(100% - 0.8 * var(--mist-b, var(--mist))),
+		rgb(0 0 0 / 0.837) calc(100% - 0.7 * var(--mist-b, var(--mist))),
+		rgb(0 0 0 / 0.683) calc(100% - 0.6 * var(--mist-b, var(--mist))),
+		rgb(0 0 0 / 0.500) calc(100% - 0.5 * var(--mist-b, var(--mist))),
+		rgb(0 0 0 / 0.317) calc(100% - 0.4 * var(--mist-b, var(--mist))),
+		rgb(0 0 0 / 0.163) calc(100% - 0.3 * var(--mist-b, var(--mist))),
+		rgb(0 0 0 / 0.058) calc(100% - 0.2 * var(--mist-b, var(--mist))),
+		rgb(0 0 0 / 0.009) calc(100% - 0.1 * var(--mist-b, var(--mist))),
+		transparent
+	);
+}
+
+/* The evening behind the end of the homepage: it starts far up, over the books, and the night
+   it ends in runs on into the footer. */
+.xhz-evening {
+	background: linear-gradient(
+		transparent,
+		rgb(226 220 251 / 0.25) 110px,
+		rgb(222 214 250 / 0.7) 260px,
+		#d9d0f8 400px,
+		#bfb5ef 560px,
+		#958dd9 700px,
+		#6a66b9 820px,
+		#474b94 940px,
+		#2c3a72 1070px,
+		#1f3059 1220px,
+		#1c3353
+	);
+}
+:root[data-theme='dark'] .xhz-evening {
+	background: linear-gradient(transparent, rgb(14 27 54 / 0.35) 220px, rgb(14 27 54 / 0.8) 480px, #0e1b36 760px, #1c3353);
+}
+
+/* The sky behind the homepage's cards, with far hills at its foot. */
+.xhz-sky {
+	background:
+		url('./assets/scenes/hills.svg') center calc(100% - 120px) / max(100%, 1000px) 260px no-repeat,
+		linear-gradient(#dff3fd, #d3effc);
+}
+:root[data-theme='dark'] .xhz-sky {
+	background:
+		url('./assets/scenes/hills-night.svg') center calc(100% - 120px) / max(100%, 1000px) 260px no-repeat,
+		linear-gradient(#16283f, #1a3049);
+}
+
+/* The footer: the last landscape runs down into deep water. */
+.xhz-deep {
+	background: linear-gradient(#357a83, #1f5672 45%, #1a4663);
+}
+.xhz-deep[data-night],
+:root[data-theme='dark'] .xhz-deep {
+	background: linear-gradient(#173d30, #12303a 40%, #0f2434);
+}

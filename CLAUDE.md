@@ -23,7 +23,7 @@ HSK 2012 source for `npm run build:hsk`.
 ## Commands
 
 ```bash
-npm run build:hsk    # regenerate static/data/hsk/*.json from cedict.db + the word lists
+npm run build:hsk    # regenerate static/data/hsk/*.json, then src/lib/dict/corrections.json, from cedict.db + the word lists
 npm run build:hsk-decks  # pre-build one .apkg per HSK word list into dist-decks/
 npm run build:dict   # regenerate static/data/dict/ (etymology + stroke names)
 npm run build:syllables  # regenerate static/data/audio/syllables/*.mp3 (needs the Qwen TTS server + ffmpeg + librosa)

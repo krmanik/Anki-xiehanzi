@@ -10,7 +10,7 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"test": "vitest run",
 		"test:watch": "vitest",
-		"build:hsk": "node scripts/build-hsk-data.mjs",
+		"build:hsk": "node scripts/build-hsk-data.mjs && node scripts/build-corrections.mjs",
 		"build:learn": "node scripts/build-learn-data.mjs",
 		"build:learn-sentences": "node scripts/build-learn-sentences.mjs",
 		"build:learn-pinyin": "python3 scripts/build_learn_pinyin.py",

@@ -244,3 +244,12 @@ export const storeBag = (bag: string[]): void => write(BAG_KEY, bag);
 export function splitTypedWords(text: string): string[] {
 	return [...new Set(text.split(/[\s,，、;；/|]+/).filter(Boolean))];
 }
+
+/**
+ * One row per word. The import checks compare what was typed, so 學習 beside
+ * 学习 — one word, one note — gets past them until the lookup has answered.
+ */
+export function mergeWords<T extends { Simplified: string }>(current: T[], added: T[]): T[] {
+	const seen = new Set(current.map((w) => w.Simplified));
+	return [...current, ...added.filter((w) => !seen.has(w.Simplified) && !!seen.add(w.Simplified))];
+}

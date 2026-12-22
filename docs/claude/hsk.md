@@ -14,9 +14,9 @@ A separate, much lighter stack from the deck generator — it must never pull th
   (Node ≥22 type stripping), so pinyin/zhuyin match the deck pipeline exactly.
 - **Traditional forms come from the word list, not `cedict.db`.** The database merged CC-CEDICT's
   variants and kept the last one (昰 for 是, 箇 for 個). The 2025 column was reviewed word by word;
-  the 2012 levels borrow it. `/create`, the dictionary and the prebuilt decks still read
-  `cedict.db`. Note GUIDs are seeded with the traditional form, so correcting the database
-  duplicates notes on re-import unless the old GUIDs are kept.
+  the 2012 levels borrow it. `/create`, the dictionary and the prebuilt decks read `cedict.db`
+  with `src/lib/dict/corrections.json` laid over it (see deck-generation.md); `build:hsk` writes
+  both, so the two stay in step.
 - **`src/lib/hsk.ts`** — types, cached JSON loaders, and pure search / sort /
   tone-pairing helpers. Unit-tested.
 - **`src/lib/hskExport.ts`** — the one field registry (`EXPORT_COLUMNS`) plus

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
 	lastSettings,
+	mergeWords,
 	splitTypedWords,
 	BAG_KEY,
 	DRAFT_KEY,
@@ -169,5 +170,13 @@ describe('lastSettings', () => {
 			])?.includeAudio
 		).toBe(true);
 		expect(lastSettings([])).toBeUndefined();
+	});
+});
+
+describe('mergeWords', () => {
+	const row = (Simplified: string) => ({ Simplified });
+	it('keeps one row per word, in the order they came', () => {
+		const merged = mergeWords([row('学习')], [row('个'), row('学习'), row('个'), row('花')]);
+		expect(merged.map((w) => w.Simplified)).toEqual(['学习', '个', '花']);
 	});
 });

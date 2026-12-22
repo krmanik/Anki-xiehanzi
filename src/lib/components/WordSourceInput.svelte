@@ -3,7 +3,7 @@
 	import FileUp from '@lucide/svelte/icons/file-up';
 	import { buttonClass, chipClass } from '$lib/ui';
 	import { takePendingWords, type PendingWords } from '$lib/hskHandoff';
-	import { splitTypedWords } from '$lib/myWords';
+	import { mergeWords, splitTypedWords } from '$lib/myWords';
 	import BreakWordsModal from '$lib/components/BreakWordsModal.svelte';
 	import {
 		cutParagraph,
@@ -45,6 +45,13 @@
 	];
 	let selectType = $state('Word');
 
+	/** Append to the deck; returns how many words were new to it. */
+	function appendWords(added: Word[]): number {
+		const before = words.length;
+		words = mergeWords(words, added);
+		return words.length - before;
+	}
+
 	// ---- single word ----
 	let wordValue = $state('');
 	let wordStatus = $state('');
@@ -61,7 +68,7 @@
 				failed.push(w);
 			}
 		}
-		words = [...words, ...added];
+		appendWords(added);
 		wordValue = failed.join(' ');
 		wordStatus = failed.length ? `Not found: ${failed.join(', ')}` : '';
 	}
@@ -89,7 +96,7 @@
 				// Skip a line that fails to look up rather than aborting the batch.
 			}
 		}
-		words = [...words, ...added];
+		appendWords(added);
 		fileProgress = 100;
 		fileProcessing = false;
 		fileStatus = 'Completed';
@@ -133,8 +140,7 @@
 				// Skip a word that fails to look up rather than aborting the batch.
 			}
 		}
-		words = [...words, ...added];
-		return added.length;
+		return appendWords(added);
 	}
 
 	async function addWordsByLevel() {
@@ -240,9 +246,9 @@
 					// Skip a word that fails to look up rather than aborting the batch.
 				}
 			}
-			words = [...words, ...added];
+			const count = appendWords(added);
 			bctProgress = 100;
-			bctStatus = `Added ${added.length} words.`;
+			bctStatus = `Added ${count} words.`;
 		} finally {
 			bctProcessing = false;
 		}
@@ -284,9 +290,9 @@
 					// Skip a word that fails to look up rather than aborting the batch.
 				}
 			}
-			words = [...words, ...added];
+			const count = appendWords(added);
 			yctProgress = 100;
-			yctStatus = `Added ${added.length} words.`;
+			yctStatus = `Added ${count} words.`;
 		} finally {
 			yctProcessing = false;
 		}
@@ -331,9 +337,9 @@
 			}
 		}
 
-		words = [...words, ...added];
+		const count = appendWords(added);
 		paragraphProcessing = false;
-		paragraphStatus = `Added ${added.length} word${added.length === 1 ? '' : 's'}${failed.length ? `, ${failed.length} failed` : ''}.`;
+		paragraphStatus = `Added ${count} word${count === 1 ? '' : 's'}${failed.length ? `, ${failed.length} failed` : ''}.`;
 
 		if (failed.length > 0) {
 			translateFailedWords = failed;

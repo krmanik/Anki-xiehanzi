@@ -33,10 +33,14 @@ import {
 	wordsByBct,
 	wordsByYct,
 	getSmartSentences,
+	type CedictEntry,
 	type Reading,
 	type CharInfo,
 	type ExampleSentence
 } from './dict/cedict';
+import { guidTraditional } from './dict/corrections';
+import { pickSimpleMeaning } from './dict/simpleMeaning';
+import { forceSimplified, toSimplified } from './dict/simplify';
 import { frequencyBand, hskLevelLabel, hskLevels } from './dict/meta';
 import { colorizeSentenceHanzi, colorizePinyinString } from './tone';
 import {
@@ -44,6 +48,7 @@ import {
 	deckModelProps,
 	deckDataMedia,
 	DECK_IMG_MEDIA,
+	commonMeaningStandsAlone,
 	fieldUsedByAnyCard,
 	formatDefinition,
 	CARD_STYLE_LS_KEY,
@@ -281,13 +286,34 @@ export async function fetchMeaningGoogleTranslate(word: string) {
 	};
 }
 
+/** A word as typed when the dictionary has it, else its simplified form. */
+async function lookupEitherScript(word: string) {
+	const typed = word.trim();
+	const entry = await cedictLookup(typed);
+	const normalized = entry ? typed : forceSimplified(typed);
+	return {
+		normalized,
+		entry: entry ?? (normalized === typed ? null : await cedictLookup(normalized))
+	};
+}
+
+/** The short meaning of a dictionary entry — of the reading its card leads with. */
+function simpleMeaningFor(entry: CedictEntry): string {
+	const lead = entry.readings[commonReadingIndex(entry.readings, listReadingOf(entry.simplified))];
+	return pickSimpleMeaning({
+		curated: simpleMeaningOf(entry.simplified),
+		common: entry.commonMeaning,
+		leadDefinition: lead?.definition ?? '',
+		readingCount: entry.readings.length
+	});
+}
+
 /**
  * Look up a single word and build its Word record from cedict.db. Words not in
  * the dictionary fall back to Google Translate. Dedup is the caller's job.
  */
 export async function lookupWord(word: string): Promise<Word> {
-	const normalized = Chinese.t2s(word.trim());
-	const entry = await cedictLookup(normalized);
+	const { normalized, entry } = await lookupEitherScript(word);
 
 	if (!entry) {
 		// Fallback: word not in cedict.db
@@ -328,7 +354,7 @@ export async function lookupWord(word: string): Promise<Word> {
 		Zhuyin: readings.map((r) => decodeHtmlEntities(r.zhuyin)).join(', '),
 		Definitions: readings.map((r) => r.definition).join(' │ '),
 		Syllable: readings.map((r) => r.syllable).join(', '),
-		SimpleMeaning: simpleMeaningOf(entry.simplified) || entry.commonMeaning,
+		SimpleMeaning: simpleMeaningFor(entry),
 		commonMeaning: entry.commonMeaning,
 		listSyllable: listReadingOf(entry.simplified),
 		pos: entry.pos,
@@ -343,7 +369,7 @@ export async function lookupWord(word: string): Promise<Word> {
 
 /** CEDICT-only lookup — never calls Google Translate. Returns null when not found. */
 export async function lookupWordCedictOnly(word: string): Promise<Word | null> {
-	const entry = await cedictLookup(Chinese.t2s(word.trim()));
+	const { entry } = await lookupEitherScript(word);
 	if (!entry) return null;
 	const readings = entry.readings;
 	const breakdown = await characterBreakdown(entry.simplified);
@@ -354,7 +380,7 @@ export async function lookupWordCedictOnly(word: string): Promise<Word | null> {
 		Zhuyin: readings.map((r) => decodeHtmlEntities(r.zhuyin)).join(', '),
 		Definitions: readings.map((r) => r.definition).join(' │ '),
 		Syllable: readings.map((r) => r.syllable).join(', '),
-		SimpleMeaning: simpleMeaningOf(entry.simplified) || entry.commonMeaning,
+		SimpleMeaning: simpleMeaningFor(entry),
 		commonMeaning: entry.commonMeaning,
 		listSyllable: listReadingOf(entry.simplified),
 		pos: entry.pos,
@@ -375,8 +401,7 @@ export async function lookupWordWithFallback(
 	word: string,
 	fallbackMeaning: string
 ): Promise<Word> {
-	const normalized = Chinese.t2s(word.trim());
-	const entry = await cedictLookup(normalized);
+	const { normalized, entry } = await lookupEitherScript(word);
 	if (entry) {
 		const readings = entry.readings;
 		const breakdown = await characterBreakdown(entry.simplified);
@@ -387,7 +412,7 @@ export async function lookupWordWithFallback(
 			Zhuyin: readings.map((r) => decodeHtmlEntities(r.zhuyin)).join(', '),
 			Definitions: readings.map((r) => r.definition).join(' │ '),
 			Syllable: readings.map((r) => r.syllable).join(', '),
-			SimpleMeaning: simpleMeaningOf(entry.simplified) || entry.commonMeaning,
+			SimpleMeaning: simpleMeaningFor(entry),
 			commonMeaning: entry.commonMeaning,
 			listSyllable: listReadingOf(entry.simplified),
 			pos: entry.pos,
@@ -425,7 +450,7 @@ export async function lookupWordWithFallback(
  * advances past single characters without adding them (no noise).
  */
 export async function resolveWithSegmentation(word: string): Promise<Word[]> {
-	const chars = [...Chinese.t2s(word)];
+	const chars = [...toSimplified(word)];
 	const results: Word[] = [];
 	const seen = new Set<string>();
 	let pos = 0;
@@ -493,7 +518,10 @@ export function renderCardHtml(opts: {
 	const tmpl = tmpls[idx] ?? tmpls[0];
 	if (!tmpl) return '';
 
-	const fmap = buildNoteFields(word, template, examples, { readingAudio: includeAudio });
+	const fmap = buildNoteFields(word, template, examples, {
+		readingAudio: includeAudio,
+		keepCommonMeaning: commonMeaningStandsAlone(tabContent)
+	});
 	const front = fillTemplate(tmpl.qfmt, fmap);
 	let body =
 		side === 'front'
@@ -533,7 +561,7 @@ export function filterChineseWords(array: string[]): string[] {
 
 /** Segment a paragraph into unique Chinese words via jieba. */
 export function cutParagraph(text: string): string[] {
-	let cutWords = cut(Chinese.t2s(text), true);
+	let cutWords = cut(toSimplified(text), true);
 	cutWords = filterChineseWords(cutWords);
 	return [...new Set(cutWords)];
 }
@@ -545,7 +573,7 @@ export function cutParagraph(text: string): string[] {
  * echoes the original text back needs it kept.
  */
 export function segmentOrdered(text: string): string[] {
-	return cut(Chinese.t2s(text), true);
+	return cut(toSimplified(text), true);
 }
 
 // ---------------------------------------------------------------------------
@@ -599,10 +627,11 @@ export function noteTags(word: Word): string[] {
  * defaults the guid to a hash of every field, so any styling/preset tweak would
  * shift the guid and re-importing an updated deck would duplicate every note.
  * Seeding on Simplified+Traditional+model keeps the guid constant across
- * re-exports, so Anki updates the existing note instead. FNV-1a → base36.
+ * re-exports, so Anki updates the existing note instead. A corrected traditional
+ * form keeps the seed it always had (`guidTraditional`). FNV-1a → base36.
  */
 export function stableNoteGuid(word: Word, modelId: string): string {
-	const seed = `xiehanzi:${modelId}:${word.Simplified}:${word.Traditional}`;
+	const seed = `xiehanzi:${modelId}:${word.Simplified}:${guidTraditional(word.Simplified, word.Traditional)}`;
 	let h1 = 0x811c9dc5;
 	let h2 = 0x811c9dc5 ^ 0x9e3779b9;
 	for (let i = 0; i < seed.length; i++) {
@@ -764,7 +793,11 @@ export async function buildDeckPackage(opts: GenerateDeckOptions): Promise<any> 
 			console.error('Syllable index unavailable; reading speakers left out:', error);
 		}
 	}
-	const fieldOpts = { readingAudio: !!syllableIndex, syllables: syllableIndex };
+	const fieldOpts = {
+		readingAudio: !!syllableIndex,
+		syllables: syllableIndex,
+		keepCommonMeaning: commonMeaningStandsAlone(tabContent)
+	};
 
 	words.forEach((word) => {
 		const fmap = buildNoteFields(word, template, examplesMap.get(word.Simplified) ?? [], fieldOpts);

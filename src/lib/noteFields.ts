@@ -118,6 +118,12 @@ export interface NoteFieldOptions {
 	readingAudio?: boolean;
 	/** syllables.json's index, to leave out readings no clip can say. */
 	syllables?: Record<string, ClipLength>;
+	/**
+	 * Keep the common meaning even when it only repeats the definitions
+	 * (`commonMeaningStandsAlone`). One note serves every card type, so one card
+	 * that needs it is enough.
+	 */
+	keepCommonMeaning?: boolean;
 }
 
 export function decodeHtmlEntities(input: string): string {
@@ -271,11 +277,14 @@ export function buildNoteFields(
 		})
 		.join('');
 
-	// Dedupe: blank the simple meaning when it matches the dictionary text.
+	// Dedupe: blank the simple meaning when it matches the dictionary text — but
+	// only where the definitions are printed next to it. Blanked regardless, 114
+	// of the 300 HSK 1 words had a Writing card with an empty front.
 	const norm = (s: string) => s.toLowerCase().replace(/[\s;,│/]+/g, ' ').trim();
 	const dupSimple =
-		norm(word.SimpleMeaning) === norm(Definitions) ||
-		norm(word.SimpleMeaning) === norm(word.commonMeaning);
+		!opts.keepCommonMeaning &&
+		(norm(word.SimpleMeaning) === norm(Definitions) ||
+			norm(word.SimpleMeaning) === norm(word.commonMeaning));
 	const simpleText = dupSimple ? '' : word.SimpleMeaning || '';
 	const simpleMeaning = simpleText
 		? `<div class="info-card-title">Common Meaning</div><div class="simple-content">${simpleText}</div>`

@@ -10,7 +10,15 @@ import initSqlJs from 'sql.js';
 import Chinese from 'chinese-s2t';
 import { base } from '$app/paths';
 import pinzhu from './pinyinzhuyin';
+import {
+	correctTraditional,
+	droppedFromLevel,
+	hasStaleGloss,
+	hsk2025Reading,
+	wordsByCorrectedTraditional
+} from './corrections';
 import { rankSentences } from './sentences';
+import { cleanGloss } from './simpleMeaning';
 import { loadRadicals, radicalsByGlyph, type Radical } from '../radicals';
 import {
 	commonness,
@@ -28,7 +36,7 @@ let SQL: any = null;
 let cedictDb: any = null;
 let sentencesDb: any = null;
 let hskWords: Map<string, string> | null = null;
-/** word -> the reading the HSK 2025 list gives it ("le" for 了, "hé" for 和). */
+/** word -> the reading hsk_words.json gives it. Mostly the 2012 list: see `listReadingOf`. */
 let hskReadings: Map<string, string> | null = null;
 let yctWords: Map<string, string> | null = null;
 let bctFallbackGlosses: Map<string, string> | null = null;
@@ -61,16 +69,19 @@ export async function loadHskMeanings(): Promise<void> {
 }
 
 /**
- * The reading the HSK list names for a word, tone-marked, or undefined. CEDICT
+ * The reading the HSK list names for a word, or undefined: numbered from the
+ * 2025 list, tone-marked for a word only the 2012 list has. CEDICT
  * does not order readings by commonness (了 lists liǎo, 的 dí), so this is what
  * `commonReadingIndex` leads with — see `Word.listSyllable`.
  */
 export function listReadingOf(word: string): string | undefined {
-	return hskReadings?.get(word.trim()) || undefined;
+	const w = word.trim();
+	return hsk2025Reading(w) || hskReadings?.get(w) || undefined;
 }
 
 export function simpleMeaningOf(word: string): string {
-	return hskWords?.get(word.trim()) ?? yctWords?.get(word.trim()) ?? '';
+	const w = word.trim();
+	return (hasStaleGloss(w) ? undefined : hskWords?.get(w)) ?? yctWords?.get(w) ?? '';
 }
 
 /** Is this word in the HSK 2025 list — the CDN's audio set covers exactly this. */
@@ -386,8 +397,8 @@ export async function lookup(word: string): Promise<CedictEntry | null> {
 
 	return {
 		simplified: row.simplified,
-		traditional: row.traditional || row.simplified,
-		commonMeaning: (row.eng_Tran || '').replace(/\//g, '; '),
+		traditional: correctTraditional(row.simplified, row.traditional || row.simplified),
+		commonMeaning: commonMeaningOf(row.eng_Tran, row.definitions),
 		pos: parsePoS(row.all_PoS),
 		dominantPos: (row.dominant_PoS || '').trim(),
 		classifiers: safeJSON<string[]>(row.classifiers, []),
@@ -487,7 +498,7 @@ export async function wordsByLevel(levels: string[]): Promise<string[]> {
 			 ORDER BY CASE WHEN c.rank IS NULL THEN 1 ELSE 0 END, c.rank ASC`,
 			[tok, `${tok},%`, `%,${tok}`, `%,${tok},%`]
 		);
-		for (const r of rows) out.add(r.word);
+		for (const r of rows) if (!droppedFromLevel(tok, r.word)) out.add(r.word);
 	}
 	return [...out];
 }
@@ -666,9 +677,41 @@ export async function allSentences(): Promise<Sentence[]> {
 }
 
 /**
+ * Single characters `chinese-s2t` writes in a variant this site does not use, or
+ * cannot settle without the word around them.
+ */
+const SENTENCE_CHARS: Record<string, string> = {
+	里: '裡', 么: '麼', 为: '為', 着: '著', 净: '淨', 台: '臺', 吃: '吃', 只: '只', 钟: '鐘', 才: '才'
+};
+
+/**
+ * A simplified sentence in traditional characters. Word by word, longest match
+ * first, because one simplified character often has several traditional ones
+ * (干净 乾淨, 干部 幹部, 头发 頭髮, 发现 發現).
+ */
+function sentenceTraditional(sentence: string): string {
+	const chars = [...sentence];
+	let out = '';
+	for (let i = 0; i < chars.length; ) {
+		let step = 1;
+		let form = SENTENCE_CHARS[chars[i]] ?? Chinese.s2t(chars[i]);
+		for (let len = Math.min(6, chars.length - i); len > 1; len--) {
+			const word = chars.slice(i, i + len).join('');
+			const row = queryOne(cedictDb, `SELECT traditional FROM cedict WHERE word = ? LIMIT 1`, [word]);
+			if (!row?.traditional || [...row.traditional].length !== len) continue;
+			form = correctTraditional(word, row.traditional);
+			step = len;
+			break;
+		}
+		out += form;
+		i += step;
+	}
+	return out;
+}
+
+/**
  * Smart example sentences for a word: pulls a length-bounded candidate pool then
- * ranks by difficulty + length (see rankSentences). Traditional is derived from
- * simplified via chinese-s2t (the db only stores simplified).
+ * ranks by difficulty + length (see rankSentences). The db only stores simplified.
  */
 export async function getSmartSentences(
 	word: string,
@@ -679,7 +722,7 @@ export async function getSmartSentences(
 	const pool = await getSentences(word, { ...opts, limit: Math.max(limit * 4, 12) });
 	return rankSentences(pool, limit).map((r) => ({
 		simplified: r.sentence,
-		traditional: Chinese.s2t(r.sentence),
+		traditional: sentenceTraditional(r.sentence),
 		pinyin: r.pinyin,
 		translation: r.translation
 	}));
@@ -711,8 +754,8 @@ async function toPinyinPlain(syllables: string): Promise<string> {
  * a placeholder, not a meaning, and printing it says nothing.
  */
 function commonMeaningOf(engTran: string | null, definitions?: string | null): string {
-	const gloss = (engTran || '').replace(/\//g, '; ').replace(/;\s*$/, '').trim();
-	if (gloss && gloss !== '#') return gloss;
+	const gloss = cleanGloss(engTran);
+	if (gloss) return gloss;
 	const defs = safeJSON<Record<string, string>>(definitions ?? null, {});
 	return Object.values(defs)
 		.map((d) => d.replace(/;\s*$/, '').trim())
@@ -752,7 +795,7 @@ async function toHits(
 		for (const r of shown) plain.push(await toPinyinPlain(r));
 		out.push({
 			simplified: row.word,
-			traditional: row.traditional || row.word,
+			traditional: correctTraditional(row.word, row.traditional || row.word),
 			syllables: readings[0] ?? '',
 			pinyin: plain.filter(Boolean).join(' / '),
 			meaning: commonMeaningOf(row.eng_Tran, row.definitions),
@@ -850,7 +893,14 @@ async function searchHanzi(q: string): Promise<SearchHit[]> {
 		// word that was asked for.
 		[q, q, `${q}%`, `%${q}%`, `%${q}%`, q, q]
 	) as RawRow[];
-	return toHits(rows, 'hanzi', (row) => scoreHanzi(row.word, q, row.rank));
+	// 個 is not in cedict.db, which files 个 under 箇.
+	const found = new Set(rows.map((r) => r.word));
+	const corrected = wordsByCorrectedTraditional(q).filter((w) => !found.has(w));
+	rows.push(...rowsForWords(corrected).values());
+	// A word written exactly as asked is an exact hit in either script.
+	return toHits(rows, 'hanzi', (row) =>
+		scoreHanzi(correctTraditional(row.word, row.traditional ?? '') === q ? q : row.word, q, row.rank)
+	);
 }
 
 /** Words read as the query, tones optional. */

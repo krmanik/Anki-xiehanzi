@@ -231,6 +231,24 @@ describe('radical chips', () => {
 	});
 });
 
+describe('a common meaning that repeats the definitions', () => {
+	const repeats = { ...word(), SimpleMeaning: 'China', Definitions: 'China' };
+	const front = (sides: { front: string[]; back: string[] }) => {
+		const tabContent: TabContent = { 'Card 1': { ...sides, additional: [], elementStyles: {} } };
+		const opts = { tab: 'Card 1', word: repeats, tabContent, template: DEFAULT_TEMPLATE, includeAudio: false, examples: [] };
+		return renderCardHtml({ ...opts, side: 'front', fields: ['Simplified', 'SimpleMeaning', 'Definitions'] });
+	};
+
+	it('stays on a card that asks with it alone', () => {
+		expect(front({ front: ['frontSimpleMeaning'], back: ['backSimplified'] })).toContain('simple-content">China');
+	});
+
+	it('is left out beside the definitions', () => {
+		const html = front({ front: ['frontSimpleMeaning', 'frontDefinitions'], back: ['backSimplified'] });
+		expect(html).not.toContain('simple-content">China');
+	});
+});
+
 describe('exact-match preview', () => {
 	const fields = ['Simplified', 'Traditional', 'Pinyin', 'Zhuyin', 'PartOfSpeech', 'SimpleMeaning', 'Definitions'];
 

@@ -208,6 +208,21 @@ export function fieldUsedByAnyCard(tabContent: TabContent, field: string): boole
 }
 
 /**
+ * True when some card side prints the common meaning without the definitions
+ * beside it — Writing asks with nothing else on the front — so a word whose
+ * common meaning repeats its definitions must still carry it. A hand-written
+ * design always counts: its own script decides what each side hides.
+ */
+export function commonMeaningStandsAlone(tabContent: TabContent): boolean {
+	return Object.values(tabContent).some(
+		(c) =>
+			!!c.design ||
+			(c.front.includes('frontSimpleMeaning') && !c.front.includes('frontDefinitions')) ||
+			(c.back.includes('backSimpleMeaning') && !c.back.includes('backDefinitions'))
+	);
+}
+
+/**
  * Effective flex `order` for a body block: explicit override, else the position
  * in `bodyOrder` (the user's field sequence) × 10. Falls back to the canonical
  * order when no sequence is supplied.

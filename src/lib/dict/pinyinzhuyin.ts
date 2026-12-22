@@ -72,7 +72,10 @@ async function pinyinAndZhuyin(syllables, showToneColors, pinyinClass) {
             zhuyin += '&nbsp;';
         }
         if (syllable === 'r5') {
+            // Shown in every form, or 哪儿 reads "nǎ" on the card.
+            html += 'r';
             text += 'r';
+            zhuyin += numericPinyin2Zhuyin(syllable);
             continue;
         }
         if (syllable === 'xx5') {
@@ -110,6 +113,7 @@ const pinyinTones = {
 
 const zhuyinMap = {
     'a': '\u311a',
+    'r': '\u3126',
     'ai': '\u311e',
     'an': '\u3122',
     'ang': '\u3124',

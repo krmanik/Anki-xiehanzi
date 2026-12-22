@@ -19,11 +19,14 @@ The deck generator is the heart of the app. Layering matters because correctness
   2025 lists do; a lowercase reading beats CEDICT's capitalised proper-noun one),
   and `buildNoteFields` reorders the four parallel per-reading arrays so that one
   reading sits at index 0 everywhere. Every reading still ships — this reorders,
-  it does not drop. `lookupWord` fills `listSyllable` from `hsk_words.json`
-  (`listReadingOf` in `dict/cedict.ts`, the HSK 2025 list's `pinyin_tone`:
-  了 le, 的 de) — for `/create` and the offline deck builder alike; a word on no
+  it does not drop. `lookupWord` fills `listSyllable` from the HSK 2025 list
+  (`listReadingOf` in `dict/cedict.ts`: `corrections.json` first, then
+  `hsk_words.json`, which is mostly the 2012 list: 了 le, 的 de) — for `/create` and the offline deck builder alike; a word on no
   HSK list falls back to the longest-definition heuristic. The `/create` word
   rows print only this reading.
+  **A common meaning that repeats the definitions is blanked only beside them**
+  (`commonMeaningStandsAlone`): Writing, Beginner, Reading and Sentences print it
+  alone, and blanking it there left a third of the HSK 1 words with an empty front.
   **Every reading can be heard.** With `readingAudio` (decks that carry audio),
   a word with more than one reading gets a speaker after each reading's pinyin
   in the definitions box (`readingAudioButton`): the lead reading clicks the
@@ -56,6 +59,14 @@ The deck generator is the heart of the app. Layering matters because correctness
 - **`src/lib/tone.ts` / `tonePresets.ts`** — pure tone-color palettes + hanzi/pinyin colorization.
 - **`src/lib/cardThemes.ts`** — pure visual theme groups + element-style merging.
 - **`src/lib/dict/cedict.ts`** — impure dictionary layer. Loads `cedict.db` + `hsk_sentences.db` (SQLite via sql.js, unzipped from `static/data/*.zip`) plus JSON glosses. Provides lookup, POS, classifiers, HSK level, frequency, per-reading definitions, example sentences.
+- **`src/lib/dict/corrections.ts` + `corrections.json`** — `cedict.db` and `hsk_words.json` stay as
+  released; what they got wrong is laid over them at lookup: traditional forms (箇 → 個), lead
+  readings and stale glosses from the 2025 list, and words no longer in the syllabus. Written by
+  `scripts/build-corrections.mjs`; forms outside HSK are reviewed by hand in
+  `data/traditional-fixes.json`. **`stableNoteGuid` still seeds with the old form
+  (`guidTraditional`)**, or a re-import duplicates every corrected note.
+- **`src/lib/dict/simplify.ts`** — traditional input to simplified. A word is looked up as typed
+  first: converting blindly turned 著名 into 着名.
 - **`src/lib/dict/sentences.ts`** — pure example-sentence ranking (difficulty + length score); DB lookup stays in `cedict.ts`.
 - **`src/routes/create/+page.svelte`** — the UI orchestrator (~400 lines) wiring all of the above: word/paragraph/file input → segmentation → dict lookup → live `CardPreview` → `.apkg` export. The bulk of the UI lives in extracted components under `src/lib/components/` (`WordSourceInput`, `WordReviewTable`, `CardCustomizer`, `AppearancePanel`, `ExportPreview`, `ExportSuccess`, …).
   **Three steps: Words → Card style → Export** (`create/CreateSteps`). Words

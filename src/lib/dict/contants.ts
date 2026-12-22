@@ -128,7 +128,10 @@ const SIDEBAR_JS =
     // Rows that only make sense while their owner is on. With examples switched
     // off there are no sentences to colour, so their two colour rows would be
     // dead switches — hide them (and the section title, when nothing is left).
-    var DEPENDENT_ROWS = { "text-examples": ["text-ex-color-hanzi", "text-ex-color-pinyin"] };
+    var DEPENDENT_ROWS = {
+        "text-examples": ["text-ex-color-hanzi", "text-ex-color-pinyin"],
+        "text-writing": ["practice-select", "text-grid", "text-outline", "text-stroke-color", "draw-size", "stroke-size", "hint-miss"]
+    };
     function syncDependentRows() {
         for (var owner in DEPENDENT_ROWS) {
             var master = document.getElementById(owner);
@@ -927,6 +930,7 @@ ${CARD_JS}
         if (id == "text-zhuyin") showHide(".zhuyin", isShow);
         if (id == "text-sim") showHide("#char-sim-id", isShow);
         if (id == "text-trad") { showHide("#char-trad-id", isShow); showHide(".sep", isShow); }
+        if (id == "text-writing") document.body.classList.toggle("no-writing", !isShow);
         if (id == "text-grid") document.body.classList.toggle("no-grid", !isShow);
         if (id == "text-color-hanzi") document.body.classList.toggle("no-hanzi-color", !isShow);
         if (id == "text-color-pinyin") document.body.classList.toggle("no-pinyin-color", !isShow);
@@ -1177,6 +1181,16 @@ const DECK_CSS =
 /* "Grid" toggle hides the dashed guide lines; the writing cell stays. */
 .no-grid .char-grid {
   display: none;
+}
+
+/* "Writing" switched off: no practice cell and none of its buttons. */
+.no-writing #character-target-div,
+.no-writing #onfinish-character-target-div,
+.no-writing #ch_load_status,
+.no-writing #btnRevealChar,
+.no-writing #btnReloadQuiz,
+.no-writing #btnGoNextCard {
+  display: none !important;
 }
 
 .stroke-color {

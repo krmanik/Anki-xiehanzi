@@ -9,6 +9,7 @@ import data from './corrections.json' with { type: 'json' };
 
 const traditional = data.traditional as unknown as Record<string, [string, string]>;
 const readings = data.readings as Record<string, string>;
+const noteSeeds = data.noteSeeds as unknown as Record<string, [string, string]>;
 const notInList = data.notInList as Record<string, string[]>;
 const staleGlosses = new Set<string>(data.staleGlosses);
 
@@ -21,12 +22,15 @@ export function correctTraditional(simplified: string, fromDb: string): string {
 }
 
 /**
- * The form cedict.db carries. Note GUIDs have always been seeded with it, and a
- * GUID must not move: Anki would add the word a second time.
+ * The forms a note's GUID is seeded with: the ones it first shipped with, right
+ * or wrong. A GUID must not move, or Anki adds the word a second time and leaves
+ * the wrong card behind.
  */
-export function guidTraditional(simplified: string, shown: string): string {
+export function noteSeed(simplified: string, shown: string): [string, string] {
+	const shipped = own(noteSeeds, simplified);
+	if (shipped) return shipped;
 	const fix = own(traditional, simplified);
-	return fix && fix[1] === shown ? fix[0] : shown;
+	return [simplified, fix && fix[1] === shown ? fix[0] : shown];
 }
 
 /** Headwords whose corrected traditional form is, or contains, the query. */

@@ -5,6 +5,7 @@
  * definitions and example sentences.
  */
 
+import { toNumberedSyllable } from '../syllables';
 import { unzip } from 'unzipit';
 import initSqlJs from 'sql.js';
 import Chinese from 'chinese-s2t';
@@ -347,11 +348,13 @@ function resolveErhua(def: string): string {
 async function buildReadings(pinyinArr: string[], defs: Record<string, string>): Promise<Reading[]> {
 	const readings: Reading[] = [];
 	for (const raw of pinyinArr) {
-		let syllable = raw.replace(/v/g, 'u:').replace(/0/g, '5');
+		// Four rows are tone-marked (耕 gēng) where every other is numbered.
+		const numbered = /\d/.test(raw) ? raw : toNumberedSyllable(raw) || raw;
+		const syllable = numbered.replace(/v/g, 'u:').replace(/0/g, '5');
 		const p = await pinzhu.pinyinAndZhuyin(syllable, 'w-pinyin', 'w-pinyin');
 		const def = resolveErhua((defs[raw] ?? defs[syllable] ?? '').replace(/;\s*$/, '').trim());
 		readings.push({
-			syllable: raw,
+			syllable: numbered,
 			pinyin: p[0],
 			pinyinPlain: p[1],
 			zhuyin: p[2],

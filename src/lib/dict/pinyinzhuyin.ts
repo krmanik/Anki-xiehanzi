@@ -114,6 +114,11 @@ const pinyinTones = {
 const zhuyinMap = {
     'a': '\u311a',
     'r': '\u3126',
+    'o': '\u311b',
+    'yo': '\u3127\u311b',
+    'm': '\u3107',
+    'hm': '\u310f\u3107',
+    'hng': '\u310f\u312b',
     'ai': '\u311e',
     'an': '\u3122',
     'ang': '\u3124',
@@ -526,8 +531,10 @@ const zhuyinMap = {
 };
 
 const numericPinyin2Zhuyin = (syllable) => {
-    return zhuyinMap[syllable.substring(0, syllable.length - 1).toLowerCase()]
-        + zhuyinTones[syllable[syllable.length - 1]];
+    const base = zhuyinMap[syllable.substring(0, syllable.length - 1).toLowerCase()];
+    const tone = zhuyinTones[syllable[syllable.length - 1]];
+    // A Latin letter (卡拉OK) or a sound bopomofo has no spelling for stays as written.
+    return base && tone !== undefined ? base + tone : syllable;
 };
 
 const accentedPinyin2Zhuyin = (syllable) => {

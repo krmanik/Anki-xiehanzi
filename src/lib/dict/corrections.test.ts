@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	correctTraditional,
-	guidTraditional,
+	noteSeed,
 	hasStaleGloss,
 	hsk2025Reading,
 	wordsByCorrectedTraditional
@@ -17,8 +17,10 @@ describe('traditional forms', () => {
 	});
 
 	it('seeds a corrected word with the form old decks were seeded with', () => {
-		expect(guidTraditional('个', '個')).toBe('箇');
-		expect(guidTraditional('学习', '學習')).toBe('學習');
+		expect(noteSeed('个', '個')).toEqual(['个', '箇']);
+		expect(noteSeed('学习', '學習')).toEqual(['学习', '學習']);
+		// Shipped as 着名: the update has to land on that note.
+		expect(noteSeed('著名', '著名')).toEqual(['着名', '著名']);
 	});
 
 	it('finds a word by its corrected form', () => {

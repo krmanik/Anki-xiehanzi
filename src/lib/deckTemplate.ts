@@ -625,6 +625,7 @@ export type SidebarSection = [string, SidebarRow[]];
 // The writing component's own controls. Rendered only in the sidebar of the side
 // the component was placed on — the other side has no writer to configure.
 const WRITING_ROWS: SidebarRow[] = [
+	['toggle', 'text-writing', 'Show'],
 	['select', 'practice-select', 'Practice', ['简', '繁']],
 	['toggle', 'text-grid', 'Grid'],
 	['toggle', 'text-outline', 'Outline'],

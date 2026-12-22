@@ -16,3 +16,17 @@ describe('pinyinAndZhuyin', () => {
 		expect(text.normalize('NFC')).toContain('guó');
 	});
 });
+
+const zhuyin = async (syllables: string) => (await pinzhu.pinyinAndZhuyin(syllables, '', ''))[2];
+
+describe('zhuyin', () => {
+	it('spells the interjections', async () => {
+		expect(await zhuyin('o4')).toBe('ㄛˋ');
+		expect(await zhuyin('hng5')).toBe('ㄏㄫ・');
+	});
+
+	it('never prints undefined for a letter or an unmapped sound', async () => {
+		expect(await zhuyin('ka3 la1 O K')).toBe('ㄎㄚˇ&nbsp;ㄌㄚ&nbsp;O&nbsp;K');
+		expect(await zhuyin('biang2')).toBe('biang2');
+	});
+});

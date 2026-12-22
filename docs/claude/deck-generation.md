@@ -63,10 +63,13 @@ The deck generator is the heart of the app. Layering matters because correctness
   released; what they got wrong is laid over them at lookup: traditional forms (箇 → 個), lead
   readings and stale glosses from the 2025 list, and words no longer in the syllabus. Written by
   `scripts/build-corrections.mjs`; forms outside HSK are reviewed by hand in
-  `data/traditional-fixes.json`. **`stableNoteGuid` still seeds with the old form
-  (`guidTraditional`)**, or a re-import duplicates every corrected note.
+  `data/traditional-fixes.json`. **`stableNoteGuid` still seeds with the forms a
+  note first shipped with (`noteSeed`)**, or a re-import duplicates every corrected note;
+  `data/note-id-seeds.json` holds the words whose simplified form was wrong (着名 → 著名).
 - **`src/lib/dict/simplify.ts`** — traditional input to simplified. A word is looked up as typed
   first: converting blindly turned 著名 into 着名.
+- **Hiding stroke practice** — the sidebar's Writing → Show row (`text-writing`) puts `no-writing` on
+  the body; the cell, its buttons and the other writing rows go with it.
 - **`src/lib/dict/sentences.ts`** — pure example-sentence ranking (difficulty + length score); DB lookup stays in `cedict.ts`.
 - **`src/routes/create/+page.svelte`** — the UI orchestrator (~400 lines) wiring all of the above: word/paragraph/file input → segmentation → dict lookup → live `CardPreview` → `.apkg` export. The bulk of the UI lives in extracted components under `src/lib/components/` (`WordSourceInput`, `WordReviewTable`, `CardCustomizer`, `AppearancePanel`, `ExportPreview`, `ExportSuccess`, …).
   **Three steps: Words → Card style → Export** (`create/CreateSteps`). Words

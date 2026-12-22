@@ -98,8 +98,11 @@ for (const level of Object.values(readJson(staticDir, 'data', 'hsk_words.json'))
 	}
 }
 
+// Glosses of another reading that the 2012 list files under the one taught now.
+const STALE_BY_HAND = ['过', '哦', '地道', '温和', '淋', '溜', '搁', '揣', '刨'];
+
 const readings = {};
-const staleGlosses = [];
+const staleGlosses = [...STALE_BY_HAND];
 for (const [word, want] of taught) {
 	const list = JSON.parse(rows.get(word)?.pinyin || '[]');
 	if (list.length < 2) continue;
@@ -113,7 +116,7 @@ for (const [word, want] of taught) {
 	readings[word] = lead;
 	const glossed = oldGloss.get(word);
 	const other = glossed && matchReading(options, glossed)?.numbered;
-	if (other && !sameButNeutral(other, lead)) staleGlosses.push(word);
+	if (other && !sameButNeutral(other, lead) && !staleGlosses.includes(word)) staleGlosses.push(word);
 }
 
 /** level token -> words cedict.db files there and the list no longer does. */
@@ -134,7 +137,7 @@ const line = (map) =>
 		.join(',\n');
 writeFileSync(
 	join(root, 'src', 'lib', 'dict', 'corrections.json'),
-	`{\n\t"traditional": {\n${line(traditional)}\n\t},\n\t"readings": {\n${line(readings)}\n\t},\n\t"staleGlosses": ${JSON.stringify(staleGlosses)},\n\t"notInList": ${JSON.stringify(notInList)}\n}\n`
+	`{\n\t"traditional": {\n${line(traditional)}\n\t},\n\t"readings": {\n${line(readings)}\n\t},\n\t"staleGlosses": ${JSON.stringify(staleGlosses)},\n\t"notInList": ${JSON.stringify(notInList)},\n\t"noteSeeds": {\n${line(readJson(root, 'data', 'note-id-seeds.json'))}\n\t}\n}\n`
 );
 console.log(
 	`build-corrections: ${Object.keys(traditional).length} traditional forms, ${Object.keys(readings).length} readings, ${staleGlosses.length} stale glosses`

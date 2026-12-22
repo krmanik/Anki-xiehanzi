@@ -39,6 +39,8 @@ export interface Word {
 	 * longest-definition heuristic in `commonReadingIndex`.
 	 */
 	listSyllable?: string;
+	/** The traditional form this note's id was first made from, where it has since been corrected. */
+	seedTraditional?: string;
 }
 
 /**

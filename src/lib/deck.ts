@@ -38,7 +38,7 @@ import {
 	type CharInfo,
 	type ExampleSentence
 } from './dict/cedict';
-import { guidTraditional } from './dict/corrections';
+import { noteSeed } from './dict/corrections';
 import { pickSimpleMeaning } from './dict/simpleMeaning';
 import { forceSimplified, toSimplified } from './dict/simplify';
 import { frequencyBand, hskLevelLabel, hskLevels } from './dict/meta';
@@ -259,30 +259,23 @@ async function fetchTranslation(word: string): Promise<string> {
 }
 
 export async function fetchMeaningGoogleTranslate(word: string) {
-	const definition = await fetchTranslation(word.trim());
+	return readAloud(word.trim(), await fetchTranslation(word.trim()));
+}
 
-	const simplified = word.trim();
-	const traditional = Chinese.s2t(word.trim());
-
-	let pin = pinyin(word.trim(), { toneToNumber: true });
+/** Traditional form and reading worked out character by character, for a word no dictionary lists. */
+async function readAloud(simplified: string, definition: string) {
+	let pin = pinyin(simplified, { toneToNumber: true });
 	pin = pin.replace(/0/g, '5');
 	// replace v3 with u:3
 	pin = pin.replace(/v/g, 'u:');
-
 	const pizh = await pinzhu.pinyinAndZhuyin(pin, '', '');
-
-	const pinyin1 = [decodeHtmlEntities(pizh[1])];
-	const zhuyin1 = [decodeHtmlEntities(pizh[2])];
-	const syllable1 = [pin];
-	const definitions1 = [definition];
-
 	return {
 		Simplified: simplified,
-		Traditional: traditional,
-		Pinyin: pinyin1,
-		Zhuyin: zhuyin1,
-		Definitions: definitions1,
-		Syllable: syllable1
+		Traditional: Chinese.s2t(simplified) as string,
+		Pinyin: [decodeHtmlEntities(pizh[1])],
+		Zhuyin: [decodeHtmlEntities(pizh[2])],
+		Definitions: [definition],
+		Syllable: [pin]
 	};
 }
 
@@ -308,89 +301,78 @@ function simpleMeaningFor(entry: CedictEntry): string {
 	});
 }
 
+/** The Word record of a dictionary entry. */
+async function wordFromEntry(entry: CedictEntry): Promise<Word> {
+	// A word the BCT list glosses and the dictionary lacks (打篮球) has no reading.
+	if (!entry.readings.length) return wordFromParts(entry.simplified, entry.commonMeaning);
+	const readings = entry.readings;
+	return {
+		Simplified: entry.simplified,
+		Traditional: entry.traditional,
+		Pinyin: readings.map((r) => decodeHtmlEntities(r.pinyin)).join(', '),
+		Zhuyin: readings.map((r) => decodeHtmlEntities(r.zhuyin)).join(', '),
+		Definitions: readings.map((r) => r.definition).join(' │ '),
+		Syllable: readings.map((r) => r.syllable).join(', '),
+		SimpleMeaning: simpleMeaningFor(entry),
+		commonMeaning: entry.commonMeaning,
+		listSyllable: listReadingOf(entry.simplified),
+		pos: entry.pos,
+		dominantPos: entry.dominantPos,
+		classifiers: entry.classifiers,
+		level: entry.level,
+		rank: entry.rank,
+		readings,
+		breakdown: await characterBreakdown(entry.simplified)
+	};
+}
+
+/** The Word record of a word outside the dictionary, from its meaning alone. */
+async function wordFromParts(simplified: string, meaning: string): Promise<Word> {
+	const said = await readAloud(simplified, meaning);
+	return {
+		Simplified: simplified,
+		Traditional: said.Traditional,
+		// These notes were first sent out with the simplified form in both places.
+		seedTraditional: simplified,
+		Pinyin: said.Pinyin[0],
+		Zhuyin: said.Zhuyin[0],
+		Definitions: meaning,
+		Syllable: said.Syllable[0],
+		SimpleMeaning: simpleMeaningOf(simplified) || meaning,
+		commonMeaning: meaning,
+		pos: [],
+		dominantPos: '',
+		classifiers: [],
+		level: null,
+		rank: null,
+		readings: [
+			{
+				syllable: said.Syllable[0],
+				pinyin: said.Pinyin[0],
+				pinyinPlain: said.Pinyin[0],
+				zhuyin: said.Zhuyin[0],
+				definition: meaning
+			}
+		],
+		breakdown: await characterBreakdown(simplified)
+	};
+}
+
 /**
  * Look up a single word and build its Word record from cedict.db. Words not in
  * the dictionary fall back to Google Translate. Dedup is the caller's job.
  */
 export async function lookupWord(word: string): Promise<Word> {
 	const { normalized, entry } = await lookupEitherScript(word);
-
-	if (!entry) {
-		// Fallback: word not in cedict.db
-		const fetched = await fetchMeaningGoogleTranslate(normalized);
-		const breakdown = await characterBreakdown(fetched.Simplified);
-		const readings: Reading[] = fetched.Syllable.map((syl, i) => ({
-			syllable: syl,
-			pinyin: fetched.Pinyin[i],
-			pinyinPlain: fetched.Pinyin[i],
-			zhuyin: fetched.Zhuyin[i],
-			definition: fetched.Definitions[i]
-		}));
-		return {
-			Simplified: fetched.Simplified,
-			Traditional: fetched.Traditional,
-			Pinyin: fetched.Pinyin.join(', '),
-			Zhuyin: fetched.Zhuyin.join(', '),
-			Definitions: fetched.Definitions.join(' │ '),
-			Syllable: fetched.Syllable.join(', '),
-			SimpleMeaning: simpleMeaningOf(fetched.Simplified) || fetched.Definitions.join('; '),
-			commonMeaning: fetched.Definitions.join('; '),
-			pos: [],
-			dominantPos: '',
-			classifiers: [],
-			level: null,
-			rank: null,
-			readings,
-			breakdown
-		};
-	}
-
-	const readings = entry.readings;
-	const breakdown = await characterBreakdown(entry.simplified);
-	return {
-		Simplified: entry.simplified,
-		Traditional: entry.traditional,
-		Pinyin: readings.map((r) => decodeHtmlEntities(r.pinyin)).join(', '),
-		Zhuyin: readings.map((r) => decodeHtmlEntities(r.zhuyin)).join(', '),
-		Definitions: readings.map((r) => r.definition).join(' │ '),
-		Syllable: readings.map((r) => r.syllable).join(', '),
-		SimpleMeaning: simpleMeaningFor(entry),
-		commonMeaning: entry.commonMeaning,
-		listSyllable: listReadingOf(entry.simplified),
-		pos: entry.pos,
-		dominantPos: entry.dominantPos,
-		classifiers: entry.classifiers,
-		level: entry.level,
-		rank: entry.rank,
-		readings,
-		breakdown
-	};
+	if (entry) return wordFromEntry(entry);
+	const translated = await wordFromParts(normalized, await fetchTranslation(normalized));
+	return { ...translated, seedTraditional: undefined };
 }
 
 /** CEDICT-only lookup — never calls Google Translate. Returns null when not found. */
 export async function lookupWordCedictOnly(word: string): Promise<Word | null> {
 	const { entry } = await lookupEitherScript(word);
-	if (!entry) return null;
-	const readings = entry.readings;
-	const breakdown = await characterBreakdown(entry.simplified);
-	return {
-		Simplified: entry.simplified,
-		Traditional: entry.traditional,
-		Pinyin: readings.map((r) => decodeHtmlEntities(r.pinyin)).join(', '),
-		Zhuyin: readings.map((r) => decodeHtmlEntities(r.zhuyin)).join(', '),
-		Definitions: readings.map((r) => r.definition).join(' │ '),
-		Syllable: readings.map((r) => r.syllable).join(', '),
-		SimpleMeaning: simpleMeaningFor(entry),
-		commonMeaning: entry.commonMeaning,
-		listSyllable: listReadingOf(entry.simplified),
-		pos: entry.pos,
-		dominantPos: entry.dominantPos,
-		classifiers: entry.classifiers,
-		level: entry.level,
-		rank: entry.rank,
-		readings,
-		breakdown
-	};
+	return entry ? wordFromEntry(entry) : null;
 }
 
 /**
@@ -402,46 +384,7 @@ export async function lookupWordWithFallback(
 	fallbackMeaning: string
 ): Promise<Word> {
 	const { normalized, entry } = await lookupEitherScript(word);
-	if (entry) {
-		const readings = entry.readings;
-		const breakdown = await characterBreakdown(entry.simplified);
-		return {
-			Simplified: entry.simplified,
-			Traditional: entry.traditional,
-			Pinyin: readings.map((r) => decodeHtmlEntities(r.pinyin)).join(', '),
-			Zhuyin: readings.map((r) => decodeHtmlEntities(r.zhuyin)).join(', '),
-			Definitions: readings.map((r) => r.definition).join(' │ '),
-			Syllable: readings.map((r) => r.syllable).join(', '),
-			SimpleMeaning: simpleMeaningFor(entry),
-			commonMeaning: entry.commonMeaning,
-			listSyllable: listReadingOf(entry.simplified),
-			pos: entry.pos,
-			dominantPos: entry.dominantPos,
-			classifiers: entry.classifiers,
-			level: entry.level,
-			rank: entry.rank,
-			readings,
-			breakdown
-		};
-	}
-	const breakdown = await characterBreakdown(normalized);
-	return {
-		Simplified: normalized,
-		Traditional: normalized,
-		Pinyin: '',
-		Zhuyin: '',
-		Definitions: fallbackMeaning,
-		Syllable: '',
-		SimpleMeaning: simpleMeaningOf(normalized) || fallbackMeaning,
-		commonMeaning: fallbackMeaning,
-		pos: [],
-		dominantPos: '',
-		classifiers: [],
-		level: null,
-		rank: null,
-		readings: [],
-		breakdown
-	};
+	return entry ? wordFromEntry(entry) : wordFromParts(normalized, fallbackMeaning);
 }
 
 /**
@@ -628,10 +571,11 @@ export function noteTags(word: Word): string[] {
  * shift the guid and re-importing an updated deck would duplicate every note.
  * Seeding on Simplified+Traditional+model keeps the guid constant across
  * re-exports, so Anki updates the existing note instead. A corrected traditional
- * form keeps the seed it always had (`guidTraditional`). FNV-1a → base36.
+ * form keeps the seed it always had (`noteSeed`). FNV-1a → base36.
  */
 export function stableNoteGuid(word: Word, modelId: string): string {
-	const seed = `xiehanzi:${modelId}:${word.Simplified}:${guidTraditional(word.Simplified, word.Traditional)}`;
+	const [simplified, traditional] = noteSeed(word.Simplified, word.seedTraditional ?? word.Traditional);
+	const seed = `xiehanzi:${modelId}:${simplified}:${traditional}`;
 	let h1 = 0x811c9dc5;
 	let h2 = 0x811c9dc5 ^ 0x9e3779b9;
 	for (let i = 0; i < seed.length; i++) {

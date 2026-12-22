@@ -1,7 +1,7 @@
 {
 	"name": "Kangxi radicals",
 	"about": "Recognize and Write cards for the radical deck",
-	"version": "2026.12.21",
+	"version": "2026.12.22",
 	"for": "radicals",
 	"cards": [
 		{ "id": "recognition", "name": "Recognize", "about": "Radical → reading and meaning" },

@@ -14,9 +14,8 @@ reads this folder when the site is built, so a merged change is live after the n
 - **New deck:** open Create, go to *Card style*, and pick it under *Ruby pinyin*.
 - **Deck you already have:** in Anki, open Tools → Manage Note Types → Cards.
   1. Paste `front.html` and `back.html` into each card.
-  2. Paste the CSS into *Styling*. All cards of a note type share this one box, so use
-     `merged-styling.css` if the note type has both cards, or the card's own `styling.css` if it
-     has only one.
+  2. Paste `styling.css` into *Styling*. All cards of a note type share this one box, and the file
+     covers them all.
 
   The note type needs the same field names.
 
@@ -28,24 +27,19 @@ reads this folder when the site is built, so a merged change is live after the n
 templates/
   vocabulary/
     template.json        name, version, cards
-    merged-styling.css   CSS for all its cards, to paste into Anki
+    styling.css          CSS for all its cards
     recognition/         one folder per card
       front.html
       back.html
-      styling.css
     writing/
       …
 ```
 
-`vocabulary` and `radicals` have a `merged-styling.css`. `cloze` has one card, so it does not need
-one. The Create page does not read this file: it uses the `styling.css` in each card folder.
-
 ## Change a template
 
 1. Edit the files in place. Do not add a copy, a `v2` folder or a date in a file name.
-   `merged-styling.css` is the only exception.
-2. If you change a `styling.css`, make the same change in `merged-styling.css`. `npm test` does not
-   compare them.
+2. `styling.css` is shared by all cards of the template. For a rule that only one card needs, start
+   the selector with something only that card has, such as `.xhz-writer >` for Writing.
 3. Set `version` in `template.json` to today's date, `YYYY.MM.DD`.
 4. Open a pull request.
 
@@ -68,8 +62,8 @@ history page GitHub links to them with *Browse history*, or run `git log --follo
    }
    ```
 
-3. Add one folder per card, named after its `id`, with the three files and nothing else.
-4. If it has more than one card, add a `merged-styling.css` next to `template.json`.
+3. Add one folder per card, named after its `id`, with `front.html` and `back.html` and nothing else.
+4. Add one `styling.css` for all the cards, next to `template.json`.
 5. Run `npm test`. It checks every folder here, including that a `create` template only uses fields
    a Create deck has: `Simplified`, `Traditional`, `Pinyin`, `Zhuyin`, `PartOfSpeech`,
    `SimpleMeaning`, `Definitions`, `Breakdown`, `Radical`, `HskLevel`, `Frequency`, `Examples`,
@@ -77,9 +71,8 @@ history page GitHub links to them with *Browse history*, or run `git log --follo
 
 ## Media
 
-Colours, fonts and sizes are CSS variables at the top of each `styling.css` and
-`merged-styling.css`. File names are set in the `XHZ` block at the top of the script in each front
-and back.
+Colours, fonts and sizes are CSS variables at the top of each `styling.css`. File names are set in
+the `XHZ` block at the top of the script in each front and back.
 
 | File | Used for | In a Create deck |
 | --- | --- | --- |

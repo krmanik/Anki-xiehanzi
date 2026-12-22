@@ -7,7 +7,7 @@ import { DECK_NOTE_FIELDS, DEFAULT_TEMPLATE, deckModelProps, type TabContent } f
 import { CARD_TEMPLATES, CREATE_TEMPLATES, designsExist, ensureDesigns, templateOf } from './templateLibrary';
 
 const DIR = path.resolve('templates');
-const FILES = ['front.html', 'back.html', 'styling.css'];
+const FILES = ['front.html', 'back.html'];
 const fieldsOf = (html: string) =>
 	[...html.matchAll(/\{\{([^}]+)\}\}/g)].map((m) => m[1].replace(/^[#^/]/, '').split(':').pop()!.trim());
 
@@ -27,6 +27,8 @@ describe('templates/ folder', () => {
 			expect(['create', 'radicals', 'cloze']).toContain(t.for);
 			const cardFolders = fs.readdirSync(path.join(DIR, t.id), { withFileTypes: true }).filter((d) => d.isDirectory());
 			expect(t.cards.map((c) => c.id).sort()).toEqual(cardFolders.map((d) => d.name).sort());
+			// Anki has one stylesheet per note type, so a template has one for all its cards.
+			expect(fs.readFileSync(path.join(DIR, t.id, 'styling.css'), 'utf8')).toBeTruthy();
 			for (const c of t.cards)
 				expect(fs.readdirSync(path.join(DIR, t.id, c.id)).filter((f) => !f.startsWith('.')).sort()).toEqual([...FILES].sort());
 		});
@@ -35,7 +37,7 @@ describe('templates/ folder', () => {
 	for (const t of CREATE_TEMPLATES)
 		it(`${t.id}: uses only fields a Create deck has`, () => {
 			for (const c of t.cards)
-				for (const f of FILES.slice(0, 2)) {
+				for (const f of FILES) {
 					const html = fs.readFileSync(path.join(DIR, t.id, c.id, f), 'utf8');
 					for (const field of fieldsOf(html)) expect(DECK_NOTE_FIELDS, `${c.id}/${f}`).toContain(field);
 				}
@@ -62,6 +64,12 @@ describe('a deck made with a template', () => {
 		expect(model.tmpls.map((t) => t.name)).toEqual(['Recognition', 'Writing']);
 		expect(model.req.map((r) => r[0])).toEqual([0, 1]);
 		expect(model.flds.map((f) => f.name)).toEqual([...DECK_NOTE_FIELDS]);
+	});
+
+	it('carries the stylesheet of its cards once', () => {
+		const css = fs.readFileSync(path.join(DIR, 'vocabulary/styling.css'), 'utf8');
+		expect(build().model.css.split(css)).toHaveLength(2);
+		expect(build({ tabContent: { Recognition: tabContent.Recognition } }).model.css).toContain(css);
 	});
 
 	it('reads the stroke file our decks ship, and only the writing card needs it', () => {

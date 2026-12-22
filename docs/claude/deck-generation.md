@@ -55,6 +55,8 @@ The deck generator is the heart of the app. Layering matters because correctness
   stylesheet, and a design styles the same ids as built cards, so a deck is all designs or none.
   The template files are never edited for Create: the stroke file name, the tone switches and
   hiding what needs premium-only files (dictionary, "Load more") are applied at build.
+  Each template has one `styling.css` for all its cards, as Anki has one per note type: with a file
+  per card, the last one restyled the others' button bar.
 - **`src/lib/cardPresets.ts`** — pure data + builder for one-click front/back presets (Beginner / Intermediate / …). Chrome tokens (`CONTROL_BUTTONS_TOKEN`, `SEPARATOR_TOKEN`) default to the back side per Anki convention.
 - **`src/lib/tone.ts` / `tonePresets.ts`** — pure tone-color palettes + hanzi/pinyin colorization.
 - **`src/lib/cardThemes.ts`** — pure visual theme groups + element-style merging.

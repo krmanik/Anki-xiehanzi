@@ -3,8 +3,9 @@
  * time, so a merged template shows up on `/create` with the next deploy — no
  * list to update here. Card files load only when a template is picked.
  *
- * Layout: `templates/<template>/template.json`, plus one folder per card
- * with front.html, back.html and styling.css. See templates/README.md.
+ * Layout: `templates/<template>/` holds template.json, styling.css for all its
+ * cards, and one folder per card with front.html and back.html. See
+ * templates/README.md.
  */
 import { designIds, hasDesign, registerDesign } from './cardDesigns';
 import type { TabContent } from './deckTemplate';
@@ -27,7 +28,7 @@ const manifests = import.meta.glob<TemplateManifest>('/templates/*/template.json
 	eager: true,
 	import: 'default'
 });
-const files = import.meta.glob<string>('/templates/*/*/*.{html,css}', { query: '?raw', import: 'default' });
+const files = import.meta.glob<string>(['/templates/*/*/*.html', '/templates/*/styling.css'], { query: '?raw', import: 'default' });
 
 export const CARD_TEMPLATES: CardTemplate[] = Object.entries(manifests).map(([path, m]) => ({
 	...m,
@@ -56,12 +57,12 @@ export async function ensureDesigns(tabContent: TabContent): Promise<void> {
 		designIds(tabContent)
 			.filter((id) => !hasDesign(id))
 			.map(async (id) => {
-				const read = (file: string) => {
-					const load = files[path(id, file)];
-					if (!load) throw new Error(`Card template "${id}" has no ${file}.`);
+				const read = (folder: string, file: string) => {
+					const load = files[path(folder, file)];
+					if (!load) throw new Error(`Card template "${folder}" has no ${file}.`);
 					return load();
 				};
-				const [front, back, css] = await Promise.all([read('front.html'), read('back.html'), read('styling.css')]);
+				const [front, back, css] = await Promise.all([read(id, 'front.html'), read(id, 'back.html'), read(id.split('/')[0], 'styling.css')]);
 				registerDesign(id, { front, back, css });
 			})
 	);

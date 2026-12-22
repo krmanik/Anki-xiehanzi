@@ -23,7 +23,9 @@ export default defineConfig({
 					name: 'node',
 					environment: 'node',
 					include: ['src/**/*.test.ts'],
-					exclude: ['src/**/*.svelte.test.ts']
+					exclude: ['src/**/*.svelte.test.ts'],
+					// Vitest empties imported CSS unless told not to; the card designs' is checked.
+					css: { include: /\/templates\// }
 				}
 			},
 			// Component / interaction tests — jsdom + compiled Svelte.

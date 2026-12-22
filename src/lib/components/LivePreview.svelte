@@ -198,12 +198,15 @@
 {:else}
 	<div class="space-y-3">
 		{#each [['Front', 'front', frontItems], ['Back', 'back', backItems]] as [label, s, items] (label)}
+			{@const toneMarks =
+				tabContent[tabName]?.[s === 'front' ? 'frontToneMarks' : 'backToneMarks'] !== false || !items.includes('Pinyin')}
 			<CardPreview
 				label={label as string}
 				side={s as 'front' | 'back'}
 				items={items as string[]}
-				colorize={!template.mono && template.colorHanzi}
-				colorPinyin={!template.mono && template.colorPinyin}
+				colorize={toneMarks && !template.mono && template.colorHanzi}
+				colorPinyin={toneMarks && !template.mono && template.colorPinyin}
+				{toneMarks}
 				font={template.font}
 				collapseDict={template.collapseDict}
 				commonPinyinOnly={template.commonPinyinOnly}

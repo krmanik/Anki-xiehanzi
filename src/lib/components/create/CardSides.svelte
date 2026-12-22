@@ -62,6 +62,10 @@
 		setCard(removeFromSide(card, s, item));
 	}
 
+	function setToneMarks(s: Side, visible: boolean) {
+		setCard({ ...card, [s === 'front' ? 'frontToneMarks' : 'backToneMarks']: visible });
+	}
+
 	async function refocus(s: Side, item: string) {
 		await tick();
 		document.querySelector<HTMLElement>(`[data-chip="${s}:${item}"]`)?.focus();
@@ -201,6 +205,18 @@
 						</li>
 					{/each}
 				</ul>
+				{#if items.includes(CONSTANTS.FIELDS.PINYIN)}
+					<label class="mt-2 flex min-h-9 items-center gap-2 rounded-card px-1.5 text-[13.5px] text-muted">
+						<input
+							type="checkbox"
+							class="size-4 accent-accent"
+							checked={card[s === 'front' ? 'frontToneMarks' : 'backToneMarks'] !== false}
+							onchange={(e) => setToneMarks(s, e.currentTarget.checked)}
+						/>
+						Tone marks
+						<span class="ml-auto text-[13px]" aria-hidden="true">ā á ǎ à</span>
+					</label>
+				{/if}
 				{#if !items.length}
 					<p class="m-0 rounded-card border border-dashed border-edge/50 px-3 py-4 text-center text-[13.5px] text-muted">
 						Add a field below

@@ -23,14 +23,18 @@ const FIELDS = [
 	'Frequency'
 ];
 
-const card = (front: string[], back: string[]): TabContent => ({
-	'Card 1': { front, back, groups: [] } as never
+const card = (
+	front: string[],
+	back: string[],
+	options: Partial<TabContent[string]> = {}
+): TabContent => ({
+	'Card 1': { front, back, groups: [], ...options } as never
 });
 
-function build(front: string[], back: string[]) {
+function build(front: string[], back: string[], options: Partial<TabContent[string]> = {}) {
 	const { tmpls } = buildNoteTemplates({
 		fields: FIELDS,
-		tabContent: card(front, back),
+		tabContent: card(front, back, options),
 		includeAudio: false,
 		template: { font: 'default' } as never
 	});
@@ -199,6 +203,73 @@ describe('review sidebar — per-side preferences', () => {
 		mount(t.afmt);
 		expect(document.getElementById('text-zhuyin')).toBeNull();
 		expect((document.getElementById('char_zhuyin') as HTMLElement).style.display).toBe('none');
+	});
+
+	it('starts with toneless pinyin on the front and toned pinyin on the back', () => {
+		installPersistence();
+		const t = build(['frontPinyin'], ['backPinyin'], { frontToneMarks: false });
+		mount(t.qfmt.replaceAll('{{Pinyin}}', 'xué xí'));
+		expect(document.getElementById('char_pinyin')?.textContent).toBe('xue xi');
+		expect(document.body.classList.contains('no-tones')).toBe(true);
+
+		document.body.innerHTML = '';
+		mount(t.afmt.replaceAll('{{Pinyin}}', 'xué xí'));
+		expect(document.getElementById('char_pinyin')?.textContent).toBe('xué xí');
+		expect(document.body.classList.contains('no-tones')).toBe(false);
+	});
+
+	const pinyin = (t: string) => {
+		mount(t.replaceAll('{{Pinyin}}', 'xué xí'));
+		return document.getElementById('char_pinyin')?.textContent;
+	};
+	const switchTonesOn = () => {
+		const sw = document.getElementById('text-tones') as HTMLInputElement;
+		sw.checked = true;
+		// jsdom does not run the row's inline handler in the page's scope.
+		sw.removeAttribute('onchange');
+		(window as never as { setPrefs(e: Element): void }).setPrefs(sw);
+		sw.dispatchEvent(new Event('change'));
+	};
+
+	it.each([
+		['with a control bar', ['frontPinyin', 'frontControlButtons']],
+		['without one', ['frontPinyin']],
+		['with the writer', ['frontPinyin', 'frontwritingComponent']]
+	])('stays toneless after a card type that shows the marks, on a front %s', (_name, front) => {
+		installPersistence();
+		const toned = build(['frontPinyin', 'frontControlButtons'], ['backPinyin']);
+		const plain = build(front, ['backPinyin'], { frontToneMarks: false });
+		expect(pinyin(toned.qfmt)).toBe('xué xí');
+		expect(pinyin(plain.qfmt)).toBe('xue xi');
+		expect(pinyin(toned.qfmt)).toBe('xué xí');
+	});
+
+	it('stays toneless on the back too, and remembers the switch once it is used', () => {
+		installPersistence();
+		const toned = build(['frontSimplified'], ['backPinyin']);
+		const plain = build(['frontSimplified'], ['backPinyin'], { backToneMarks: false });
+		expect(pinyin(toned.afmt)).toBe('xué xí');
+		expect(pinyin(plain.afmt)).toBe('xue xi');
+		switchTonesOn();
+		expect(document.getElementById('char_pinyin')?.textContent).toBe('xué xí');
+		expect(pinyin(plain.afmt)).toBe('xué xí');
+	});
+
+	it('keeps the hanzi uncoloured when Anki resets the body classes', () => {
+		installPersistence();
+		const plain = build(['frontSimplified', 'frontPinyin', 'frontControlButtons'], ['backPinyin'], { frontToneMarks: false });
+		pinyin(plain.qfmt);
+		document.body.className = 'card card1';
+		const hanzi = document.getElementById('char_sim')!;
+		expect(hanzi.closest('.no-tones')).not.toBeNull();
+		switchTonesOn();
+		expect(hanzi.closest('.no-tones')).toBeNull();
+	});
+
+	it('leaves the marks alone on a side whose pinyin field was removed', () => {
+		installPersistence();
+		const t = build(['frontSimplified'], ['backSimplified', 'backDefinitions'], { frontToneMarks: false, backToneMarks: false });
+		expect(t).toEqual(build(['frontSimplified'], ['backSimplified', 'backDefinitions']));
 	});
 });
 

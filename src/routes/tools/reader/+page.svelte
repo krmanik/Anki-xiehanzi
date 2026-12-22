@@ -4,7 +4,6 @@
   keeps the place. Everything stays in this browser (`$lib/reader/library`).
 -->
 <script lang="ts">
-	import '@fontsource-variable/fredoka';
 	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
 	import { base } from '$app/paths';

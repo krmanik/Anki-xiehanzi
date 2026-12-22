@@ -12,8 +12,8 @@
 	const whole = $derived(!!story.cover && story.cover[0] / story.cover[1] < 0.75);
 </script>
 
-<a href="{base}/stories/{story.id}" class="{FOCUS} group flex h-full flex-col rounded-[22px] text-ink no-underline">
-	<span class="relative block overflow-hidden rounded-[22px] bg-white ring-1 ring-black/5 transition-shadow duration-300 ring-inset group-hover:shadow-raised {big ? 'aspect-square lg:aspect-auto lg:min-h-0 lg:flex-1' : 'aspect-square'}">
+<a href="{base}/stories/{story.id}" class="{FOCUS} group flex h-full flex-col rounded-xl text-ink no-underline">
+	<span class="relative block overflow-hidden rounded-xl bg-white ring-1 ring-black/5 transition-shadow duration-300 ring-inset group-hover:shadow-raised {big ? 'aspect-square lg:aspect-auto lg:min-h-0 lg:flex-1' : 'aspect-square'}">
 		<img src={coverOf(base, story)} alt="" loading="lazy" class="absolute inset-0 size-full {whole ? 'object-contain p-4' : 'object-cover'} transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
 		<NoAiChip ai={story.ai} class="absolute top-3 left-3 shadow-sm" />
 		{#if done}<span class="absolute top-3 right-3 grid size-7 place-items-center rounded-full bg-ok text-white shadow-sm" title="Read"><Check class="size-4" strokeWidth={3} /><span class="sr-only">Read</span></span>{/if}

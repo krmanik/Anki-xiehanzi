@@ -42,20 +42,18 @@
 </script>
 
 <div class="{PAGE} pt-5 pb-20 sm:pt-7">
-	<section class="relative isolate overflow-hidden rounded-[28px] bg-[#e9e4d8] text-[#1f1b14] sm:rounded-[36px] dark:bg-[#26231d] dark:text-[#f4efe4]">
-		<img src={storyFile(base, 'hero.webp')} alt="" class="absolute inset-0 -z-20 size-full object-cover object-[50%_30%] dark:brightness-[0.42]" />
-		<span aria-hidden="true" class="absolute inset-0 -z-10 bg-linear-to-r from-[#efebe0] via-[#efebe0]/80 to-[#efebe0]/10 max-lg:bg-linear-to-b dark:from-[#1e1b16] dark:via-[#1e1b16]/75 dark:to-transparent"></span>
-		<div class="grid items-center gap-x-10 gap-y-12 px-5 py-10 sm:px-10 sm:py-14 lg:min-h-[480px] lg:grid-cols-[minmax(0,1fr)_auto] lg:px-14">
+	<section>
+		<div class="grid items-center gap-x-10 gap-y-10 pt-2 pb-6 sm:pb-10 lg:grid-cols-[minmax(0,1fr)_auto]">
 			<div>
 				<NoAiChip />
 				<h1 class="mt-4 mb-0 text-[44px] leading-[0.98] font-bold tracking-[-0.045em] text-balance sm:text-[60px]">Stories written by&nbsp;people</h1>
-				<p class="mt-5 mb-8 max-w-[34ch] text-[17px] opacity-80 sm:text-[19px]">Hear a real voice, tap any word, check the English.</p>
+				<p class="mt-5 mb-8 max-w-[34ch] text-[17px] text-muted sm:text-[19px]">Hear a real voice, tap any word, check the English.</p>
 				<div class="flex flex-wrap gap-3">
 					<a href="{base}/stories/{next?.id ?? '0001'}" class="{buttonClass('primary', 'lg')} max-w-full"><span class="truncate">{begun ? 'Go on with' : 'Read'} <span class="font-zh" lang="zh-Hans">{next?.title ?? '一个很高的人'}</span></span><ArrowRight class="size-5 shrink-0" /></a>
 					<a href="{base}/tools/reader" class={buttonClass('secondary', 'lg')}><FolderOpen class="size-[18px]" />Open my own book</a>
 				</div>
 			</div>
-			<div class="flex justify-center px-2 pb-6 sm:pb-8 lg:pr-2">
+			<div class="xhz-glow flex justify-center px-2 py-6 sm:py-10 lg:px-8">
 				{#each FAN as id, i (id)}
 					{@const s = fan.find((x) => x.id === id)}
 					<a href="{base}/stories/{id}" aria-label={s?.en ?? 'A story'} class="{FOCUS} relative block w-[27%] max-w-[176px] rounded-[18px] bg-white p-1.5 shadow-raised transition-transform duration-300 ease-spring hover:z-10 hover:scale-[1.07] hover:rotate-0 lg:w-[168px] {i ? '-ml-5 lg:-ml-9' : ''} {TILT[i]}">

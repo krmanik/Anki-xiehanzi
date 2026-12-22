@@ -1,5 +1,6 @@
 <!-- The reader's shelf: open a file, paste a text, or go on with a book; stories to read when there is none. -->
 <script lang="ts">
+	import CardArt from '$lib/components/scene/CardArt.svelte';
 	import { onMount, tick } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import Captions from '@lucide/svelte/icons/captions';
@@ -90,8 +91,8 @@
 	onclick={(e) => binning && !(e.target as Element).closest?.('[data-bin]') && (binning = '')}
 />
 
-<section class="relative isolate overflow-hidden rounded-[28px] bg-[#f0dfba] px-5 py-9 text-[#1f1b14] transition-shadow duration-200 sm:rounded-[36px] sm:px-10 sm:py-14 lg:px-14 dark:bg-[#26231d] dark:text-[#f4efe4] {over ? 'ring-4 ring-ok' : ''}" aria-label="Open something to read">
-	<img src={storyFile(base, 'reader.webp')} alt="" class="absolute inset-0 -z-10 size-full object-cover object-[80%_70%] max-sm:opacity-60 dark:brightness-[0.38]" />
+<section class="relative isolate rounded-2xl pt-2 pb-8 transition-shadow duration-200 sm:pb-12 lg:py-10 {over ? 'ring-4 ring-accent ring-offset-8 ring-offset-ground' : ''}" aria-label="Open something to read">
+	{#if !pasting}<div class="xhz-glow absolute right-0 bottom-0 -z-10 w-[560px] max-lg:hidden" aria-hidden="true"><CardArt id="read" bare /></div>{/if}
 	<h1 class="m-0 max-w-[12ch] text-[42px] leading-[0.98] font-bold tracking-[-0.045em] sm:text-[60px]">Read any Chinese book</h1>
 	{#if pasting}
 		<form
@@ -109,7 +110,7 @@
 			</div>
 		</form>
 	{:else}
-		<p class="mt-5 mb-8 max-w-[36ch] text-[17px] opacity-80 sm:text-[19px]">{over ? 'Drop it here' : 'EPUB, PDF, text or subtitles. Tap any word. Files stay on this device.'}</p>
+		<p class="mt-5 mb-8 max-w-[36ch] text-[17px] text-muted sm:text-[19px]">{over ? 'Drop it here' : 'EPUB, PDF, text or subtitles. Tap any word. Files stay on this device.'}</p>
 		<div class="flex flex-wrap items-center gap-3">
 			<button type="button" class="{buttonClass('primary', 'lg')} max-sm:w-full" disabled={!!busy} onclick={() => input?.click()}>
 				{#if busy}<Loader class="size-5 animate-spin" />Opening…{:else}<FolderOpen class="size-5" />Open a file{/if}

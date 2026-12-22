@@ -1,6 +1,5 @@
 <!-- One story: a picture story in its own view, a classic in the reader. -->
 <script lang="ts">
-	import '@fontsource-variable/fredoka';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { base } from '$app/paths';
 	import { page } from '$app/state';

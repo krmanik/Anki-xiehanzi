@@ -1,7 +1,7 @@
 {
-	"generated": "2026-08-17",
-	"tag": "v2.4",
-	"baseUrl": "https://github.com/krmanik/Anki-xiehanzi/releases/download/v2.4",
+	"generated": "2026-12-22",
+	"tag": "v2.5",
+	"baseUrl": "https://github.com/krmanik/Anki-xiehanzi/releases/download/v2.5",
 	"options": {
 		"audio": true,
 		"examples": true
@@ -10,10 +10,10 @@
 		{
 			"list": "new",
 			"file": "Anki-xiehanzi-New-HSK-2025.apkg",
-			"words": 10900,
+			"words": 10896,
 			"levels": 7,
-			"audio": 10900,
-			"bytes": 57493136
+			"audio": 10896,
+			"bytes": 77972095
 		},
 		{
 			"list": "old",
@@ -21,7 +21,7 @@
 			"words": 4995,
 			"levels": 6,
 			"audio": 4995,
-			"bytes": 32277306
+			"bytes": 40166170
 		}
 	]
 }

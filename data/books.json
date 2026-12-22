@@ -110,6 +110,7 @@
           "short": "HSK 4",
           "subtitle": "All 1,000 words of the new HSK 3.0 syllabus",
           "cover": "hsk4-workbook.jpg",
+          "inside": "inside/hsk4-workbook.jpg",
           "chips": [
             "1,000 words",
             "Paperback"
@@ -142,6 +143,7 @@
           "short": "HSK 5",
           "subtitle": "All 1,600 words of the new HSK 3.0 syllabus",
           "cover": "hsk5-workbook.jpg",
+          "inside": "inside/hsk5-workbook.jpg",
           "chips": [
             "1,600 words",
             "Paperback"
@@ -174,11 +176,12 @@
           "short": "HSK 6",
           "subtitle": "All 1,800 words of the new HSK 3.0 syllabus",
           "cover": "hsk6-workbook.jpg",
+          "inside": "inside/hsk6-workbook.jpg",
           "chips": [
             "1,800 words",
             "Paperback"
           ],
-          "amazon": null,
+          "amazon": "https://www.amazon.com/dp/B0HX1481M3",
           "level": "6",
           "pages": 547,
           "about": "Every HSK 6 word gets its own block: see how it is written, trace it, then write it yourself. For learners who know HSK 1–5, classes and self-study.",

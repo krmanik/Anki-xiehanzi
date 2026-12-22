@@ -1,0 +1,1 @@
+import{c as e,l as t}from"./C6Veu6Ir.js";import"./xihTtKlq.js";import{t as n}from"./CT01Kl-9.js";var r=new Set([`$$slots`,`$$events`,`$$legacy`]);function i(i,a){let o=e(a,r),s=[[`rect`,{x:`14`,y:`3`,width:`5`,height:`18`,rx:`1`}],[`rect`,{x:`5`,y:`3`,width:`5`,height:`18`,rx:`1`}]];n(i,t({name:`pause`},()=>o,{get iconNode(){return s}}))}export{i as t};

@@ -1,1 +1,0 @@
-import{c as e,l as t}from"./C_yYg7MP.js";import"./xihTtKlq.js";import{t as n}from"./CLSBkHUs.js";var r=new Set([`$$slots`,`$$events`,`$$legacy`]);function i(i,a){let o=e(a,r),s=[[`path`,{d:`M14 17H5`}],[`path`,{d:`M19 7h-9`}],[`circle`,{cx:`17`,cy:`17`,r:`3`}],[`circle`,{cx:`7`,cy:`7`,r:`3`}]];n(i,t({name:`settings-2`},()=>o,{get iconNode(){return s}}))}export{i as t};

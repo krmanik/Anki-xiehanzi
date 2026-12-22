@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { clock, optionsOf, PAPERS, partAt, plain, questionAt, questionsOf, scoreTest, tokens, wordsIn, type TestPaper } from './hskTest';
+import { clock, COUNTED, isRight, optionsOf, PAPERS, partAt, plain, questionAt, questionsOf, scoreTest, tokens, wordsIn, type TestPaper } from './hskTest';
 
 const load = (id: string): TestPaper => JSON.parse(readFileSync(`static/data/tests/${id}/paper.json`, 'utf8'));
 const paper = load('hsk1-sample');
@@ -11,18 +11,36 @@ describe.each(PAPERS)('paper $id', ({ id, questions }) => {
 	it('numbers its questions 1 to N and every answer is one of the options', () => {
 		const all = questionsOf(p);
 		expect(all.map(({ q }) => q.n)).toEqual(Array.from({ length: questions }, (_, i) => i + 1));
-		for (const { q, part } of all) expect('ABCDEFGH'.indexOf(q.answer), `${q.n}`).toBeLessThan(optionsOf(part, q).length);
+		for (const { q, part } of all) {
+			if (q.write !== undefined) expect(optionsOf(part, q), `${q.n}`).toHaveLength(0);
+			else if (q.accept) expect(q.accept, `${q.n}`).toContain(q.answer);
+			else expect(optionsOf(part, q)['ABCDEFGH'.indexOf(q.answer)], `${q.n}`).toBeTruthy();
+		}
 	});
-	it('uses each letter of a shared bank once, the example included', () => {
-		for (const part of p.parts.filter((x) => x.bank)) expect([part.example, ...part.questions].map((q) => q.answer).sort().join('')).toBe('ABCDEF');
+	it('uses each letter of a shared bank at most once, the example included', () => {
+		for (const part of p.parts.filter((x) => x.bank)) {
+			const used = [...(part.example ? [part.example] : []), ...part.questions].map((q) => q.answer);
+			expect(new Set(used).size).toBe(used.length);
+		}
 	});
-	it('has every picture, and pinyin on every word', () => {
+	it('has every picture, and pinyin on every word up to HSK 2', () => {
 		for (const part of p.parts)
-			for (const q of [part.example, ...part.questions]) {
+			for (const q of [...(part.example ? [part.example] : []), ...part.questions]) {
+				for (const x of q.pics ?? []) expect(() => readFileSync(`static/data/tests/${id}/${x}.webp`)).not.toThrow();
 				for (const o of optionsOf(part, q)) if (o.img) expect(() => readFileSync(`static/data/tests/${id}/${o.img}.webp`)).not.toThrow();
+				if (p.level > '2') continue;
 				for (const l of [...(q.text ?? []), ...(q.script ?? []), ...(q.ask ? [q.ask] : [])])
 					for (const w of tokens(l)) if (/\p{Script=Han}/u.test(w.t)) expect(w.y, `${q.n} ${w.t}`).toBeTruthy();
 			}
+	});
+	it('numbers every gap of a passage with one of its questions', () => {
+		for (const part of p.parts) {
+			const gaps = (part.passage ?? []).flatMap((l) => [...l.matchAll(/＿(\d+)＿/g)].map((m) => +m[1]));
+			if (gaps.length) expect(gaps).toEqual(part.questions.map((q) => q.n));
+		}
+	});
+	it('gives the shared recordings of a clip before its questions', () => {
+		for (const { q } of questionsOf(p).filter((x) => x.q.clip !== undefined)) expect(p.clips![q.clip!].at[1], `${q.n}`).toBeLessThanOrEqual(q.at![0]);
 	});
 	it('times the listening questions in order, inside the recording', () => {
 		let last = 0;
@@ -45,6 +63,21 @@ describe('scoring', () => {
 	it('scores only the retried questions', () => {
 		const s = scoreTest(paper, { 3: 'B' }, [3, 21]);
 		expect([s.right, s.total, s.missed]).toEqual([1, 2, [21]]);
+	});
+});
+
+describe('typed and written answers', () => {
+	const typed = { n: 1, answer: '盐业', accept: ['盐业'] };
+	it('ignores spaces and punctuation, and takes the learner\'s word', () => {
+		expect(isRight(typed, ' 盐业。')).toBe(true);
+		expect(isRight(typed, '盐')).toBe(false);
+		expect(isRight(typed, '制盐' + COUNTED)).toBe(true);
+		expect(isRight(typed, '')).toBe(false);
+	});
+	it('leaves essays out of the score', () => {
+		const p = load('hsk5-sample');
+		const s = scoreTest(p, Object.fromEntries(questionsOf(p).map(({ q }) => [q.n, q.answer])));
+		expect([s.right, s.total, s.open]).toEqual([70, 70, 2]);
 	});
 });
 

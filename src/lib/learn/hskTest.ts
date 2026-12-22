@@ -75,7 +75,8 @@ export const PAPERS = [
 	{ id: 'hsk2-sample', level: '2', title: 'Official sample paper', questions: 60, minutes: 55 },
 	{ id: 'hsk3-sample', level: '3', title: 'Official sample paper', questions: 70, minutes: 78 },
 	{ id: 'hsk4-sample', level: '4', title: 'Official sample paper', questions: 70, minutes: 80 },
-	{ id: 'hsk5-sample', level: '5', title: 'Official sample paper', questions: 72, minutes: 105 }
+	{ id: 'hsk5-sample', level: '5', title: 'Official sample paper', questions: 72, minutes: 105 },
+	{ id: 'hsk6-sample', level: '6', title: 'Official sample paper', questions: 82, minutes: 120 }
 ];
 
 export const letter = (i: number): string => 'ABCDEFGH'[i];

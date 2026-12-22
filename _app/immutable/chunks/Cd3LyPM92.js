@@ -1,0 +1,1 @@
+import{m as e}from"./DRh5QRuh.js";import{n as t}from"./CvtjAJfq2.js";import{n,r}from"./DFnPAvCa2.js";var i=null;async function a(a,o=1){i?.pause(),i=null,r();let s=t(a,e);if(s){let e=new Audio(s);e.playbackRate=o,i=e;try{await e.play();return}catch{if(i!==e)return;i=null}}await n(a[0],{pinyin:a[1],spacing:o<1?.2:.055,skipRecording:!0})}export{a as t};

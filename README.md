@@ -57,18 +57,15 @@ Premium decks and extras are available at the
 Every deck is on the [HSK page](https://krmanik.github.io/Anki-xiehanzi/hsk) — one file per word
 list, one click:
 
-- **New HSK 2025** — 74 MB, 10,896 words, levels 1–6 and 7–9.
-- **Old HSK 2012** — 38 MB, 4,995 words, levels 1–6.
+- **New HSK 2025** — 55 MB, 10,900 words, levels 1–7/9.
+- **Old HSK 2012** — 31 MB, 4,995 words, levels 1–6.
 
 Every level is a subdeck of the one import, so a level can still be studied or suspended on its
 own. Each word is **one note and one card**: hanzi and native audio on the front; traditional form,
 tone-marked pinyin, zhuyin, common meaning, full CC-CEDICT definitions, character breakdown,
 radical, part of speech, HSK band, frequency, example sentences and a stroke-practice grid on the
-back. The card's sidebar switches any field on or off, the writing grid included, and the stroke data
-ships in the deck, so it all works offline.
-
-**Already have the v2.4 deck?** Import the new file over it. Your notes are updated in place and keep
-their review history. [What changed in v2.5](https://github.com/krmanik/Anki-xiehanzi/releases/tag/v2.5).
+back. The card's sidebar switches any field on or off, and the stroke data ships in the deck, so it
+all works offline.
 
 Separate writing cards, a redesigned card layout and a built-in offline dictionary are in the
 [premium deck](https://www.patreon.com/krmani/posts/anki-xie-hanzi-3-166350823).

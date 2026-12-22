@@ -1,13 +1,11 @@
 <!--
   The home page's hero art: a study card that writes 写 → 汉 → 字 stroke by
-  stroke on a 田字格 grid, with the word's pinyin, meaning and an example
-  sentence that highlights the character being drawn. An illustration, not a
-  control — the review buttons are drawn, not clickable — so the whole card is
-  one image with a label.
+  stroke on a 田字格 grid, with an example sentence that highlights the
+  character being drawn. An illustration, not a control, so it is one image
+  with a label.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import Volume2 from '@lucide/svelte/icons/volume-2';
 	import type HanziWriter from 'hanzi-writer';
 	import { toneText, cx } from '$lib/ui/styles';
 	import { charDataLoader } from '$lib/ui/hanziCharData';
@@ -108,67 +106,21 @@
 </script>
 
 <figure
+	class="relative m-0 w-[300px] rounded-2xl bg-surface p-4 pt-11 shadow-raised"
 	role="img"
-	aria-label="A study card writing 写, 汉 and 字 stroke by stroke"
-	class="m-0 w-full max-w-[316px] rotate-2 rounded-tile bg-surface p-5 shadow-object ring-1 ring-line transition-transform duration-500 ease-spring hover:rotate-0"
+	aria-label="A card writing 写, 汉 and 字 stroke by stroke"
 >
-	<div class="mb-3 flex items-center gap-1.5">
-		<span class="text-[13px] font-semibold text-muted">HSK 1 · Verb</span>
-		<span class="ml-auto text-[13px] font-semibold text-muted">Stroke order</span>
-	</div>
-
-	<div
-		bind:clientWidth={width}
-		class="relative grid aspect-square place-items-center rounded-[20px] bg-sunk"
-	>
+	<span class="absolute top-0 left-1/2 -translate-x-1/2 rounded-b-lg bg-[#c94636] px-4 py-1 text-[14px] font-semibold text-white" aria-hidden="true">Stroke by stroke</span>
+	<div bind:clientWidth={width} class="relative grid aspect-square place-items-center rounded-lg bg-sunk" aria-hidden="true">
 		<span class="absolute inset-y-0 left-1/2 border-l-[1.5px] border-dashed border-muted/35"></span>
 		<span class="absolute inset-x-0 top-1/2 border-t-[1.5px] border-dashed border-muted/35"></span>
 		<div bind:this={box} class="relative"></div>
 	</div>
-
-	<div class="mt-4 flex items-center justify-center gap-1 text-2xl font-bold {toneText(c.tone)}">
-		{c.p}<Volume2 class="size-4 text-muted" />
+	<div class="mt-3 flex items-baseline justify-center gap-2.5" aria-hidden="true">
+		<span class="text-[26px] leading-tight font-bold {toneText(c.tone)}">{c.p}</span>
+		<span class="text-[17px] text-muted">{c.m}</span>
 	</div>
-	<p class="m-0 mb-4 text-center font-semibold text-muted">{c.m}</p>
-
-	<div class="mb-4 rounded-[20px] bg-sunk px-3.5 py-3 text-center">
-		<p class="m-0 font-zh text-xl tracking-wide text-ink">
-			我在{#each CHARS as ch, j (ch.h)}<span class={cx('transition-colors', j === i && cx('font-bold', toneText(ch.tone)))}
-					>{ch.h}</span
-				>{/each}。
-		</p>
-		<p class="m-0 text-sm font-semibold text-muted">wǒ zài xiě hànzì</p>
-		<p class="m-0 text-sm text-muted">I'm writing Chinese characters.</p>
-	</div>
-
-	<!-- Anki's own answer colours, as AnkiMobile and AnkiDroid fill them. -->
-	<div class="grid grid-cols-4 gap-1.5 text-center text-sm font-bold">
-		{#each [['again', 'Again', '<1m'], ['hard', 'Hard', '6m'], ['good', 'Good', '1d'], ['easy', 'Easy', '4d']] as [k, label, ivl] (k)}
-			<span class="answer answer-{k} rounded-xl py-2"
-				>{label}<small class="block text-xs font-semibold opacity-75">{ivl}</small></span
-			>
-		{/each}
-	</div>
+	<p class="m-0 mt-2 border-t border-line pt-2.5 text-center font-zh text-xl tracking-wide text-ink" lang="zh-Hans" aria-hidden="true">
+		我在{#each CHARS as ch, j (ch.h)}<span class={cx('transition-colors', j === i && cx('font-bold', toneText(ch.tone)))}>{ch.h}</span>{/each}。
+	</p>
 </figure>
-
-<style>
-	/* Filled like AnkiMobile's answer bar (see static/img/ankimobile*.PNG):
-	   Again red, Hard orange, Good green, Easy blue. Each fill is the darkest
-	   step of Anki's hue that keeps white text at AA, in both themes. */
-	.answer {
-		background: var(--a);
-		color: #fff;
-	}
-	.answer-again {
-		--a: #dc2626;
-	}
-	.answer-hard {
-		--a: #c2410c;
-	}
-	.answer-good {
-		--a: #15803d;
-	}
-	.answer-easy {
-		--a: #2563eb;
-	}
-</style>

@@ -909,12 +909,18 @@ export function buildNoteTemplates(opts: {
 	const ex = template.exampleOptions ?? DEFAULT_EXAMPLE_OPTIONS;
 	const noExHanziColor = template.mono || !ex.colorizeHanzi;
 	const noExPinyinColor = template.mono || !ex.colorizePinyin;
+	// It clears the last card's classes first: Anki keeps one page for the whole review.
 	const colorDefaultScript =
-		`<script>(function(){var b=document.body;${noHanziColor ? 'b.classList.add("no-hanzi-color");' : ''}${
+		`<script>(function(){var b=document.body;b.className=b.className.replace(/(^| )(no|show|hide)-[a-z-]+/g,"");${noHanziColor ? 'b.classList.add("no-hanzi-color");' : ''}${
 			noPinyinColor ? 'b.classList.add("no-pinyin-color");' : ''
 		}${noExHanziColor ? 'b.classList.add("no-ex-hanzi-color");' : ''}${
 			noExPinyinColor ? 'b.classList.add("no-ex-pinyin-color");' : ''
 		}window.MEANING_COLLAPSE_DEFAULT=${template.collapseDict ? 'true' : 'false'};})();</script>\n`;
+
+	// Desktop Anki sets the body's class again once a question's scripts have run,
+	// which dropped every class above and every sidebar choice on the front. Its
+	// update hooks run right after that, so the classes go back on there.
+	const keepClassesScript = `<script>(function(){var b=document.body,own=b.className.match(/\\b(no|show|hide)-[a-z-]+/g);if(own&&window.onUpdateHook)onUpdateHook.push(function(){b.classList.add.apply(b.classList,own);});})();</script>\n`;
 
 	const flds: { name: string }[] = [];
 	const req: any[] = [];
@@ -1255,24 +1261,16 @@ for (var _hide of hideList) {
 })();
 </script>`;
 		// A side without the control bar has no switch to start off, so its marks come
-		// off here. The class goes on the card as well as on the body: desktop Anki
-		// resets the body's classes after a question's scripts have run, and the hanzi
-		// went back to their tone colours beside the plain pinyin.
-		const plainScript = `<script>ankiWhenReady(function () {
-    var card = document.querySelector(".${ct}"), sw = document.getElementById("text-tones");
-    function sync() { card.classList.toggle("no-tones", !(sw && sw.checked)); }
-    if (sw) sw.addEventListener("change", sync);
-    else setTones(false);
-    sync();
-});</script>\n`;
+		// off here.
+		const plainScript = `<script>ankiWhenReady(function(){if(!document.getElementById("text-tones"))setTones(false);});</script>\n`;
 		// anki-tts, only on a side that actually shows Examples. Its module runs
 		// once (module scripts don't re-execute on re-insertion), so it's safe to
 		// emit on every card of that shape; stopTts?.() re-runs each card, like the
 		// writing template's own guard, so a sentence playing when the reader
 		// advances doesn't bleed into the next card.
 		const ttsScript = `${CONSTANTS.ANKI_TTS_SCRIPT}\n<script>window.stopTts?.();</script>`;
-		QFMT = colorDefaultScript + QFMT + (plainFront ? plainScript : '') + dedupeScript + (frontSel.includes('frontExamples') || frontOptional.includes('Examples') ? ttsScript : '');
-		AFMT = colorDefaultScript + AFMT + (plainBack ? plainScript : '') + dedupeScript + (backSel.includes('backExamples') ? ttsScript : '');
+		QFMT = colorDefaultScript + QFMT + (plainFront ? plainScript : '') + keepClassesScript + dedupeScript + (frontSel.includes('frontExamples') || frontOptional.includes('Examples') ? ttsScript : '');
+		AFMT = colorDefaultScript + AFMT + (plainBack ? plainScript : '') + keepClassesScript + dedupeScript + (backSel.includes('backExamples') ? ttsScript : '');
 
 		tmpls.push({ name: card, qfmt: QFMT, afmt: AFMT });
 

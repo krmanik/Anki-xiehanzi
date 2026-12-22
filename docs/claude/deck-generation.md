@@ -75,8 +75,11 @@ The deck generator is the heart of the app. Layering matters because correctness
 - **Tone marks off** — "Tone marks" under a side that has Pinyin (`CardSides`) sets `frontToneMarks` /
   `backToneMarks`; `false` starts that side's pinyin plain (#84). Such a side saves its switches under
   `front-plain-` / `back-plain-`, since all card types share `front` / `back` and an ordinary card saves
-  the marks as on. `no-tones` goes on the card as well as the body: desktop Anki resets the body's
-  classes after a question's scripts run, and the coloured hanzi gave the tone away.
+  the marks as on.
+- **Body classes and desktop Anki** — Anki keeps one page for the review and sets `body.className`
+  again after a question's scripts have run, so classes set there (`no-hanzi-color`, `no-writing`,
+  `hide-ex-pinyin`, …) were lost on every front. `keepClassesScript` puts them back from
+  `onUpdateHook`. It knows them by their `no-` / `show-` / `hide-` prefix: name new ones that way.
 - **`src/lib/dict/sentences.ts`** — pure example-sentence ranking (difficulty + length score); DB lookup stays in `cedict.ts`.
 - **`src/routes/create/+page.svelte`** — the UI orchestrator (~400 lines) wiring all of the above: word/paragraph/file input → segmentation → dict lookup → live `CardPreview` → `.apkg` export. The bulk of the UI lives in extracted components under `src/lib/components/` (`WordSourceInput`, `WordReviewTable`, `CardCustomizer`, `AppearancePanel`, `ExportPreview`, `ExportSuccess`, …).
   **Three steps: Words → Card style → Export** (`create/CreateSteps`). Words

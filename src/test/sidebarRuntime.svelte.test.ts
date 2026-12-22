@@ -6,7 +6,7 @@
  * that used to differ per side: the row set, and what the Front/Back switch does.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { buildNoteTemplates, type TabContent } from '$lib/deckTemplate';
+import { buildNoteTemplates, DEFAULT_TEMPLATE, type TabContent } from '$lib/deckTemplate';
 import { hskDeckModel } from '$lib/hskDeckLayout';
 
 const FIELDS = [
@@ -58,7 +58,7 @@ function installPersistence(store: Record<string, string> = {}) {
  * (external src) never loads here, so writer drawing is skipped — the sidebar half
  * of the template, which is what we assert on, runs fully.
  */
-function mount(html: string) {
+function mount(html: string, bodyClass = 'card') {
 	const filled = html.replace(/\{\{([^}]+)\}\}/g, (_m, name: string) =>
 		// The dictionary card ships the per-reading markup the scripts reach into.
 		name === 'Definitions'
@@ -76,7 +76,7 @@ function mount(html: string) {
 			animateCharacter() {}
 		})
 	};
-	document.body.className = 'card';
+	document.body.className = bodyClass;
 	document.body.innerHTML = filled;
 	for (const s of Array.from(document.body.querySelectorAll('script'))) {
 		if (s.src || !s.textContent) continue;
@@ -88,6 +88,16 @@ function mount(html: string) {
 			/* writer bits need HanziWriter / bundled media; the sidebar half still ran */
 		}
 	}
+}
+
+/** A question as desktop Anki shows it: the body's class is set after the scripts, then the hooks run. */
+function mountQuestion(html: string, bodyClass?: string) {
+	const hooks: (() => void)[] = [];
+	(window as never as Record<string, unknown>).onUpdateHook = hooks;
+	mount(html, bodyClass);
+	document.body.className = 'card card1';
+	hooks.forEach((f) => f());
+	delete (window as never as Record<string, unknown>).onUpdateHook;
 }
 
 const rowLabels = () =>
@@ -255,15 +265,29 @@ describe('review sidebar — per-side preferences', () => {
 		expect(pinyin(plain.afmt)).toBe('xué xí');
 	});
 
-	it('keeps the hanzi uncoloured when Anki resets the body classes', () => {
+	it('keeps the hanzi uncoloured beside plain pinyin in desktop Anki', () => {
 		installPersistence();
 		const plain = build(['frontSimplified', 'frontPinyin', 'frontControlButtons'], ['backPinyin'], { frontToneMarks: false });
-		pinyin(plain.qfmt);
-		document.body.className = 'card card1';
-		const hanzi = document.getElementById('char_sim')!;
-		expect(hanzi.closest('.no-tones')).not.toBeNull();
+		mountQuestion(plain.qfmt);
+		expect(document.body.className).toContain('card card1');
+		expect(document.body.classList.contains('no-tones')).toBe(true);
 		switchTonesOn();
-		expect(hanzi.closest('.no-tones')).toBeNull();
+		expect(document.body.classList.contains('no-tones')).toBe(false);
+	});
+
+	it('keeps the deck without tone colours on the front in desktop Anki, and off the next deck', () => {
+		installPersistence();
+		const make = (mono: boolean) =>
+			buildNoteTemplates({
+				fields: FIELDS,
+				tabContent: card(['frontSimplified'], ['backSimplified']),
+				includeAudio: false,
+				template: { ...DEFAULT_TEMPLATE, mono }
+			}).tmpls[0];
+		mountQuestion(make(true).qfmt);
+		expect(document.body.classList.contains('no-hanzi-color')).toBe(true);
+		mountQuestion(make(false).qfmt, 'card card1 no-hanzi-color no-tones');
+		expect(document.body.className).toBe('card card1');
 	});
 
 	it('leaves the marks alone on a side whose pinyin field was removed', () => {
@@ -358,6 +382,16 @@ describe('prebuilt HSK deck — every field can be switched on both sides', () =
 		mount(qfmt);
 		expect(calls).toEqual(['_hanzi-writer-data.json']);
 		window.fetch = before;
+	});
+
+	it('keeps a front switch on the next question in desktop Anki', () => {
+		mountQuestion(qfmt);
+		expect(document.body.classList.contains('no-writing')).toBe(true);
+		flip('text-color-hanzi', false);
+		mount(afmt, document.body.className);
+		mountQuestion(qfmt, document.body.className);
+		expect(el('text-color-hanzi').checked).toBe(false);
+		expect(document.body.classList.contains('no-hanzi-color')).toBe(true);
 	});
 
 	it('ignores switches v2.4 saved for the back under "front"', () => {

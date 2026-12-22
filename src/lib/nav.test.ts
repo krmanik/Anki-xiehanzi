@@ -40,7 +40,7 @@ describe('isActive', () => {
 
 it('the top bar is three menus and the dictionary, home being the logo', () => {
 	expect(TOPBAR.map((i) => i.label)).toEqual(['Learn', 'Anki decks', 'Print', 'Dictionary']);
-	expect(LEARN_MENU.children!.map((c) => c.path)).toEqual(['/learn', '/learn/practice', '/learn/studied', '/tools/reader', '/tools/coverage']);
+	expect(LEARN_MENU.children!.map((c) => c.path)).toEqual(['/learn', '/learn/practice', '/learn/tests', '/learn/studied', '/tools/reader', '/tools/coverage']);
 	expect(ANKI_MENU.children!.map((c) => c.path)).toEqual(['/hsk', '/radicals', '/create', '/words']);
 	expect(PRINT_MENU.children!.map((c) => c.path)).toEqual(['/books', '/tools/worksheets', '/tools/flashcards']);
 	for (const m of [LEARN_MENU, ANKI_MENU, PRINT_MENU]) expect(m.children!.every((c) => c.blurb)).toBe(true);

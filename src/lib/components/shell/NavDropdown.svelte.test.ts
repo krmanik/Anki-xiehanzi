@@ -12,7 +12,7 @@ describe('NavDropdown', () => {
 		await fireEvent.click(button);
 		expect(button).toHaveAttribute('aria-expanded', 'true');
 		expect(screen.getByRole('link', { name: /Reader/ })).toHaveAttribute('href', '/tools/reader');
-		expect(screen.getAllByRole('link')).toHaveLength(5);
+		expect(screen.getAllByRole('link')).toHaveLength(6);
 
 		await fireEvent.keyDown(window, { key: 'Escape' });
 		expect(screen.queryByRole('link', { name: /Reader/ })).toBeNull();

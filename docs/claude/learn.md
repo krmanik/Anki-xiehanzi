@@ -147,3 +147,15 @@ Cloud Functions) needs the pay-as-you-go Blaze plan.
 - New words open revealed (nothing to recall yet); reviews keep the Show answer step.
 - `/learn/stats` (pure numbers in `stats.ts`): memory now is FSRS retrievability averaged.
 - Learn headings use Fredoka (`.xhz-learn`, loaded by the Learn layout only).
+
+## HSK tests (`/learn/tests`)
+
+- `scripts/build_hsk_tests.py --zip <papers.zip>` writes `static/data/tests/<id>/` (paper.json,
+  audio.mp3, pictures) and stops if an answer differs from the official key. Hand-run.
+- `hskTest.ts` is pure (scoring, which part the recording is on); `hskTestStore.svelte.ts` keeps
+  attempts and best scores in this browser (`xhz-hsk-tests`, not synced).
+- Exam mode: the recording's own position is the clock, so a stalled download never costs time.
+  No pause button; if the system pauses it, the exam waits. Listening closes when reading opens.
+- Test mode: each question plays its own slice (`at`, seconds) of the one recording.
+- `play()` must run inside the Start tap: phones block a later start.
+- Letters follow the paper. In a shared bank the example's letter is spent.

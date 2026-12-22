@@ -1,0 +1,381 @@
+<!--
+  One HSK test, full screen, in one of two modes.
+  Exam: the real clock, the recording runs once from start to end, a page per
+  part, no hints; the listening part closes when reading opens.
+  Test: no clock, one question at a time, replay (or slower), checked at once.
+  Both keep the attempt in this browser, so closing the tab loses nothing.
+-->
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+	import Check from '@lucide/svelte/icons/check';
+	import Clock from '@lucide/svelte/icons/clock';
+	import Headphones from '@lucide/svelte/icons/headphones';
+	import Play from '@lucide/svelte/icons/play';
+	import Snail from '@lucide/svelte/icons/snail';
+	import X from '@lucide/svelte/icons/x';
+	import { base } from '$app/paths';
+	import { clock, letter, optionsOf, partAt, questionAt, questionsOf, wordsIn, type Answers, type TestMode, type TestPaper } from '$lib/learn/hskTest';
+	import { hskTests } from '$lib/learn/hskTestStore.svelte';
+	import { path } from '$lib/learn/store.svelte';
+	import { sfx } from '$lib/learn/sfx.svelte';
+	import { buttonClass, ICON_BUTTON, LEARN_CARD } from '$lib/ui/styles';
+	import { modalFocus } from '$lib/ui/modalFocus';
+	import TestOptions from './TestOptions.svelte';
+	import TestQuestionText from './TestQuestionText.svelte';
+	import TestResult from './TestResult.svelte';
+
+	interface Props {
+		paper: TestPaper;
+		mode: TestMode;
+		/** Only these questions (retry the missed ones); nothing is saved. */
+		only?: number[];
+		onclose: () => void;
+		onretry: (missed: number[]) => void;
+	}
+	let { paper, mode, only, onclose, onretry }: Props = $props();
+
+	// svelte-ignore state_referenced_locally
+	const saved = only ? undefined : hskTests.attempt(paper.id, mode);
+	const all = $derived(questionsOf(paper, only));
+
+	let stage = $state<'intro' | 'run' | 'done'>('intro');
+	let answers = $state<Answers>({});
+	let part = $state(0);
+	let at = $state(0);
+	let section = $state(0);
+	let pinyin = $state(true);
+	/** Seconds left once no recording is running; null while it is. */
+	let left = $state<number | null>(null);
+	let heard = $state(0);
+	let paused = $state(false);
+	let playing = $state(false);
+	let failed = $state(false);
+	let asking = $state<'quit' | 'next' | null>(null);
+
+	const exam = $derived(mode === 'exam');
+	const sec = $derived(paper.sections[section]);
+	const nowOn = $derived(exam && sec.audio && left === null ? questionAt(paper, heard) : null);
+	/** The exam's clock: what is left of the recording plus the checking time, then a plain countdown. */
+	const time = $derived(left ?? (sec.audio ? sec.audio[1] - heard + (sec.spare ?? 0) : 0));
+	const partsHere = $derived(paper.parts.map((p, i) => ({ p, i })).filter(({ p }) => p.section === section));
+	const blank = $derived(partsHere.flatMap(({ p }) => p.questions).filter((q) => !answers[q.n]).length);
+	const cur = $derived(all[Math.min(at, all.length - 1)]);
+	const picked = $derived(answers[cur.q.n]);
+
+	// Keep the question being played on screen.
+	$effect(() => {
+		if (nowOn) body?.querySelector(`[data-q="${nowOn}"]`)?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+	});
+
+	let audio: HTMLAudioElement | undefined;
+	let until = 0;
+	let body: HTMLElement | undefined = $state();
+
+	onMount(() => {
+		audio = new Audio(`${base}/data/tests/${paper.id}/${paper.audio}`);
+		audio.preload = 'auto';
+		audio.ontimeupdate = ontime;
+		audio.onpause = () => {
+			playing = false;
+			// A call or a headset can pause it; the exam then waits for the learner.
+			if (exam && stage === 'run' && left === null && sec.audio && audio!.currentTime < sec.audio[1] - 0.5) paused = true;
+		};
+		audio.onplaying = () => ((playing = true), (paused = false), (failed = false));
+		audio.onerror = () => (failed = true);
+		const tick = setInterval(ontick, 250);
+		const leave = () => keep();
+		window.addEventListener('pagehide', leave);
+		return () => {
+			clearInterval(tick);
+			window.removeEventListener('pagehide', leave);
+			keep();
+			audio!.ontimeupdate = audio!.onpause = audio!.onplaying = audio!.onerror = null;
+			audio!.pause();
+			audio!.removeAttribute('src');
+		};
+	});
+
+	function keep() {
+		if (stage !== 'run' || only) return;
+		hskTests.keep(paper.id, mode, { answers: $state.snapshot(answers), section, audio: heard, left, at });
+	}
+
+	let last = 0;
+	let sinceKeep = 0;
+	function ontick() {
+		const now = Date.now();
+		const dt = (now - last) / 1000;
+		last = now;
+		if (stage !== 'run' || !exam) return;
+		if (left !== null) {
+			left = Math.max(0, left - dt);
+			if (left === 0) nextSection();
+		}
+		if ((sinceKeep += dt) > 5) {
+			sinceKeep = 0;
+			keep();
+		}
+	}
+	function ontime() {
+		const t = audio!.currentTime;
+		if (!exam) {
+			if (until && t >= until) audio!.pause();
+			return;
+		}
+		if (stage !== 'run' || left !== null || !sec.audio) return;
+		heard = t;
+		const p = partAt(paper, t);
+		if (p !== follow) {
+			follow = p;
+			show(p);
+		}
+		if (t >= sec.audio[1]) {
+			left = sec.spare ?? 0;
+			audio!.pause();
+		}
+	}
+	/** The part the recording is on: the page turns with it, and only then. */
+	let follow = 0;
+
+	function show(i: number) {
+		part = i;
+		body?.scrollTo({ top: 0 });
+	}
+
+	function start(resume: boolean) {
+		if (resume && saved) {
+			answers = { ...saved.answers };
+			section = saved.section;
+			left = saved.left;
+			at = saved.at;
+			heard = saved.audio;
+		} else {
+			if (!only) hskTests.drop(paper.id, mode);
+			heard = paper.sections[0].audio?.[0] ?? 0;
+			left = paper.sections[0].audio ? null : (paper.sections[0].minutes ?? 0) * 60;
+		}
+		part = follow = left === null ? partAt(paper, heard) : paper.parts.findIndex((p) => p.section === section);
+		last = Date.now();
+		stage = 'run';
+		if (exam) {
+			// play() inside the tap: phones block a later start.
+			if (left === null) playFrom(heard);
+		} else sayQuestion();
+	}
+	function playFrom(t: number) {
+		if (!audio) return;
+		audio.playbackRate = 1;
+		audio.currentTime = t;
+		void audio.play().catch(() => (paused = exam));
+	}
+
+	function nextSection() {
+		asking = null;
+		if (section + 1 >= paper.sections.length) return finish();
+		section++;
+		left = (paper.sections[section].minutes ?? 0) * 60;
+		show(paper.parts.findIndex((p) => p.section === section));
+		keep();
+	}
+	function finish() {
+		asking = null;
+		audio?.pause();
+		stage = 'done';
+		sfx.play('done');
+		if (only) return;
+		const right = all.filter(({ q }) => answers[q.n] === q.answer).length;
+		hskTests.finish(paper.id, mode, right, all.length);
+	}
+	function close() {
+		if (stage === 'run' && exam && !asking) return void (asking = 'quit');
+		onclose();
+	}
+
+	// ─── test mode ─────────────────────────────────────────────
+	function sayQuestion(rate = 1) {
+		const q = all[at].q;
+		if (!q.at || !audio) return;
+		until = q.at[1];
+		audio.playbackRate = rate;
+		audio.currentTime = q.at[0];
+		void audio.play().catch(() => (playing = false));
+	}
+	function pick(x: string) {
+		if (picked) return;
+		answers[cur.q.n] = x;
+		sfx.play(x === cur.q.answer ? 'right' : 'wrong');
+		keep();
+	}
+	function go(step: number) {
+		if (at + step >= all.length) return finish();
+		at = Math.max(0, at + step);
+		audio?.pause();
+		body?.scrollTo({ top: 0 });
+		keep();
+		if (!answers[all[at].q.n]) sayQuestion();
+	}
+	const gloss = $derived(
+		picked ? wordsIn(cur.part, cur.q).map((s) => path.word(s)).filter((w): w is NonNullable<typeof w> => !!w) : []
+	);
+
+	function onkey(e: KeyboardEvent) {
+		if (e.key === 'Escape') return asking ? (asking = null) : close();
+		if (stage !== 'run' || exam || e.metaKey || e.ctrlKey || e.altKey) return;
+		// Enter and Space on a focused button press that button.
+		if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).closest?.('button')) return;
+		const n = Number(e.key) || 'abcdef'.indexOf(e.key.toLowerCase()) + 1;
+		const opts = optionsOf(cur.part, cur.q);
+		if (n >= 1 && n <= opts.length && !used.includes(letter(n - 1))) pick(letter(n - 1));
+		else if (e.key === 'Enter' && picked) {
+			e.preventDefault();
+			go(1);
+		} else if (e.key === ' ' && cur.q.at) {
+			e.preventDefault();
+			sayQuestion();
+		}
+	}
+	/** In a shared bank the example's letter is spent. */
+	const used = $derived(cur.part.bank ? [cur.part.example.answer] : []);
+	const share = $derived(stage === 'done' ? 1 : exam ? Object.keys(answers).length / all.length : (at + (picked ? 1 : 0)) / all.length);
+</script>
+
+<svelte:window onkeydown={onkey} />
+
+<div use:modalFocus class="xhz-learn fixed inset-0 z-50 flex flex-col bg-ground outline-none" role="dialog" aria-modal="true" aria-label="{paper.title}, {exam ? 'exam' : 'test'}">
+	<header class="flex items-center gap-3 border-b border-line bg-surface px-3 pt-[max(10px,env(safe-area-inset-top))] pb-2.5 sm:px-6">
+		<button type="button" class={ICON_BUTTON} aria-label="Close" onclick={close}><X class="size-5" /></button>
+		<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-label="Answered" aria-valuenow={Math.round(share * 100)} aria-valuemin={0} aria-valuemax={100}>
+			<div class="h-full rounded-full bg-ok transition-[width] duration-500" style="width:{share * 100}%"></div>
+		</div>
+		{#if stage === 'run'}
+			{#if exam}
+				<span class="inline-flex items-center gap-1.5 text-[17px] font-bold tabular-nums {left !== null && left < 60 ? 'text-err-ink' : 'text-ink'}" role="timer"><Clock class="size-4" />{clock(time)}</span>
+			{:else}
+				<span class="text-sm font-semibold text-muted tabular-nums">{at + 1}/{all.length}</span>
+			{/if}
+		{/if}
+	</header>
+
+	<div bind:this={body} class="flex-1 overflow-y-auto px-4 py-5 sm:py-7">
+		<div class="mx-auto w-full max-w-[720px]">
+			{#if stage === 'intro'}
+				<div class="{LEARN_CARD} p-6 sm:p-9">
+					<h2 class="mt-0 mb-1 text-[26px] font-bold text-ink">{only ? 'Missed questions' : exam ? 'Exam' : 'Test'} · {paper.title}</h2>
+					<ul class="my-5 grid gap-3 p-0 text-[16px] text-ink">
+						{#if exam}
+							<li class="flex gap-3"><Headphones class="mt-0.5 size-5 shrink-0 text-muted" />The recording plays once. It cannot be paused.</li>
+							<li class="flex gap-3"><Clock class="mt-0.5 size-5 shrink-0 text-muted" />{paper.sections.map((s) => `${s.title} ${Math.round(s.minutes ?? (s.audio![1] - s.audio![0]) / 60 + (s.spare ?? 0) / 60)} min`).join(', then ')}.</li>
+							<li class="flex gap-3"><Check class="mt-0.5 size-5 shrink-0 text-muted" />Answers are shown at the end.</li>
+						{:else}
+							<li class="flex gap-3"><Clock class="mt-0.5 size-5 shrink-0 text-muted" />No clock. Stop and come back any time.</li>
+							<li class="flex gap-3"><Headphones class="mt-0.5 size-5 shrink-0 text-muted" />Replay every question, or slow it down.</li>
+							<li class="flex gap-3"><Check class="mt-0.5 size-5 shrink-0 text-muted" />Each answer is checked at once.</li>
+						{/if}
+					</ul>
+					{#if failed}<p class="rounded-xl bg-err-soft p-3 text-err-ink">The recording could not load. Check the connection and open the test again.</p>{/if}
+					<div class="flex flex-col gap-2 sm:flex-row">
+						{#if saved}
+							<button type="button" class={buttonClass('primary', 'lg')} onclick={() => start(true)}>Continue<ArrowRight class="size-[18px]" /></button>
+							<button type="button" class={buttonClass('secondary', 'lg')} onclick={() => start(false)}>Start over</button>
+						{:else}
+							<button type="button" class={buttonClass('primary', 'lg')} onclick={() => start(false)}>Start<ArrowRight class="size-[18px]" /></button>
+						{/if}
+					</div>
+				</div>
+			{:else if stage === 'done'}
+				<TestResult {paper} {answers} {only} {onclose} {onretry} />
+			{:else if exam}
+				{@const p = paper.parts[part]}
+				{@const n = partsHere.findIndex((x) => x.i === part)}
+				<div class="mb-4 flex flex-wrap items-baseline gap-x-3">
+					<h2 class="m-0 text-[22px] font-bold text-ink">{sec.title} · part {n + 1}</h2>
+					<span class="text-[15.5px] text-muted">{p.ask}</span>
+				</div>
+				{#if p.bank}
+					<!-- the shared options, always in reach while the questions scroll -->
+					<div class="{LEARN_CARD} sticky -top-3 z-10 mb-4 p-2 sm:-top-5 sm:p-3"><TestOptions paper={paper.id} options={p.bank} compact disabled used={[p.example.answer]} label="Options" /></div>
+				{/if}
+				<div class="grid gap-3">
+					{#each [p.example, ...p.questions] as q (q.n)}
+						{@const eg = q.n === 0}
+						<section data-q={q.n} class="{LEARN_CARD} p-4 sm:p-5 {q.n && q.n === nowOn ? 'ring-2 ring-ink' : ''} {eg ? 'opacity-75' : ''}" aria-label={eg ? 'Example' : `Question ${q.n}`}>
+							<div class="mb-2 text-[15px] font-bold text-muted">{eg ? 'Example' : q.n}</div>
+							<TestQuestionText {q} spoken={eg} />
+							<div class={q.text || eg ? 'mt-3' : ''}>
+								{#if p.bank}
+									<div class="flex flex-wrap gap-2" role="group" aria-label="Answer {eg ? 'example' : q.n}">
+										{#each p.bank as _, i (i)}
+											{@const x = letter(i)}
+											{@const on = eg ? x === q.answer : answers[q.n] === x}
+											<button type="button" disabled={eg || x === p.example.answer} aria-pressed={on} onclick={() => (answers[q.n] = x)} class="grid size-11 cursor-pointer place-items-center rounded-xl border text-[16px] font-bold disabled:cursor-default {on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink hover:bg-sunk disabled:opacity-35'}">{x}</button>
+										{/each}
+									</div>
+								{:else}
+									<TestOptions paper={paper.id} options={q.options!} picked={answers[q.n]} answer={eg ? q.answer : undefined} label="Question {q.n}" onpick={(x) => (answers[q.n] = x)} />
+								{/if}
+							</div>
+						</section>
+					{/each}
+				</div>
+			{:else}
+				<div class="{LEARN_CARD} p-5 sm:p-8">
+					<div class="mb-4 flex items-start justify-between gap-3">
+						<div>
+							<div class="text-[13px] font-semibold text-muted">{paper.sections[cur.part.section].title} · question {cur.q.n}</div>
+							<h2 class="m-0 text-[20px] font-bold text-ink">{cur.part.ask}</h2>
+						</div>
+						<button type="button" aria-pressed={pinyin} onclick={() => (pinyin = !pinyin)} class="{buttonClass('secondary', 'sm')} shrink-0 {pinyin ? '' : 'opacity-60'}">Pinyin {pinyin ? 'on' : 'off'}</button>
+					</div>
+					{#if cur.q.at}
+						<div class="mb-5 flex items-center gap-2">
+							<button type="button" class={buttonClass('primary', 'lg')} onclick={() => sayQuestion()}><Play class="size-5 fill-current" />{playing ? 'Playing' : 'Play'}</button>
+							<button type="button" class="{ICON_BUTTON} size-12" aria-label="Play slowly" title="Play slowly" onclick={() => sayQuestion(0.75)}><Snail class="size-5" /></button>
+						</div>
+						{#if failed}<p class="rounded-xl bg-err-soft p-3 text-err-ink">The recording could not load. Check the connection.</p>{/if}
+					{/if}
+					<TestQuestionText q={cur.q} {pinyin} spoken={!!picked} fill={picked ? optionsOf(cur.part, cur.q)['ABCDEFGH'.indexOf(cur.q.answer)].zh : undefined} />
+					<div class="mt-4"><TestOptions paper={paper.id} options={optionsOf(cur.part, cur.q)} {picked} answer={picked ? cur.q.answer : undefined} {used} {pinyin} label="Answers" onpick={pick} /></div>
+					{#if picked}
+						<div class="mt-5 rounded-xl p-4 {picked === cur.q.answer ? 'bg-ok-soft text-ok-ink' : 'bg-err-soft text-err-ink'}" role="status">
+							<b class="text-[18px]">{picked === cur.q.answer ? 'Right' : `The answer is ${cur.q.answer}`}</b>
+							{#if gloss.length}
+								<ul class="mt-2 mb-0 grid gap-x-5 gap-y-1 p-0 text-[15px] text-ink sm:grid-cols-2">
+									{#each gloss as w (w.s)}<li class="flex min-w-0 items-baseline gap-2"><span class="font-zh text-[18px] font-semibold whitespace-nowrap" lang="zh-CN">{w.s}</span><span class="text-muted whitespace-nowrap">{w.y}</span><span class="truncate">{w.m}</span></li>{/each}
+								</ul>
+							{/if}
+						</div>
+					{/if}
+				</div>
+			{/if}
+		</div>
+	</div>
+
+	{#if stage === 'run'}
+		<footer class="border-t border-line bg-surface px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] sm:px-6">
+			<div class="mx-auto flex w-full max-w-[720px] items-center gap-3">
+				{#if asking}
+					<span class="flex-1 text-[15px] font-semibold text-ink">{asking === 'quit' ? 'Leave the exam? You can continue it later.' : blank ? `${blank} not answered yet.` : section ? 'Hand in the exam?' : 'Close listening?'}</span>
+					<button type="button" class={buttonClass('secondary', 'sm')} onclick={() => (asking = null)}>Stay</button>
+					<button type="button" class={buttonClass('primary', 'sm')} onclick={() => (asking === 'quit' ? onclose() : nextSection())}>{asking === 'quit' ? 'Leave' : section + 1 < paper.sections.length ? `Go to ${paper.sections[section + 1].title.toLowerCase()}` : 'Hand in'}</button>
+				{:else if exam && (paused || failed)}
+					<span class="flex-1 text-[15px] font-semibold text-ink">{failed ? 'The recording could not load.' : 'The recording stopped.'}</span>
+					<button type="button" class={buttonClass('primary', 'sm')} onclick={() => ((failed = false), playFrom(heard))}>{failed ? 'Try again' : 'Continue'}</button>
+				{:else if exam}
+					<nav class="flex flex-1 gap-1.5 overflow-x-auto" aria-label="Parts">
+						{#each partsHere as { p, i }, k (i)}
+							{@const done = p.questions.filter((q) => answers[q.n]).length}
+							<button type="button" aria-current={i === part ? 'true' : undefined} onclick={() => show(i)} class="min-h-11 min-w-[58px] cursor-pointer rounded-xl border-0 px-2 text-[13px] leading-tight font-semibold tabular-nums {i === part ? 'bg-ink text-ground' : 'bg-sunk text-muted hover:text-ink'}">Part {k + 1}<br />{done}/{p.questions.length}</button>
+						{/each}
+					</nav>
+					<button type="button" class="{buttonClass('primary', 'md')} shrink-0" disabled={left === null} title={left === null ? 'Opens when the recording ends' : undefined} onclick={() => (asking = 'next')}>{section + 1 < paper.sections.length ? 'Reading' : 'Hand in'}</button>
+				{:else}
+					<button type="button" class={buttonClass('ghost', 'md')} disabled={at === 0} onclick={() => go(-1)}><ArrowLeft class="size-[18px]" />Back</button>
+					<span class="flex-1"></span>
+					<button type="button" class={buttonClass(picked ? 'primary' : 'secondary', 'md')} onclick={() => go(1)}>{at + 1 >= all.length ? 'Results' : picked ? 'Next' : 'Skip'}<ArrowRight class="size-[18px]" /></button>
+				{/if}
+			</div>
+		</footer>
+	{/if}
+</div>

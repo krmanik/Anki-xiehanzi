@@ -8,6 +8,7 @@
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 	import Route from '@lucide/svelte/icons/route';
 	import Target from '@lucide/svelte/icons/target';
+	import FilePenLine from '@lucide/svelte/icons/file-pen-line';
 	import BookCheck from '@lucide/svelte/icons/book-check';
 	import ChartColumn from '@lucide/svelte/icons/chart-column';
 	import { dueWords, topicStats, topicStatus } from '$lib/learn/progress';
@@ -23,6 +24,7 @@
 		{ href: '/learn', label: 'Overview', icon: LayoutDashboard, on: here === '/learn', badge: due },
 		{ href: `/learn/${level}`, label: 'Path', icon: Route, on: /^\/learn\/\d/.test(here) },
 		{ href: '/learn/practice', label: 'Practice', icon: Target, on: here === '/learn/practice' },
+		{ href: '/learn/tests', label: 'Tests', icon: FilePenLine, on: here === '/learn/tests' },
 		{ href: '/learn/studied', label: 'Studied', icon: BookCheck, on: here === '/learn/studied' },
 		{ href: '/learn/stats', label: 'Stats', icon: ChartColumn, on: here === '/learn/stats' }
 	]);
@@ -42,14 +44,14 @@
 	const openLevel = $derived(here.match(/^\/learn\/(\d)/)?.[1]);
 </script>
 
-<!-- phones: one segmented bar, all five tabs visible (icon over a short label) -->
-<nav aria-label="Learn" class="mb-4 grid grid-cols-5 gap-1 rounded-2xl bg-surface p-1 shadow-object lg:hidden">
+<!-- phones: one segmented bar, all six tabs visible (icon over a short label) -->
+<nav aria-label="Learn" class="mb-4 grid grid-cols-6 gap-0.5 rounded-2xl bg-surface p-1 shadow-object lg:hidden">
 	{#each items as it (it.href)}
 		{@const Icon = it.icon}
 		<a
 			href="{base}{it.href}"
 			aria-current={it.on ? 'page' : undefined}
-			class="relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[12px] font-semibold no-underline transition-colors {it.on
+			class="relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11.5px] font-semibold no-underline transition-colors {it.on
 				? 'bg-ok-soft text-ok-ink ring-1 ring-ok/60'
 				: 'text-muted hover:text-ink'}"
 		>

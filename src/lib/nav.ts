@@ -65,6 +65,7 @@ export const LEARN_MENU: NavItem = {
 	children: [
 		{ label: 'Learning path', path: '/learn', icon: 'route', hue: 'mint', blurb: 'HSK chapters, topic by topic' },
 		{ label: 'Practice', path: '/learn/practice', icon: 'target', hue: 'rose', blurb: 'Drills on any words' },
+		{ label: 'HSK tests', path: '/learn/tests', icon: 'pencil', hue: 'apricot', blurb: 'Exam or test mode' },
 		{ label: 'Studied', path: '/learn/studied', icon: 'check', hue: 'sky', blurb: 'Every word you have learned' },
 		TOOLS[0],
 		TOOLS[1]

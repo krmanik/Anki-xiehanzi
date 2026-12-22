@@ -153,10 +153,10 @@ const sameSet = (a: string[], b: string[]) => a.length === b.length && new Set([
  * `null` once the reader has edited fields or added a second card type.
  */
 export function matchPreset(
-	cards: { front: string[]; back: string[] }[],
+	cards: { front: string[]; back: string[]; design?: string }[],
 	presets: CardPreset[] = STYLE_PRESETS
 ): CardPreset | null {
-	if (cards.length !== 1) return null;
+	if (cards.length !== 1 || cards[0].design) return null;
 	const [card] = cards;
 	return (
 		presets.find((p) => {

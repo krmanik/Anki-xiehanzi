@@ -26,6 +26,7 @@
 		type Draft,
 		type SavedDeck
 	} from '$lib/myWords';
+	import { designIds } from '$lib/cardDesigns';
 	import UpdateDesignModal from '$lib/components/UpdateDesignModal.svelte';
 	import type { WantedModel } from '$lib/anki/designSync';
 	import Paintbrush from '@lucide/svelte/icons/paintbrush';
@@ -74,6 +75,9 @@
 	async function openDesign(deck: SavedDeck) {
 		if (!deck.settings) return;
 		const { savedDeckModel, DECK_IMG_MEDIA, deckDataMedia } = await import('$lib/deckTemplate');
+		if (designIds(deck.settings.tabContent).length) {
+			await (await import('$lib/templateLibrary')).ensureDesigns(deck.settings.tabContent);
+		}
 		const { model, usesWriter } = savedDeckModel({ ...deck.settings, deckName: deck.name });
 		design = {
 			deckName: deck.name,

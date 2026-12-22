@@ -10,6 +10,7 @@
 import CONSTANTS from './dict/contants';
 import { markNumberedPinyin } from './syllables';
 import { resolvePalette, STANDARD_TONES, TONE_KEYS, type TonePalette } from './tonePresets';
+import { buildDesignTemplates, designIds } from './cardDesigns';
 import { CARD_THEME_MAP, CARD_THEME_GROUP_MAP, mergeElementStyles, resolveTheme } from './cardThemes';
 
 const FIELDS = CONSTANTS.FIELDS;
@@ -32,6 +33,8 @@ export interface TabContent {
 		// Optional element groups — styleable row/column containers. Members render
 		// inside the container; the export scopes each via a `.gN` class under `.ctN`.
 		groups?: CardGroup[];
+		// A hand-written card (`templates/`) in place of the built one: its id.
+		design?: string;
 	};
 }
 
@@ -794,6 +797,8 @@ export interface BuildTemplatesResult {
 	tmpls: { name: string; qfmt: string; afmt: string }[];
 	css: string;
 	usesWriter: boolean;
+	/** The CSS is complete on its own: leave out the shared deck CSS. */
+	ownCss?: boolean;
 }
 
 export function buildNoteTemplates(opts: {
@@ -805,6 +810,7 @@ export function buildNoteTemplates(opts: {
 	order?: string[];
 }): BuildTemplatesResult {
 	const { tabContent, includeAudio, template } = opts;
+	if (designIds(tabContent).length) return buildDesignTemplates(opts);
 
 	// The writing component's template hardcodes the sim/trad/pinyin/zhuyin divs and
 	// the dictionary (Definitions) card, referencing those fields regardless of the
@@ -1291,7 +1297,7 @@ export function deckModelProps(opts: Parameters<typeof buildNoteTemplates>[0] & 
 			name: m.name,
 			id: m.id,
 			flds: opts.deckName !== undefined ? DECK_NOTE_FIELDS.map((name) => ({ name })) : built.flds,
-			css: CONSTANTS.DECK_CSS + built.css,
+			css: built.ownCss ? built.css : CONSTANTS.DECK_CSS + built.css,
 			req: built.req,
 			tmpls: built.tmpls
 		},

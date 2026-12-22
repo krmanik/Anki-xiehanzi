@@ -10,11 +10,15 @@ Three loosely-coupled parts under one repo:
 2. **Pre-built Anki decks** — large `*.apkg` files at the repo root, published via GitHub Releases (not built by the web app).
 3. **HSK word data** — the `HSK-3.0-words-list` git submodule (`url`: github.com/krmanik/HSK-3.0-words-list). Fixes to word/pinyin/meaning data go to *that* repo, not here.
 
-`main.ipynb` + `HSK Wordlist/` + `card templates/` are the *legacy* offline pipeline that
+`legacy/` (`main.ipynb` + `card-templates/`) is the *legacy* offline pipeline that
 generated the released `.apkg` files (8 fields: ID, Simplified, Traditional, Pinyin, Zhuyin, PoS,
 Meaning, Audio). Released decks are now built by `scripts/build-hsk-decks.mjs`, which runs the web app's own deck
-code and carries every field it computes. `HSK Wordlist/` is still the Old
+code and carries every field it computes. `data/hsk-2012/` is the Old
 HSK 2012 source for `npm run build:hsk`.
+
+`templates/` holds the hand-written card designs; `/create` reads it at build time
+(`$lib/templateLibrary`). One folder per design, named by purpose, edited in place: bump
+`version` in `template.json`, never add a second copy. Rules: `templates/README.md`.
 
 ## Commands
 

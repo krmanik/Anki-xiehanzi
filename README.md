@@ -20,6 +20,18 @@ Works in [Anki Desktop](https://apps.ankiweb.net/),
 2. **Build your own** — the [Create](https://krmanik.github.io/Anki-xiehanzi/create)
    tool turns any Chinese words into a custom `.apkg`, in your browser, no account or upload.
 
+## Where to go
+
+| You want to | Go to |
+| --- | --- |
+| Learn Chinese in the browser, free | [Learn](https://krmanik.github.io/Anki-xiehanzi/learn) |
+| Get a ready-made Anki deck | [HSK decks](https://krmanik.github.io/Anki-xiehanzi/hsk) |
+| Make a deck from your own words | [Create](https://krmanik.github.io/Anki-xiehanzi/create) |
+| Look up a word | [Dictionary](https://krmanik.github.io/Anki-xiehanzi/dictionary) |
+| Change how the cards look | [`templates/`](templates) |
+| Fix a word, pinyin or meaning | [HSK-3.0-words-list](https://github.com/krmanik/HSK-3.0-words-list) |
+| Work on the code | [CONTRIBUTING.md](CONTRIBUTING.md) |
+
 ## HSK word lists
 
 Browse every [HSK word list](https://krmanik.github.io/Anki-xiehanzi/hsk) —
@@ -58,7 +70,7 @@ all works offline.
 Separate writing cards, a redesigned card layout and a built-in offline dictionary are in the
 [premium deck](https://www.patreon.com/krmani/posts/anki-xie-hanzi-3-166350823).
 
-The **previous version (v2.3)** — four card types per level, from the legacy `main.ipynb` pipeline —
+The **previous version (v2.3)** — four card types per level, from the [legacy](legacy) pipeline —
 is still a direct download:
 [New HSK (2025)](https://github.com/krmanik/Anki-xiehanzi/releases/download/v2.3/Anki-xiehanzi.-.New.HSK.2025.apkg)
 ·
@@ -102,7 +114,7 @@ See [Export a Deck](https://krmanik.github.io/Anki-xiehanzi/docs/export-deck) fo
 
 ## Docs
 
-[View the docs](https://krmanik.github.io/Anki-xiehanzi/docs/intro) — features,
+[View the docs](https://krmanik.github.io/Anki-xiehanzi/docs) — features,
 studying tips, exporting a deck, and FAQ.
 
 > [!NOTE]
@@ -185,7 +197,7 @@ fix them there.
 
 ## Contributors
 
-- [M. Rizki (@rizkym389)](https://github.com/rizkym389) — optimized card templates with ruby pinyin ([`card templates/New (rizkym389)`](<card templates/New (rizkym389)>))
+- [M. Rizki (@rizkym389)](https://github.com/rizkym389) — optimized card templates with ruby pinyin ([`templates/`](templates))
 - [Roy Crihfield (@roysc)](https://github.com/roysc) — Wiktionary link in the card sidebar, script to update card design
 - [Vlad Volkov (@koynoyno)](https://github.com/koynoyno) — HSK 2, 3 and 5 word list fixes
 

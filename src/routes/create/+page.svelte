@@ -10,6 +10,9 @@
 	import CreateSteps from '$lib/components/create/CreateSteps.svelte';
 	import StylePresets from '$lib/components/create/StylePresets.svelte';
 	import StepBar from '$lib/components/create/StepBar.svelte';
+	import TemplateTiles from '$lib/components/create/TemplateTiles.svelte';
+	import { designCard, designIds } from '$lib/cardDesigns';
+	import { designsExist, designsLoaded, ensureDesigns, templateOf, type CardTemplate } from '$lib/templateLibrary';
 	import PresetConfirmModal from '$lib/components/PresetConfirmModal.svelte';
 	import { Button, buttonClass, Badge, PAGE, PageHeader, Switch } from '$lib/ui';
 	import Pager from '$lib/ui/Pager.svelte';
@@ -257,8 +260,14 @@
 	/** A saved deck or a draft: the card exactly as it was built. */
 	function applySettings(saved: DeckSettings) {
 		template = { ...DEFAULT_TEMPLATE, ...saved.template };
-		tabs = [...saved.tabs];
-		tabContent = saved.tabContent;
+		if (designsExist(saved.tabContent)) {
+			tabs = [...saved.tabs];
+			tabContent = saved.tabContent;
+		} else {
+			// Made with a card template that is gone: back to the standard card.
+			tabs = ['Card 1'];
+			tabContent = { 'Card 1': newCard() };
+		}
 		order = [...saved.order];
 		includeAudio = saved.includeAudio;
 		activeTab = 0;
@@ -339,6 +348,38 @@
 	const preset = $derived(matchPreset(tabs.map((t) => tabContent[t]).filter(Boolean)));
 	let confirmPreset = $state<CardPreset | null>(null);
 
+	// ---- ready-made designs (the repo's templates/ folder) ----
+	const designs = $derived(designIds(tabContent));
+	const design = $derived(templateOf(tabContent));
+	let designsReady = $state(true);
+	let designError = $state('');
+	let confirmDesign = $state<{ template: CardTemplate; cardIds: string[] } | null>(null);
+	// Card files load on demand; the previews wait for them.
+	$effect(() => {
+		const wanted = tabContent;
+		designError = '';
+		designsReady = designsLoaded(wanted);
+		if (designsReady) return;
+		ensureDesigns(wanted).then(
+			() => {
+				if (wanted === tabContent) designsReady = true;
+			},
+			() => (designError = 'The card template could not be loaded. Check your connection and pick it again.')
+		);
+	});
+	function useDesign(template: CardTemplate, cardIds: string[]) {
+		const cards = template.cards.filter((c) => cardIds.includes(c.id));
+		tabs = cards.map((c) => c.name);
+		tabContent = Object.fromEntries(cards.map((c) => [c.name, designCard(`${template.id}/${c.id}`)]));
+		activeTab = 0;
+		// A design prints every field, sentences included.
+		order = DEFAULT_ORDER.filter((o) => o !== FIELDS.AUDIO || includeAudio);
+	}
+	function pickDesign(template: CardTemplate, cardIds: string[]) {
+		if (preset || design) useDesign(template, cardIds);
+		else confirmDesign = { template, cardIds };
+	}
+
 	function uniqueTabName(name: string) {
 		if (!tabs.includes(name)) return name;
 		let n = 2;
@@ -369,7 +410,7 @@
 
 	// A tile replaces a preset without asking; a hand-edited card asks first.
 	function pickPreset(p: CardPreset) {
-		if (preset) usePreset(p);
+		if (preset || design) usePreset(p);
 		else confirmPreset = p;
 	}
 
@@ -465,6 +506,7 @@
 		if (isGenerating || words.length === 0) return;
 		isGenerating = true;
 		try {
+			await ensureDesigns(tabContent);
 			// Fresh SQLite db per export — genanki runs CREATE TABLE without
 			// IF NOT EXISTS, so reusing a db throws "table col already exists" on
 			// the second click.
@@ -543,6 +585,7 @@
 		const target = deckName;
 		const total = words.length;
 		try {
+			await ensureDesigns(tabContent);
 			const client = ankiClient();
 			// This deck's note type as Anki holds it, lined up with this design
 			// first — otherwise a send after a card-type change is skipped by
@@ -676,10 +719,30 @@
 
 				<div class={panel}>
 					<h2 class={h2}>How do you want to study them?</h2>
-					<StylePresets selected={preset?.id ?? null} onpick={pickPreset} />
+					<StylePresets selected={preset?.id ?? null} custom={!preset && !design} onpick={pickPreset} />
+					<TemplateTiles selected={designs} onpick={pickDesign} />
+					{#if designError}
+						<p class="mt-3 mb-0 rounded-card bg-warn-soft px-4 py-3 text-[14px] text-warn-ink" role="alert">{designError}</p>
+					{/if}
 
-					<h3 class="mt-6 mb-3 text-[17px] font-semibold text-ink">On the card</h3>
-					<CardSides {tabs} bind:tabContent bind:activeTab bind:order bind:includeAudio bind:side={previewSide} />
+					{#if design}
+						{#if tabs.length > 1}
+							<div class="mt-5 flex flex-wrap items-center gap-2">
+								<span class="text-sm font-semibold text-muted">Preview</span>
+								{#each tabs as t, i (t)}
+									<button
+										type="button"
+										class={buttonClass(i === activeTab ? 'primary' : 'secondary', 'sm')}
+										aria-pressed={i === activeTab}
+										onclick={() => (activeTab = i)}>{t}</button
+									>
+								{/each}
+							</div>
+						{/if}
+					{:else}
+						<h3 class="mt-6 mb-3 text-[17px] font-semibold text-ink">On the card</h3>
+						<CardSides {tabs} bind:tabContent bind:activeTab bind:order bind:includeAudio bind:side={previewSide} />
+					{/if}
 
 					<div class="mt-5 divide-y divide-line border-t border-line">
 						<Switch
@@ -702,6 +765,7 @@
 						</Switch>
 					</div>
 
+					{#if !design}
 					<details class="group mt-1 border-t border-line pt-3">
 						<summary class="cursor-pointer py-1 text-[15px] font-semibold text-ink">
 							Advanced: card types, look
@@ -725,6 +789,7 @@
 							/>
 						</div>
 					</details>
+					{/if}
 				</div>
 			</div>
 
@@ -732,7 +797,7 @@
 			     frame inside caps its own height and scrolls, so the aside does
 			     not (a scroller here clipped the frame's outline). -->
 			<aside class="lg:sticky lg:top-20">
-				{#if tabContent[tabs[activeTab]]}
+				{#if tabContent[tabs[activeTab]] && designsReady}
 					<LivePreview
 						{words}
 						tabName={tabs[activeTab]}
@@ -767,7 +832,7 @@
 
 				<div class="mt-4 flex flex-wrap gap-1.5">
 					<Badge tint="sky">{words.length.toLocaleString()} words</Badge>
-					<Badge>{preset ? preset.name : `${tabs.length} card type${tabs.length === 1 ? '' : 's'}`}</Badge>
+					<Badge>{design ? `${design.name}: ${tabs.join(' + ')}` : preset ? preset.name : `${tabs.length} card type${tabs.length === 1 ? '' : 's'}`}</Badge>
 					<Badge tint={includeAudio ? 'mint' : 'neutral'}>{includeAudio ? 'Audio' : 'No audio'}</Badge>
 					{#if savedToMyWords}
 						<a href="{base}/words" class="ml-auto self-center text-[13.5px] font-semibold text-accent no-underline hover:underline"
@@ -895,7 +960,20 @@
 		/>
 	{/if}
 
-	{#if showPreview}
+	{#if confirmDesign}
+		<PresetConfirmModal
+			preset={{ name: confirmDesign.template.name, description: confirmDesign.template.about }}
+			activeTabName={tabs[activeTab]}
+			replaceLabel="Replace"
+			onreplace={() => {
+				useDesign(confirmDesign!.template, confirmDesign!.cardIds);
+				confirmDesign = null;
+			}}
+			oncancel={() => (confirmDesign = null)}
+		/>
+	{/if}
+
+	{#if showPreview && designsReady}
 		<ExportPreview
 			{words}
 			{tabs}

@@ -10,12 +10,13 @@
 		onadd,
 		oncancel
 	}: {
-		preset: CardPreset;
+		preset: Pick<CardPreset, 'name' | 'description'>;
 		activeTabName: string;
 		/** Overrides `Replace "<tab>"` (the create page's tiles replace every card type). */
 		replaceLabel?: string;
 		onreplace: () => void;
-		onadd: () => void;
+		/** Left out when the card cannot sit beside the current ones. */
+		onadd?: () => void;
 		oncancel: () => void;
 	} = $props();
 </script>
@@ -27,13 +28,13 @@
 			<p class="mt-0.5 text-xs text-muted">{preset.description}</p>
 		</div>
 		<div class="px-4 py-4">
-			<p class="text-sm text-muted">Replace the current card type or add as a new one?</p>
+			<p class="text-sm text-muted">{onadd ? 'Replace the current card type or add as a new one?' : 'This replaces the card you edited.'}</p>
 		</div>
 		<div class="flex gap-2 border-t border-line px-4 py-3">
 			<button class={btnPrimary} onclick={onreplace}>
 				{replaceLabel ?? `Replace "${activeTabName}"`}
 			</button>
-			<button class={btnSecondary} onclick={onadd}>Add new</button>
+			{#if onadd}<button class={btnSecondary} onclick={onadd}>Add new</button>{/if}
 			<button class="ml-auto text-xs text-muted hover:text-ink" onclick={oncancel}>
 				Cancel
 			</button>

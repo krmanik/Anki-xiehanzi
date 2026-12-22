@@ -488,7 +488,7 @@ export function renderCardHtml(opts: {
 	examples: ExampleSentence[];
 }): string {
 	const { side, tab, word, fields, order, tabContent, template, includeAudio, examples } = opts;
-	const { tmpls, css } = buildNoteTemplates({ fields, order, tabContent, includeAudio, template });
+	const { tmpls, css, ownCss } = buildNoteTemplates({ fields, order, tabContent, includeAudio, template });
 	const idx = Object.keys(tabContent).indexOf(tab);
 	const tmpl = tmpls[idx] ?? tmpls[0];
 	if (!tmpl) return '';
@@ -512,12 +512,12 @@ export function renderCardHtml(opts: {
 			/<script src="_hanzi-writer\.min\.js"><\/script>/g,
 			`<script src="${data}_hanzi-writer.min.js"><\/script>`
 		)
-		.replace(/fetch\("_hanzi-writer-data\.json"\)/g, `fetch("${data}hanzi-writer-data.json")`)
+		.replaceAll('"_hanzi-writer-data.json"', `"${data}hanzi-writer-data.json"`)
 		// Reading speakers name packed syllable clips; the site serves the same files.
 		.replace(/_xhz-syl-([a-z]+[1-5])\.mp3/g, `${data}audio/syllables/$1.mp3`)
 		.replace(/src="_/g, `src="${asset}_`);
 
-	const styles = (CONSTANTS.DECK_CSS + css).replace(
+	const styles = (ownCss ? css : CONSTANTS.DECK_CSS + css).replaceAll(
 		'url(_MaterialIcons-Regular.woff2)',
 		`url(${asset}_MaterialIcons-Regular.woff2)`
 	);

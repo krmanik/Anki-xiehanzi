@@ -16,10 +16,13 @@
 
 	let {
 		selected,
+		custom = !selected,
 		onpick
 	}: {
 		/** Id of the preset the deck matches, or null for a custom card. */
 		selected: string | null;
+		/** Fields were edited by hand (not a preset, not a ready-made design). */
+		custom?: boolean;
 		onpick: (preset: CardPreset) => void;
 	} = $props();
 
@@ -63,6 +66,6 @@
 		</button>
 	{/each}
 </div>
-{#if !selected}
+{#if custom}
 	<p class="mt-2 mb-0 text-[13.5px] text-muted">Custom card — pick a tile to start over.</p>
 {/if}

@@ -18,5 +18,7 @@ export default defineConfig({
 	optimizeDeps: {
 		exclude: ['jieba-wasm']
 	},
+	// The card templates `templateLibrary.ts` reads live outside src/.
+	server: { fs: { allow: ['templates'] } },
 	assetsInclude: ['**/*.wasm']
 });

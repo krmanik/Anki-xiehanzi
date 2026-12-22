@@ -208,12 +208,12 @@ export const LEARN_TILE =
  * the same as hover). Cards and tiles add it in place of their resting look.
  */
 export const LEARN_PICKED = 'border-ok bg-ok-soft ring-1 ring-ok';
-/** A Learn chip (settings, filters): green when selected. */
+/** A Learn chip (settings, filters): green when selected. Its edge is inside: a scrolling row would cut an outer one. */
 export function learnChipClass(selected: boolean): string {
 	return cx(
 		'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[10px] border-0 px-3.5 text-sm font-semibold no-underline transition-colors',
 		FOCUS,
-		selected ? 'bg-ok-soft text-ok-ink ring-1 ring-ok/60' : 'bg-sunk text-muted hover:text-ink'
+		selected ? 'bg-ok-soft text-ok-ink ring-1 ring-ok/60 ring-inset' : 'bg-sunk text-muted hover:text-ink'
 	);
 }
 

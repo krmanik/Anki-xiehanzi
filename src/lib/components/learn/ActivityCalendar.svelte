@@ -55,7 +55,7 @@
 				{#each columns as col, w (w)}
 					{@const c = col[row]}
 					<i
-						class="aspect-square rounded-[3px] {c.future ? 'invisible' : HEAT[c.level]} {c.key === today ? 'ring-1 ring-ink/40' : ''}"
+						class="aspect-square rounded-[3px] {c.future ? 'invisible' : HEAT[c.level]} {c.key === today ? 'ring-1 ring-ink/40 ring-inset' : ''}"
 						title="{fmt(c.key)} · {c.count} {c.count === 1 ? 'answer' : 'answers'}"
 					></i>
 				{/each}

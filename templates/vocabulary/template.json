@@ -1,8 +1,6 @@
 {
 	"name": "Ruby pinyin",
 	"about": "Pinyin over the hanzi in definitions, two columns on wide screens",
-	"author": "M. Rizki",
-	"github": "rizkym389",
 	"version": "2026.12.17",
 	"for": "create",
 	"cards": [

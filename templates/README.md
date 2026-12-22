@@ -3,11 +3,11 @@
 Each folder is one Anki card design. The [Create page](https://krmanik.github.io/Anki-xiehanzi/create)
 reads this folder when the site is built, so a merged change is live after the next deploy.
 
-| Folder | For | Cards | By |
-| --- | --- | --- | --- |
-| [`vocabulary`](vocabulary) | Create page | Recognition, Writing | [M. Rizki](https://github.com/rizkym389) |
-| [`radicals`](radicals) | Kangxi radical deck | Recognize, Write | [M. Rizki](https://github.com/rizkym389) |
-| [`cloze`](cloze) | Cloze deck | Cloze | [M. Rizki](https://github.com/rizkym389) |
+| Folder | For | Cards |
+| --- | --- | --- |
+| [`vocabulary`](vocabulary) | Create page | Recognition, Writing |
+| [`radicals`](radicals) | Kangxi radical deck | Recognize, Write |
+| [`cloze`](cloze) | Cloze deck | Cloze |
 
 ## Use a template
 
@@ -22,7 +22,7 @@ reads this folder when the site is built, so a merged change is live after the n
 ```
 templates/
   vocabulary/
-    template.json        name, author, version, cards
+    template.json        name, version, cards
     recognition/         one folder per card
       front.html
       back.html
@@ -38,20 +38,18 @@ templates/
 3. Open a pull request.
 
 Older versions are in the git history: open the folder on GitHub and press **History**. Commits
-from before December 2026 are under the old path, `card templates/New (rizkym389)`. On a file's
+from before December 2026 are under the old path, `card templates/`. On a file's
 history page GitHub links to them with *Browse history*, or run `git log --follow <file>`.
 
 ## Add a template
 
-1. Make a folder named after what it is for, not after a person. Credit goes in `template.json`.
+1. Make a folder named after what it is for, not after a person.
 2. Add `template.json`:
 
    ```json
    {
    	"name": "Ruby pinyin",
    	"about": "One line on what makes it different",
-   	"author": "Your name",
-   	"github": "your-login",
    	"version": "2026.12.22",
    	"for": "create",
    	"cards": [{ "id": "recognition", "name": "Recognition", "about": "Word → reading and meaning" }]

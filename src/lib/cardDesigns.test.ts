@@ -22,7 +22,7 @@ describe('templates/ folder', () => {
 
 	for (const t of CARD_TEMPLATES) {
 		it(`${t.id}: manifest and card files are complete`, () => {
-			for (const key of ['name', 'about', 'author', 'github', 'version'] as const) expect(t[key], key).toBeTruthy();
+			for (const key of ['name', 'about', 'version'] as const) expect(t[key], key).toBeTruthy();
 			expect(t.version).toMatch(/^\d{4}\.\d{2}\.\d{2}$/);
 			expect(['create', 'radicals', 'cloze']).toContain(t.for);
 			const cardFolders = fs.readdirSync(path.join(DIR, t.id), { withFileTypes: true }).filter((d) => d.isDirectory());

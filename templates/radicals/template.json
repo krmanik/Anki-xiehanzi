@@ -1,8 +1,6 @@
 {
 	"name": "Kangxi radicals",
 	"about": "Recognize and Write cards for the radical deck",
-	"author": "M. Rizki",
-	"github": "rizkym389",
 	"version": "2026.12.21",
 	"for": "radicals",
 	"cards": [

@@ -1,8 +1,6 @@
 {
 	"name": "Cloze",
 	"about": "Fill in the missing word, for the cloze deck",
-	"author": "M. Rizki",
-	"github": "rizkym389",
 	"version": "2026.12.14",
 	"for": "cloze",
 	"cards": [{ "id": "cloze", "name": "Cloze", "about": "Sentence with one word missing" }]

@@ -12,8 +12,6 @@ import type { TabContent } from './deckTemplate';
 export interface TemplateManifest {
 	name: string;
 	about: string;
-	author: string;
-	github: string;
 	version: string;
 	/** Which deck the fields belong to; `/create` offers the `create` ones. */
 	for: 'create' | 'radicals' | 'cloze';

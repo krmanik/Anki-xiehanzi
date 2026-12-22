@@ -38,10 +38,6 @@ export const CARD_TEMPLATES: CardTemplate[] = Object.entries(manifests).map(([pa
 
 export const CREATE_TEMPLATES = CARD_TEMPLATES.filter((t) => t.for === 'create');
 
-/** Every version of a template is its git history. */
-export const historyUrl = (t: CardTemplate) =>
-	`https://github.com/krmanik/Anki-xiehanzi/commits/main/templates/${t.id}`;
-
 /** The template a deck was made with, if any. */
 export function templateOf(tabContent: TabContent): CardTemplate | null {
 	const [first] = designIds(tabContent);

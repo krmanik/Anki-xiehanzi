@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
 	import { cx } from '$lib/ui';
-	import { CREATE_TEMPLATES, historyUrl, type CardTemplate } from '$lib/templateLibrary';
+	import { CREATE_TEMPLATES, type CardTemplate } from '$lib/templateLibrary';
 
 	let {
 		selected,
@@ -27,13 +27,7 @@
 </script>
 
 {#each CREATE_TEMPLATES as t (t.id)}
-	<div class="mt-6 mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-		<h3 class="m-0 text-[17px] font-semibold text-ink">{t.name}</h3>
-		<p class="m-0 text-[13.5px] text-muted">
-			by <a class="font-semibold text-ink" href="https://github.com/{t.github}" target="_blank" rel="noopener noreferrer">{t.author}</a>
-			· <a class="text-muted" href={historyUrl(t)} target="_blank" rel="noopener noreferrer">v{t.version}</a>
-		</p>
-	</div>
+	<h3 class="mt-6 mb-3 text-[17px] font-semibold text-ink">{t.name}</h3>
 	<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
 		{#each tiles(t) as tile (tile.label)}
 			{@const on = isOn(t, tile.ids)}

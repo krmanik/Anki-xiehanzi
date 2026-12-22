@@ -14,7 +14,7 @@
 	import { dueWords, topicStats, topicStatus } from '$lib/learn/progress';
 	import { topicKey } from '$lib/learn/types';
 	import { path, progress } from '$lib/learn/store.svelte';
-	import { activeEntry, PRACTICE_MENU } from '$lib/nav';
+	import { activeEntry } from '$lib/nav';
 	import WorkbookCard from './WorkbookCard.svelte';
 
 	let { side }: { side: boolean } = $props();
@@ -25,7 +25,7 @@
 	const items = $derived([
 		{ href: '/learn', label: 'Overview', icon: LayoutDashboard, on: here === '/learn', badge: due },
 		{ href: `/learn/${level}`, label: 'Path', icon: Route, on: /^\/learn\/\d/.test(here) },
-		{ href: '/learn/practice', label: 'Practice', elsewhere: true, icon: Target, on: PRACTICE_MENU.children!.includes(activeEntry(here)!) },
+		{ href: '/learn/practice', label: 'Drills', elsewhere: true, icon: Target, on: activeEntry(here)?.path === '/learn/practice' },
 		{ href: '/learn/tests', label: 'Tests', elsewhere: true, icon: FilePenLine, on: here.startsWith('/learn/tests') },
 		{ href: '/learn/studied', label: 'Studied', icon: BookCheck, on: here === '/learn/studied' },
 		{ href: '/learn/stats', label: 'Stats', icon: ChartColumn, on: here === '/learn/stats' }

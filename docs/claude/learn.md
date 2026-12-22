@@ -179,8 +179,8 @@ Cloud Functions) needs the pay-as-you-go Blaze plan.
   senses (问问题 is not 问问). Rejected sentences go in `grammar-block.txt`.
 - `grammar.ts` makes the drills: gaps are the regex groups; wrong choices share no character with the
   answer. Word order allows "Mine is fine too": Chinese often has a second order.
-- `PRACTICE_MENU` in `nav.ts` is the one list of practice rooms: the top bar, the footer and the row of
-  tabs (`PracticeTabs`) read it.
+- The rooms are found through the top bar's menus (`nav.ts`), not a row of tabs on the page: the two said
+  the same thing twice. Drills, sounds and grammar sit in Learn; listening in Read & listen.
 
 ## Listening (`/learn/listening`)
 

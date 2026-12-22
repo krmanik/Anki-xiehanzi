@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeChild, activeEntry, ANKI_MENU, HOME, HSK_MENU, isActive, LEARN_MENU, PRACTICE_MENU, PRINT_MENU, SHOP, searchHref, SIDEBAR, stripBase, TOOLS, TOPBAR, withBase } from './nav';
+import { activeChild, activeEntry, ANKI_MENU, HOME, HSK_MENU, isActive, LEARN_MENU, PRINT_MENU, READ_MENU, SHOP, searchHref, SIDEBAR, stripBase, TOOLS, TOPBAR, withBase } from './nav';
 import { nextTheme, parsePref, resolveTheme } from './theme';
 
 const hsk = HSK_MENU.children!.find((i) => i.path === '/hsk')!;
@@ -35,9 +35,9 @@ describe('isActive', () => {
 	});
 });
 
-const MENUS = [LEARN_MENU, PRACTICE_MENU, HSK_MENU, ANKI_MENU, PRINT_MENU];
+const MENUS = [LEARN_MENU, READ_MENU, HSK_MENU, ANKI_MENU, PRINT_MENU];
 it('the top bar is one menu per job and the dictionary, home being the logo', () => {
-	expect(TOPBAR.map((i) => i.label)).toEqual(['Learn', 'Practice', 'HSK', 'Anki decks', 'Print', 'Dictionary']);
+	expect(TOPBAR.map((i) => i.label)).toEqual(['Learn', 'Read & listen', 'HSK', 'Anki decks', 'Print', 'Dictionary']);
 	for (const m of MENUS) expect(m.children!.every((c) => c.blurb)).toBe(true);
 });
 
@@ -55,7 +55,8 @@ it('the drawer lists the menus as groups after home and the dictionary', () => {
 it('one menu lights for a page', () => {
 	const menuOf = (p: string) => MENUS.find((m) => m.children!.includes(activeEntry(p)!))?.label;
 	expect(['/learn', '/learn/3/12', '/learn/stats'].map(menuOf)).toEqual(['Learn', 'Learn', 'Learn']);
-	expect(['/learn/practice', '/learn/grammar', '/tools/reader'].map(menuOf)).toEqual(['Practice', 'Practice', 'Practice']);
+	expect(['/learn/practice', '/learn/grammar', '/learn/sounds'].map(menuOf)).toEqual(['Learn', 'Learn', 'Learn']);
+	expect(['/stories', '/stories/0001', '/tools/reader', '/learn/listening', '/tools/coverage'].map(menuOf)).toEqual(Array(5).fill('Read & listen'));
 	expect(['/learn/tests', '/learn/tests/level', '/hsk/new/3'].map(menuOf)).toEqual(['HSK', 'HSK', 'HSK']);
 	expect(['/decks', '/create', '/books'].map(menuOf)).toEqual(['Anki decks', 'Anki decks', 'Print']);
 });

@@ -7,7 +7,7 @@
 	import { base } from '$app/paths';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import MessagesSquare from '@lucide/svelte/icons/messages-square';
-	import { ANKI_MENU, DICTIONARY, HSK_MENU, LEARN_MENU, PRACTICE_MENU, PRINT_MENU, SHOP, withBase, type NavItem } from '$lib/nav';
+	import { ANKI_MENU, DICTIONARY, HSK_MENU, LEARN_MENU, PRINT_MENU, READ_MENU, SHOP, withBase, type NavItem } from '$lib/nav';
 	import { REPO } from '$lib/share.svelte';
 
 	const PATREON = 'https://www.patreon.com/krmani';
@@ -16,7 +16,7 @@
 
 	const columns: { label: string; items: NavItem[] }[] = [
 		{ label: 'Learn', items: [...LEARN_MENU.children!, DICTIONARY] },
-		{ label: 'Practice', items: PRACTICE_MENU.children! },
+		{ label: READ_MENU.label, items: READ_MENU.children! },
 		{ label: 'HSK', items: HSK_MENU.children! },
 		{ label: 'Anki decks', items: ANKI_MENU.children! },
 		{ label: 'Print', items: [...PRINT_MENU.children!, SHOP] }

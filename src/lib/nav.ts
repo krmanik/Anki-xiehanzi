@@ -57,9 +57,13 @@ export const TOOLS: NavItem[] = [
 	{ label: 'Flashcards', path: '/tools/flashcards', icon: 'cards', hue: 'rose', blurb: 'Two-sided cards to print' }
 ];
 
+export const STORIES: NavItem = { label: 'Stories', path: '/stories', icon: 'library', hue: 'apricot', blurb: 'Written and read by people' };
+
 /**
  * The top bar's menus, one per thing to do. A new page joins the menu of its
- * job: a skill → Practice, exam prep → HSK, a file for Anki → Anki decks.
+ * job: studying the language → Learn, a text or a recording → Read & listen,
+ * exam prep → HSK, a file for Anki → Anki decks. There is no "Practice" menu:
+ * everything is practice, so nobody could tell what belonged there.
  * `path` is only the menu's id; a menu lights when one of its pages is open.
  */
 export const LEARN_MENU: NavItem = {
@@ -69,24 +73,22 @@ export const LEARN_MENU: NavItem = {
 	hue: 'mint',
 	children: [
 		{ label: 'Learning path', path: '/learn', icon: 'route', hue: 'mint', blurb: 'Words, topic by topic' },
+		{ label: 'Word drills', path: '/learn/practice', icon: 'target', hue: 'rose', blurb: 'Meaning, tones, writing' },
+		{ label: 'Pinyin & tones', path: '/learn/sounds', icon: 'mic', hue: 'apricot', blurb: 'Hear them, say them' },
+		{ label: 'Grammar', path: '/learn/grammar', icon: 'blocks', hue: 'mint', blurb: 'Order words, fill gaps' },
 		{ label: 'Studied words', path: '/learn/studied', icon: 'check', hue: 'sky', blurb: 'Every word you have learned' },
 		{ label: 'Stats', path: '/learn/stats', icon: 'chart', hue: 'apricot', blurb: 'Streak, reviews, weak words' }
 	]
 };
+/** The pages about the learner's own path: they keep its sidebar, the rooms use the full width. */
+export const PATH_PAGES: readonly string[] = ['/learn', '/learn/studied', '/learn/stats'];
 
-/** Also the row of tabs on the practice pages. */
-export const PRACTICE_MENU: NavItem = {
-	label: 'Practice',
-	path: '/learn/practice',
-	icon: 'target',
-	hue: 'rose',
-	children: [
-		{ label: 'Word drills', path: '/learn/practice', icon: 'target', hue: 'rose', blurb: 'Meaning, tones, writing' },
-		{ label: 'Pinyin & tones', path: '/learn/sounds', icon: 'mic', hue: 'apricot', blurb: 'Hear them, say them' },
-		{ label: 'Grammar', path: '/learn/grammar', icon: 'blocks', hue: 'mint', blurb: 'Order words, fill gaps' },
-		{ label: 'Listening', path: '/learn/listening', icon: 'headphones', hue: 'sky', blurb: 'Dictation and shadowing' },
-		TOOLS[0]
-	]
+export const READ_MENU: NavItem = {
+	label: 'Read & listen',
+	path: '/stories',
+	icon: 'library',
+	hue: 'apricot',
+	children: [STORIES, TOOLS[0], { label: 'Listening', path: '/learn/listening', icon: 'headphones', hue: 'sky', blurb: 'Dictation and shadowing' }, TOOLS[1]]
 };
 
 export const HSK_MENU: NavItem = {
@@ -97,8 +99,7 @@ export const HSK_MENU: NavItem = {
 	children: [
 		{ label: 'HSK tests', path: '/learn/tests', icon: 'pencil', hue: 'apricot', blurb: 'Full papers, HSK 1 to 9' },
 		{ label: 'Level test', path: '/learn/tests/level', icon: 'stairs', hue: 'mint', blurb: 'Find your level in 2 min' },
-		{ label: 'Word lists', path: '/hsk', icon: 'layers', hue: 'sky', blurb: 'Browse, print, download' },
-		TOOLS[1]
+		{ label: 'Word lists', path: '/hsk', icon: 'layers', hue: 'sky', blurb: 'Browse, print, download' }
 	]
 };
 
@@ -129,7 +130,7 @@ export const PRINT_MENU: NavItem = {
 };
 
 /** The top bar on every page, from 1024px (the ☰ drawer below). Home is the logo. */
-export const TOPBAR: NavItem[] = [LEARN_MENU, PRACTICE_MENU, HSK_MENU, ANKI_MENU, PRINT_MENU, DICTIONARY];
+export const TOPBAR: NavItem[] = [LEARN_MENU, READ_MENU, HSK_MENU, ANKI_MENU, PRINT_MENU, DICTIONARY];
 
 /** The ☰ drawer: the same menus as groups, since there is no hover there. */
 export const SIDEBAR: NavGroup[] = [
@@ -150,7 +151,7 @@ export function withBase(path: string, base: string): string {
 
 /**
  * The entry of a menu that the current path belongs to: the longest match, so
- * `/learn/practice` lights Practice, not the path at `/learn`.
+ * `/learn/practice` lights Word drills, not the path at `/learn`.
  */
 export function activeChild(current: string, items: NavItem[]): NavItem | undefined {
 	let best: NavItem | undefined;

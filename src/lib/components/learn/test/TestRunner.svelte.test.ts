@@ -88,7 +88,7 @@ describe('exam mode', () => {
 		expect(screen.queryByRole('region', { name: 'Question 1' })).toBeNull();
 		await user.click(btn('Hand in'));
 		await user.click(btn('Hand in'));
-		expect(screen.getByText('/40')).toBeTruthy();
+		expect(screen.getByText('of 40')).toBeTruthy();
 		expect(hskTests.result(paper.id, 'exam')?.last.right).toBe(0);
 	});
 

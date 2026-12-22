@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { PageHeader } from '$lib/ui';
+	import PracticeTabs from '$lib/components/learn/PracticeTabs.svelte';
 	/**
 	 * Paste-text reader: segment pasted text in reading order (unlike the deck
 	 * creator's `cutParagraph`, nothing here is deduped or filtered — punctuation
@@ -221,6 +222,7 @@
 </svelte:head>
 
 <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 pb-28">
+	<PracticeTabs />
 	<PageHeader title="Paste-text reader" subtitle="Paste Chinese text; tap any word for its entry." />
 
 	{#if inputCollapsed && tokens.length}
@@ -271,7 +273,7 @@
 				title="Toggle pinyin"
 				onclick={() => (showPinyin = !showPinyin)}
 				class="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium transition {showPinyin
-					? 'bg-accent text-on-accent'
+					? 'bg-fill text-on-fill'
 					: 'text-muted hover:bg-sunk'}"
 			>
 				<Captions size={15} /> <span class="hidden sm:inline">Pinyin</span>
@@ -282,7 +284,7 @@
 				title="Toggle tone colors"
 				onclick={() => (colorize = !colorize)}
 				class="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium transition {colorize
-					? 'bg-accent text-on-accent'
+					? 'bg-fill text-on-fill'
 					: 'text-muted hover:bg-sunk'}"
 			>
 				<Palette size={15} /> <span class="hidden sm:inline">Colorize</span>
@@ -313,7 +315,7 @@
 				onclick={readAloud}
 				disabled={!!ttsStatus && !speaking}
 				class="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium transition {speaking
-					? 'bg-accent text-on-accent'
+					? 'bg-fill text-on-fill'
 					: 'text-muted hover:bg-sunk'}"
 			>
 				{#if ttsStatus}

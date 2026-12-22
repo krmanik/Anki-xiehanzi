@@ -10,10 +10,10 @@ describe('NavMenu', () => {
 	it('marks the section of the current page, including sub-pages', () => {
 		render(NavMenu, { props: { current: '/hsk/new/3' } });
 		const nav = screen.getByRole('navigation', { name: 'Main' });
-		expect(nav.querySelector('[aria-current="page"]')).toHaveTextContent('HSK decks');
+		expect(nav.querySelector('[aria-current="page"]')).toHaveTextContent('Word lists');
 	});
 
-	it('lists Premium, the three menus and every tool', () => {
+	it('lists Premium, the menus and every tool', () => {
 		render(NavMenu, { props: { current: '/create' } });
 		for (const name of ['Home', 'HSK decks', 'Radicals', 'Dictionary', 'Create a deck', 'Learning path', 'Reader', 'Worksheets', 'Books', 'Premium'])
 			expect(screen.getByRole('link', { name })).toBeInTheDocument();

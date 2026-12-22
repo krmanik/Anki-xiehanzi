@@ -111,6 +111,7 @@
 	/** Shows sentence `i` with nothing given away. */
 	function fresh(i: number) {
 		quiet();
+		mic.stop();
 		at = i;
 		shown = checked = false;
 		typed = '';
@@ -203,6 +204,7 @@
 		if ((e.target as HTMLElement).matches?.('input') || e.metaKey || e.ctrlKey || e.altKey || !cur) return;
 		if (e.key === ' ' && !(e.target as HTMLElement).closest?.('button, a')) {
 			e.preventDefault();
+			auto = false;
 			void play();
 		} else if (e.key === 'ArrowRight') go(1);
 		else if (e.key === 'ArrowLeft') go(-1);
@@ -231,7 +233,7 @@
 		<div class="flex items-center justify-center gap-3">
 			<button type="button" class="{ICON_BUTTON} size-12" aria-label="Previous sentence" onclick={() => go(-1)}><ArrowLeft class="size-5" /></button>
 			<button type="button" class="{buttonClass('primary', 'lg')} size-16 !px-0" aria-label={playing ? 'Stop' : 'Play'} onclick={() => (playing || auto ? stopAuto() : play())}>{#if playing}<Pause class="size-6 fill-current" />{:else}<Play class="size-6 translate-x-0.5 fill-current" />{/if}</button>
-			<button type="button" class="{ICON_BUTTON} size-12" aria-label="Play slowly" title="Play slowly" onclick={() => play(0.7)}><Snail class="size-5" /></button>
+			<button type="button" class="{ICON_BUTTON} size-12" aria-label="Play slowly" title="Play slowly" onclick={() => ((auto = false), play(0.7))}><Snail class="size-5" /></button>
 			<button type="button" class="{ICON_BUTTON} size-12" aria-label="Next sentence" onclick={() => go(1)}><ArrowRight class="size-5" /></button>
 		</div>
 

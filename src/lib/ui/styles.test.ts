@@ -22,7 +22,7 @@ describe('badges', () => {
 		expect(SOFT.sky).toBe('bg-sunk text-ink');
 	});
 	it('fills a strong badge with the ink, Premium with the gold', () => {
-		expect(STRONG.neutral).toBe('bg-accent text-on-accent');
+		expect(STRONG.neutral).toBe('bg-fill text-on-fill');
 		expect(STRONG.lavender).toBe('bg-gold text-on-gold');
 	});
 });
@@ -35,8 +35,8 @@ describe('PANEL', () => {
 });
 
 describe('buttonClass', () => {
-	it('fills the primary button with the accent and squishes it on press', () => {
-		expect(buttonClass('primary')).toContain('bg-accent');
+	it('fills the primary button with the soft accent and squishes it on press', () => {
+		expect(buttonClass('primary')).toContain('bg-fill');
 		expect(buttonClass('primary')).toContain('active:scale-95');
 		expect(buttonClass('primary')).toContain('ease-spring');
 		expect(buttonClass('primary')).toContain('min-h-11');

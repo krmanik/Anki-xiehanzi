@@ -1,6 +1,6 @@
 <!--
-  The Learn area's own navigation: a sidebar of sections and chapters on
-  desktop, a row of tabs on phones (the site's top bar stays the one site nav).
+  The Learn area's own navigation: a sidebar of the path's pages and chapters on
+  desktop (`side`; other pages have the top bar), a row of tabs on phones.
 -->
 <script lang="ts">
 	import { base } from '$app/paths';
@@ -14,9 +14,10 @@
 	import { dueWords, topicStats, topicStatus } from '$lib/learn/progress';
 	import { topicKey } from '$lib/learn/types';
 	import { path, progress } from '$lib/learn/store.svelte';
-	import { SKILLS } from '$lib/learn/skills';
+	import { activeEntry, PRACTICE_MENU } from '$lib/nav';
 	import WorkbookCard from './WorkbookCard.svelte';
 
+	let { side }: { side: boolean } = $props();
 	const here = $derived(page.url.pathname.slice(base.length).replace(/\/$/, '') || '/');
 	const level = $derived(progress.data.current.level);
 	const due = $derived(dueWords(progress.data.cards, Date.now()).length);
@@ -24,8 +25,8 @@
 	const items = $derived([
 		{ href: '/learn', label: 'Overview', icon: LayoutDashboard, on: here === '/learn', badge: due },
 		{ href: `/learn/${level}`, label: 'Path', icon: Route, on: /^\/learn\/\d/.test(here) },
-		{ href: '/learn/practice', label: 'Practice', icon: Target, on: here === '/learn/practice' || SKILLS.some((s) => here.startsWith(s.href)) },
-		{ href: '/learn/tests', label: 'Tests', icon: FilePenLine, on: here.startsWith('/learn/tests') },
+		{ href: '/learn/practice', label: 'Practice', elsewhere: true, icon: Target, on: PRACTICE_MENU.children!.includes(activeEntry(here)!) },
+		{ href: '/learn/tests', label: 'Tests', elsewhere: true, icon: FilePenLine, on: here.startsWith('/learn/tests') },
 		{ href: '/learn/studied', label: 'Studied', icon: BookCheck, on: here === '/learn/studied' },
 		{ href: '/learn/stats', label: 'Stats', icon: ChartColumn, on: here === '/learn/stats' }
 	]);
@@ -63,8 +64,9 @@
 </nav>
 
 <!-- desktop: sidebar -->
+{#if side}
 <aside class="sticky top-[92px] hidden max-h-[calc(100vh-110px)] flex-col gap-1 overflow-y-auto pb-4 lg:flex" aria-label="Learn">
-	{#each items as it (it.href)}
+	{#each items.filter((i) => !i.elsewhere) as it (it.href)}
 		{@const Icon = it.icon}
 		<a
 			href="{base}{it.href}"
@@ -76,12 +78,6 @@
 			<Icon class="size-[18px]" />{it.label}
 			{#if it.badge}<span class="ml-auto grid min-w-6 place-items-center rounded-full bg-ok px-1.5 text-[11.5px] font-bold text-white" title="{it.badge} due today">{it.badge}</span>{/if}
 		</a>
-		{#if it.href === '/learn/practice'}
-			{#each SKILLS as s (s.href)}
-				{@const here2 = here.startsWith(s.href)}
-				<a href="{base}{s.href}" aria-current={here2 ? 'page' : undefined} class="ml-[21px] flex min-h-8 items-center border-l border-line pl-5 text-[14.5px] no-underline {here2 ? 'font-semibold text-ok-ink' : 'text-muted hover:text-ink'}">{s.label}</a>
-			{/each}
-		{/if}
 	{/each}
 
 	<div class="mt-5 mb-1 px-3 text-[11.5px] font-semibold tracking-[0.11em] text-muted uppercase">Chapters</div>
@@ -112,3 +108,4 @@
 		</div>
 	{/if}
 </aside>
+{/if}

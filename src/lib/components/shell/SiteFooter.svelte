@@ -7,7 +7,7 @@
 	import { base } from '$app/paths';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import MessagesSquare from '@lucide/svelte/icons/messages-square';
-	import { ANKI_MENU, DICTIONARY, LEARN_MENU, PRINT_MENU, SHOP, withBase, type NavItem } from '$lib/nav';
+	import { ANKI_MENU, DICTIONARY, HSK_MENU, LEARN_MENU, PRACTICE_MENU, PRINT_MENU, SHOP, withBase, type NavItem } from '$lib/nav';
 	import { REPO } from '$lib/share.svelte';
 
 	const PATREON = 'https://www.patreon.com/krmani';
@@ -16,6 +16,8 @@
 
 	const columns: { label: string; items: NavItem[] }[] = [
 		{ label: 'Learn', items: [...LEARN_MENU.children!, DICTIONARY] },
+		{ label: 'Practice', items: PRACTICE_MENU.children! },
+		{ label: 'HSK', items: HSK_MENU.children! },
 		{ label: 'Anki decks', items: ANKI_MENU.children! },
 		{ label: 'Print', items: [...PRINT_MENU.children!, SHOP] }
 	];
@@ -86,7 +88,7 @@
 				</a>
 			</div>
 
-			<div class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
+			<div class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
 				{#each columns as col (col.label)}
 					<nav aria-label={col.label}>
 						<h2 class={heading}>{col.label}</h2>

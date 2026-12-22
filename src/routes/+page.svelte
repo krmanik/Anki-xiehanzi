@@ -13,7 +13,7 @@
 	import { Button, chipClass, FIELD, FIELD_INPUT, ICON_BUTTON, PAGE, SECTION_H2 } from '$lib/ui';
 	import HeroStudyCard from '$lib/components/home/HeroStudyCard.svelte';
 	import { NAV_ICONS } from '$lib/components/shell/navIcons';
-	import { ANKI_MENU, LEARN_MENU, PRINT_MENU, searchHref, withBase, type NavItem } from '$lib/nav';
+	import { ANKI_MENU, HSK_MENU, LEARN_MENU, PRACTICE_MENU, PRINT_MENU, searchHref, withBase, type NavItem } from '$lib/nav';
 	import { topicIconSrc } from '$lib/learn/art';
 	import { allBooks, loadBooks, type Book } from '$lib/books';
 	import BookCard from '$lib/components/BookCard.svelte';
@@ -24,12 +24,14 @@
 		books = allBooks(await loadBooks());
 	});
 
+	/** Everything to do in the browser: the path, every practice room, the tests. */
+	const BROWSER: NavItem = { ...LEARN_MENU, children: [LEARN_MENU.children![0], ...PRACTICE_MENU.children!, HSK_MENU.children![0]] };
 	/**
-	 * The three ways to study, one per top-bar menu: the links are the menu's
+	 * The three ways to study, the links are the top bar's
 	 * own entries, so a page added to a menu shows up here too.
 	 */
 	const ways: { id: string; title: string; line: string; menu: NavItem; cta: string }[] = [
-		{ id: 'browser', title: 'In your browser', line: 'A path of topics from 你好 to HSK 6. Nothing to install.', menu: LEARN_MENU, cta: 'Start learning' },
+		{ id: 'browser', title: 'In your browser', line: 'A path of topics from 你好 to HSK 6. Nothing to install.', menu: BROWSER, cta: 'Start learning' },
 		{ id: 'anki', title: 'In Anki', line: 'Ready-made decks for every level, or one from your own words.', menu: ANKI_MENU, cta: 'Get a deck' },
 		{ id: 'paper', title: 'On paper', line: 'Workbooks in paperback, worksheets and flashcards to print.', menu: PRINT_MENU, cta: 'See the books' }
 	];
@@ -144,7 +146,7 @@
 								<div class="mt-3 h-1.5 overflow-hidden rounded-full bg-sunk">
 									<div class="h-full w-2/5 rounded-full bg-ok"></div>
 								</div>
-								<span class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-on-accent"
+								<span class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-fill px-3.5 py-1.5 text-[13px] font-semibold text-on-fill"
 									>Learn 10 new words<ArrowRight class="size-3.5" /></span
 								>
 							</div>

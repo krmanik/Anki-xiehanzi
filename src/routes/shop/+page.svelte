@@ -128,7 +128,7 @@
 				<Card class="h-full">
 					<h3 class="m-0 flex items-center gap-2.5 text-[17px] font-semibold text-ink">
 						<span
-							class="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-sm font-bold text-on-accent"
+							class="grid size-7 shrink-0 place-items-center rounded-full bg-fill text-sm font-bold text-on-fill"
 							aria-hidden="true">{i + 1}</span
 						>
 						{step.title}

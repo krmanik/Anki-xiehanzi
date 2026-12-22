@@ -310,7 +310,7 @@
 			<ol class="mt-5 mb-0 grid list-none gap-3 p-0">
 				{#each steps as s, i (s.title)}
 					<li class="flex gap-3.5 rounded-[20px] bg-sunk p-4">
-						<span class="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-sm font-bold text-on-accent"
+						<span class="grid size-7 shrink-0 place-items-center rounded-full bg-fill text-sm font-bold text-on-fill"
 							>{i + 1}</span
 						>
 						<div>

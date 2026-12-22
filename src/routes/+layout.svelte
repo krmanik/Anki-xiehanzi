@@ -72,7 +72,7 @@
 
 	const iconButton = ICON_BUTTON;
 	const link =
-		'inline-flex h-10 items-center rounded-xl px-3.5 text-[15px] font-medium xl:text-base no-underline transition-colors focus-visible:outline-3 focus-visible:outline-accent';
+		'inline-flex h-10 items-center rounded-xl px-2.5 text-[15px] font-medium xl:px-3.5 no-underline transition-colors focus-visible:outline-3 focus-visible:outline-accent';
 </script>
 
 <svelte:window
@@ -86,7 +86,7 @@
 		class="flex h-14 items-center gap-0.5 rounded-[18px] bg-surface/85 pr-2 pl-3 shadow-object backdrop-blur-md sm:h-[60px] sm:rounded-[22px] sm:pl-[18px]"
 	>
 		<Logo />
-		<nav aria-label="Main" class="ml-6 hidden items-center gap-0.5 lg:flex xl:ml-10">
+		<nav aria-label="Main" class="ml-3 hidden items-center gap-0.5 lg:flex xl:ml-8">
 			{#each TOPBAR as item (item.path)}
 				{@const on = isActive(current, item)}
 				{#if item.children}

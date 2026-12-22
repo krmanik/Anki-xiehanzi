@@ -13,7 +13,6 @@
 	import { path, progress } from '$lib/learn/store.svelte';
 	import type { LearnWord } from '$lib/learn/types';
 	import { LEARN_PICKED, LEARN_TILE } from '$lib/ui/styles';
-	import { SKILLS } from '$lib/learn/skills';
 	import Hanzi from '$lib/components/learn/Hanzi.svelte';
 	import ModeGrid from '$lib/components/learn/ModeGrid.svelte';
 
@@ -63,19 +62,9 @@
 
 <h1 class="mt-0 mb-4 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">Practice</h1>
 
-<nav aria-label="Skills" class="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5 xl:grid-cols-4">
-	{#each SKILLS as s (s.href)}
-		{@const Icon = s.icon}
-		<a href="{base}{s.href}" class="{LEARN_TILE} flex items-center gap-3 p-3 no-underline">
-			<span class="grid size-10 shrink-0 place-items-center rounded-lg bg-sunk"><Icon class="size-5" /></span>
-			<span class="min-w-0"><b class="block text-[15px] leading-tight text-ink">{s.label}</b><span class="hidden truncate text-[12.5px] text-muted sm:block">{s.sub}</span></span>
-		</a>
-	{/each}
-</nav>
-
 <section class="rounded-card border border-line bg-surface p-5 shadow-object sm:p-6">
 	<!-- 1 · which words -->
-	<h2 class="mt-0 mb-3 flex items-center gap-2 text-[17px] font-bold text-ink"><span class="grid size-6 place-items-center rounded-full bg-ink text-[12px] text-ground">1</span>Which words</h2>
+	<h2 class="mt-0 mb-3 flex items-center gap-2 text-[17px] font-bold text-ink"><span class="grid size-6 place-items-center rounded-full bg-fill text-[12px] text-on-fill">1</span>Which words</h2>
 	<div class="grid grid-cols-2 gap-2 pt-1 pb-4 sm:gap-2.5 xl:grid-cols-4" role="radiogroup" aria-label="Which words">
 		{#each sets as s (s.id)}
 			{@const on = s.id === scope}
@@ -105,7 +94,7 @@
 
 	<!-- 2 · how -->
 	<h2 class="mt-3 mb-3 flex items-center gap-2 text-[17px] font-bold text-ink">
-		<span class="grid size-6 place-items-center rounded-full bg-ink text-[12px] text-ground">2</span>How
+		<span class="grid size-6 place-items-center rounded-full bg-fill text-[12px] text-on-fill">2</span>How
 		<span class="truncate font-medium text-muted">· {set.words.length} {set.id === 'topic' ? `words in ${set.title}` : `${set.title.toLowerCase()}`}</span>
 	</h2>
 	<ModeGrid disabled={!set.words.length} onpick={start} note={questions} />

@@ -1,12 +1,12 @@
 <!--
-  A top-bar menu (Learn, Anki decks, Print): a disclosure button and a panel
+  A top-bar menu: a disclosure button and a panel
   of links, an icon and one line each. Closes on a pick, Escape, or a
   click anywhere else.
 -->
 <script lang="ts">
 	import { base } from '$app/paths';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
-	import { activeChild, withBase, type NavItem } from '$lib/nav';
+	import { activeEntry, withBase, type NavItem } from '$lib/nav';
 	import { NAV_ICONS } from './navIcons';
 
 	let {
@@ -25,7 +25,8 @@
 	let root = $state<HTMLElement>();
 	let button = $state<HTMLButtonElement>();
 
-	const here = $derived(activeChild(current, item.children ?? []));
+	const entry = $derived(activeEntry(current));
+	const here = $derived(entry && item.children?.includes(entry) ? entry : undefined);
 	const on = $derived(here !== undefined);
 	const panelId = $derived(`nav-sub-${item.path.replace(/\W/g, '')}`);
 

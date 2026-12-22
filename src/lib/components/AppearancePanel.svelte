@@ -66,7 +66,7 @@
 				<div class="ml-auto inline-flex overflow-hidden rounded-lg border border-line">
 					{#each (['auto', 'light', 'dark'] as const) as m}
 						<button
-							class="px-3 py-1.5 text-sm capitalize transition {template.cardThemeMode === m ? 'bg-accent text-on-accent' : 'text-muted hover:text-ink'}"
+							class="px-3 py-1.5 text-sm capitalize transition {template.cardThemeMode === m ? 'bg-fill text-on-fill' : 'text-muted hover:text-ink'}"
 							onclick={() => (template.cardThemeMode = m)}
 						>{m}</button>
 					{/each}
@@ -136,10 +136,10 @@
 		<p class="mb-3 text-[13px] text-muted font-semibold">Colors</p>
 		<div class="inline-flex overflow-hidden rounded-lg border border-line">
 			<button
-				class="px-3 py-1.5 text-sm transition {!template.mono ? 'bg-accent text-on-accent' : 'text-muted hover:text-ink'}"
+				class="px-3 py-1.5 text-sm transition {!template.mono ? 'bg-fill text-on-fill' : 'text-muted hover:text-ink'}"
 				onclick={() => (template.mono = false)}>Tone colors</button>
 			<button
-				class="px-3 py-1.5 text-sm transition {template.mono ? 'bg-accent text-on-accent' : 'text-muted hover:text-ink'}"
+				class="px-3 py-1.5 text-sm transition {template.mono ? 'bg-fill text-on-fill' : 'text-muted hover:text-ink'}"
 				onclick={() => (template.mono = true)}>Black & white</button>
 		</div>
 

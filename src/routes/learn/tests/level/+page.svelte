@@ -16,7 +16,6 @@
 	import { path, progress } from '$lib/learn/store.svelte';
 	import { LEVELS, type LearnWord } from '$lib/learn/types';
 	import { buttonClass, LEARN_CARD, LEARN_TILE } from '$lib/ui/styles';
-	import Cast from '$lib/components/learn/Cast.svelte';
 	import Hanzi from '$lib/components/learn/Hanzi.svelte';
 
 	let steps = $state<LevelStep[]>([]);
@@ -75,6 +74,7 @@
 <svelte:head><title>Level test · Learn · Anki-xiehanzi</title></svelte:head>
 <svelte:window {onkeydown} />
 
+<div class="mx-auto max-w-[860px]">
 {#if !over}
 	<div class="mb-4 flex items-center justify-between gap-4">
 		<h1 class="m-0 text-[24px] font-bold tracking-[-0.03em] text-ink">Level test</h1>
@@ -97,8 +97,7 @@
 		<button type="button" class="{buttonClass('soft', 'lg')} mt-3 w-full" onclick={() => answer(null)}>Not sure</button>
 	</section>
 {:else}
-	<section class="{LEARN_CARD} grid overflow-hidden sm:grid-cols-[minmax(0,1fr)_auto]">
-		<div class="p-5 sm:p-8">
+	<section class="{LEARN_CARD} p-5 sm:p-8">
 			<div class="text-[14px] text-muted">{steps.length} words asked</div>
 			<h1 class="mt-1 mb-0 text-[32px] leading-tight font-bold tracking-[-0.035em] text-ink sm:text-[42px]">{start ? `Start at HSK ${start}` : 'You know HSK 1 to 6'}</h1>
 			<div class="mt-5 flex flex-wrap gap-2">
@@ -108,8 +107,6 @@
 				<a href="{base}/learn/tests" class={buttonClass(start ? 'secondary' : 'primary', 'lg')}>Take a full HSK test</a>
 				<button type="button" class={buttonClass('ghost', 'lg')} onclick={again}>Again</button>
 			</div>
-		</div>
-		<div class="hidden self-end pr-8 sm:block"><Cast pose="teacher-lin-cheer" class="h-[210px]" /></div>
 	</section>
 	<div class="mt-4 grid gap-4 lg:grid-cols-2">
 		<section class="{LEARN_CARD} p-5 sm:p-6">
@@ -141,3 +138,4 @@
 		{/if}
 	</div>
 {/if}
+</div>

@@ -22,6 +22,8 @@ interface Saved {
 	open: Record<string, Attempt>;
 	/** The level test's last answer: a level, or "done" when every level is known. */
 	level?: { start: string; t: number };
+	/** The mode picked last on the list. */
+	mode?: TestMode;
 }
 const KEY = 'xhz-hsk-tests';
 const key = (id: string, mode: TestMode) => `${id}:${mode}`;
@@ -56,6 +58,10 @@ class HskTests {
 	}
 	drop(id: string, mode: TestMode) {
 		delete this.data.open[key(id, mode)];
+		this.#save();
+	}
+	setMode(mode: TestMode) {
+		this.data.mode = mode;
 		this.#save();
 	}
 	saveLevel(start: string) {

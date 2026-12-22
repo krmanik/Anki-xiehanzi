@@ -13,6 +13,9 @@ import Library from '@lucide/svelte/icons/library';
 import Route from '@lucide/svelte/icons/route';
 import Target from '@lucide/svelte/icons/target';
 import BookCheck from '@lucide/svelte/icons/book-check';
+import Blocks from '@lucide/svelte/icons/blocks';
+import ChartColumn from '@lucide/svelte/icons/chart-column';
+import ChartNoAxesColumnIncreasing from '@lucide/svelte/icons/chart-no-axes-column-increasing';
 import Headphones from '@lucide/svelte/icons/headphones';
 import Mic from '@lucide/svelte/icons/mic';
 import Printer from '@lucide/svelte/icons/printer';
@@ -37,6 +40,9 @@ export const NAV_ICONS: Record<NavIcon | ToolIcon, Component<{ class?: string }>
 	printer: Printer,
 	headphones: Headphones,
 	mic: Mic,
+	blocks: Blocks,
+	chart: ChartColumn,
+	stairs: ChartNoAxesColumnIncreasing,
 	reader: BookOpenText,
 	gauge: Gauge,
 	pencil: PencilLine,

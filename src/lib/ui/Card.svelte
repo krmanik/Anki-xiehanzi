@@ -1,4 +1,4 @@
-<!-- A panel: a white object with a soft shadow (`plain`), a sunk well, or an inverted ink tile. -->
+<!-- A panel: a white object with a soft shadow (`plain`), a sunk well, or a filled green tile. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { cx, PANEL, type Panel } from './styles';

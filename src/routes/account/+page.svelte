@@ -114,7 +114,7 @@
 			{#if cloud.user.photo}
 				<img src={cloud.user.photo} alt="" referrerpolicy="no-referrer" class="size-[72px] shrink-0 rounded-full" />
 			{:else}
-				<span class="grid size-[72px] shrink-0 place-items-center rounded-full bg-ink text-[30px] font-bold text-surface">{cloud.user.name.slice(0, 1).toUpperCase()}</span>
+				<span class="grid size-[72px] shrink-0 place-items-center rounded-full bg-fill text-[30px] font-bold text-on-fill">{cloud.user.name.slice(0, 1).toUpperCase()}</span>
 			{/if}
 			<div class="min-w-0 flex-1">
 				<h1 class="mt-0 mb-1 truncate text-[26px] leading-tight font-bold tracking-[-0.03em] text-ink">{cloud.user.name}</h1>

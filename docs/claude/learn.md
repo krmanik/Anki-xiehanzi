@@ -21,6 +21,10 @@
   `session.svelte.ts`): more new words → topic check → next topic.
 
 ## Look
+- The sidebar (`LearnNav side`) shows only on the pages of the Learn menu: overview, path, studied,
+  stats. Practice rooms have tabs, tests have nothing; both use the full width.
+- Colour: `--xhz-fill` (buttons) and `--xhz-level-1…7` (HSK levels, 7 = HSK 7–9) are muted tones of one
+  lightness, each at least 4.5:1 under white text. Buttons were black once: the owner rejected it.
 - One card rule on every Learn page (`LEARN_CARD`, `LEARN_CARD_LINK`,
   `LEARN_TILE` in `$lib/ui/styles`): cards and tiles stay the surface colour
   and hover only lifts them. Grey tiles that turned white or darker grey on
@@ -32,6 +36,7 @@
   over the still for two short blinks in ink_cast's 3.6 s idle loop and
   breathes the figure from the feet. Not animated WebP: 1.1 MB a pose. A new
   pose goes in the Dart file and `CastPose` (`art.ts`) together.
+- Never in tests (exam, test, level test): a score ring (`ScoreRing`) instead.
 - Where they appear: Teacher Lin over today's card (says one line), one of
   the cast in the answer bar (cheer on right, think/shrug on wrong, Lin every
   fifth right in a row), Chen Jia on listening, Lin on the result screen.
@@ -155,6 +160,7 @@ Cloud Functions) needs the pay-as-you-go Blaze plan.
   answer differs from the official key. Hand-run.
 - Speaking: `say` is the tone-to-tone stretch of the recording; in an exam the microphone opens and
   closes by itself then. Voices stay in the page's memory: never saved, never sent, never scored.
+- The list: one Exam/Test switch (remembered), a chip on every card says which mode a tap opens.
 - Level test (`levelTest.ts`, `/learn/tests/level`): a Bayes estimate over HSK 1–6, 12–24 words
   (5 when none are known); "Not sure" counts as unknown without guess allowance.
 - `hskTest.ts` is pure (scoring, which part the recording is on); `hskTestStore.svelte.ts` keeps
@@ -173,7 +179,8 @@ Cloud Functions) needs the pay-as-you-go Blaze plan.
   senses (问问题 is not 问问). Rejected sentences go in `grammar-block.txt`.
 - `grammar.ts` makes the drills: gaps are the regex groups; wrong choices share no character with the
   answer. Word order allows "Mine is fine too": Chinese often has a second order.
-- `skills.ts` is the one list of practice rooms: the sidebar and the Practice page both read it.
+- `PRACTICE_MENU` in `nav.ts` is the one list of practice rooms: the top bar, the footer and the row of
+  tabs (`PracticeTabs`) read it.
 
 ## Listening (`/learn/listening`)
 

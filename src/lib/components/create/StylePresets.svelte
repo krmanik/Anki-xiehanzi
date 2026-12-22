@@ -55,7 +55,7 @@
 			<span
 				class={cx(
 					'grid size-10 shrink-0 place-items-center rounded-xl transition-colors [&_svg]:size-5',
-					on ? 'bg-accent text-on-accent' : 'bg-sunk text-ink'
+					on ? 'bg-fill text-on-fill' : 'bg-sunk text-ink'
 				)}
 				aria-hidden="true"><t.icon /></span
 			>

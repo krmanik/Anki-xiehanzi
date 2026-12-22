@@ -314,7 +314,7 @@
 	function segClass(active: boolean) {
 		return (
 			'flex-1 py-1 text-xs transition ' +
-			(active ? 'bg-accent text-on-accent' : 'text-muted hover:bg-sunk')
+			(active ? 'bg-fill text-on-fill' : 'text-muted hover:bg-sunk')
 		);
 	}
 
@@ -371,11 +371,11 @@
 			<div class="flex items-center gap-2">
 				<div class="inline-flex overflow-hidden rounded-lg border border-line">
 					<button
-						class="flex items-center justify-center p-2 transition {!mobilePreview ? 'bg-accent text-on-accent' : 'text-muted hover:bg-sunk'}"
+						class="flex items-center justify-center p-2 transition {!mobilePreview ? 'bg-fill text-on-fill' : 'text-muted hover:bg-sunk'}"
 						onclick={() => (mobilePreview = false)} title="Desktop"
 					><Monitor size={16} /></button>
 					<button
-						class="flex items-center justify-center p-2 transition {mobilePreview ? 'bg-accent text-on-accent' : 'text-muted hover:bg-sunk'}"
+						class="flex items-center justify-center p-2 transition {mobilePreview ? 'bg-fill text-on-fill' : 'text-muted hover:bg-sunk'}"
 						onclick={() => (mobilePreview = true)} title="Mobile"
 					><Smartphone size={16} /></button>
 				</div>
@@ -390,7 +390,7 @@
 				{#each tabs as t, i (t)}
 					<button
 						class="rounded-md px-3 py-1 text-xs transition {activeTab === i
-							? 'bg-accent text-on-accent'
+							? 'bg-fill text-on-fill'
 							: 'text-muted hover:bg-sunk'}"
 						onclick={() => { activeTab = i; selectedElement = null; }}
 					>{t}</button>
@@ -409,12 +409,12 @@
 					<p class="mb-2 text-[13px] text-muted font-semibold">Card theme</p>
 					<div class="flex flex-wrap gap-1.5">
 						<button
-							class="rounded-full border px-2.5 py-0.5 text-[13px] transition {!localT.cardTheme ? 'border-accent bg-accent text-on-accent' : 'border-line text-muted hover:border-accent'}"
+							class="rounded-full border px-2.5 py-0.5 text-[13px] transition {!localT.cardTheme ? 'border-transparent bg-fill text-on-fill' : 'border-line text-muted hover:border-accent'}"
 							onclick={() => patchTemplate({ cardTheme: '' })}
 						>None</button>
 						{#each CARD_THEME_GROUPS as g (g.id)}
 							<button
-								class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[13px] transition {localT.cardTheme === g.id ? 'border-accent bg-accent text-on-accent' : 'border-line text-muted hover:border-accent'}"
+								class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[13px] transition {localT.cardTheme === g.id ? 'border-transparent bg-fill text-on-fill' : 'border-line text-muted hover:border-accent'}"
 								onclick={() => patchTemplate({ cardTheme: g.id })}
 							>
 								<span class="relative flex h-3 w-3 shrink-0 overflow-hidden rounded-full">
@@ -429,7 +429,7 @@
 						<div class="mt-2 inline-flex overflow-hidden rounded border border-line">
 							{#each (['auto', 'light', 'dark'] as const) as m}
 								<button
-									class="px-2.5 py-0.5 text-[13px] capitalize transition {localT.cardThemeMode === m ? 'bg-accent text-on-accent' : 'text-muted hover:text-ink'}"
+									class="px-2.5 py-0.5 text-[13px] capitalize transition {localT.cardThemeMode === m ? 'bg-fill text-on-fill' : 'text-muted hover:text-ink'}"
 									onclick={() => patchTemplate({ cardThemeMode: m })}
 								>{m}</button>
 							{/each}
@@ -488,7 +488,7 @@
 							<button
 								class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[13px] transition
 									{selectedElement === el.id
-										? 'border-accent bg-accent text-on-accent'
+										? 'border-transparent bg-fill text-on-fill'
 										: isHidden(el.id)
 											? 'border-line bg-sunk text-muted'
 											: 'border-line text-muted hover:border-accent'}"
@@ -509,7 +509,7 @@
 							{#each cardGroups as g (g.id)}
 								<button
 									class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[13px] transition
-										{selectedGroup === g.id ? 'border-accent bg-accent text-on-accent' : 'border-line text-muted hover:border-accent'}"
+										{selectedGroup === g.id ? 'border-transparent bg-fill text-on-fill' : 'border-line text-muted hover:border-accent'}"
 									onclick={() => { selectedGroup = selectedGroup === g.id ? null : g.id; selectedElement = null; }}
 								>{g.display === 'flex' ? (g.direction === 'row' ? 'Row' : 'Column') : 'Block'} · {g.members.length}</button>
 							{/each}
@@ -527,7 +527,7 @@
 							{/each}
 						</div>
 						<button
-							class="mt-2 min-h-9 w-full cursor-pointer rounded-full border-0 bg-accent text-xs font-semibold text-on-accent transition active:scale-[0.98] disabled:opacity-40"
+							class="mt-2 min-h-9 w-full cursor-pointer rounded-full border-0 bg-fill text-xs font-semibold text-on-fill transition active:scale-[0.98] disabled:opacity-40"
 							disabled={groupSel.size < 2}
 							onclick={createGroup}
 						>Group {groupSel.size || ''} selected</button>
@@ -663,7 +663,7 @@
 								{#if selectedElement !== 'card'}
 									<button
 										class="flex items-center gap-1 rounded px-2 py-0.5 text-[13px] transition
-											{isHidden(selectedElement) ? 'bg-line text-muted' : 'bg-accent text-on-accent'}"
+											{isHidden(selectedElement) ? 'bg-line text-muted' : 'bg-fill text-on-fill'}"
 										onclick={() => toggleVisible(selectedElement!)}
 									>
 										{#if isHidden(selectedElement)}<EyeOff size={10} /> Hidden{:else}<Eye size={10} /> Visible{/if}
@@ -881,7 +881,7 @@
 									<p class="mb-1 text-xs font-medium">Alignment (in card)</p>
 									<div class="inline-flex w-full overflow-hidden rounded-lg border border-line">
 										{#each [{ v: 'left', I: AlignLeft }, { v: 'center', I: AlignCenter }, { v: 'right', I: AlignRight }] as o (o.v)}
-											<button class="flex flex-1 items-center justify-center py-1.5 transition {selStyle.textAlign === o.v ? 'bg-accent text-on-accent' : 'text-muted hover:bg-sunk'}"
+											<button class="flex flex-1 items-center justify-center py-1.5 transition {selStyle.textAlign === o.v ? 'bg-fill text-on-fill' : 'text-muted hover:bg-sunk'}"
 												onclick={() => setStyle({ textAlign: o.v as 'left'|'center'|'right' })} aria-label={`align ${o.v}`}><o.I size={14} /></button>
 										{/each}
 									</div>

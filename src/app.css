@@ -14,9 +14,9 @@
 
 /* ── Design tokens ────────────────────────────────────────────────────────
    "Objects": a near-white page, white objects with soft layered shadows,
-   black pills that squish when pressed, spring motion. Neutrals are true
-   greys (no cream, no warm brown-black). One accent — the ink itself, which
-   turns light in dark mode. Colour appears only where it means something:
+   green pills that squish when pressed, spring motion. Neutrals are true
+   greys (no cream, no warm brown-black). One accent — the brand green, muted
+   under white text. Colour appears only where it means something:
      tones    hanzi/pinyin tones 1–5 (tone-N), AA on surface and on sunk
      status   ok · warn · err, each base / soft / ink
      premium  gold, base / soft / ink — Premium and nothing else
@@ -67,6 +67,18 @@
 	--color-edge: var(--xhz-edge);
 	--color-accent: var(--xhz-accent);
 	--color-on-accent: var(--xhz-on-accent);
+	/* Filled things (buttons, picked chips): a muted green under white text. The
+	   accent itself is for rings, bars and links, which must stand out. */
+	--color-fill: var(--xhz-fill);
+	--color-on-fill: var(--xhz-on-fill);
+	/* HSK levels, all dark enough for white text. */
+	--color-level-1: var(--xhz-level-1);
+	--color-level-2: var(--xhz-level-2);
+	--color-level-3: var(--xhz-level-3);
+	--color-level-4: var(--xhz-level-4);
+	--color-level-5: var(--xhz-level-5);
+	--color-level-6: var(--xhz-level-6);
+	--color-level-7: var(--xhz-level-7);
 	--color-scrim: var(--xhz-scrim);
 	/* The selection island stays dark in both themes. */
 	--color-island: var(--xhz-island);
@@ -115,7 +127,7 @@
 }
 
 :root {
-	/* A soft charcoal, not jet black: ink, buttons and the island. The ground
+	/* Text and the island are a soft charcoal; buttons are the brand green. The ground
 	   sits a step below white so white objects read without heavy shadows. */
 	--xhz-ground: #f5f5f5;
 	--xhz-surface: #ffffff;
@@ -124,8 +136,17 @@
 	--xhz-muted: #636363;
 	--xhz-line: #e5e5e5;
 	--xhz-edge: #888888;
-	--xhz-accent: #262626;
+	--xhz-accent: #15834b;
 	--xhz-on-accent: #ffffff;
+	--xhz-fill: #1b8052;
+	--xhz-on-fill: #ffffff;
+	--xhz-level-1: #1b8052;
+	--xhz-level-2: #3578b8;
+	--xhz-level-3: #7e63b1;
+	--xhz-level-4: #b7561c;
+	--xhz-level-5: #b05454;
+	--xhz-level-6: #a55584;
+	--xhz-level-7: #177f8e;
 	--xhz-scrim: rgb(0 0 0 / 0.38);
 	--xhz-island: #262626;
 
@@ -153,7 +174,7 @@
 
 	--xhz-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 10px 28px -14px rgb(0 0 0 / 0.22);
 	--xhz-shadow-raised: 0 2px 4px rgb(0 0 0 / 0.06), 0 22px 40px -18px rgb(0 0 0 / 0.32);
-	--xhz-shadow-press: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 8px 18px -10px rgb(0 0 0 / 0.5);
+	--xhz-shadow-press: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 6px 14px -10px rgb(10 90 48 / 0.5);
 	--xhz-shadow-pop: 0 1px 2px rgb(0 0 0 / 0.1), 0 4px 10px -6px rgb(0 0 0 / 0.3);
 
 	/* Older names, still read by `.toneN` and older inline styles. */
@@ -174,8 +195,10 @@
 	--xhz-muted: #a3a3a3;
 	--xhz-line: #333333;
 	--xhz-edge: #6b6b6b;
-	--xhz-accent: #f2f2f2;
-	--xhz-on-accent: #1c1c1c;
+	--xhz-accent: #3fbf7f;
+	--xhz-on-accent: #07200f;
+	--xhz-fill: #1f7d52;
+	--xhz-on-fill: #ffffff;
 	--xhz-scrim: rgb(0 0 0 / 0.6);
 	--xhz-island: #2a2a2a;
 
@@ -201,7 +224,7 @@
 
 	--xhz-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 10px 28px -14px rgb(0 0 0 / 0.7);
 	--xhz-shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 22px 40px -16px rgb(0 0 0 / 0.8);
-	--xhz-shadow-press: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 8px 18px -10px rgb(0 0 0 / 0.7);
+	--xhz-shadow-press: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 8px 18px -10px rgb(0 0 0 / 0.7);
 	--xhz-shadow-pop: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 4px 10px -6px rgb(0 0 0 / 0.7);
 	color-scheme: dark;
 }
@@ -383,11 +406,11 @@
 	}
 	/* On an inverted (ink) tile. */
 	.xhz-invert .xhz-key {
-		background: color-mix(in srgb, var(--xhz-ground) 12%, transparent);
-		color: var(--xhz-ground);
+		background: rgb(0 0 0 / 0.14);
+		color: var(--xhz-on-fill);
 	}
 	.xhz-invert .xhz-key small {
-		color: color-mix(in srgb, var(--xhz-ground) 65%, transparent);
+		color: var(--xhz-on-fill);
 	}
 
 	/* A tile that lifts on hover. */

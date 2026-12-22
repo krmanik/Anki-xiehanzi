@@ -4,9 +4,9 @@
  * string here — Tailwind finds utilities by scanning source text, so a class
  * assembled from pieces (`bg-${hue}`) would never be generated.
  *
- * The look is "Objects": one accent (the ink), black pills that squish when
- * pressed, white objects with soft shadows. Colour is kept for meaning —
- * status (ok · warn · err), Premium (gold) and the tones on hanzi.
+ * The look is "Objects": one accent (the brand green, filled soft), pills that squish when
+ * pressed, white objects with soft shadows. Other colour is kept for meaning —
+ * status (warn · err), Premium (gold), HSK levels and the tones on hanzi.
  */
 
 /**
@@ -37,17 +37,17 @@ export const STRONG: Record<Tint, string> = {
 	rose: 'bg-err-ink text-ground',
 	apricot: 'bg-warn-ink text-ground',
 	mint: 'bg-ok-ink text-ground',
-	sky: 'bg-accent text-on-accent',
+	sky: 'bg-fill text-on-fill',
 	lavender: 'bg-gold text-on-gold',
-	neutral: 'bg-accent text-on-accent'
+	neutral: 'bg-fill text-on-fill'
 };
 
-/** A panel's ground: a white object, a sunk well, or an inverted ink tile. */
+/** A panel's ground: a white object, a sunk well, or a filled green tile. */
 export type Panel = 'plain' | 'sunk' | 'invert';
 export const PANEL: Record<Panel, string> = {
 	plain: 'bg-surface shadow-object',
 	sunk: 'bg-sunk',
-	invert: 'xhz-invert bg-ink text-ground'
+	invert: 'xhz-invert bg-fill text-on-fill'
 };
 
 /** Hue for a Mandarin tone (1–4); the neutral tone and anything else is null. */
@@ -75,7 +75,7 @@ export function cx(...parts: (string | false | null | undefined)[]): string {
 }
 
 /**
- * primary — the black pill · secondary — a white pill on a hairline ·
+ * primary — the soft green pill · secondary — a white pill on a hairline ·
  * ghost — text until hovered · danger — soft red · premium — gold, for
  * Premium only · soft — a sunk pill (status tints via `tint`) · text — a link.
  */
@@ -89,7 +89,7 @@ const SQUISH =
 	'transition-[transform,box-shadow,background-color,color] duration-[350ms] ease-spring hover:scale-[1.035] active:scale-95 active:duration-100';
 
 const BUTTON_VARIANT: Record<Exclude<ButtonVariant, 'soft'>, string> = {
-	primary: cx('bg-accent text-on-accent shadow-press', SQUISH),
+	primary: cx('bg-fill text-on-fill shadow-press', SQUISH),
 	secondary: cx('bg-surface text-ink shadow-[0_0_0_1px_var(--xhz-line),var(--xhz-shadow)]', SQUISH),
 	ghost: 'bg-transparent text-ink transition-colors hover:bg-sunk active:scale-95',
 	danger: cx('bg-err-soft text-err-ink', SQUISH),
@@ -217,14 +217,15 @@ export function learnChipClass(selected: boolean): string {
 	);
 }
 
-/** HSK level colours, as on the workbook covers: 1 green, 2 blue, 3 purple, 4 orange, 5 red, 6 magenta. */
+/** HSK level colours, as on the workbook covers: 1 green, 2 blue, 3 purple, 4 orange, 5 red, 6 magenta; 7–9 teal. */
 const LEVEL_HUE: Record<string, [solid: string, soft: string]> = {
-	'1': ['bg-emerald-600 text-white', 'bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-200'],
-	'2': ['bg-blue-600 text-white', 'bg-blue-100 text-blue-800 dark:bg-blue-400/15 dark:text-blue-200'],
-	'3': ['bg-purple-600 text-white', 'bg-purple-100 text-purple-800 dark:bg-purple-400/15 dark:text-purple-200'],
-	'4': ['bg-orange-500 text-white', 'bg-orange-100 text-orange-800 dark:bg-orange-400/15 dark:text-orange-200'],
-	'5': ['bg-red-600 text-white', 'bg-red-100 text-red-800 dark:bg-red-400/15 dark:text-red-200'],
-	'6': ['bg-fuchsia-600 text-white', 'bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-400/15 dark:text-fuchsia-200']
+	'1': ['bg-level-1 text-white', 'bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-200'],
+	'2': ['bg-level-2 text-white', 'bg-blue-100 text-blue-800 dark:bg-blue-400/15 dark:text-blue-200'],
+	'3': ['bg-level-3 text-white', 'bg-purple-100 text-purple-800 dark:bg-purple-400/15 dark:text-purple-200'],
+	'4': ['bg-level-4 text-white', 'bg-orange-100 text-orange-800 dark:bg-orange-400/15 dark:text-orange-200'],
+	'5': ['bg-level-5 text-white', 'bg-red-100 text-red-800 dark:bg-red-400/15 dark:text-red-200'],
+	'6': ['bg-level-6 text-white', 'bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-400/15 dark:text-fuchsia-200'],
+	'7-9': ['bg-level-7 text-white', 'bg-cyan-100 text-cyan-800 dark:bg-cyan-400/15 dark:text-cyan-200']
 };
 /** The HSK level chip's colours, solid (on a card) or soft (in a list). */
 export function levelChip(level: string, solid = true): string {

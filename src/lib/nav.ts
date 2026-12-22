@@ -20,7 +20,10 @@ export type NavIcon =
 	| 'check'
 	| 'printer'
 	| 'headphones'
-	| 'mic';
+	| 'mic'
+	| 'blocks'
+	| 'chart'
+	| 'stairs';
 /** The tools' icons. */
 export type ToolIcon = 'reader' | 'gauge' | 'pencil' | 'cards';
 
@@ -55,9 +58,9 @@ export const TOOLS: NavItem[] = [
 ];
 
 /**
- * The top bar's three menus, one per way to study, which are also the three
- * things on sale: in the browser, in Anki, on paper. `path` is only the
- * menu's id; a menu lights when any of its pages is open.
+ * The top bar's menus, one per thing to do. A new page joins the menu of its
+ * job: a skill → Practice, exam prep → HSK, a file for Anki → Anki decks.
+ * `path` is only the menu's id; a menu lights when one of its pages is open.
  */
 export const LEARN_MENU: NavItem = {
 	label: 'Learn',
@@ -65,25 +68,47 @@ export const LEARN_MENU: NavItem = {
 	icon: 'route',
 	hue: 'mint',
 	children: [
-		{ label: 'Learning path', path: '/learn', icon: 'route', hue: 'mint', blurb: 'HSK chapters, topic by topic' },
-		{ label: 'Practice', path: '/learn/practice', icon: 'target', hue: 'rose', blurb: 'Drills on any words' },
-		{ label: 'Grammar', path: '/learn/grammar', icon: 'layers', hue: 'mint', blurb: 'HSK 3.0 points and drills' },
+		{ label: 'Learning path', path: '/learn', icon: 'route', hue: 'mint', blurb: 'Words, topic by topic' },
+		{ label: 'Studied words', path: '/learn/studied', icon: 'check', hue: 'sky', blurb: 'Every word you have learned' },
+		{ label: 'Stats', path: '/learn/stats', icon: 'chart', hue: 'apricot', blurb: 'Streak, reviews, weak words' }
+	]
+};
+
+/** Also the row of tabs on the practice pages. */
+export const PRACTICE_MENU: NavItem = {
+	label: 'Practice',
+	path: '/learn/practice',
+	icon: 'target',
+	hue: 'rose',
+	children: [
+		{ label: 'Word drills', path: '/learn/practice', icon: 'target', hue: 'rose', blurb: 'Meaning, tones, writing' },
+		{ label: 'Grammar', path: '/learn/grammar', icon: 'blocks', hue: 'mint', blurb: 'Order words, fill gaps' },
 		{ label: 'Listening', path: '/learn/listening', icon: 'headphones', hue: 'sky', blurb: 'Dictation and shadowing' },
-		{ label: 'HSK tests', path: '/learn/tests', icon: 'pencil', hue: 'apricot', blurb: 'Exam or test mode' },
-		{ label: 'Studied', path: '/learn/studied', icon: 'check', hue: 'sky', blurb: 'Every word you have learned' },
-		TOOLS[0],
+		TOOLS[0]
+	]
+};
+
+export const HSK_MENU: NavItem = {
+	label: 'HSK',
+	path: '/learn/tests',
+	icon: 'pencil',
+	hue: 'apricot',
+	children: [
+		{ label: 'HSK tests', path: '/learn/tests', icon: 'pencil', hue: 'apricot', blurb: 'Full papers, HSK 1 to 9' },
+		{ label: 'Level test', path: '/learn/tests/level', icon: 'stairs', hue: 'mint', blurb: 'Find your level in 2 min' },
+		{ label: 'Word lists', path: '/hsk', icon: 'layers', hue: 'sky', blurb: 'Browse, print, download' },
 		TOOLS[1]
 	]
 };
 
 export const ANKI_MENU: NavItem = {
 	label: 'Anki decks',
-	path: '/hsk',
+	path: '/decks',
 	icon: 'layers',
 	hue: 'sky',
 	children: [
-		// `/decks` is the older URL of the HSK landing page and renders the same page.
-		{ label: 'HSK decks', path: '/hsk', icon: 'layers', hue: 'sky', aliases: ['/decks'], blurb: 'Ready-made decks for every level' },
+		// The same page as HSK → Word lists: `/decks` keeps this menu lit.
+		{ label: 'HSK decks', path: '/decks', icon: 'layers', hue: 'sky', blurb: 'Ready-made decks for every level' },
 		{ label: 'Radicals', path: '/radicals', icon: 'grid', hue: 'apricot', blurb: 'The 214 Kangxi radicals' },
 		{ label: 'Create a deck', path: '/create', icon: 'plus', hue: 'lavender', blurb: 'A deck from any word list' },
 		{ label: 'My words', path: '/words', icon: 'bookmark', hue: 'rose', blurb: 'Saved words, send to Anki' }
@@ -103,12 +128,12 @@ export const PRINT_MENU: NavItem = {
 };
 
 /** The top bar on every page, from 1024px (the ☰ drawer below). Home is the logo. */
-export const TOPBAR: NavItem[] = [LEARN_MENU, ANKI_MENU, PRINT_MENU, DICTIONARY];
+export const TOPBAR: NavItem[] = [LEARN_MENU, PRACTICE_MENU, HSK_MENU, ANKI_MENU, PRINT_MENU, DICTIONARY];
 
 /** The ☰ drawer: the same menus as groups, since there is no hover there. */
 export const SIDEBAR: NavGroup[] = [
 	{ label: '', items: [HOME, DICTIONARY] },
-	...[LEARN_MENU, ANKI_MENU, PRINT_MENU].map((m) => ({ label: m.label, items: m.children! }))
+	...TOPBAR.filter((m) => m.children).map((m) => ({ label: m.label, items: m.children! }))
 ];
 
 /** Drop the base path and any trailing slash: `/Anki-xiehanzi/hsk/` → `/hsk`. */
@@ -137,6 +162,10 @@ export function activeChild(current: string, items: NavItem[]): NavItem | undefi
 			}
 	return best;
 }
+
+/** The one menu entry that is open, over the whole bar: `/learn/tests` is HSK's, not also Learn's. */
+export const activeEntry = (current: string): NavItem | undefined =>
+	activeChild(current, TOPBAR.flatMap((m) => m.children ?? [m]));
 
 /** Whether the current path sits under an entry (`/hsk/new/3` lights "HSK"). */
 export function isActive(current: string, item: Pick<NavItem, 'path' | 'aliases'>): boolean {

@@ -8,7 +8,7 @@
 	import { COUNTED, isHeard, isOpen, isRight, optionsOf, questionsOf, rangeOf, scoreTest, wordsIn, type Answers, type TestPaper, type TestQuestion } from '$lib/learn/hskTest';
 	import { path, progress } from '$lib/learn/store.svelte';
 	import { buttonClass, chipClass, ICON_BUTTON, LEARN_CARD } from '$lib/ui/styles';
-	import Cast from '../Cast.svelte';
+	import ScoreRing from '../ScoreRing.svelte';
 	import TestOptions from './TestOptions.svelte';
 	import TestQuestionText from './TestQuestionText.svelte';
 
@@ -51,12 +51,14 @@
 </script>
 
 <div class="{LEARN_CARD} p-6 text-center sm:p-9">
-	<Cast pose={pct >= 60 || !score.total ? 'teacher-lin-cheer' : 'teacher-lin-point'} class="h-36" />
 	{#if !score.total}
-		<h2 class="mt-3 mb-5 text-[26px] font-bold text-ink">Done. Now listen to yourself.</h2>
+		<h2 class="mt-0 mb-5 text-[26px] font-bold text-ink">Done. Now listen to yourself.</h2>
 	{:else}
-	<div class="mt-1 text-[64px] leading-none font-extrabold tracking-[-0.04em] text-ink tabular-nums">{score.right}<span class="text-[30px] text-muted">/{score.total}</span></div>
-	<p class="mt-2 mb-5 text-[15px] text-muted">{pct}% right. The real exam scales its scores, so this is a guide.{score.open ? ` ${score.open} open ${score.open > 1 ? 'answers are' : 'answer is'} not scored.` : ''}</p>
+	<ScoreRing {pct} width={8} class="size-44">
+		<b class="block text-[52px] leading-none font-extrabold tracking-[-0.04em] text-ink tabular-nums">{score.right}</b>
+		<span class="text-[17px] font-semibold text-muted tabular-nums">of {score.total}</span>
+	</ScoreRing>
+	<p class="mt-4 mb-5 text-[15px] text-muted">{pct}% right. The real exam scales its scores, so this is a guide.{score.open ? ` ${score.open} open ${score.open > 1 ? 'answers are' : 'answer is'} not scored.` : ''}</p>
 	{#if !only}
 		<div class="mx-auto mb-6 grid max-w-[520px] gap-4 text-left sm:grid-cols-2">
 			{#each paper.sections as s, i (i)}

@@ -184,37 +184,37 @@
 					<article
 						class={cx(
 							'relative flex flex-col overflow-hidden rounded-[24px] p-[22px] shadow-object sm:rounded-tile sm:p-[30px] md:min-h-[440px]',
-							dark ? 'xhz-invert bg-ink text-ground md:col-span-7' : 'bg-surface text-ink md:col-span-5'
+							dark ? 'xhz-invert bg-fill text-on-fill md:col-span-7' : 'bg-surface text-ink md:col-span-5'
 						)}
 					>
 						<span
-							class="pointer-events-none absolute -top-[26px] -right-2.5 font-zh text-[150px] leading-none font-extrabold opacity-[0.055] sm:text-[210px]"
+							class="pointer-events-none absolute -top-[26px] -right-2.5 font-zh text-[150px] leading-none font-extrabold {dark ? 'opacity-10' : 'opacity-[0.055]'} sm:text-[210px]"
 							aria-hidden="true">{GLYPH[list.id] ?? '词'}</span
 						>
-						<span class="relative text-sm font-semibold {dark ? 'text-ground/65' : 'text-muted'}">{list.year}</span>
+						<span class="relative text-sm font-semibold {dark ? 'text-on-fill' : 'text-muted'}">{list.year}</span>
 						<h2 class="relative mt-2 mb-2.5 text-[38px] leading-none font-bold tracking-[-0.04em] sm:text-[46px]">
 							{list.name}
 						</h2>
 						<p class="relative m-0 mb-1 text-[17px]">{PICK[list.id] ?? list.subtitle}</p>
 						<!-- The deck's own word count when there is a deck: the list total
 						     differs (words with no dictionary data are left out). -->
-						<p class="relative mt-0 mb-6 text-[15px] {dark ? 'text-ground/65' : 'text-muted'}">
-							{roundWords(deck?.words ?? list.total)} words · {list.levels.length} levels{#if deck}{' · '}<span class="font-semibold {dark ? 'text-ok' : 'text-ok-ink'}">Free</span>{/if}
+						<p class="relative mt-0 mb-6 text-[15px] {dark ? 'text-on-fill' : 'text-muted'}">
+							{roundWords(deck?.words ?? list.total)} words · {list.levels.length} levels{#if deck}{' · '}<span class="font-semibold {dark ? '' : 'text-ok-ink'}">Free</span>{/if}
 						</p>
 
 						{#if deck && decks}
 							<div class="relative">
 								<button
 									type="button"
-									class={buttonClass(dark ? 'secondary' : 'primary', 'lg')}
+									class={cx(buttonClass(dark ? 'secondary' : 'primary', 'lg'), dark && '!bg-white !text-[#0f5f3b]')}
 									onclick={() => (chosen = { list, deck })}
 								>
 									<Download class="size-5" />Download free deck
-									<span class="font-medium opacity-60">{formatBytes(deck.bytes)}</span>
+									<span class="font-medium opacity-80">{formatBytes(deck.bytes)}</span>
 								</button>
 							</div>
 						{:else}
-							<p class="relative m-0 text-[15px] {dark ? 'text-ground/65' : 'text-muted'}">
+							<p class="relative m-0 text-[15px] {dark ? 'text-on-fill' : 'text-muted'}">
 								Deck coming soon.
 								<a href="{base}/create" class="font-semibold text-inherit underline underline-offset-4">Build it yourself</a>
 							</p>
@@ -232,7 +232,7 @@
 						</nav>
 
 						<p class="relative mt-auto mb-0 flex items-center justify-between pt-[22px] text-[15px]">
-							<span class={dark ? 'text-ground/65' : 'text-muted'}>Writing cards?</span>
+							<span class={dark ? 'text-on-fill' : 'text-muted'}>Writing cards?</span>
 							<a
 								href="{base}/shop"
 								class="inline-flex items-center gap-1.5 font-semibold text-inherit no-underline hover:underline hover:underline-offset-4"
@@ -256,7 +256,7 @@
 					aria-label="Play 你好"
 					onclick={() => playHskWord('你好', 'ni3 hao3')}
 				>
-					<span class="grid size-[42px] place-items-center rounded-full bg-ink text-ground"
+					<span class="grid size-[42px] place-items-center rounded-full bg-fill text-on-fill"
 						><Volume2 class="size-[18px]" /></span
 					>
 					<span class="font-zh text-[22px] font-semibold text-tone-3" lang="zh-Hans">你好</span>

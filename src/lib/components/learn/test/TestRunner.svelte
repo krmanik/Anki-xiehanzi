@@ -370,7 +370,7 @@
 										{#each p.bank as _, i (i)}
 											{@const x = letter(i)}
 											{@const on = eg ? x === q.answer : answers[q.n] === x}
-											<button type="button" disabled={eg || x === p.example?.answer} aria-pressed={on} onclick={() => (answers[q.n] = x)} class="grid size-11 cursor-pointer place-items-center rounded-xl border text-[16px] font-bold disabled:cursor-default {on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink hover:bg-sunk disabled:opacity-35'}">{x}</button>
+											<button type="button" disabled={eg || x === p.example?.answer} aria-pressed={on} onclick={() => (answers[q.n] = x)} class="grid size-11 cursor-pointer place-items-center rounded-xl border text-[16px] font-bold disabled:cursor-default {on ? 'border-transparent bg-fill text-on-fill' : 'border-line bg-surface text-ink hover:bg-sunk disabled:opacity-35'}">{x}</button>
 										{/each}
 									</div>
 								{:else}
@@ -436,7 +436,7 @@
 					<nav bind:this={tabs} class="flex min-w-0 flex-1 gap-1.5 overflow-x-auto" aria-label="Parts">
 						{#each partsHere as { p, i } (i)}
 							{@const done = p.questions.filter((q) => answers[q.n]).length}
-							<button type="button" aria-current={i === part ? 'true' : undefined} onclick={() => show(i)} class="min-h-11 min-w-[58px] shrink-0 cursor-pointer whitespace-nowrap rounded-xl border-0 px-2 text-[13px] leading-tight font-semibold tabular-nums {i === part ? 'bg-ink text-ground' : 'bg-sunk text-muted hover:text-ink'}">{rangeOf(p)}<br />{done}/{p.questions.length}</button>
+							<button type="button" aria-current={i === part ? 'true' : undefined} onclick={() => show(i)} class="min-h-11 min-w-[58px] shrink-0 cursor-pointer whitespace-nowrap rounded-xl border-0 px-2 text-[13px] leading-tight font-semibold tabular-nums {i === part ? 'bg-fill text-on-fill' : 'bg-sunk text-muted hover:text-ink'}">{rangeOf(p)}<br />{done}/{p.questions.length}</button>
 						{/each}
 					</nav>
 					<button type="button" class="{buttonClass('primary', 'md')} shrink-0" disabled={left === null} title={left === null ? 'Opens when the recording ends' : undefined} onclick={() => (asking = 'next')}>{paper.sections[section + 1]?.title ?? 'Hand in'}</button>

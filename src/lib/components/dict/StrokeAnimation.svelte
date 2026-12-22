@@ -172,7 +172,7 @@
 		<button type="button" class={tool} onclick={toggleOutline} aria-label={outline ? 'Hide outline' : 'Show outline'} title={outline ? 'Hide outline' : 'Show outline'}>
 			<Eye size={compact ? 15 : 13} />{#if !compact}{outline ? 'Hide outline' : 'Show outline'}{/if}
 		</button>
-		<button type="button" class={tool} onclick={practise} aria-label="Practise {char}" title="Practise" class:!bg-accent={quiz} class:!text-on-accent={quiz}>
+		<button type="button" class={tool} onclick={practise} aria-label="Practise {char}" title="Practise" class:!bg-fill={quiz} class:!text-on-fill={quiz}>
 			<PencilLine size={compact ? 15 : 13} />{#if !compact}Practise{/if}
 		</button>
 	</div>

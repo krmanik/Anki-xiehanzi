@@ -68,7 +68,7 @@
 				{#if cloud.user.photo}
 					<img src={cloud.user.photo} alt="" referrerpolicy="no-referrer" class="size-8 rounded-full" />
 				{:else}
-					<span class="grid size-8 place-items-center rounded-full bg-ink text-[14px] font-bold text-surface">{cloud.user.name.slice(0, 1).toUpperCase()}</span>
+					<span class="grid size-8 place-items-center rounded-full bg-fill text-[14px] font-bold text-on-fill">{cloud.user.name.slice(0, 1).toUpperCase()}</span>
 				{/if}
 				{#if cloud.status === 'error' || cloud.status === 'offline'}
 					<span class="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-err ring-2 ring-surface" aria-hidden="true"></span>

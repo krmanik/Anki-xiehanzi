@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { activeChild, ANKI_MENU, HOME, isActive, LEARN_MENU, PRINT_MENU, SHOP, searchHref, SIDEBAR, stripBase, TOOLS, TOPBAR, withBase } from './nav';
+import { activeChild, activeEntry, ANKI_MENU, HOME, HSK_MENU, isActive, LEARN_MENU, PRACTICE_MENU, PRINT_MENU, SHOP, searchHref, SIDEBAR, stripBase, TOOLS, TOPBAR, withBase } from './nav';
 import { nextTheme, parsePref, resolveTheme } from './theme';
 
-const hsk = ANKI_MENU.children!.find((i) => i.path === '/hsk')!;
+const hsk = HSK_MENU.children!.find((i) => i.path === '/hsk')!;
 const home = HOME;
 
 describe('stripBase / withBase', () => {
@@ -24,9 +24,6 @@ describe('isActive', () => {
 		expect(isActive('/hsk/new/3', hsk)).toBe(true);
 		expect(isActive('/hsk', hsk)).toBe(true);
 	});
-	it('lights HSK for the old /decks URL', () => {
-		expect(isActive('/decks', hsk)).toBe(true);
-	});
 	it('does not match a longer sibling path', () => {
 		expect(isActive('/hskfoo', hsk)).toBe(false);
 		expect(isActive('/tools/reader', TOOLS[0])).toBe(true);
@@ -38,34 +35,39 @@ describe('isActive', () => {
 	});
 });
 
-it('the top bar is three menus and the dictionary, home being the logo', () => {
-	expect(TOPBAR.map((i) => i.label)).toEqual(['Learn', 'Anki decks', 'Print', 'Dictionary']);
-	expect(LEARN_MENU.children!.map((c) => c.path)).toEqual(['/learn', '/learn/practice', '/learn/grammar', '/learn/listening', '/learn/tests', '/learn/studied', '/tools/reader', '/tools/coverage']);
-	expect(ANKI_MENU.children!.map((c) => c.path)).toEqual(['/hsk', '/radicals', '/create', '/words']);
-	expect(PRINT_MENU.children!.map((c) => c.path)).toEqual(['/books', '/tools/worksheets', '/tools/flashcards']);
-	for (const m of [LEARN_MENU, ANKI_MENU, PRINT_MENU]) expect(m.children!.every((c) => c.blurb)).toBe(true);
+const MENUS = [LEARN_MENU, PRACTICE_MENU, HSK_MENU, ANKI_MENU, PRINT_MENU];
+it('the top bar is one menu per job and the dictionary, home being the logo', () => {
+	expect(TOPBAR.map((i) => i.label)).toEqual(['Learn', 'Practice', 'HSK', 'Anki decks', 'Print', 'Dictionary']);
+	for (const m of MENUS) expect(m.children!.every((c) => c.blurb)).toBe(true);
 });
 
-it('every tool sits in exactly one menu', () => {
-	const inMenus = [LEARN_MENU, ANKI_MENU, PRINT_MENU].flatMap((m) => m.children!);
-	for (const t of TOOLS) expect(inMenus.filter((c) => c === t)).toHaveLength(1);
+it('every page and tool sits in exactly one menu', () => {
+	const paths = MENUS.flatMap((m) => m.children!).map((c) => c.path);
+	expect(new Set(paths).size).toBe(paths.length);
+	for (const t of TOOLS) expect(paths).toContain(t.path);
 });
 
 it('the drawer lists the menus as groups after home and the dictionary', () => {
-	expect(SIDEBAR.map((g) => g.label)).toEqual(['', 'Learn', 'Anki decks', 'Print']);
+	expect(SIDEBAR.map((g) => g.label)).toEqual(['', ...MENUS.map((m) => m.label)]);
 	expect(SIDEBAR[0].items.map((i) => i.path)).toEqual(['/', '/dictionary']);
-	expect(SIDEBAR[1].items).toBe(LEARN_MENU.children);
+});
+
+it('one menu lights for a page', () => {
+	const menuOf = (p: string) => MENUS.find((m) => m.children!.includes(activeEntry(p)!))?.label;
+	expect(['/learn', '/learn/3/12', '/learn/stats'].map(menuOf)).toEqual(['Learn', 'Learn', 'Learn']);
+	expect(['/learn/practice', '/learn/grammar', '/tools/reader'].map(menuOf)).toEqual(['Practice', 'Practice', 'Practice']);
+	expect(['/learn/tests', '/learn/tests/level', '/hsk/new/3'].map(menuOf)).toEqual(['HSK', 'HSK', 'HSK']);
+	expect(['/decks', '/create', '/books'].map(menuOf)).toEqual(['Anki decks', 'Anki decks', 'Print']);
 });
 
 describe('activeChild', () => {
 	const items = LEARN_MENU.children!;
 	it('picks the longest match', () => {
-		expect(activeChild('/learn/practice', items)?.label).toBe('Practice');
+		expect(activeChild('/learn/stats', items)?.label).toBe('Stats');
 		expect(activeChild('/learn', items)?.label).toBe('Learning path');
 		expect(activeChild('/learn/3/12', items)?.label).toBe('Learning path');
 	});
-	it('follows aliases and returns nothing off the menu', () => {
-		expect(activeChild('/decks', ANKI_MENU.children!)?.label).toBe('HSK decks');
+	it('returns nothing off the menu', () => {
 		expect(activeChild('/hsk', items)).toBeUndefined();
 	});
 });

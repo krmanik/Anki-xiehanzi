@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import NavDropdown from './NavDropdown.svelte';
-import { LEARN_MENU, PRINT_MENU } from '$lib/nav';
+import { LEARN_MENU, PRACTICE_MENU, PRINT_MENU } from '$lib/nav';
 
 describe('NavDropdown', () => {
 	it('opens the menu as links and closes on Escape', async () => {
-		render(NavDropdown, { props: { item: LEARN_MENU, current: '/', linkClass: '' } });
-		const button = screen.getByRole('button', { name: 'Learn' });
+		render(NavDropdown, { props: { item: PRACTICE_MENU, current: '/', linkClass: '' } });
+		const button = screen.getByRole('button', { name: 'Practice' });
 		expect(screen.queryByRole('link', { name: /Reader/ })).toBeNull();
 
 		await fireEvent.click(button);
 		expect(button).toHaveAttribute('aria-expanded', 'true');
 		expect(screen.getByRole('link', { name: /Reader/ })).toHaveAttribute('href', '/tools/reader');
-		expect(screen.getAllByRole('link')).toHaveLength(LEARN_MENU.children!.length);
+		expect(screen.getAllByRole('link')).toHaveLength(PRACTICE_MENU.children!.length);
 
 		await fireEvent.keyDown(window, { key: 'Escape' });
 		expect(screen.queryByRole('link', { name: /Reader/ })).toBeNull();
@@ -27,8 +27,10 @@ describe('NavDropdown', () => {
 
 	it('lights Practice alone under /learn/practice', async () => {
 		render(NavDropdown, { props: { item: LEARN_MENU, current: '/learn/practice', linkClass: '' } });
+		render(NavDropdown, { props: { item: PRACTICE_MENU, current: '/learn/practice', linkClass: '' } });
 		await fireEvent.click(screen.getByRole('button', { name: 'Learn' }));
-		expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
-		expect(screen.getByRole('link', { name: /Practice/ })).toHaveAttribute('aria-current', 'page');
+		expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(0);
+		await fireEvent.click(screen.getByRole('button', { name: 'Practice' }));
+		expect(screen.getByRole('link', { name: /Word drills/ })).toHaveAttribute('aria-current', 'page');
 	});
 });

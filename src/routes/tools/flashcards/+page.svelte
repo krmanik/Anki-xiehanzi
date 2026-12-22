@@ -377,14 +377,14 @@
 					<button
 						type="button"
 						onclick={() => (previewSide = 'front')}
-						class="px-2 py-1 {previewSide === 'front' ? 'bg-accent text-on-accent' : 'text-muted'}"
+						class="px-2 py-1 {previewSide === 'front' ? 'bg-fill text-on-fill' : 'text-muted'}"
 					>
 						Front
 					</button>
 					<button
 						type="button"
 						onclick={() => (previewSide = 'back')}
-						class="px-2 py-1 {previewSide === 'back' ? 'bg-accent text-on-accent' : 'text-muted'}"
+						class="px-2 py-1 {previewSide === 'back' ? 'bg-fill text-on-fill' : 'text-muted'}"
 					>
 						Back
 					</button>

@@ -1,0 +1,1144 @@
+{
+ "id": "hsk2-sample",
+ "level": "2",
+ "title": "HSK 2 sample paper",
+ "audio": "audio.mp3",
+ "sections": [
+  {
+   "title": "Listening",
+   "audio": [
+    28,
+    1048
+   ],
+   "spare": 180
+  },
+  {
+   "title": "Reading",
+   "minutes": 25
+  },
+  {
+   "title": "Writing",
+   "minutes": 10
+  }
+ ],
+ "parts": [
+  {
+   "section": 0,
+   "kind": "choice",
+   "ask": "Listen and pick the picture.",
+   "example": {
+    "n": 0,
+    "answer": "A",
+    "options": [
+     {
+      "img": "1-0a"
+     },
+     {
+      "img": "1-0b"
+     },
+     {
+      "img": "1-0c"
+     }
+    ],
+    "script": [
+     "我|Wǒ 每|měi 天|tiān 坐|zuò 公交车|gōngjiāochē 去|qù 上班|shàngbān 。"
+    ]
+   },
+   "questions": [
+    {
+     "n": 1,
+     "answer": "B",
+     "options": [
+      {
+       "img": "1-1a"
+      },
+      {
+       "img": "1-1b"
+      },
+      {
+       "img": "1-1c"
+      }
+     ],
+     "at": [
+      98.2,
+      107
+     ],
+     "script": [
+      "他们|Tāmen 正在|zhèngzài 打|dǎ 篮球|lánqiú 呢|ne ！"
+     ]
+    },
+    {
+     "n": 2,
+     "answer": "B",
+     "options": [
+      {
+       "img": "1-2a"
+      },
+      {
+       "img": "1-2b"
+      },
+      {
+       "img": "1-2c"
+      }
+     ],
+     "at": [
+      115.4,
+      126
+     ],
+     "script": [
+      "十|Shí 点|diǎn 了|le ， 别|bié 睡|shuì 了|le ， 快|kuài 起床|qǐchuáng ！"
+     ]
+    },
+    {
+     "n": 3,
+     "answer": "C",
+     "options": [
+      {
+       "img": "1-3a"
+      },
+      {
+       "img": "1-3b"
+      },
+      {
+       "img": "1-3c"
+      }
+     ],
+     "at": [
+      134.7,
+      146
+     ],
+     "script": [
+      "弟弟|Dìdi 的|de 个子|gèzi 比|bǐ 去年|qùnián 高|gāo 了|le 不少|bùshǎo 。"
+     ]
+    },
+    {
+     "n": 4,
+     "answer": "A",
+     "options": [
+      {
+       "img": "1-4a"
+      },
+      {
+       "img": "1-4b"
+      },
+      {
+       "img": "1-4c"
+      }
+     ],
+     "at": [
+      154.2,
+      164.8
+     ],
+     "script": [
+      "奶奶|Nǎinai 中午|zhōngwǔ 包|bāo 了|le 很|hěn 多|duō 饺子|jiǎozi 。"
+     ]
+    },
+    {
+     "n": 5,
+     "answer": "C",
+     "options": [
+      {
+       "img": "1-5a"
+      },
+      {
+       "img": "1-5b"
+      },
+      {
+       "img": "1-5c"
+      }
+     ],
+     "at": [
+      173.4,
+      182.7
+     ],
+     "script": [
+      "这|Zhè 是|shì 您|nín 的|de 东西|dōngxi ， 请|qǐng 拿好|náhǎo 。"
+     ]
+    }
+   ]
+  },
+  {
+   "section": 0,
+   "kind": "match",
+   "ask": "Listen to the dialogue and pick the picture.",
+   "bank": [
+    {
+     "img": "2a"
+    },
+    {
+     "img": "2b"
+    },
+    {
+     "img": "2c"
+    },
+    {
+     "img": "2d"
+    },
+    {
+     "img": "2e"
+    },
+    {
+     "img": "2f"
+    }
+   ],
+   "example": {
+    "n": 0,
+    "answer": "D",
+    "script": [
+     "你|Nǐ 喜欢|xǐhuan 什么|shénme 运动|yùndòng ？",
+     "我|Wǒ 最|zuì 喜欢|xǐhuan 踢|tī 足球|zúqiú 。"
+    ]
+   },
+   "questions": [
+    {
+     "n": 6,
+     "answer": "E",
+     "at": [
+      236.1,
+      251
+     ],
+     "script": [
+      "你|Nǐ 在|zài 笑|xiào 什么|shénme 呢|ne ？",
+      "电视|Diànshì 上|shang 的|de 这个|zhège 人|rén 太|tài 有意思|yǒuyìsi 了|le 。"
+     ]
+    },
+    {
+     "n": 7,
+     "answer": "A",
+     "at": [
+      263.6,
+      278.3
+     ],
+     "script": [
+      "给|Gěi 你|nǐ 水|shuǐ ， 要|yào 我|wǒ 帮|bāng 你|nǐ 打开|dǎkāi 吗|ma ？",
+      "谢谢|Xièxie ， 我|wǒ 自己|zìjǐ 来|lái 吧|ba 。"
+     ]
+    },
+    {
+     "n": 8,
+     "answer": "C",
+     "at": [
+      290.4,
+      303.8
+     ],
+     "script": [
+      "我|Wǒ 走|zǒu 了|le ， 再见|zàijiàn 。",
+      "下次|Xiàcì 见|jiàn ， 开车|kāichē 慢|màn 点儿|diǎnr 。"
+     ]
+    },
+    {
+     "n": 9,
+     "answer": "B",
+     "at": [
+      317,
+      331.6
+     ],
+     "script": [
+      "头|Tóu 还|hái 疼|téng 吗|ma ？ 去|Qù 看|kàn 医生|yīshēng 吧|ba 。",
+      "没事|Méishì ， 我|wǒ 休息|xiūxi 一会儿|yíhuìr 。"
+     ]
+    },
+    {
+     "n": 10,
+     "answer": "F",
+     "at": [
+      343.9,
+      361.7
+     ],
+     "script": [
+      "你|Nǐ 怎么|zěnme 拿|ná 了|le 这么|zhème 多|duō 书|shū ？ 给|Gěi 我|wǒ 几|jǐ 本|běn 吧|ba 。",
+      "那|Nà 你|nǐ 拿|ná 一下|yíxià 上面|shàngmiàn 这|zhè 三|sān 本|běn 。"
+     ]
+    }
+   ]
+  },
+  {
+   "section": 0,
+   "kind": "match",
+   "ask": "Listen to the dialogue and pick the picture.",
+   "bank": [
+    {
+     "img": "3a"
+    },
+    {
+     "img": "3b"
+    },
+    {
+     "img": "3c"
+    },
+    {
+     "img": "3d"
+    },
+    {
+     "img": "3e"
+    }
+   ],
+   "questions": [
+    {
+     "n": 11,
+     "answer": "C",
+     "at": [
+      381.3,
+      397.5
+     ],
+     "script": [
+      "这些|Zhèxiē 花|huā 送给|sònggěi 你|nǐ ， 希望|xīwàng 你|nǐ 喜欢|xǐhuan 。",
+      "你|Nǐ 真|zhēn 好|hǎo ， 我|wǒ 很|hěn 喜欢|xǐhuan 。"
+     ]
+    },
+    {
+     "n": 12,
+     "answer": "D",
+     "at": [
+      410.2,
+      427.1
+     ],
+     "script": [
+      "要|Yào 不|bú 要|yào 喝|hē 杯|bēi 咖啡|kāfēi ？",
+      "我|Wǒ 早上|zǎoshang 已经|yǐjīng 喝过|hēguo 了|le ， 现在|xiànzài 不|bù 喝|hē 了|le 。"
+     ]
+    },
+    {
+     "n": 13,
+     "answer": "B",
+     "at": [
+      439.7,
+      457.6
+     ],
+     "script": [
+      "妈妈|Māma ， 我|wǒ 不|bù 想|xiǎng 穿|chuān 这么|zhème 多|duō 衣服|yīfu 。",
+      "今天|Jīntiān 外面|wàimiàn 很|hěn 冷|lěng ， 要|yào 多|duō 穿|chuān 点儿|diǎnr 。"
+     ]
+    },
+    {
+     "n": 14,
+     "answer": "E",
+     "at": [
+      470.5,
+      485.9
+     ],
+     "script": [
+      "还|Hái 要|yào 再|zài 往|wǎng 左|zuǒ 吗|ma ？",
+      "往|Wǎng 右边|yòubiān 一点儿|yìdiǎnr 吧|ba ， 对|duì ， 就|jiù 是|shì 这里|zhèlǐ 。"
+     ]
+    },
+    {
+     "n": 15,
+     "answer": "A",
+     "at": [
+      498.9,
+      512.8
+     ],
+     "script": [
+      "你|Nǐ 在|zài 本子|běnzi 上|shang 画|huà 了|le 什么|shénme ？",
+      "我|Wǒ 画|huà 了|le 一|yì 只|zhī 小鸟|xiǎoniǎo 。"
+     ]
+    }
+   ]
+  },
+  {
+   "section": 0,
+   "kind": "choice",
+   "ask": "Listen to the dialogue and the question, then pick the answer.",
+   "example": {
+    "n": 0,
+    "answer": "A",
+    "options": [
+     {
+      "zh": "姓名|xìngmíng"
+     },
+     {
+      "zh": "时间|shíjiān"
+     },
+     {
+      "zh": "问题|wèntí"
+     }
+    ],
+    "script": [
+     "给|Gěi 您|nín 笔|bǐ ， 请|qǐng 在|zài 这儿|zhèr 写|xiě 一下|yíxià 您|nín 的|de 姓名|xìngmíng 。",
+     "好|Hǎo 的|de ， 是|shì 这儿|zhèr 吗|ma ？",
+     "女|Nǚ 的|de 要|yào 写|xiě 什么|shénme ？"
+    ]
+   },
+   "questions": [
+    {
+     "n": 16,
+     "answer": "A",
+     "options": [
+      {
+       "zh": "坐|zuò 地铁|dìtiě"
+      },
+      {
+       "zh": "坐|zuò 火车|huǒchē"
+      },
+      {
+       "zh": "坐|zuò 公交车|gōngjiāochē"
+      }
+     ],
+     "at": [
+      584,
+      611.1
+     ],
+     "script": [
+      "坐|Zuò 公交车|gōngjiāochē 去|qù 机场|jīchǎng 怎么样|zěnmeyàng ？",
+      "还是|Háishi 坐|zuò 地铁|dìtiě 吧|ba ， 比|bǐ 公交车|gōngjiāochē 快|kuài 。",
+      "男|Nán 的|de 准备|zhǔnbèi 怎么|zěnme 去|qù 机场|jīchǎng ？"
+     ]
+    },
+    {
+     "n": 17,
+     "answer": "C",
+     "options": [
+      {
+       "zh": "医院|yīyuàn 旁边|pángbiān"
+      },
+      {
+       "zh": "酒店|jiǔdiàn 外面|wàimiàn"
+      },
+      {
+       "zh": "商场|shāngchǎng 里面|lǐmiàn"
+      }
+     ],
+     "at": [
+      626.8,
+      652.4
+     ],
+     "script": [
+      "您|Nín 好|hǎo ， 请问|qǐngwèn 最近|zuìjìn 的|de 洗手间|xǐshǒujiān 在|zài 哪里|nǎlǐ ？",
+      "前面|Qiánmiàn 那个|nàge 商场|shāngchǎng 里|li 就|jiù 有|yǒu 。",
+      "洗手间|Xǐshǒujiān 在|zài 哪儿|nǎr ？"
+     ]
+    },
+    {
+     "n": 18,
+     "answer": "C",
+     "options": [
+      {
+       "zh": "下|xià 雪|xuě 了|le"
+      },
+      {
+       "zh": "下|xià 雨|yǔ 了|le"
+      },
+      {
+       "zh": "阴|yīn 天|tiān 了|le"
+      }
+     ],
+     "at": [
+      667.7,
+      690.5
+     ],
+     "script": [
+      "阴|Yīn 天|tiān 了|le ， 可能|kěnéng 要|yào 下|xià 雨|yǔ 。",
+      "那|Nà 我们|wǒmen 快|kuài 回家|huíjiā 吧|ba 。",
+      "现在|Xiànzài 天气|tiānqì 怎么样|zěnmeyàng ？"
+     ]
+    },
+    {
+     "n": 19,
+     "answer": "A",
+     "options": [
+      {
+       "zh": "裤子|kùzi 长|cháng"
+      },
+      {
+       "zh": "太|tài 贵|guì 了|le"
+      },
+      {
+       "zh": "不|bù 好听|hǎotīng"
+      }
+     ],
+     "at": [
+      706.2,
+      728.6
+     ],
+     "script": [
+      "这|Zhè 条|tiáo 裤子|kùzi 真|zhēn 好看|hǎokàn ！",
+      "还|Hái 不错|bùcuò ， 就|jiù 是|shì 有点儿|yǒudiǎnr 长|cháng 。",
+      "女|Nǚ 的|de 是|shì 什么|shénme 意思|yìsi ？"
+     ]
+    },
+    {
+     "n": 20,
+     "answer": "B",
+     "options": [
+      {
+       "zh": "2012 年|nián"
+      },
+      {
+       "zh": "2020 年|nián"
+      },
+      {
+       "zh": "2024 年|nián"
+      }
+     ],
+     "at": [
+      744.1,
+      773.2
+     ],
+     "script": [
+      "你|Nǐ 是|shì 哪|nǎ 一|yì 年|nián 开始|kāishǐ 工作|gōngzuò 的|de ？",
+      "2020 年|nián ， 今年|jīnnián 已经|yǐjīng 是|shì 第五|dì-wǔ 年|nián 了|le 。",
+      "男|Nán 的|de 是|shì 什么|shénme 时候|shíhou 开始|kāishǐ 工作|gōngzuò 的|de ？"
+     ]
+    },
+    {
+     "n": 21,
+     "answer": "C",
+     "options": [
+      {
+       "zh": "开|kāi 飞机|fēijī"
+      },
+      {
+       "zh": "吃|chī 面包|miànbāo"
+      },
+      {
+       "zh": "买|mǎi 书包|shūbāo"
+      }
+     ],
+     "at": [
+      789,
+      820.3
+     ],
+     "script": [
+      "你|Nǐ 好|hǎo ， 我|wǒ 要|yào 买|mǎi 一|yí 个|ge 书包|shūbāo 。",
+      "书包|Shūbāo 在|zài 这边|zhèbiān 。",
+      "有|Yǒu 黑色|hēisè 的|de 吗|ma ？ 要|Yào 大|dà 一点儿|yìdiǎnr 的|de 。",
+      "您|Nín 等|děng 一下|yíxià ， 我|wǒ 找找|zhǎozhao 。",
+      "男|Nán 的|de 在|zài 做|zuò 什么|shénme ？"
+     ]
+    },
+    {
+     "n": 22,
+     "answer": "A",
+     "options": [
+      {
+       "zh": "妻子|qīzi"
+      },
+      {
+       "zh": "同学|tóngxué"
+      },
+      {
+       "zh": "李|Lǐ 女士|nǚshì"
+      }
+     ],
+     "at": [
+      836,
+      877.4
+     ],
+     "script": [
+      "张|Zhāng 先生|xiānsheng ， 您|nín 好|hǎo ， 好|hǎo 长|cháng 时间|shíjiān 没|méi 见|jiàn 了|le 。",
+      "您|Nín 好|hǎo ， 上次|shàngcì 见|jiàn 还是|háishi 一|yì 年|nián 前|qián 呢|ne 。",
+      "是|Shì 啊|a ， 请问|qǐngwèn 您|nín 旁边|pángbiān 这|zhè 位|wèi 是|shì ？",
+      "忘|Wàng 了|le 给|gěi 你|nǐ 介绍|jièshào 了|le ， 这|zhè 是|shì 我|wǒ 妻子|qīzi 。",
+      "男|Nán 的|de 在|zài 介绍|jièshào 谁|shéi ？"
+     ]
+    },
+    {
+     "n": 23,
+     "answer": "C",
+     "options": [
+      {
+       "zh": "没|méi 吃|chī 早饭|zǎofàn"
+      },
+      {
+       "zh": "不|bù 想|xiǎng 学习|xuéxí"
+      },
+      {
+       "zh": "眼睛|yǎnjing 不|bù 舒服|shūfu"
+      }
+     ],
+     "at": [
+      893.2,
+      922.2
+     ],
+     "script": [
+      "你|Nǐ 怎么|zěnme 了|le ？ 眼睛|Yǎnjing 不|bù 舒服|shūfu ？",
+      "有|Yǒu 东西|dōngxi 飞进|fēijìn 我|wǒ 眼睛|yǎnjing 里|li 了|le 。",
+      "别|Bié 动|dòng ， 我|wǒ 看看|kànkan 。",
+      "是|Shì 什么|shénme 呀|ya ？",
+      "女|Nǚ 的|de 怎么|zěnme 了|le ？"
+     ]
+    },
+    {
+     "n": 24,
+     "answer": "A",
+     "options": [
+      {
+       "zh": "喜欢|xǐhuan 的|de 歌|gē"
+      },
+      {
+       "zh": "超市|chāoshì 在|zài 哪儿|nǎr"
+      },
+      {
+       "zh": "最|zuì 好|hǎo 的|de 朋友|péngyou"
+      }
+     ],
+     "at": [
+      938,
+      970.1
+     ],
+     "script": [
+      "你|Nǐ 最|zuì 喜欢|xǐhuan 听|tīng 的|de 歌|gē 是|shì 什么|shénme ？",
+      "《 晴天|Qíngtiān 》 ， 不|bù 知道|zhīdào 你|nǐ 听|tīng 没|méi 听过|tīngguo 。",
+      "听过|Tīngguo ， 我|wǒ 小时候|xiǎoshíhou 经常|jīngcháng 听|tīng 。",
+      "我|Wǒ 也|yě 是|shì 。",
+      "他们|Tāmen 在|zài 说|shuō 什么|shénme ？"
+     ]
+    },
+    {
+     "n": 25,
+     "answer": "C",
+     "options": [
+      {
+       "zh": "机场|jīchǎng"
+      },
+      {
+       "zh": "车站|chēzhàn"
+      },
+      {
+       "zh": "电影院|diànyǐngyuàn"
+      }
+     ],
+     "at": [
+      986,
+      1029.7
+     ],
+     "script": [
+      "商场|Shāngchǎng 里|li 新|xīn 开|kāi 了|le 一|yì 家|jiā 电影院|diànyǐngyuàn ， 你|nǐ 想|xiǎng 出来|chūlái 看|kàn 电影|diànyǐng 吗|ma ？",
+      "今天|Jīntiān 我|wǒ 有|yǒu 事|shì ， 星期天|xīngqītiān 怎么样|zěnmeyàng ？",
+      "可以|Kěyǐ ， 那|nà 我|wǒ 来|lái 买|mǎi 票|piào 。",
+      "好|Hǎo 。",
+      "他们|Tāmen 星期天|xīngqītiān 要|yào 去|qù 哪儿|nǎr ？"
+     ]
+    }
+   ]
+  },
+  {
+   "section": 1,
+   "kind": "match",
+   "ask": "Pick the picture for each sentence.",
+   "bank": [
+    {
+     "img": "5a"
+    },
+    {
+     "img": "5b"
+    },
+    {
+     "img": "5c"
+    },
+    {
+     "img": "5d"
+    },
+    {
+     "img": "5e"
+    },
+    {
+     "img": "5f"
+    }
+   ],
+   "example": {
+    "n": 0,
+    "answer": "D",
+    "text": [
+     "每|Měi 个|gè 星期六|xīngqīliù ， 我|wǒ 都|dōu 去|qù 打|dǎ 篮球|lánqiú 。"
+    ]
+   },
+   "questions": [
+    {
+     "n": 26,
+     "answer": "B",
+     "text": [
+      "喂|Wèi ， 电脑|diànnǎo 出|chū 问题|wèntí 了|le ， 不|bù 能|néng 上网|shàngwǎng 了|le 。"
+     ]
+    },
+    {
+     "n": 27,
+     "answer": "E",
+     "text": [
+      "可以|Kěyǐ 和|hé 我|wǒ 一起|yìqǐ 跳|tiào 个|gè 舞|wǔ 吗|ma ？"
+     ]
+    },
+    {
+     "n": 28,
+     "answer": "A",
+     "text": [
+      "这|Zhè 只|zhī 小|xiǎo 猫|māo 的|de 眼睛|yǎnjing 是|shì 绿色|lǜsè 的|de 。"
+     ]
+    },
+    {
+     "n": 29,
+     "answer": "C",
+     "text": [
+      "这个|Zhège 药|yào 一|yì 天|tiān 吃|chī 三|sān 次|cì 。"
+     ]
+    },
+    {
+     "n": 30,
+     "answer": "F",
+     "text": [
+      "那里|Nàlǐ 不|bù 能|néng 游泳|yóuyǒng ， 不要|búyào 过去|guòqù ！"
+     ]
+    }
+   ]
+  },
+  {
+   "section": 1,
+   "kind": "match",
+   "ask": "Pick the word for each gap.",
+   "bank": [
+    {
+     "zh": "跟|gēn"
+    },
+    {
+     "zh": "打车|dǎchē"
+    },
+    {
+     "zh": "从小|cóngxiǎo"
+    },
+    {
+     "zh": "楼|lóu"
+    },
+    {
+     "zh": "多|duō"
+    },
+    {
+     "zh": "远|yuǎn"
+    }
+   ],
+   "example": {
+    "n": 0,
+    "answer": "E",
+    "text": [
+     "我|Wǒ 来|lái 这里|zhèlǐ 已经|yǐjīng 三|sān 年|nián ＿＿ 了|le 。"
+    ]
+   },
+   "questions": [
+    {
+     "n": 31,
+     "answer": "C",
+     "text": [
+      "他|Tā ＿＿ 就|jiù 爱|ài 运动|yùndòng 。"
+     ]
+    },
+    {
+     "n": 32,
+     "answer": "A",
+     "text": [
+      "中国|Zhōngguó 怎么样|zěnmeyàng ？ 快|Kuài ＿＿ 我|wǒ 说说|shuōshuo 。"
+     ]
+    },
+    {
+     "n": 33,
+     "answer": "D",
+     "text": [
+      "你|Nǐ 出来了|chūláile 吗|ma ？ 我|Wǒ 到|dào ＿＿ 下|xià 了|le 。"
+     ]
+    },
+    {
+     "n": 34,
+     "answer": "B",
+     "text": [
+      "你|Nǐ 一会儿|yíhuìr 怎么|zěnme 去|qù 商店|shāngdiàn ？",
+      "我|Wǒ ＿＿ 去|qù 。"
+     ],
+     "dialogue": true
+    },
+    {
+     "n": 35,
+     "answer": "F",
+     "text": [
+      "这个|Zhège 新|xīn 开|kāi 的|de 电影院|diànyǐngyuàn 在|zài 哪儿|nǎr ？",
+      "离|Lí 你|nǐ 家|jiā 不|bù ＿＿ ， 走路|zǒulù 十几|shíjǐ 分钟|fēnzhōng 。"
+     ],
+     "dialogue": true
+    }
+   ]
+  },
+  {
+   "section": 1,
+   "kind": "match",
+   "ask": "Pick the line that goes with each one.",
+   "bank": [
+    {
+     "zh": "谁|Shéi 在|zài 外面|wàimiàn ？ 怎么|Zěnme 不|bú 进来|jìnlái ？"
+    },
+    {
+     "zh": "我|Wǒ 姓|xìng “ 高|Gāo ” ， 我|wǒ 叫|jiào “ 高|Gāo 汉文|Hànwén ” 。"
+    },
+    {
+     "zh": "所以|Suǒyǐ 现在|xiànzài 还|hái 不|bù 能|néng 住|zhù 。"
+    },
+    {
+     "zh": "时间|Shíjiān 还|hái 早|zǎo 呢|ne ， 11 点|diǎn 到|dào 就|jiù 可以|kěyǐ 。"
+    },
+    {
+     "zh": "李|Lǐ 老师|lǎoshī 在|zài 哪儿|nǎr ？ 你|Nǐ 看见|kànjiàn 他|tā 了|le 吗|ma ？"
+    },
+    {
+     "zh": "我|Wǒ 最|zuì 大|dà 的|de 爱好|àihào 是|shì 唱|chàng 歌|gē ， 你|nǐ 呢|ne ？"
+    }
+   ],
+   "example": {
+    "n": 0,
+    "answer": "E",
+    "text": [
+     "他|Tā 出去|chūqù 了|le ， 一会儿|yíhuìr 就|jiù 回来|huílái 。"
+    ]
+   },
+   "questions": [
+    {
+     "n": 36,
+     "answer": "D",
+     "text": [
+      "你|Nǐ 慢|màn 一点儿|yìdiǎnr ， 别|bié 跑|pǎo 了|le 。"
+     ]
+    },
+    {
+     "n": 37,
+     "answer": "B",
+     "text": [
+      "虽然|Suīrán 我|wǒ 是|shì 外国|wàiguó 人|rén ， 但|dàn 我|wǒ 有|yǒu 一|yí 个|gè 中文|Zhōngwén 名字|míngzi 。"
+     ]
+    },
+    {
+     "n": 38,
+     "answer": "A",
+     "text": [
+      "是|Shì 我|wǒ ， 帮|bāng 我|wǒ 开|kāi 一下|yíxià 门|mén 。"
+     ]
+    },
+    {
+     "n": 39,
+     "answer": "F",
+     "text": [
+      "我|Wǒ 喜欢|xǐhuan 读书|dúshū ， 每|měi 天|tiān 都|dōu 要|yào 读|dú 半|bàn 小时|xiǎoshí 。"
+     ]
+    },
+    {
+     "n": 40,
+     "answer": "C",
+     "text": [
+      "这个|Zhège 房间|fángjiān 里|li 有|yǒu 桌|zhuō 椅|yǐ ， 但是|dànshì 没有|méiyǒu 床|chuáng 。"
+     ]
+    }
+   ]
+  },
+  {
+   "section": 1,
+   "kind": "match",
+   "ask": "Pick the line that goes with each one.",
+   "bank": [
+    {
+     "zh": "我|Wǒ 记得|jìde 是|shì 360 元|yuán 。"
+    },
+    {
+     "zh": "你|Nǐ 的|de 新|xīn 工作|gōngzuò 怎么样|zěnmeyàng ？"
+    },
+    {
+     "zh": "一|Yì 年|nián 两三|liǎng-sān 次|cì 吧|ba 。"
+    },
+    {
+     "zh": "就|Jiù 是|shì “ 很|hěn 高兴|gāoxìng ” 。"
+    },
+    {
+     "zh": "从|Cóng 手机|shǒujī 上|shang 看|kàn ， 他|tā 已经|yǐjīng 到|dào 了|le ， 我|wǒ 打|dǎ 个|gè 电话|diànhuà 问问|wènwen 。"
+    }
+   ],
+   "questions": [
+    {
+     "n": 41,
+     "answer": "C",
+     "text": [
+      "你|Nǐ 经常|jīngcháng 出国|chūguó 旅游|lǚyóu 吗|ma ？"
+     ]
+    },
+    {
+     "n": 42,
+     "answer": "D",
+     "text": [
+      "你|Nǐ 告诉|gàosu 老师|lǎoshī ， “ 快乐|kuàilè ” 是|shì 什么|shénme 意思|yìsi ？"
+     ]
+    },
+    {
+     "n": 43,
+     "answer": "E",
+     "text": [
+      "你|Nǐ 叫|jiào 的|de 出租车|chūzūchē 怎么|zěnme 还|hái 没|méi 来|lái ？"
+     ]
+    },
+    {
+     "n": 44,
+     "answer": "A",
+     "text": [
+      "那个|Nàge 包|bāo 多少|duōshao 钱|qián ？"
+     ]
+    },
+    {
+     "n": 45,
+     "answer": "B",
+     "text": [
+      "很|Hěn 累|lèi ， 每|měi 天|tiān 从|cóng 早|zǎo 忙|máng 到|dào 晚|wǎn 。"
+     ]
+    }
+   ]
+  },
+  {
+   "section": 1,
+   "kind": "choice",
+   "ask": "Read, then pick the answer.",
+   "example": {
+    "n": 0,
+    "answer": "B",
+    "options": [
+     {
+      "zh": "跳|tiào 得|de 好|hǎo"
+     },
+     {
+      "zh": "喜欢|xǐhuan 跳舞|tiàowǔ"
+     },
+     {
+      "zh": "是|shì 小学生|xiǎoxuéshēng"
+     }
+    ],
+    "text": [
+     "我|Wǒ 爱|ài 跳舞|tiàowǔ ， 但|dàn 跳|tiào 得|de 不|bú 太|tài 好|hǎo 。"
+    ],
+    "ask": "他|Tā ："
+   },
+   "questions": [
+    {
+     "n": 46,
+     "answer": "C",
+     "options": [
+      {
+       "zh": "不|bù 便宜|piányi"
+      },
+      {
+       "zh": "不|bú 见|jiàn 了|le"
+      },
+      {
+       "zh": "是|shì 爸爸|bàba 送|sòng 的|de"
+      }
+     ],
+     "text": [
+      "这|Zhè 块|kuài 手表|shǒubiǎo 是|shì 爸爸|bàba 给|gěi 我|wǒ 买|mǎi 的|de ， 虽然|suīrán 便宜|piányi ， 但是|dànshì 很|hěn 好看|hǎokàn 。"
+     ],
+     "ask": "那|Nà 块|kuài 手表|shǒubiǎo ："
+    },
+    {
+     "n": 47,
+     "answer": "A",
+     "options": [
+      {
+       "zh": "哥哥|gēge"
+      },
+      {
+       "zh": "爷爷|yéye"
+      },
+      {
+       "zh": "弟弟|dìdi"
+      }
+     ],
+     "text": [
+      "哥哥|Gēge 考上|kǎoshàng 大学|dàxué 了|le 。 家|Jiā 里|li 人|rén 都|dōu 很|hěn 高兴|gāoxìng ， 最|zuì 高兴|gāoxìng 的|de 就|jiù 是|shì 爷爷|yéye 。"
+     ],
+     "ask": "家|Jiā 里|li 人|rén 因为|yīnwèi 谁|shéi 高兴|gāoxìng ？"
+    },
+    {
+     "n": 48,
+     "answer": "B",
+     "options": [
+      {
+       "zh": "头|tóu 大|dà 不|bu 大|dà"
+      },
+      {
+       "zh": "会|huì 不|bu 会|huì 飞|fēi"
+      },
+      {
+       "zh": "游|yóu 得|de 快|kuài 不|bu 快|kuài"
+      }
+     ],
+     "text": [
+      "这|Zhè 本|běn 书|shū 里|li 写|xiě 了|le ， 飞鱼|Fēiyú 是|shì “ 鱼|yú ” ， 不|bú 是|shì “ 鸟|niǎo ” ， 所以|suǒyǐ 它|tā 不|bú 会|huì 飞|fēi 。"
+     ],
+     "ask": "他们|Tāmen 在|zài 说|shuō 飞鱼|Fēiyú ："
+    },
+    {
+     "n": 49,
+     "answer": "B",
+     "options": [
+      {
+       "zh": "看病|kànbìng"
+      },
+      {
+       "zh": "过|guò 生日|shēngrì"
+      },
+      {
+       "zh": "吃|chī 水果|shuǐguǒ"
+      }
+     ],
+     "text": [
+      "时间|Shíjiān 过|guò 得|de 真|zhēn 快|kuài 啊|a ！ 过了|Guòle 今天|jīntiān ， 你|nǐ 就|jiù 18 岁|suì 了|le 。 在|Zài 我|wǒ 眼|yǎn 里|li ， 你|nǐ 还|hái 是|shì 个|gè 小孩儿|xiǎoháir 呢|ne 。"
+     ],
+     "ask": "他们|Tāmen 最|zuì 可能|kěnéng 在|zài 做|zuò 什么|shénme ？"
+    },
+    {
+     "n": 50,
+     "answer": "C",
+     "options": [
+      {
+       "zh": "踢|tī 球|qiú"
+      },
+      {
+       "zh": "做|zuò 饭|fàn"
+      },
+      {
+       "zh": "写|xiě 汉字|Hànzì"
+      }
+     ],
+     "text": [
+      "姐姐|Jiějie ， 我|wǒ 学|xué 中文|Zhōngwén 好|hǎo 长|cháng 时间|shíjiān 了|le ， 但|dàn 汉字|Hànzì 还是|háishi 写|xiě 得|de 不|bú 太|tài 好|hǎo ， 你|nǐ 可以|kěyǐ 教教|jiāojiao 我|wǒ 吗|ma ？"
+     ],
+     "ask": "说话人|Shuōhuàrén 让|ràng 姐姐|jiějie 教|jiāo 他|tā ："
+    }
+   ]
+  },
+  {
+   "section": 2,
+   "kind": "match",
+   "ask": "Pick the part that is missing.",
+   "bank": [
+    {
+     "zh": "寸"
+    },
+    {
+     "zh": "子"
+    },
+    {
+     "zh": "日"
+    },
+    {
+     "zh": "文"
+    },
+    {
+     "zh": "十"
+    },
+    {
+     "zh": "氵"
+    }
+   ],
+   "example": {
+    "n": 0,
+    "answer": "E",
+    "pics": [
+     "7-0"
+    ]
+   },
+   "questions": [
+    {
+     "n": 51,
+     "answer": "B",
+     "pics": [
+      "7-1"
+     ]
+    },
+    {
+     "n": 52,
+     "answer": "D",
+     "pics": [
+      "7-2"
+     ]
+    },
+    {
+     "n": 53,
+     "answer": "C",
+     "pics": [
+      "7-3"
+     ]
+    },
+    {
+     "n": 54,
+     "answer": "A",
+     "pics": [
+      "7-4"
+     ]
+    },
+    {
+     "n": 55,
+     "answer": "F",
+     "pics": [
+      "7-5"
+     ]
+    }
+   ]
+  },
+  {
+   "section": 2,
+   "kind": "choice",
+   "ask": "Type the missing character.",
+   "example": {
+    "n": 0,
+    "answer": "是",
+    "accept": [
+     "是"
+    ],
+    "text": [
+     "你|Nǐ 想|xiǎng 喝|hē 茶|chá 还|hái ＿|shi 喝|hē 咖啡|kāfēi ？"
+    ]
+   },
+   "questions": [
+    {
+     "n": 56,
+     "answer": "的",
+     "accept": [
+      "的"
+     ],
+     "text": [
+      "我|Wǒ 还|hái 在|zài 路上|lùshang ， 我|wǒ ＿|de 车|chē 坏|huài 了|le 。"
+     ]
+    },
+    {
+     "n": 57,
+     "answer": "可",
+     "accept": [
+      "可"
+     ],
+     "text": [
+      "你|Nǐ ＿|kě 以|yǐ 在|zài 网|wǎng 上|shang 买|mǎi 机票|jīpiào 。"
+     ]
+    },
+    {
+     "n": 58,
+     "answer": "好",
+     "accept": [
+      "好"
+     ],
+     "text": [
+      "我|Wǒ 不|bù ＿|hǎo 意思|yìsi 让|ràng 朋友|péngyou 帮忙|bāngmáng 。"
+     ]
+    },
+    {
+     "n": 59,
+     "answer": "学",
+     "accept": [
+      "学"
+     ],
+     "text": [
+      "开|Kāi ＿|xué 后|hòu 的|de 第一|dì-yī 个|gè 星期|xīngqī 就|jiù 要|yào 考试|kǎoshì 。"
+     ]
+    },
+    {
+     "n": 60,
+     "answer": "洗",
+     "accept": [
+      "洗"
+     ],
+     "text": [
+      "儿子|Érzi ， ＿|xǐ 完|wán 手|shǒu 再|zài 吃|chī 苹果|píngguǒ 吧|ba 。"
+     ]
+    }
+   ]
+  }
+ ]
+}

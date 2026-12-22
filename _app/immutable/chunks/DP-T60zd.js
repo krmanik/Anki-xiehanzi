@@ -1,0 +1,1 @@
+import{c as e,l as t}from"./DoLB4u2t.js";import"./xihTtKlq.js";import{t as n}from"./Dben_u7j.js";var r=new Set([`$$slots`,`$$events`,`$$legacy`]);function i(i,a){let o=e(a,r),s=[[`path`,{d:`M12 19v3`}],[`path`,{d:`M19 10v2a7 7 0 0 1-14 0v-2`}],[`rect`,{x:`9`,y:`2`,width:`6`,height:`13`,rx:`3`}]];n(i,t({name:`mic`},()=>o,{get iconNode(){return s}}))}export{i as t};

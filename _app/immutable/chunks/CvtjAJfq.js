@@ -1,0 +1,1 @@
+function e(e,t){return e[3]?`${t}/data/learn/audio/${e[3]}.mp3`:null}function t(e,t){let n=e.indexOf(t);return n<0||!t?null:{before:e.slice(0,n),after:e.slice(n+t.length)}}export{e as n,t};

@@ -1,1 +1,0 @@
-import{c as e,s as t}from"./Dci4dvhc.js";import"./xihTtKlq.js";import{t as n}from"./BrWrKvWz.js";var r=new Set([`$$slots`,`$$events`,`$$legacy`]);function i(i,a){let o=t(a,r),s=[[`path`,{d:`m21 21-4.34-4.34`}],[`circle`,{cx:`11`,cy:`11`,r:`8`}]];n(i,e({name:`search`},()=>o,{get iconNode(){return s}}))}export{i as t};

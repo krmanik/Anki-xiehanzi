@@ -1,1 +1,0 @@
-import{Mt as e}from"./Dci4dvhc.js";var t,n=e((()=>{t=globalThis||self}));export{n,t};

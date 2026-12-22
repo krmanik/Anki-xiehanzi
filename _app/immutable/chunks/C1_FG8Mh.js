@@ -1,0 +1,1 @@
+import{c as e,l as t}from"./DoLB4u2t.js";import"./xihTtKlq.js";import{t as n}from"./Dben_u7j.js";var r=new Set([`$$slots`,`$$events`,`$$legacy`]);function i(i,a){let o=e(a,r),s=[[`rect`,{width:`18`,height:`18`,x:`3`,y:`3`,rx:`2`}],[`path`,{d:`M8 12h8`}],[`path`,{d:`M12 8v8`}]];n(i,t({name:`square-plus`},()=>o,{get iconNode(){return s}}))}export{i as t};

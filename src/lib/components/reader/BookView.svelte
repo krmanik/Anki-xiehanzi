@@ -391,15 +391,18 @@
 				if (b > from.b || p.from >= from.from) yield i === parts.length - 1 ? { ...p, pause: PARAGRAPH_PAUSE } : p;
 		}
 	}
+	let run = 0;
 	async function listen() {
 		if (listening) return stop();
 		listening = true;
+		// Stopped and started again at once, the first run must not end the second.
+		const mine = ++run;
 		wake();
 		// Where it stopped, if that is still on screen; else the first paragraph in view.
 		const top = view?.spot().b ?? 0;
 		let from = lastSaid && lastSaid.at === at && lastSaid.b >= top ? lastSaid : { b: top, from: 0 };
 		try {
-			while (listening) {
+			while (listening && mine === run) {
 				const parts = spoken(from);
 				for (let now = parts.next(); !now.done; ) {
 					const { b, from: s, to: e } = now.value;
@@ -408,15 +411,16 @@
 					if (b >= limit) limit = b + FIRST;
 					lastSaid = { at, b, from: s };
 					void tick().then(() => view?.follow());
-					if (!(await say(now.value, next.value ?? undefined, (now) => (voiceLoading = now))) || !listening) return stop();
+					if (!(await say(now.value, next.value ?? undefined, (now) => (voiceLoading = now))) || mine !== run) return mine === run ? stop() : undefined;
 					now = next;
 				}
 				if (at + 1 >= count) break;
 				await to(at + 1);
 				from = { b: 0, from: 0 };
 			}
-			stop();
+			if (mine === run) stop();
 		} catch {
+			if (mine !== run) return;
 			stop();
 			noVoice = true;
 			setTimeout(() => (noVoice = false), 3000);

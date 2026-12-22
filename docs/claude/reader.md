@@ -51,10 +51,10 @@ browser and kept in IndexedDB (`xhz-reader`); nothing is uploaded.
   otherwise leave the page waiting forever.
 - Words up to the chosen HSK level, marked by hand, or mastered in Learn count as known; the rest
   get pinyin and an underline.
-- Reading aloud is Piper (`$lib/dict/piperTts`, 60 MB once); the device's own voice only when Piper
+- Reading aloud is Piper (`$lib/dict/piperTts`, 92 MB once: voice, speech data, runtime); the device's own voice only when Piper
   cannot load. The model stays loaded and the next sentence is made while one plays: loading per
   sentence left a second or more after every full stop.
-- `VoiceLoading` covers the book whenever the voice loads, with live progress; Cancel stops the download.
+- `VoiceLoading` covers the book whenever the voice loads, with one bar over all three files; Cancel stops the download.
 - Pauses are ours (`$lib/dict/speechAudio`): each clause is spoken alone, trimmed to its sound, and
   followed by a set silence. The voice itself runs over commas.
 - `wake()` must stay inside the tap, and there is one audio element: phones block any other.

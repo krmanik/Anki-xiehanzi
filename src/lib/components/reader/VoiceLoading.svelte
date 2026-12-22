@@ -8,8 +8,8 @@
 	let { now, oncancel }: { now: Loading; oncancel: () => void } = $props();
 
 	const mb = (bytes: number) => Math.round(bytes / 1e6);
-	const percent = $derived(now.step === 'start' ? 100 : now.total ? Math.min(100, Math.floor((now.loaded / now.total) * 100)) : 0);
-	const amount = $derived(now.step === 'start' ? 'Almost ready' : now.total ? `${mb(now.loaded)} of ${mb(now.total)} MB` : `${mb(now.loaded)} MB`);
+	const percent = $derived(now.step === 'start' ? 100 : Math.min(100, Math.floor((now.loaded / now.total) * 100)));
+	const amount = $derived(now.step === 'start' ? 'Almost ready' : `${mb(now.loaded)} of ${mb(now.total)} MB`);
 </script>
 
 <svelte:window
@@ -26,7 +26,7 @@
 		<div class="mt-4 h-2 overflow-hidden rounded-full bg-sunk" role="progressbar" aria-labelledby="voice-loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent}>
 			<div class="h-full rounded-full bg-ok transition-[width] duration-200 {now.step === 'start' ? 'animate-pulse' : ''}" style="width:{percent}%"></div>
 		</div>
-		<div class="mt-2 flex justify-between text-[14px] text-muted tabular-nums"><span>{amount}</span>{#if now.step === 'download' && now.total}<span>{percent}%</span>{/if}</div>
+		<div class="mt-2 flex justify-between text-[14px] text-muted tabular-nums"><span>{amount}</span>{#if now.step === 'download'}<span>{percent}%</span>{/if}</div>
 		<div class="mt-4 flex items-center justify-between gap-3">
 			<span class="text-[13.5px] text-muted">{now.step === 'download' ? 'Only the first time' : ''}</span>
 			<Button variant="secondary" onclick={oncancel}>Cancel</Button>

@@ -1,6 +1,6 @@
 /**
  * Mandarin speech for running text, made on the device by Piper. The text is
- * never sent anywhere: only the voice (60 MB, once) and its engine are fetched.
+ * never sent anywhere: only the voice and its engine are fetched, once.
  *
  * The model stays loaded between sentences. Loading it for each one, as the
  * decks' anki-tts does, puts a second or more of silence after every full stop.
@@ -10,12 +10,20 @@ import { clauses, toWav, trimSilence } from './speechAudio';
 const VOICE = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/zh/zh_CN/huayan/medium/zh_CN-huayan-medium.onnx';
 const PHONEMIZER = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/';
 const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/';
+/**
+ * The big files, with their size unpacked. The sizes are written down because a
+ * packed download does not tell, and the bar must cover all three: the last two
+ * alone can take a minute on a slow line.
+ */
+const SPEECH_DATA = `${PHONEMIZER}piper_phonemize.data`;
+const RUNTIME = 'ort-wasm-simd.wasm';
+const BIG: Record<string, number> = { [VOICE]: 63_201_294, [SPEECH_DATA]: 18_077_249, [ORT + RUNTIME]: 10_595_041 };
 /** anki-tts's cache, so a voice fetched before is not fetched again. */
 const CACHE = 'anki-tts-piper-v1';
 /** A little slower than the voice's own pace, for a learner to follow. */
 const PACE = 1.1;
 
-/** What a listener waits for: the download, in bytes (`total` 0 when unknown), then the start. */
+/** What a listener waits for: the download, in bytes, then the start. */
 export type Loading = { step: 'download'; loaded: number; total: number } | { step: 'start' };
 export type StatusCallback = (now: Loading) => void;
 
@@ -26,7 +34,7 @@ interface Session {
 	run(feeds: Record<string, unknown>): Promise<{ output: Tensor }>;
 }
 interface Ort {
-	env: { wasm: { wasmPaths: string; numThreads: number; proxy: boolean } };
+	env: { wasm: { wasmPaths: Record<string, string>; numThreads: number; proxy: boolean } };
 	Tensor: new (type: string, data: unknown, dims: number[]) => unknown;
 	InferenceSession: { create(model: ArrayBuffer): Promise<Session> };
 }
@@ -59,46 +67,56 @@ function script(src: string): Promise<void> {
 	});
 }
 
-async function cached(url: string, signal: AbortSignal, onStatus?: StatusCallback): Promise<Response> {
+/** Gets files from the cache, or the network with one count over all that are missing. */
+async function getAll(urls: string[], signal: AbortSignal, onStatus: StatusCallback): Promise<Blob[]> {
 	// No Cache Storage in some private windows: the voice then lasts for the visit.
 	const cache = await globalThis.caches?.open(CACHE).catch(() => undefined);
-	const hit = await cache?.match(url);
-	if (hit) return hit;
-	onStatus?.({ step: 'download', loaded: 0, total: 0 });
-	const res = await fetch(url, { signal });
-	if (!res.ok || !res.body) throw new Error(`Could not load the voice (${res.status})`);
-	const total = Number(res.headers.get('content-length')) || 0;
-	const reader = res.body.getReader();
-	const chunks: BlobPart[] = [];
-	for (let loaded = 0; ; ) {
-		const { done, value } = await reader.read();
-		if (done) break;
-		chunks.push(value);
-		loaded += value.length;
-		onStatus?.({ step: 'download', loaded, total });
-	}
-	const blob = new Blob(chunks);
-	await cache?.put(url, new Response(blob)).catch(() => {});
-	return new Response(blob);
+	const hits = await Promise.all(urls.map((u) => cache?.match(u)));
+	const total = urls.reduce((n, u, i) => n + (hits[i] ? 0 : (BIG[u] ?? 0)), 0);
+	let loaded = 0;
+	if (total) onStatus({ step: 'download', loaded, total });
+	return Promise.all(
+		urls.map(async (url, i) => {
+			const hit = hits[i];
+			if (hit) return hit.blob();
+			const res = await fetch(url, { signal });
+			if (!res.ok || !res.body) throw new Error(`Could not load the voice (${res.status})`);
+			const reader = res.body.getReader();
+			const chunks: BlobPart[] = [];
+			for (;;) {
+				const { done, value } = await reader.read();
+				if (done) break;
+				chunks.push(value);
+				if (BIG[url]) onStatus({ step: 'download', loaded: (loaded += value.length), total });
+			}
+			const blob = new Blob(chunks, { type: url.endsWith('.wasm') ? 'application/wasm' : '' });
+			await cache?.put(url, new Response(blob)).catch(() => {});
+			return blob;
+		})
+	);
 }
 
 async function load(signal: AbortSignal): Promise<Engine> {
+	tell({ step: 'start' }); // at once: even from the cache it takes seconds
 	const g = globalThis as unknown as Globals;
-	const [model, config] = await Promise.all([
-		cached(VOICE, signal, tell).then((r) => (tell({ step: 'start' }), r.arrayBuffer())),
-		cached(`${VOICE}.json`, signal).then((r) => r.json() as Promise<Config>),
+	const [[voice, speechData, runtime, settings]] = await Promise.all([
+		getAll([VOICE, SPEECH_DATA, ORT + RUNTIME, `${VOICE}.json`], signal, tell),
 		script(`${ORT}ort.min.js`),
 		script(`${PHONEMIZER}piper_phonemize.js`)
 	]);
+	tell({ step: 'start' });
+	const config = JSON.parse(await settings.text()) as Config;
+	const runtimeUrl = URL.createObjectURL(runtime);
+	const dataUrl = URL.createObjectURL(speechData);
 	const { ort } = g;
 	// One thread, because more need headers GitHub Pages cannot send; in a worker,
 	// so that pages still turn while the next sentence is made.
-	Object.assign(ort.env.wasm, { wasmPaths: ORT, numThreads: 1, proxy: true });
+	Object.assign(ort.env.wasm, { wasmPaths: { [RUNTIME]: runtimeUrl }, numThreads: 1, proxy: true });
 	let lines: string[] = [];
 	const [session, phonemizer] = await Promise.all([
-		ort.InferenceSession.create(model),
-		g.createPiperPhonemize({ print: (l) => void lines.push(l), locateFile: (p) => PHONEMIZER + p })
-	]);
+		ort.InferenceSession.create(await voice.arrayBuffer()),
+		g.createPiperPhonemize({ print: (l) => void lines.push(l), locateFile: (p) => (p.endsWith('.data') ? dataUrl : PHONEMIZER + p) })
+	]).finally(() => [runtimeUrl, dataUrl].forEach((u) => URL.revokeObjectURL(u)));
 	return {
 		ort,
 		session,

@@ -16,16 +16,16 @@
 	const href = $derived(amazonHref(book));
 	const price = $derived(formatBookPrice(book));
 	const inside = $derived(insideSrc(book));
-	const img = 'block aspect-[480/621] h-auto w-full rounded-[8px] object-cover shadow-object transition duration-300';
+	const img = 'block aspect-[480/621] h-auto w-full rounded-[4px] object-cover shadow-object transition duration-300';
 </script>
 
-<article class={cx('xhz-lift flex flex-col rounded-[22px] bg-surface p-3 shadow-object ring-1 ring-line sm:p-3.5', extra)}>
+<article class={cx('xhz-lift flex flex-col rounded-xl bg-surface p-3 shadow-object ring-1 ring-line sm:p-3.5', extra)}>
 	<!-- the stage: the cover, and a page from inside -->
 	<a
 		href={page}
 		tabindex="-1"
 		aria-hidden="true"
-		class="group grid grid-cols-2 gap-2 rounded-[16px] bg-sunk p-2 ring-1 ring-line ring-inset"
+		class="group grid grid-cols-2 gap-2 rounded-lg bg-sunk p-2 ring-1 ring-line ring-inset"
 	>
 		<img
 			src={coverSrc(book)}

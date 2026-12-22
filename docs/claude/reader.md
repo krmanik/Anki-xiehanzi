@@ -51,4 +51,10 @@ browser and kept in IndexedDB (`xhz-reader`); nothing is uploaded.
   otherwise leave the page waiting forever.
 - Words up to the chosen HSK level, marked by hand, or mastered in Learn count as known; the rest
   get pinyin and an underline.
-- Reading aloud uses the device's own Mandarin voice when it has a good one, else the site's voice.
+- Reading aloud is Piper (`$lib/dict/piperTts`, 60 MB once); the device's own voice only when Piper
+  cannot load. The model stays loaded and the next sentence is made while one plays: loading per
+  sentence left a second or more after every full stop.
+- `VoiceLoading` covers the book whenever the voice loads, with live progress; Cancel stops the download.
+- Pauses are ours (`$lib/dict/speechAudio`): each clause is spoken alone, trimmed to its sound, and
+  followed by a set silence. The voice itself runs over commas.
+- `wake()` must stay inside the tap, and there is one audio element: phones block any other.

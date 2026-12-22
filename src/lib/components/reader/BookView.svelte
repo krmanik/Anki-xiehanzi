@@ -25,6 +25,7 @@
 	import Type from '@lucide/svelte/icons/type';
 	import Volume2 from '@lucide/svelte/icons/volume-2';
 	import Check from '@lucide/svelte/icons/check';
+	import VoiceLoading from './VoiceLoading.svelte';
 	import PickerModal from '$lib/components/PickerModal.svelte';
 	import WordEntry from '$lib/components/dict/WordEntry.svelte';
 	import WordPopup from '$lib/components/dict/WordPopup.svelte';
@@ -36,7 +37,9 @@
 	import { prefs } from '$lib/reader/prefs.svelte';
 	import { toCreator, withSaved } from '$lib/reader/savedWords';
 	import { sentences } from '$lib/reader/segment';
-	import { hush, say } from '$lib/reader/speech';
+	import type { Loading } from '$lib/dict/piperTts';
+	import { PARAGRAPH_PAUSE } from '$lib/dict/speechAudio';
+	import { hush, say, wake, type Part } from '$lib/reader/speech';
 	import { pageWords, readBlocks, wakeWords, wordInfo, type PageToken, type WordInfo } from '$lib/reader/words';
 	import { currentTheme } from '$lib/theme.svelte';
 	import { browserBars, paintBars } from '$lib/ui/browserBars';
@@ -366,35 +369,47 @@
 	// ─── reading aloud ──────────────────────────────────────────────────────
 
 	let listening = $state(false);
-	let voiceStatus = $state('');
+	let voiceLoading = $state.raw<Loading | null>(null);
+	let noVoice = $state(false);
 	let speaking = $state.raw<{ b: number; from: number; to: number } | null>(null);
 	let lastSaid: { at: number; b: number; from: number } | null = null;
 
 	function stop() {
 		listening = false;
 		speaking = null;
-		voiceStatus = '';
+		voiceLoading = null;
 		hush();
+	}
+	/** What there is to say in a section, from a place on. */
+	function* spoken(from: { b: number; from: number }): Generator<Part & { b: number; from: number; to: number }> {
+		for (let b = from.b; b < blocks.length; b++) {
+			const chars = [...blocks[b].t];
+			const parts = sentences(blocks[b].t)
+				.map(([s, e]) => ({ b, from: s, to: e, text: chars.slice(s, e).join('') }))
+				.filter((p) => HANZI.test(p.text));
+			for (const [i, p] of parts.entries())
+				if (b > from.b || p.from >= from.from) yield i === parts.length - 1 ? { ...p, pause: PARAGRAPH_PAUSE } : p;
+		}
 	}
 	async function listen() {
 		if (listening) return stop();
 		listening = true;
+		wake();
 		// Where it stopped, if that is still on screen; else the first paragraph in view.
 		const top = view?.spot().b ?? 0;
 		let from = lastSaid && lastSaid.at === at && lastSaid.b >= top ? lastSaid : { b: top, from: 0 };
 		try {
 			while (listening) {
-				for (let b = from.b; b < blocks.length; b++) {
-					const chars = [...blocks[b].t];
-					for (const [s, e] of sentences(blocks[b].t)) {
-						const part = chars.slice(s, e).join('');
-						if ((b === from.b && s < from.from) || !HANZI.test(part)) continue;
-						speaking = { b, from: s, to: e };
-						if (b >= limit) limit = b + FIRST;
-						lastSaid = { at, b, from: s };
-						void tick().then(() => view?.follow());
-						if (!(await say(part, (m) => (voiceStatus = m))) || !listening) return stop();
-					}
+				const parts = spoken(from);
+				for (let now = parts.next(); !now.done; ) {
+					const { b, from: s, to: e } = now.value;
+					const next = parts.next();
+					speaking = { b, from: s, to: e };
+					if (b >= limit) limit = b + FIRST;
+					lastSaid = { at, b, from: s };
+					void tick().then(() => view?.follow());
+					if (!(await say(now.value, next.value ?? undefined, (now) => (voiceLoading = now))) || !listening) return stop();
+					now = next;
 				}
 				if (at + 1 >= count) break;
 				await to(at + 1);
@@ -403,8 +418,8 @@
 			stop();
 		} catch {
 			stop();
-			voiceStatus = 'No voice';
-			setTimeout(() => (voiceStatus = ''), 3000);
+			noVoice = true;
+			setTimeout(() => (noVoice = false), 3000);
 		}
 	}
 	// ─── keys ───────────────────────────────────────────────────────────────
@@ -484,7 +499,7 @@
 				{/if}
 				<button type="button" class="{tool} {listening ? on : ''}" aria-pressed={listening} aria-label={listening ? 'Stop reading aloud' : 'Read aloud'} onclick={listen} disabled={at < 0}>
 					{#if listening}<Square class="size-4 fill-current" />{:else}<Volume2 class="size-[19px]" />{/if}
-					{#if voiceStatus}<span class="max-w-32 truncate text-[13px] max-sm:hidden">{voiceStatus}</span>{/if}
+					{#if noVoice}<span class="text-[13px] whitespace-nowrap" role="status">No voice</span>{/if}
 				</button>
 				<button type="button" class="{tool} {showWords ? on : ''}" aria-label="Words on this page" aria-pressed={showWords} onclick={() => panel('words')} disabled={!words.length}>
 					<Languages class="size-[18px]" />{#if words.length && fresh}<span class="tabular-nums">{fresh}<span class="hidden lg:inline">{` new word${fresh === 1 ? '' : 's'}`}</span></span>{/if}
@@ -610,6 +625,10 @@
 			{/snippet}
 		</WordEntry>
 	</PickerModal>
+{/if}
+
+{#if voiceLoading}
+	<VoiceLoading now={voiceLoading} oncancel={stop} />
 {/if}
 
 {#if about && sheet === 'about'}

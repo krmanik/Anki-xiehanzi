@@ -15,7 +15,7 @@ describe('NavMenu', () => {
 
 	it('lists Premium, the menus and every tool', () => {
 		render(NavMenu, { props: { current: '/create' } });
-		for (const name of ['Home', 'HSK decks', 'Radicals', 'Dictionary', 'Create a deck', 'Learning path', 'Reader', 'Worksheets', 'Books', 'Premium'])
+		for (const name of ['Home', 'HSK decks', 'Radicals', 'Dictionary', 'Create a deck', 'Learning path', 'Reader', 'Pinyin & tones', 'Worksheets', 'Books', 'Premium'])
 			expect(screen.getByRole('link', { name })).toBeInTheDocument();
 		expect(screen.getByRole('link', { name: 'Create a deck' })).toHaveAttribute('aria-current', 'page');
 	});

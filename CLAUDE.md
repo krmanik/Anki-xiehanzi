@@ -27,6 +27,7 @@ npm run build:hsk    # regenerate static/data/hsk/*.json, then src/lib/dict/corr
 npm run build:hsk-decks  # pre-build one .apkg per HSK word list into dist-decks/
 npm run build:dict   # regenerate static/data/dict/ (etymology + stroke names)
 npm run build:syllables  # regenerate static/data/audio/syllables/*.mp3 (needs the Qwen TTS server + ffmpeg + librosa)
+npm run build:tone-model  # train the tone trainer's 4 KB listener (ffmpeg + python3 with torch)
 npm run build:radicals   # regenerate static/data/radicals/ (Wikipedia + cedict + zdic; slow first run)
 npm run build:radical-deck  # build dist-decks/Anki-xiehanzi-Kangxi-Radicals.apkg
 npm run preview:radical-card # render the cards to dist-decks/radical-card.html (design check)

@@ -18,6 +18,7 @@
 		"build:learn-audio": "python3 scripts/build_learn_audio.py",
 		"build:hsk-decks": "node --max-old-space-size=8192 scripts/build-hsk-decks.mjs",
 		"build:dict": "node scripts/build-dict-data.mjs",
+		"build:tone-model": "node scripts/build-tone-model.mjs",
 		"build:syllables": "python3 scripts/build_syllable_audio.py",
 		"build:radicals": "node scripts/build-radical-data.mjs",
 		"build:radical-deck": "node scripts/build-radical-deck.mjs",

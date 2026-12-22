@@ -189,3 +189,15 @@ Cloud Functions) needs the pay-as-you-go Blaze plan.
 - `mic.svelte.ts` records to memory only. `PitchLines` lays the two melodies over each other, each in
   semitones around its own median, both stretched to the same length. No score: it is for looking.
 - `xhz-listening` keeps level, mode and the sentences written right (played last).
+
+## Pinyin & tones (`/learn/sounds`)
+
+- Chart and drills play the syllable clips and the HSK recordings. `sounds.ts` is pure: the chart, drill
+  words (no 3–3, 不, 一 or 儿: they are not said as written), which word comes next (missed patterns
+  come up to four times as often).
+- `toneModel.ts` hears a tone: pitch from `pitch.ts`, 19 numbers a syllable, a net with one layer of 24.
+  `npm run build:tone-model` trains it on the features the browser computes, so change them together.
+  Rules by hand refused 15% of right tones (58% of final 3rds); the net refuses about 3% and passes 4%
+  of wrong ones, on new words and on a voice it never heard. Not yet measured on learners.
+- The training adds full textbook 3rds (dip and rise): the recordings mostly have the short low one.
+- `Mic.record(seconds, quiet)` stops by itself after the voice. Voices are never saved or sent.

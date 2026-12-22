@@ -82,6 +82,7 @@ export const PRACTICE_MENU: NavItem = {
 	hue: 'rose',
 	children: [
 		{ label: 'Word drills', path: '/learn/practice', icon: 'target', hue: 'rose', blurb: 'Meaning, tones, writing' },
+		{ label: 'Pinyin & tones', path: '/learn/sounds', icon: 'mic', hue: 'apricot', blurb: 'Hear them, say them' },
 		{ label: 'Grammar', path: '/learn/grammar', icon: 'blocks', hue: 'mint', blurb: 'Order words, fill gaps' },
 		{ label: 'Listening', path: '/learn/listening', icon: 'headphones', hue: 'sky', blurb: 'Dictation and shadowing' },
 		TOOLS[0]

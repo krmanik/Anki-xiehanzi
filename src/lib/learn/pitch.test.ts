@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { classifyTone, judge, pitchTrack, spokenUnits, syllableSpans, yin } from './pitch';
+import { pitchTrack, spokenUnits, syllableSpans, yin } from './pitch';
+import { hearTones } from './toneModel';
 
 const RATE = 48_000;
 
@@ -42,15 +43,15 @@ describe('pitch', () => {
 	});
 	it('reads each of the four tones from its shape', () => {
 		for (const [tone, f] of [[1, T1], [2, T2], [3, T3], [4, T4]] as const) {
-			const v = judge(pitchTrack(join(silence(0.1), voice(f), silence(0.1)), RATE), [{ label: 'x', syllable: 'x', tone, said: tone }]);
-			expect(v[0].heard, `tone ${tone}`).toBe(tone);
+			const v = hearTones(pitchTrack(join(silence(0.1), voice(f), silence(0.1)), RATE), [{ label: 'x', syllable: 'x', tone, said: tone }]);
+			expect(v[0].tone, `tone ${tone}`).toBe(tone);
 			expect(v[0].ok).toBe(true);
 		}
 	});
 	it('works for a low and a high voice alike', () => {
 		const low = (t: number) => T4(t) / 2;
-		const v = judge(pitchTrack(voice(low), RATE), [{ label: 'x', syllable: 'x', tone: 4, said: 4 }]);
-		expect(v[0].heard).toBe(4);
+		const v = hearTones(pitchTrack(voice(low), RATE), [{ label: 'x', syllable: 'x', tone: 4, said: 4 }]);
+		expect(v[0].tone).toBe(4);
 	});
 	it('splits a word into its syllables, with or without a pause', () => {
 		const gap = pitchTrack(join(voice(T2, 0.3), silence(0.08), voice(T3, 0.4)), RATE);
@@ -58,27 +59,20 @@ describe('pitch', () => {
 		const joined = pitchTrack(join(voice(T1, 0.3), voice(T4, 0.3)), RATE);
 		expect(syllableSpans(joined, 2)).toHaveLength(2);
 	});
-	it('judges 你好 said with the 3–3 change as right, and said flat as wrong', () => {
+	it('hears 你好 said with the 3–3 change as right, and said flat as wrong', () => {
 		const units = spokenUnits('你好', 'ni3 hao3');
-		const good = judge(pitchTrack(join(voice(T2, 0.3), silence(0.06), voice(T3, 0.45)), RATE), units);
+		const good = hearTones(pitchTrack(join(voice(T2, 0.3), silence(0.06), voice(T3, 0.45)), RATE), units);
 		expect(good.map((v) => v.ok)).toEqual([true, true]);
-		const flat = judge(pitchTrack(join(voice(T1, 0.3), silence(0.06), voice(T1, 0.4)), RATE), units);
+		const flat = hearTones(pitchTrack(join(voice(T1, 0.3), silence(0.06), voice(T1, 0.4)), RATE), units);
 		expect(flat[0].ok).toBe(false);
 	});
 	it('does not judge neutral tones', () => {
-		const v = judge(pitchTrack(join(voice(T4, 0.3), silence(0.06), voice(T1, 0.2)), RATE), spokenUnits('谢谢', 'xie4 xie5'));
+		const v = hearTones(pitchTrack(join(voice(T4, 0.3), silence(0.06), voice(T1, 0.2)), RATE), spokenUnits('谢谢', 'xie4 xie5'));
 		expect(v.map((x) => x.ok)).toEqual([true, null]);
 	});
 	it('hears nothing in silence', () => {
-		const v = judge(pitchTrack(silence(0.5), RATE), spokenUnits('好', 'hao3'));
-		expect(v[0]).toMatchObject({ heard: null, ok: false });
-	});
-	it('classifies plain contours', () => {
-		expect(classifyTone([0, 0.2, 0, -0.1, 0])).toBe(1);
-		expect(classifyTone([-2, -1, 0, 1, 2])).toBe(2);
-		expect(classifyTone([0, -2, -3, -1, 1])).toBe(3);
-		expect(classifyTone([3, 1, -1, -3, -5])).toBe(4);
-		expect(classifyTone([-3, -3.2, -3, -3.4], true)).toBe(3);
+		const v = hearTones(pitchTrack(silence(0.5), RATE), spokenUnits('好', 'hao3'));
+		expect(v[0]).toMatchObject({ tone: null, ok: false });
 	});
 });
 

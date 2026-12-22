@@ -3,10 +3,8 @@
  * so it runs (and is tested) without a browser. Audio never leaves the device.
  *
  * Pitch is YIN (de Cheveigné & Kawahara 2002) on 16 kHz audio, one estimate
- * every 10 ms. Tones are judged on shape, in semitones relative to the
- * speaker's own median, so any voice works: flat → 1st, rising → 2nd,
- * dipping (or low, in a longer word) → 3rd, falling → 4th. Neutral tones are
- * not judged.
+ * every 10 ms, in semitones relative to the speaker's own median, so any voice
+ * works. `toneModel.ts` says which tone a syllable sounds like.
  */
 
 export const FRAME_MS = 10;
@@ -228,44 +226,6 @@ export function contour(st: (number | null)[], [a, b]: Span, last = true): numbe
 	});
 }
 
-export interface Shape {
-	start: number;
-	end: number;
-	low: number;
-	/** Where the lowest point falls, 0–1. */
-	lowAt: number;
-	mean: number;
-}
-
-export function shapeOf(c: number[]): Shape {
-	const q = Math.max(1, Math.round(c.length / 4));
-	const avg = (xs: number[]) => xs.reduce((s, v) => s + v, 0) / xs.length;
-	let k = 0;
-	for (let i = 1; i < c.length; i++) if (c[i] < c[k]) k = i;
-	return { start: avg(c.slice(0, q)), end: avg(c.slice(-q)), low: c[k], lowAt: k / Math.max(1, c.length - 1), mean: avg(c) };
-}
-
-/**
- * The tone a syllable's shape sounds like. `inWord` says the semitone scale
- * is shared with other syllables, so a low syllable can be read as a 3rd
- * tone; alone, only the shape counts. `last`: the word's final syllable,
- * where a 3rd is usually said low and level rather than dipping.
- */
-export function classifyTone(c: number[], inWord = false, last = true): 1 | 2 | 3 | 4 | null {
-	if (c.length < 3) return null;
-	const s = shapeOf(c);
-	const dip = Math.min(s.start, s.end) - s.low;
-	if (dip > 1.2 && s.lowAt > 0.2 && s.lowAt < 0.85 && s.end - s.low > 1.2) return 3;
-	const delta = s.end - s.start;
-	if (delta > 1.8) return 2;
-	if (delta < (inWord ? -FALL_IN_WORD : -FALL_ALONE)) {
-		if (inWord && !last && s.start < -1 && delta > -5) return 3; // a fall that starts low: a half 3rd
-		return 4;
-	}
-	if (inWord && s.mean < (last ? -LOW_LAST : -2)) return 3;
-	return 1;
-}
-
 export interface Unit {
 	/** The hanzi this syllable covers (erhua 儿 joins the one before). */
 	label: string;
@@ -299,35 +259,6 @@ export function spokenUnits(hanzi: string, numbered: string): Unit[] {
 		if (units[i].label === '一' && units[i].tone === 1 && next !== 5) units[i].said = next === 4 ? 2 : 4;
 	}
 	return units;
-}
-
-export interface Verdict {
-	unit: Unit;
-	/** The tone the learner's pitch sounded like (null: not heard clearly). */
-	heard: number | null;
-	/** Null for a neutral tone: not judged. */
-	ok: boolean | null;
-	/** Semitone contour of this syllable, for drawing. */
-	contour: number[];
-}
-
-/** Judge a recording of `units`. Lenient where speakers really vary: a non-final 3rd may be any low pitch. */
-export function judge(track: PitchTrack, units: Unit[]): Verdict[] {
-	const st = semitones(track.hz);
-	const spans = syllableSpans(track, units.length);
-	const inWord = units.length > 1;
-	return units.map((unit, i) => {
-		const last = i === units.length - 1;
-		const c = spans[i] ? contour(st, spans[i], last) : [];
-		const heard = classifyTone(c, inWord, last);
-		let ok: boolean | null = unit.said === 5 ? null : heard === unit.said;
-		if (!ok && ok !== null && unit.said === 3 && c.length) {
-			const s = shapeOf(c);
-			if (inWord && i < units.length - 1 && s.mean < -0.5 && s.end - s.start < 1.5) ok = true;
-		}
-		if (unit.said !== 5 && heard === null) ok = false;
-		return { unit, heard, ok, contour: c };
-	});
 }
 
 /** Textbook pitch (Chao 1–5) of each tone, as drawn behind the learner's line. A non-final 3rd is the half 3rd. */

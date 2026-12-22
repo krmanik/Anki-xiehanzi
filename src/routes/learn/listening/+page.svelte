@@ -179,7 +179,7 @@
 		quiet();
 		const e = cur;
 		const [t, m] = await Promise.all([
-			mic.record(Math.max(4, e[0].length * 0.6 + 2)),
+			mic.record(Math.max(4, e[0].length * 0.6 + 2), 1200),
 			model ??
 				fetch(exampleAudioPath(e, base)!)
 					.then((r) => r.arrayBuffer())

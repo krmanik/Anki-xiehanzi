@@ -1,5 +1,5 @@
 {
-	"generated": "2026-08-16",
+	"generated": "2026-12-22",
 	"lists": [
 		{
 			"id": "old",
@@ -45,16 +45,16 @@
 			"name": "New HSK",
 			"year": "2025",
 			"subtitle": "HSK 3.0 — the current nine-level standard",
-			"total": 10900,
+			"total": 10896,
 			"levels": [
 				{
 					"level": "1",
-					"count": 301,
+					"count": 300,
 					"file": "new-1.json"
 				},
 				{
 					"level": "2",
-					"count": 203,
+					"count": 202,
 					"file": "new-2.json"
 				},
 				{
@@ -64,17 +64,17 @@
 				},
 				{
 					"level": "4",
-					"count": 1016,
+					"count": 1015,
 					"file": "new-4.json"
 				},
 				{
 					"level": "5",
-					"count": 1632,
+					"count": 1631,
 					"file": "new-5.json"
 				},
 				{
 					"level": "6",
-					"count": 1810,
+					"count": 1809,
 					"file": "new-6.json"
 				},
 				{

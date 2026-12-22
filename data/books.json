@@ -1,5 +1,5 @@
 {
-  "note": "Books on /books. `amazon` is the book's Amazon page; leave it null and the card says \"Coming soon on Amazon\". `cover` names a file under static/img/books/; `inside` (optional) a page from inside the book, shown beside the cover. Prices are Amazon.com list prices; edit by hand.",
+  "note": "Books on /books. `amazon` is the book's Amazon page; leave it null and the card says \"Coming soon on Amazon\". `cover` names a file under static/img/books/; `inside` (optional) a page from inside the book, shown beside the cover. Prices are Amazon.com list prices; edit by hand. `pages`, `about`, `has` and `also` fill the book's own page (/books/<id>): facts from the book itself, never guesses; `level` is its HSK chapter, whose topics are the book's contents.",
   "series": [
     {
       "id": "workbooks",
@@ -17,7 +17,26 @@
             "Paperback"
           ],
           "price": 16.99,
-          "amazon": "https://www.amazon.com/dp/B0HT872NGV"
+          "amazon": "https://www.amazon.com/dp/B0HT872NGV",
+          "level": "1",
+          "pages": 221,
+          "about": "Every HSK 1 word gets half a page of its own: see how it is written, trace it, then write it yourself. For beginners, classes and self-study.",
+          "has": [
+            "Pinyin, zhuyin, part of speech and meaning",
+            "Stroke order, one box for each new stroke",
+            "Grey characters to trace, then empty boxes",
+            "The parts and radical of each character",
+            "Traditional form and measure word",
+            "A QR code to hear the word"
+          ],
+          "also": [
+            "A guide to pinyin, tones and tone changes",
+            "Basic strokes, stroke order rules and character structures",
+            "The 100 characters to know by hand for HSK 1–2, with boxes",
+            "The book's 248 characters sorted by radical",
+            "A review page for each topic, with answers",
+            "Pinyin and English indexes"
+          ]
         },
         {
           "id": "hsk2-workbook",
@@ -31,7 +50,26 @@
             "Paperback"
           ],
           "price": 12.99,
-          "amazon": "https://www.amazon.com/dp/B0HV1DLSZV"
+          "amazon": "https://www.amazon.com/dp/B0HV1DLSZV",
+          "level": "2",
+          "pages": 163,
+          "about": "Every HSK 2 word gets half a page of its own: see how it is written, trace it, then write it yourself. For learners who know HSK 1, classes and self-study.",
+          "has": [
+            "Pinyin, zhuyin, part of speech and meaning",
+            "Stroke order, one box for each new stroke",
+            "Grey characters to trace, then empty boxes",
+            "The parts and radical of each character",
+            "Traditional form and measure word",
+            "A QR code to hear the word"
+          ],
+          "also": [
+            "A guide to pinyin, tones and tone changes",
+            "Basic strokes, stroke order rules and character structures",
+            "The 100 characters to know by hand for HSK 1–2, with boxes",
+            "The book's 202 characters sorted by radical",
+            "A review page for each topic, with answers",
+            "Pinyin and English indexes"
+          ]
         },
         {
           "id": "hsk3-workbook",
@@ -45,7 +83,26 @@
             "Paperback"
           ],
           "price": 19.99,
-          "amazon": "https://www.amazon.com/dp/B0HV1S62SL"
+          "amazon": "https://www.amazon.com/dp/B0HV1S62SL",
+          "level": "3",
+          "pages": 368,
+          "about": "Every HSK 3 word gets half a page of its own: see how it is written, trace it, then write it yourself. For learners who know HSK 1–2, classes and self-study.",
+          "has": [
+            "Pinyin, zhuyin, part of speech and meaning",
+            "Stroke order, one box for each new stroke",
+            "Grey characters to trace, then empty boxes",
+            "The parts and radical of each character",
+            "Traditional form and measure word",
+            "A QR code to hear the word"
+          ],
+          "also": [
+            "A guide to pinyin, tones and tone changes",
+            "Basic strokes, stroke order rules and character structures",
+            "The 150 characters to know by hand for HSK 3, with boxes",
+            "The book's 481 characters sorted by radical",
+            "A review page for each topic, with answers",
+            "Pinyin and English indexes"
+          ]
         },
         {
           "id": "hsk4-workbook",
@@ -58,7 +115,26 @@
             "Paperback"
           ],
           "price": 24.99,
-          "amazon": "https://www.amazon.com/dp/B0HVZL9N14"
+          "amazon": "https://www.amazon.com/dp/B0HVZL9N14",
+          "level": "4",
+          "pages": 506,
+          "about": "Every HSK 4 word gets its own block: see how it is written, trace it, then write it yourself. For learners who know HSK 1–3, classes and self-study.",
+          "has": [
+            "Pinyin, zhuyin, part of speech and meaning",
+            "Stroke order, one box for each new stroke",
+            "Grey characters to trace, then empty boxes",
+            "The parts and radical of each character",
+            "Traditional form and measure word",
+            "A QR code to hear the word"
+          ],
+          "also": [
+            "A guide to pinyin, tones and tone changes",
+            "Basic strokes, stroke order rules and character structures",
+            "The 150 characters to know by hand for HSK 4, with boxes",
+            "The book's 808 characters sorted by radical",
+            "A review page for each topic, with answers",
+            "Pinyin and English indexes"
+          ]
         },
         {
           "id": "hsk5-workbook",
@@ -71,7 +147,26 @@
             "Paperback"
           ],
           "price": 24.99,
-          "amazon": "https://www.amazon.com/dp/B0HVZXTDW2"
+          "amazon": "https://www.amazon.com/dp/B0HVZXTDW2",
+          "level": "5",
+          "pages": 531,
+          "about": "Every HSK 5 word gets its own block: see how it is written, trace it, then write it yourself. For learners who know HSK 1–4, classes and self-study.",
+          "has": [
+            "Pinyin, zhuyin, part of speech and meaning",
+            "Stroke order, one box for each new stroke",
+            "Grey characters to trace, then empty boxes",
+            "The parts and radical of each character",
+            "Traditional form and measure word",
+            "A QR code to hear the word"
+          ],
+          "also": [
+            "A guide to pinyin, tones and tone changes",
+            "Basic strokes, stroke order rules and character structures",
+            "The 150 characters to know by hand for HSK 5, with boxes",
+            "The book's 1,137 characters sorted by radical",
+            "A review page for each topic, with answers",
+            "Pinyin and English indexes"
+          ]
         },
         {
           "id": "hsk6-workbook",
@@ -83,7 +178,26 @@
             "1,800 words",
             "Paperback"
           ],
-          "amazon": null
+          "amazon": null,
+          "level": "6",
+          "pages": 547,
+          "about": "Every HSK 6 word gets its own block: see how it is written, trace it, then write it yourself. For learners who know HSK 1–5, classes and self-study.",
+          "has": [
+            "Pinyin, zhuyin, part of speech and meaning",
+            "Stroke order, one box for each new stroke",
+            "Grey characters to trace, then empty boxes",
+            "The parts and radical of each character",
+            "Traditional form and measure word",
+            "A QR code to hear the word"
+          ],
+          "also": [
+            "A guide to pinyin, tones and tone changes",
+            "Basic strokes, stroke order rules and character structures",
+            "The 150 characters to know by hand for HSK 6, with boxes",
+            "The book's 1,345 characters sorted by radical",
+            "A review page for each topic, with answers",
+            "Pinyin and English indexes"
+          ]
         }
       ]
     },
@@ -104,7 +218,15 @@
             "Kindle"
           ],
           "price": 29.99,
-          "amazon": "https://www.amazon.com/dp/B0HRFRZ5RJ"
+          "amazon": "https://www.amazon.com/dp/B0HRFRZ5RJ",
+          "about": "970 words of HSK 1 to 3 with pictures. See what a word means before you read it, with pinyin over every character and the meaning underneath.",
+          "has": [
+            "Picture, pinyin and meaning on one card",
+            "Each character in the colour of its tone",
+            "Words sorted by theme, with coloured edge tabs",
+            "Related words beside the same picture",
+            "An index by pinyin"
+          ]
         },
         {
           "id": "picture-dictionary-2",
@@ -119,7 +241,15 @@
             "Kindle"
           ],
           "price": 29.99,
-          "amazon": "https://www.amazon.com/dp/B0HS7V1BMR"
+          "amazon": "https://www.amazon.com/dp/B0HS7V1BMR",
+          "about": "2,390 words of HSK 4 and 5 with pictures. See what a word means before you read it, with pinyin over every character and the meaning underneath.",
+          "has": [
+            "Picture, pinyin and meaning on one card",
+            "Each character in the colour of its tone",
+            "Words sorted by theme, with coloured edge tabs",
+            "Related words beside the same picture",
+            "An index by pinyin"
+          ]
         },
         {
           "id": "picture-dictionary-3",
@@ -134,7 +264,15 @@
             "Kindle"
           ],
           "price": 29.99,
-          "amazon": "https://www.amazon.com/dp/B0HS7Z3ZCX"
+          "amazon": "https://www.amazon.com/dp/B0HS7Z3ZCX",
+          "about": "1,594 words of HSK 6 with pictures. See what a word means before you read it, with pinyin over every character and the meaning underneath.",
+          "has": [
+            "Picture, pinyin and meaning on one card",
+            "Each character in the colour of its tone",
+            "Words sorted by theme, with coloured edge tabs",
+            "Related words beside the same picture",
+            "An index by pinyin"
+          ]
         }
       ]
     },
@@ -155,7 +293,24 @@
             "Kindle"
           ],
           "price": 29.99,
-          "amazon": "https://www.amazon.com/dp/B0HTDPPMNQ"
+          "amazon": "https://www.amazon.com/dp/B0HTDPPMNQ",
+          "about": "The 214 parts that Chinese dictionaries sort characters by, one page each, from the ancient form to the one written today.",
+          "has": [
+            "Meaning, pinyin and zhuyin",
+            "Its origin and a memory aid",
+            "How the shape changed, from picture to modern form",
+            "Stroke order, every stroke shown and named",
+            "Up to twelve example characters",
+            "A grid to trace and write",
+            "A QR code to hear it and watch it written"
+          ],
+          "also": [
+            "The 31 basic strokes and eight stroke order rules",
+            "12 review pages with answers",
+            "22 pairs of look-alike radicals, side by side",
+            "Vietnamese, Japanese and Korean readings",
+            "Indexes by shape, pinyin and meaning"
+          ]
         }
       ]
     }

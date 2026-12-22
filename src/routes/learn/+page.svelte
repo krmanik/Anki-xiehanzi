@@ -1,12 +1,12 @@
 <!--
   The Learn overview. One thing to do today, big and first: a single session
-  of the due reviews and the day's new words, with Teacher Lin saying what it
-  is. Once the day is done that card shrinks to one row and the topic to
+  of the due reviews and the day's new words, beside its picture. Once the day is done that card shrinks to one row and the topic to
   continue carries the next step, so every action is offered once. The streak
   and the day's goal sit by the greeting; the card's foot shows three days
   back, today and three days ahead (reviews due), the way a review forecast does.
 -->
 <script lang="ts">
+	import CardArt from '$lib/components/scene/CardArt.svelte';
 	import { base } from '$app/paths';
 	import Snowflake from '@lucide/svelte/icons/snowflake';
 	import Check from '@lucide/svelte/icons/check';
@@ -33,8 +33,7 @@
 	import { nextStep, practiseScope, practiseToday } from '$lib/learn/session.svelte';
 	import { topicKey, type Topic } from '$lib/learn/types';
 	import { buttonClass, LEARN_CARD, LEARN_CARD_LINK, LEARN_TILE } from '$lib/ui/styles';
-	import { landSrc, topicIconSrc, type CastPose } from '$lib/learn/art';
-	import Cast from '$lib/components/learn/Cast.svelte';
+	import { topicIconSrc } from '$lib/learn/art';
 	import Hanzi from '$lib/components/learn/Hanzi.svelte';
 	import LearnSettings from '$lib/components/learn/LearnSettings.svelte';
 	import Settings from '@lucide/svelte/icons/settings-2';
@@ -99,20 +98,6 @@
 		return `${n} new word${n === 1 ? '' : 's'}`;
 	});
 
-	/** What Teacher Lin says over today's card: one short line, never a paragraph. Her mood follows the day. */
-	const lin = $derived.by((): { pose: CastPose; says: string } => {
-		const r = plan.reviews.length;
-		const n = plan.fresh.length;
-		if (fresh) return { pose: 'teacher-lin-wave', says: "Hi, I'm Teacher Lin. 你好!" };
-		if (!todo) return { pose: doneToday ? 'teacher-lin-cheer' : 'teacher-lin-wave', says: '' };
-		// evening, nothing done yet, a run to keep: say so (a rest day saved covers it, so stay calm then)
-		if (hour >= 18 && !doneToday && run.days > 1 && !run.rest) return { pose: 'teacher-lin-point', says: `${run.days} days in a row. Keep it going tonight!` };
-		if (plan.paused) return { pose: 'teacher-lin-point', says: 'Reviews first today. New words can wait.' };
-		if (r && n) return { pose: 'teacher-lin-point', says: 'Reviews first, then the new words.' };
-		if (r) return { pose: 'teacher-lin-point', says: 'Just reviews today. A quick one.' };
-		return { pose: 'teacher-lin-point', says: 'New words today. Tap one to hear it.' };
-	});
-
 	/** The done row: what today came to, and what tomorrow holds. */
 	const doneTitle = $derived(!doneToday ? 'Nothing due today' : goalTimes >= 2 ? `${goalTimes}× your goal today` : 'All done for today');
 	const doneLine = $derived(
@@ -165,33 +150,25 @@
 </header>
 
 <div class="grid grid-cols-1 gap-3 sm:gap-4">
-	<!-- today: the one thing to do, and Teacher Lin saying what it is -->
-	<section class={LEARN_CARD}>
+	<!-- today: the one thing to do -->
+	<section class="{LEARN_CARD} overflow-hidden">
 		{#if done}
 			<!-- the day is done: one row, the next step moves to the topic card below -->
-			<!-- phones: Lin, then the title with the drill under it; wider: one row -->
-			<div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 px-5 pt-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-5 sm:px-8">
-				<Cast pose={lin.pose} class="row-span-2 h-24 shrink-0 self-end sm:row-span-1 sm:h-28" />
-				<div class="min-w-0 self-center pb-3 sm:pb-4">
+			<div class="flex flex-wrap items-center gap-x-6 gap-y-4 px-5 pt-5 pb-5 sm:px-8">
+				<div class="h-[84px] w-[128px] shrink-0 overflow-hidden rounded-2xl sm:h-[104px] sm:w-[160px]"><CardArt id="learn" /></div>
+				<div class="min-w-0 flex-1">
 					<h2 class="m-0 text-[24px] leading-tight font-bold tracking-[-0.03em] text-ink sm:text-[28px]">{doneTitle}</h2>
 					<p class="mt-1 mb-0 text-[14.5px] text-muted">{doneLine}</p>
 				</div>
 				{#if weakAll.length}
-					<button type="button" class="{buttonClass('soft', 'md')} mb-4 justify-self-start sm:self-center" onclick={() => practiseScope('meaning', 'weak')}>
+					<button type="button" class="{buttonClass('soft', 'md')} max-sm:w-full" onclick={() => practiseScope('meaning', 'weak')}>
 						Drill {drillN} shaky word{drillN === 1 ? '' : 's'}<span class="hidden font-medium text-muted sm:inline">· {drillMin} min</span>
 					</button>
 				{/if}
 			</div>
 		{:else}
-			<div class="grid sm:grid-cols-[minmax(0,1fr)_auto]">
+			<div class="grid sm:grid-cols-[minmax(0,1fr)_300px]">
 				<div class="min-w-0 self-center p-5 sm:p-8">
-					<!-- phones: Lin small, beside her line (the tall Lin column is desktop only) -->
-					<div class="mb-4 flex items-end gap-2 sm:hidden" aria-live="polite">
-						<Cast pose={lin.pose} class="h-20 shrink-0" />
-						<p class="relative m-0 mb-6 rounded-card border border-line bg-surface px-3 py-2 text-[14px] leading-snug font-medium text-ink shadow-object">
-							{lin.says}<span class="absolute top-1/2 -left-[7px] size-3 -translate-y-1/2 rotate-45 border-b border-l border-line bg-surface" aria-hidden="true"></span>
-						</p>
-					</div>
 					<div class={eyebrow}>Today{#if plan.minutes}<span class="mx-1">·</span>about {plan.minutes} min{/if}</div>
 					<h2 class="mt-2 mb-0 text-[28px] leading-[1.08] font-bold tracking-[-0.035em] text-ink sm:text-[40px]">{headline}</h2>
 					{#if fresh}
@@ -221,12 +198,10 @@
 						{/if}
 					</div>
 				</div>
-				<!-- Teacher Lin, standing on the strip, with one line to say -->
-				<div class="hidden w-[220px] flex-col items-center gap-3 self-end pt-6 pr-6 sm:flex">
-					<p class="relative m-0 rounded-card border border-line bg-surface px-4 py-2.5 text-center text-[14.5px] leading-snug font-medium text-ink shadow-object">
-						{lin.says}<span class="absolute -bottom-[7px] left-1/2 size-3.5 -translate-x-1/2 rotate-[-45deg] border-b border-l border-line bg-surface" aria-hidden="true"></span>
-					</p>
-					<Cast pose={lin.pose} class="h-[210px]" />
+				<!-- the picture: on top on phones, down the right side from sm -->
+				<div class="relative h-[150px] overflow-hidden max-sm:order-first sm:h-full sm:min-h-[300px]">
+					<CardArt id="learn" />
+					<span class="absolute top-0 left-1/2 flex -translate-x-1/2 items-baseline gap-2 rounded-b-lg bg-fill px-4 pt-1 pb-1.5 text-white"><span class="font-zh text-[17px] font-bold" lang="zh-Hans">今天</span><span class="text-[14px] font-medium">jīntiān</span></span>
 				</div>
 			</div>
 		{/if}
@@ -277,11 +252,8 @@
 		<div class="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
 			<!-- the whole card opens the topic (a stretched link); once the day is done it also carries the next step -->
 			<div class="{LEARN_CARD_LINK} group relative flex flex-col overflow-hidden lg:col-span-7">
-				<span class="relative block">
-					<img src={landSrc(topic.level)} alt="" class="block h-24 w-full object-cover object-bottom dark:brightness-[.78] dark:saturate-[.85]" />
-					{#if topic.icon}<img src={topicIconSrc(topic.icon)} alt="" class="absolute -bottom-7 left-5 size-16 rounded-xl bg-surface p-1.5 shadow-object transition-transform duration-300 ease-spring group-hover:scale-105 sm:left-6 dark:bg-[#d4d4d4]" />{/if}
-				</span>
-				<div class="px-5 pt-10 pb-5 sm:px-6">
+				<div class="px-5 pt-5 pb-5 sm:px-6 sm:pt-6">
+					{#if topic.icon}<img src={topicIconSrc(topic.icon)} alt="" class="mb-3 size-16 rounded-2xl bg-sunk p-1.5 transition-transform duration-300 ease-spring group-hover:scale-105 dark:bg-[#d4d4d4]" />{/if}
 					<span class="{eyebrow} block">Continue · HSK {topic.level} · topic {topic.index + 1} of {chapter?.topics.length}</span>
 					<a href="{base}/learn/{topic.level}/{topic.index + 1}" class="mt-1 block truncate text-[21px] font-bold tracking-[-0.02em] text-ink no-underline after:absolute after:inset-0 after:content-['']">{topic.name}</a>
 					<span class="mt-3 block h-2 overflow-hidden rounded-full bg-line"><span class="block h-full rounded-full bg-ok" style="width:{(tStats.learned / tStats.total) * 100}%"></span></span>
@@ -329,7 +301,7 @@
 					</ul>
 				{:else}
 					<div class="flex items-center gap-4">
-						<Cast pose="chen-jia-read" class="h-24" />
+						<div class="h-[84px] w-[128px] shrink-0 overflow-hidden rounded-2xl"><CardArt id="hsk" /></div>
 						<p class="m-0 text-[14.5px] text-muted">Words you miss land here.</p>
 					</div>
 				{/if}

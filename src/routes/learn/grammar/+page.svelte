@@ -10,7 +10,7 @@
 	import { playExample } from '$lib/learn/exampleAudio';
 	import { progress } from '$lib/learn/store.svelte';
 	import { LEVELS } from '$lib/learn/types';
-	import { buttonClass, ICON_BUTTON, LEARN_CARD, learnChipClass } from '$lib/ui/styles';
+	import { buttonClass, ICON_BUTTON, LEARN_CARD, learnChipClass, SECTION_BUTTON } from '$lib/ui/styles';
 	import GrammarDrill from '$lib/components/learn/GrammarDrill.svelte';
 	import GrammarText from '$lib/components/learn/GrammarText.svelte';
 
@@ -23,7 +23,12 @@
 	let open = $state<string | null>(null);
 	let run = $state.raw<{ of: GrammarPoint[]; questions: DrillQuestion[]; k: number } | null>(null);
 
-	onMount(() => void grammar.load());
+	onMount(() => {
+		void grammar.load();
+		// The test page links to a level.
+		const asked = new URLSearchParams(location.search).get('level');
+		if (LEVELS.some((l) => l === asked)) picked = asked;
+	});
 
 	function start(of: GrammarPoint[]) {
 		run = { of, questions: drill(of, all, of.length === 1 ? of[0].examples.length : MIXED), k: (run?.k ?? 0) + 1 };
@@ -42,13 +47,9 @@
 	});
 </script>
 
-<div class="mb-4 flex flex-wrap items-end justify-between gap-3">
-	<h1 class="m-0 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">Grammar</h1>
-	{#if points.length}<button type="button" class={buttonClass('primary', 'md')} onclick={mixed}>Practise HSK {level}</button>{/if}
-</div>
+	<h1 class="mt-0 mb-4 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">Grammar</h1>
 <div class="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Level">
 	{#each LEVELS as l (l)}<button type="button" class={learnChipClass(l === level)} aria-pressed={l === level} onclick={() => ((picked = l), (open = null))}>HSK {l}</button>{/each}
-	{#if points.length}<span class="ml-auto text-[14px] text-muted tabular-nums">{doneN} of {points.length} done</span>{/if}
 </div>
 
 {#if grammar.failed}
@@ -56,7 +57,17 @@
 {:else if !grammar.points}
 	<div class="h-96 animate-pulse rounded-card border border-line bg-surface" aria-busy="true"></div>
 {:else}
-	<ul class="{LEARN_CARD} m-0 list-none overflow-hidden p-0">
+	<div class="{LEARN_CARD} overflow-hidden" data-level={level}>
+	<!-- the level, how far it is, and one button for all of it -->
+	<div class="xhz-tint flex flex-wrap items-center gap-x-8 gap-y-3 p-5 sm:px-7">
+			<div class="text-[22px] font-bold tracking-[-0.03em] text-ink sm:text-[26px]">HSK {level} · {points.length} points</div>
+			<div class="flex min-w-[200px] flex-1 items-center gap-3 text-[14.5px] text-muted tabular-nums">
+				<span class="h-2.5 flex-1 overflow-hidden rounded-full bg-surface"><span class="block h-full rounded-full bg-fill" style="width:{points.length ? (doneN / points.length) * 100 : 0}%"></span></span>
+				{doneN} done
+			</div>
+			<button type="button" class={SECTION_BUTTON} onclick={mixed}>Practise HSK {level}</button>
+	</div>
+	<ul class="m-0 list-none p-0">
 		{#each points as p (pointId(p))}
 			{@const id = pointId(p)}
 			{@const on = open === id}
@@ -90,6 +101,7 @@
 			</li>
 		{/each}
 	</ul>
+	</div>
 {/if}
 
 {#if run}

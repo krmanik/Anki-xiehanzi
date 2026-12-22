@@ -1,9 +1,10 @@
 <script lang="ts">
+	import LevelArt from '$lib/components/scene/LevelArt.svelte';
 	import { LEARN_PICKED } from '$lib/ui/styles';
 	import { base } from '$app/paths';
 	import { page } from '$app/state';
 	import Check from '@lucide/svelte/icons/check';
-	import { landSrc, topicIconSrc } from '$lib/learn/art';
+	import { topicIconSrc } from '$lib/learn/art';
 	import { topicStats, topicStatus } from '$lib/learn/progress';
 	import { path, progress } from '$lib/learn/store.svelte';
 	import { LEVELS, topicKey } from '$lib/learn/types';
@@ -26,8 +27,8 @@
 
 {#if chapter && all}
 	<!-- chapter header over its landscape -->
-	<section class="grid overflow-hidden rounded-card border border-line bg-surface shadow-object md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-		<img src={landSrc(level)} alt="" class="h-28 w-full object-cover object-bottom md:order-2 md:h-full dark:brightness-[.78] dark:saturate-[.85]" />
+	<section data-level={level} class="grid overflow-hidden rounded-2xl bg-surface shadow-raised md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+		<LevelArt {level} class="h-36 md:order-2 md:h-full" />
 		<div class="p-5 sm:p-8">
 			<div class="text-[11.5px] font-semibold tracking-[0.11em] text-muted uppercase">Chapter {level} of {LEVELS.length}</div>
 			<h1 class="mt-1 mb-1 text-[34px] leading-none font-bold tracking-[-0.04em] text-ink sm:text-[44px]">HSK {level}</h1>

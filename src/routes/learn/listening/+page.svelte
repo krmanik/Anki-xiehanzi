@@ -24,7 +24,7 @@
 	import { sfx } from '$lib/learn/sfx.svelte';
 	import { progress } from '$lib/learn/store.svelte';
 	import { LEVELS } from '$lib/learn/types';
-	import { buttonClass, chipClass, FIELD, FIELD_INPUT, ICON_BUTTON, LEARN_CARD, LEARN_TILE, learnChipClass, SEG } from '$lib/ui/styles';
+	import { buttonClass, FIELD, FIELD_INPUT, ICON_BUTTON, LEARN_CARD, LEARN_TILE, learnChipClass, SEG } from '$lib/ui/styles';
 	import PitchLines from '$lib/components/learn/PitchLines.svelte';
 
 	type Mode = 'listen' | 'dictation' | 'shadow';
@@ -216,7 +216,7 @@
 <h1 class="mt-0 mb-4 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">Listening</h1>
 <div class="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3">
 	<div class={SEG} role="group" aria-label="Mode">
-		{#each MODES as m (m.id)}<button type="button" class={chipClass(m.id === mode)} aria-pressed={m.id === mode} onclick={() => setMode(m.id)}>{m.name}</button>{/each}
+		{#each MODES as m (m.id)}<button type="button" aria-pressed={m.id === mode} onclick={() => setMode(m.id)}>{m.name}</button>{/each}
 	</div>
 	<div class="flex flex-wrap gap-2" role="group" aria-label="Level">
 		{#each LEVELS as l (l)}<button type="button" class={learnChipClass(l === level)} aria-pressed={l === level} onclick={() => ((auto = false), save({ level: l }))}>HSK {l}</button>{/each}
@@ -228,14 +228,16 @@
 {:else if !cur}
 	<div class="h-72 animate-pulse rounded-card border border-line bg-surface" aria-busy="true"></div>
 {:else}
-	<section class="{LEARN_CARD} p-5 sm:p-8" aria-label="Sentence">
+	<section class="{LEARN_CARD} overflow-hidden" aria-label="Sentence">
+		<div class="xhz-tint px-5 pt-9 pb-7 sm:pt-12">
 		<div class="flex items-center justify-center gap-5">
-			<button type="button" class="{ICON_BUTTON} size-12" aria-label="Previous sentence" onclick={() => go(-1)}><ArrowLeft class="size-5" /></button>
-			<button type="button" class="{buttonClass('primary', 'lg')} size-16 !px-0" aria-label={playing ? 'Stop' : 'Play'} onclick={() => (playing || auto ? stopAuto() : play())}>{#if playing}<Pause class="size-6 fill-current" />{:else}<Play class="size-6 translate-x-0.5 fill-current" />{/if}</button>
-			<button type="button" class="{ICON_BUTTON} size-12" aria-label="Next sentence" onclick={() => go(1)}><ArrowRight class="size-5" /></button>
+			<button type="button" class="{ICON_BUTTON} size-12 rounded-full bg-surface! text-ink! shadow-raised" aria-label="Previous sentence" onclick={() => go(-1)}><ArrowLeft class="size-5" /></button>
+			<button type="button" class="{buttonClass('primary', 'lg')} size-20 !px-0 shadow-raised" aria-label={playing ? 'Stop' : 'Play'} onclick={() => (playing || auto ? stopAuto() : play())}>{#if playing}<Pause class="size-6 fill-current" />{:else}<Play class="size-6 translate-x-0.5 fill-current" />{/if}</button>
+			<button type="button" class="{ICON_BUTTON} size-12 rounded-full bg-surface! text-ink! shadow-raised" aria-label="Next sentence" onclick={() => go(1)}><ArrowRight class="size-5" /></button>
 		</div>
-		<div class="mt-3 flex justify-center">
-			<button type="button" class={buttonClass('soft', 'sm')} onclick={() => ((auto = false), play(0.7))}><Snail class="size-4" />Slow</button>
+		<div class="mt-4 flex justify-center">
+			<button type="button" class={buttonClass('secondary', 'sm')} onclick={() => ((auto = false), play(0.7))}><Snail class="size-4" />Slow</button>
+		</div>
 		</div>
 
 		{#snippet text()}
@@ -246,7 +248,7 @@
 			</div>
 		{/snippet}
 
-		<div class="mt-6 border-t border-line pt-6">
+		<div class="p-5 sm:p-8">
 			{#if mode === 'listen'}
 				<div class="grid min-h-28 place-items-center">
 					{#if shown}{@render text()}{:else}<button type="button" class={buttonClass('soft', 'lg')} onclick={() => (shown = true)}>Show text</button>{/if}

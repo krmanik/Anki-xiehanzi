@@ -78,9 +78,9 @@
 					: 'border-line bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.05)] hover:-translate-y-0.5 hover:shadow-object'} disabled:cursor-default disabled:opacity-50 disabled:hover:translate-y-0"
 			>
 				<span class="flex items-start gap-2">
-					{#if on}<span class="mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full bg-ok text-white"><Check class="size-3" strokeWidth={3.5} /></span>{/if}
+					{#if on}<span class="mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full bg-fill text-on-fill"><Check class="size-3" strokeWidth={3.5} /></span>{/if}
 					<b class="min-w-0 flex-1 truncate text-[15.5px] leading-snug text-ink">{s.title}</b>
-					<span class="text-[15px] font-bold tabular-nums {on ? 'text-ok-ink' : 'text-muted'}">{s.words.length}</span>
+					<span class="text-[15px] font-bold tabular-nums {on ? 'text-accent' : 'text-muted'}">{s.words.length}</span>
 				</span>
 				<span class="hidden truncate text-[12.5px] text-muted sm:block">{none ? s.empty : s.hint}</span>
 				<span class="mt-2 hidden h-7 overflow-hidden sm:block text-[19px] leading-7 font-semibold whitespace-nowrap [mask-image:linear-gradient(to_right,black_75%,transparent)]" aria-hidden="true">

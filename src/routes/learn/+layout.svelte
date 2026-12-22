@@ -1,7 +1,7 @@
 <script lang="ts">
-	import '@fontsource-variable/fredoka';
 	import { onMount } from 'svelte';
 	import { PAGE } from '$lib/ui';
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { base } from '$app/paths';
 	import { activeEntry, PATH_PAGES, stripBase } from '$lib/nav';
@@ -20,6 +20,16 @@
 		void path.ensure();
 	});
 
+	/** Changing tab keeps the place on the page (the nav's links do not scroll); further down than
+	    the new page's start, it goes to that start, under the top bar, not back up to the landscape. */
+	const BAR = 64;
+	let box = $state<HTMLElement>();
+	afterNavigate(({ type }) => {
+		if (type !== 'link' || !box) return;
+		const start = box.getBoundingClientRect().top - BAR;
+		if (start < 0) scrollBy({ top: start, behavior: 'instant' });
+	});
+
 	// Lock the page behind an open session.
 	$effect(() => {
 		document.body.style.overflow = session.spec ? 'hidden' : '';
@@ -27,7 +37,7 @@
 	});
 </script>
 
-<div class="xhz-learn {PAGE} pt-5 pb-16 sm:pt-7">
+<div bind:this={box} class="xhz-learn {PAGE} min-h-dvh pt-5 pb-16 sm:pt-7">
 	<div class={side ? 'lg:grid lg:grid-cols-[216px_minmax(0,1fr)] lg:gap-8' : ''}>
 		<LearnNav {side} />
 		<div class="min-w-0">

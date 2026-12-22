@@ -47,14 +47,14 @@
 </script>
 
 <!-- phones: one segmented bar, all six tabs visible (icon over a short label) -->
-<nav aria-label="Learn" class="mb-4 grid grid-cols-6 gap-0.5 rounded-2xl bg-surface p-1 shadow-object lg:hidden">
+<nav aria-label="Learn" data-sveltekit-noscroll class="mb-4 grid grid-cols-6 gap-0.5 rounded-2xl bg-surface p-1 shadow-object lg:hidden">
 	{#each items as it (it.href)}
 		{@const Icon = it.icon}
 		<a
 			href="{base}{it.href}"
 			aria-current={it.on ? 'page' : undefined}
 			class="relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11.5px] font-semibold no-underline transition-colors {it.on
-				? 'bg-ok-soft text-ok-ink ring-1 ring-ok/60'
+				? 'bg-fill text-on-fill'
 				: 'text-muted hover:text-ink'}"
 		>
 			<Icon class="size-[18px]" />{it.label}
@@ -65,14 +65,14 @@
 
 <!-- desktop: sidebar -->
 {#if side}
-<aside class="sticky top-[92px] hidden max-h-[calc(100vh-110px)] flex-col gap-1 overflow-y-auto pb-4 lg:flex" aria-label="Learn">
+<aside data-sveltekit-noscroll class="sticky top-[92px] hidden max-h-[calc(100vh-110px)] flex-col gap-1 overflow-y-auto pb-4 lg:flex" aria-label="Learn">
 	{#each items.filter((i) => !i.elsewhere) as it (it.href)}
 		{@const Icon = it.icon}
 		<a
 			href="{base}{it.href}"
 			aria-current={it.on ? 'page' : undefined}
 			class="flex min-h-10 items-center gap-3 rounded-xl px-3 text-[15px] no-underline transition-colors {it.on
-				? 'bg-ok-soft font-semibold text-ok-ink'
+				? 'bg-fill font-semibold text-on-fill'
 				: 'font-medium text-muted hover:text-ink'}"
 		>
 			<Icon class="size-[18px]" />{it.label}
@@ -88,7 +88,7 @@
 		<a
 			href="{base}/learn/{lv}"
 			class="flex min-h-9 items-center gap-3 rounded-xl px-3 text-[14.5px] no-underline transition-colors {openLevel === lv
-				? 'font-semibold text-ok-ink'
+				? 'font-semibold text-accent'
 				: 'text-muted hover:text-ink'}"
 		>
 			<span

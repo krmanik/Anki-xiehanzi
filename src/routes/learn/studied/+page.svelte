@@ -3,13 +3,13 @@
 	import Search from '@lucide/svelte/icons/search';
 	import Download from '@lucide/svelte/icons/download';
 	import Upload from '@lucide/svelte/icons/upload';
-	import Cast from '$lib/components/learn/Cast.svelte';
+	import EmptyScene from '$lib/components/scene/EmptyScene.svelte';
 	import { isLearned, MASTERED_BOX } from '$lib/learn/srs';
 	import { dayKey } from '$lib/learn/progress';
 	import { parseProgress } from '$lib/learn/saved';
 	import { path, progress } from '$lib/learn/store.svelte';
 	import { cloud, syncedAgo } from '$lib/learn/cloud.svelte';
-	import { buttonClass, learnChipClass, FIELD, FIELD_INPUT, SEG } from '$lib/ui/styles';
+	import { buttonClass, FIELD, FIELD_INPUT, SECTION_BUTTON, SEG } from '$lib/ui/styles';
 	import WordList from '$lib/components/learn/WordList.svelte';
 
 	let query = $state('');
@@ -86,7 +86,7 @@
 		</label>
 		<div class="{SEG} flex gap-1">
 			{#each [['all', 'All'], ['learning', 'Learning'], ['mastered', 'Mastered']] as [id, label] (id)}
-				<button type="button" class={learnChipClass(filter === id)} aria-pressed={filter === id} onclick={() => (filter = id as typeof filter)}>{label}</button>
+				<button type="button" aria-pressed={filter === id} onclick={() => (filter = id as typeof filter)}>{label}</button>
 			{/each}
 		</div>
 	</div>
@@ -98,10 +98,7 @@
 		{/if}
 	</section>
 {:else}
-	<section class="flex flex-col items-center rounded-card border border-line bg-surface p-8 text-center shadow-object">
-		<Cast pose="anna-read" class="h-40" />
-		<h2 class="mt-3 mb-1 text-xl font-bold text-ink">Nothing studied yet</h2>
-		<p class="mt-0 mb-4 text-muted">Words show up here once you start a topic.</p>
-		<a href="{base}/learn/1/1" class={buttonClass('primary', 'md')}>Start the first topic</a>
-	</section>
+	<EmptyScene art="dictionary" zh="词" pinyin="cí" title="Nothing studied yet" text="Words show up here once you start a topic.">
+		<a href="{base}/learn/1/1" class={SECTION_BUTTON}>Start the first topic</a>
+	</EmptyScene>
 {/if}

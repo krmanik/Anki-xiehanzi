@@ -2,7 +2,7 @@
 	import { base } from '$app/paths';
 	import { page } from '$app/state';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
-	import { landSrc, topicIconSrc } from '$lib/learn/art';
+	import { topicIconSrc } from '$lib/learn/art';
 	import { CHECK_LENGTH, PASS_SCORE, topicStats, topicStatus } from '$lib/learn/progress';
 	import { practiseTopic } from '$lib/learn/session.svelte';
 	import { path, progress } from '$lib/learn/store.svelte';
@@ -36,7 +36,6 @@
 	<div class="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
 		<div class="grid min-w-0 grid-cols-1 gap-4">
 			<section class="overflow-hidden rounded-card border border-line bg-surface shadow-object">
-				<img src={landSrc(level)} alt="" class="h-20 w-full object-cover object-bottom sm:h-24 dark:brightness-[.78] dark:saturate-[.85]" />
 				<div class="p-5 sm:p-7">
 					<div class="flex flex-wrap items-start justify-between gap-3">
 						<div class="flex min-w-0 items-center gap-4">

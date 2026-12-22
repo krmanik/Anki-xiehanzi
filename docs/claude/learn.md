@@ -37,9 +37,10 @@
   breathes the figure from the feet. Not animated WebP: 1.1 MB a pose. A new
   pose goes in the Dart file and `CastPose` (`art.ts`) together.
 - Never in tests (exam, test, level test): a score ring (`ScoreRing`) instead.
-- Where they appear: Teacher Lin over today's card (says one line), one of
+- Where they appear: only inside a session. One of
   the cast in the answer bar (cheer on right, think/shrug on wrong, Lin every
-  fifth right in a row), Chen Jia on listening, Lin on the result screen.
+  fifth right in a row), Chen Jia on listening, Lin on the result screen. The pages around it
+  (overview, stats, studied) use the scene pictures instead (`docs/claude/design.md`).
 
 ## Example sentences
 - Three steps, in order; each writes `static/data/learn/sentences-<N>.json`
@@ -151,7 +152,7 @@ Cloud Functions) needs the pay-as-you-go Blaze plan.
   jittery.
 - New words open revealed (nothing to recall yet); reviews keep the Show answer step.
 - `/learn/stats` (pure numbers in `stats.ts`): memory now is FSRS retrievability averaged.
-- Learn headings use Fredoka (`.xhz-learn`, loaded by the Learn layout only).
+- Learn headings use the site font. The rounded Fredoka went in December 2026: it read as childish.
 
 ## HSK tests (`/learn/tests`)
 
@@ -160,7 +161,12 @@ Cloud Functions) needs the pay-as-you-go Blaze plan.
   answer differs from the official key. Hand-run.
 - Speaking: `say` is the tone-to-tone stretch of the recording; in an exam the microphone opens and
   closes by itself then. Voices stay in the page's memory: never saved, never sent, never scored.
-- The list: one Exam/Test switch (remembered), a chip on every card says which mode a tap opens.
+- The list: one Exam/Test switch (remembered) for every card; in exam mode the cards name the minutes.
+  Each level is a picture card (`SceneCard` + `LevelArt`, see `design.md`). The level test's card
+  fills the last row (first on a phone).
+- Under the list: `LevelPrep` (one level: a real listening question, and the pages that prepare for it)
+  and `TestTable`. The question per level is `SHOWN` in `+page.server.ts`: pick ones that make sense
+  without the questions around them.
 - Level test (`levelTest.ts`, `/learn/tests/level`): a Bayes estimate over HSK 1–6, 12–24 words
   (5 when none are known); "Not sure" counts as unknown without guess allowance.
 - `hskTest.ts` is pure (scoring, which part the recording is on); `hskTestStore.svelte.ts` keeps

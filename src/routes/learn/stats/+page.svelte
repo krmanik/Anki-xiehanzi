@@ -6,15 +6,14 @@
 -->
 <script lang="ts">
 	import { base } from '$app/paths';
-	import Cast from '$lib/components/learn/Cast.svelte';
-	import Bubble from '$lib/components/learn/Bubble.svelte';
+	import EmptyScene from '$lib/components/scene/EmptyScene.svelte';
 	import ActivityCalendar from '$lib/components/learn/ActivityCalendar.svelte';
 	import WordList from '$lib/components/learn/WordList.svelte';
 	import { accuracy, bestStreak, dayKey } from '$lib/learn/progress';
 	import { isLearned, isMastered } from '$lib/learn/srs';
 	import { forecast, hardestWords, memoryNow, monthSummary, strengthSpread } from '$lib/learn/stats';
 	import { path, progress } from '$lib/learn/store.svelte';
-	import { buttonClass, LEARN_CARD } from '$lib/ui/styles';
+	import { LEARN_CARD, SECTION_BUTTON } from '$lib/ui/styles';
 
 	const now = Date.now();
 	const today = dayKey(new Date(now));
@@ -48,23 +47,14 @@
 <header class="mb-5 flex flex-wrap items-end gap-x-4 gap-y-2">
 	<h1 class="m-0 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">Stats</h1>
 	{#if known}
-		<div class="flex items-end gap-1">
-			<Cast pose="anna-read" class="h-20" />
-			<Bubble
-				line={memory !== null ? ['你记得很多！', `You'd recall about ${memory}% of your words right now.`] : ['开始吧！', 'Answer a few words to see your stats.']}
-				class="mb-8 max-w-[260px]"
-			/>
-		</div>
+		{#if memory !== null}<p class="m-0 pb-1 text-[16px] text-muted">You would recall about {memory}% of your words right now.</p>{/if}
 	{/if}
 </header>
 
 {#if !known}
-	<section class="{LEARN_CARD} flex flex-col items-center p-8 text-center">
-		<Cast pose="anna-read" class="h-40" />
-		<h2 class="mt-3 mb-1 text-xl font-bold text-ink">No stats yet</h2>
-		<p class="mt-0 mb-4 text-muted">They fill in as you learn words.</p>
-		<a href="{base}/learn" class={buttonClass('primary', 'md')}>Start learning</a>
-	</section>
+	<EmptyScene art="learn" zh="开始" pinyin="kāishǐ" title="No stats yet" text="They fill in as you learn words.">
+		<a href="{base}/learn" class={SECTION_BUTTON}>Start learning</a>
+	</EmptyScene>
 {:else}
 	<div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
 		<div class={TILE}><span class={NUM}>{known.toLocaleString()}</span><span class={LBL}>words known · {mastered} mastered</span></div>

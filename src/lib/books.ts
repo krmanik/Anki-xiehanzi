@@ -4,6 +4,7 @@
  * Books sell on Amazon, not here: the page shows each cover with a link to its
  * Amazon page. A book with no Amazon page yet (built, not published) keeps its
  * card and says "Coming soon on Amazon", so the series reads as a whole.
+ * Each book also has its own page, `/books/<id>`.
  * The catalog is one hand-edited file, `static/data/books.json`.
  */
 
@@ -25,6 +26,13 @@ export interface Book {
 	price?: number;
 	/** The book's Amazon page; null until it is published. */
 	amazon: string | null;
+	/** Its HSK chapter in the Learn path, for a workbook: the topics are the same. */
+	level?: string;
+	pages?: number;
+	/** The book's own page: what it is, what each entry holds, what else is inside. */
+	about: string;
+	has: string[];
+	also?: string[];
 }
 
 export interface BookSeries {

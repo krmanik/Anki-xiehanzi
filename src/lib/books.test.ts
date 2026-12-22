@@ -41,7 +41,7 @@ describe('bookTags', () => {
 });
 
 it('shelfBooks takes the first book on Amazon from each series', () => {
-	const b = (id: string, amazon: string | null) => ({ id, title: id, subtitle: '', cover: 'c.jpg', chips: [], amazon });
+	const b = (id: string, amazon: string | null) => ({ id, title: id, subtitle: '', cover: 'c.jpg', chips: [], amazon, about: '', has: [] });
 	const shelf = shelfBooks({
 		series: [
 			{ id: 's1', name: 'S1', books: [b('soon', null), b('out', 'https://www.amazon.com/dp/x')] },
@@ -53,7 +53,7 @@ it('shelfBooks takes the first book on Amazon from each series', () => {
 });
 
 it('allBooks lists every book, the ones on Amazon first', () => {
-	const b = (id: string, amazon: string | null) => ({ id, title: id, subtitle: '', cover: 'c.jpg', chips: [], amazon });
+	const b = (id: string, amazon: string | null) => ({ id, title: id, subtitle: '', cover: 'c.jpg', chips: [], amazon, about: '', has: [] });
 	const all = allBooks({
 		series: [
 			{ id: 's1', name: 'S1', books: [b('a', 'https://www.amazon.com/dp/a'), b('soon', null)] },
@@ -93,6 +93,9 @@ describe('static/data/books.json', () => {
 	});
 	it('every inside-page file exists', () => {
 		for (const b of books) if (b.inside) expect(existsSync(`static/img/books/${b.inside}`), b.inside).toBe(true);
+	});
+	it('every book has the facts for its own page', () => {
+		for (const b of books) expect(b.about.length > 60 && b.has.length > 3, b.id).toBe(true);
 	});
 	it('every link given is a valid Amazon link', () => {
 		for (const b of books) if (b.amazon !== null) expect(amazonHref(b), b.id).toBe(b.amazon);

@@ -1,9 +1,10 @@
 <!--
   One printed book: title, tags, the cover beside a page from inside, one line,
-  and the gold Amazon button. A book not on Amazon yet shows its faded cover
+  and the gold Amazon button. The title and the pictures open the book's own page. A book not on Amazon yet shows its faded cover
   alone and "Coming soon". Used on /books and on the home page.
 -->
 <script lang="ts">
+	import { base } from '$app/paths';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 	import Clock from '@lucide/svelte/icons/clock';
 	import { amazonHref, bookTags, coverSrc, formatBookPrice, insideSrc, type Book } from '$lib/books';
@@ -11,6 +12,7 @@
 
 	let { book, class: extra = '' }: { book: Book; class?: string } = $props();
 
+	const page = $derived(`${base}/books/${book.id}`);
 	const href = $derived(amazonHref(book));
 	const price = $derived(formatBookPrice(book));
 	const inside = $derived(insideSrc(book));
@@ -19,13 +21,10 @@
 
 <article class={cx('xhz-lift flex flex-col rounded-[22px] bg-surface p-3 shadow-object ring-1 ring-line sm:p-3.5', extra)}>
 	<!-- the stage: the cover, and a page from inside -->
-	<svelte:element
-		this={href ? 'a' : 'div'}
-		href={href ?? undefined}
-		target={href ? '_blank' : undefined}
-		rel={href ? 'noopener noreferrer' : undefined}
-		tabindex={href ? -1 : undefined}
-		aria-hidden={href ? 'true' : undefined}
+	<a
+		href={page}
+		tabindex="-1"
+		aria-hidden="true"
 		class="group grid grid-cols-2 gap-2 rounded-[16px] bg-sunk p-2 ring-1 ring-line ring-inset"
 	>
 		<img
@@ -48,15 +47,11 @@
 				class="{img} motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:delay-75"
 			/>
 		{/if}
-	</svelte:element>
+	</a>
 
 	<div class="flex flex-1 flex-col px-1 pt-3">
 		<h3 class="m-0 text-base leading-snug font-bold tracking-[-0.01em] text-ink">
-			{#if href}
-				<a {href} target="_blank" rel="noopener noreferrer" class="text-ink no-underline hover:underline">{book.title}</a>
-			{:else}
-				{book.title}
-			{/if}
+			<a href={page} class="text-ink no-underline hover:underline">{book.title}</a>
 		</h3>
 		<p class="mt-2 mb-0 flex flex-wrap gap-1">
 			{#each bookTags(book) as tag (tag)}

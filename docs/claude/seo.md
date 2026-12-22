@@ -29,3 +29,8 @@ the HTML, and the site was hard to find. Now every page is written out in full b
 - `paths.relative` is off, so `base` is the same in Node and in the browser.
 - A library Node cannot load goes into `ssr.noExternal` or behind `import()`. Check `npm run dev` as well as
   the build: they load libraries differently.
+
+## Books
+
+Amazon's pages are not ours to submit to Google. Each book has a page here (`/books/<id>`, from
+`books.json`) with a link to Amazon: that page is what gets indexed.

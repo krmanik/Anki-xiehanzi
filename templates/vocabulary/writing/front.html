@@ -251,6 +251,7 @@ var SIDE=XHZ.side,IS_BACK=SIDE==="back",sideNs="xhz-"+SIDE+"-",writeNs="xhz-writ
 /* Ruby pinyin from CC-CEDICT style notation:
      V1   Word[pin1 yin1]          (a space before [ is fine)
      V2   Trad|Simp[pin1 yin1]     (left = Traditional, right = Simplified)
+     V3   Trad|Simp                (no reading: hanzi only)
    Used in: Definitions (tone colors, tap to cycle) and Dictionary (no colors, same state).
    Optional in XHZ.def:  simpFirst: true  -> read V2 as Simp|Trad instead. */
 (function () {
@@ -268,8 +269,9 @@ var SIDE=XHZ.side,IS_BACK=SIDE==="back",sideNs="xhz-"+SIDE+"-",writeNs="xhz-writ
 
   var CJK = "\\u3400-\\u4dbf\\u4e00-\\u9fff\\uf900-\\ufaff\\u3005\\u3007\\ud840-\\ud87f\\udc00-\\udfff";
   var HANZI = new RegExp("[" + CJK + "]");
-  var WORD = "[" + CJK + "A-Za-z0-9]+";
-  var REF = "(" + WORD + "(?:\\|" + WORD + ")?)?(\\s*)\\[([^\\[\\]]+)\\]";
+  var LETTER = CJK + "\\u0370-\\u03ffA-Za-z0-9";
+  var WORD = "[" + LETTER + "]+(?:[\\uff0c\\u00b7][" + LETTER + "]+)*";
+  var REF = "(" + WORD + "(?:\\|" + WORD + ")?)?(\\s*)\\[([^\\[\\]]+)\\]|(" + WORD + "\\|" + WORD + ")";
   var MARKS = ["", "\u0304", "\u0301", "\u030c", "\u0300"];
   var TONE_OF = { "\u0304": 1, "\u0301": 2, "\u030c": 3, "\u0300": 4 };
   var VOWELS = "aeiou\u00fc\u00ea";
@@ -289,7 +291,7 @@ var SIDE=XHZ.side,IS_BACK=SIDE==="back",sideNs="xhz-"+SIDE+"-",writeNs="xhz-writ
     return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   }
   function isSyllable(s) {
-    return /^[A-Za-z:]+[0-5]?$/.test(bare(s));
+    return /^(?:[A-Za-z\u0370-\u03ff:]+[0-5]?|[,\u00b7])$/.test(bare(s));
   }
   function splitSyllables(s) {
     return s.trim().split(/[\s'\u2019]+/);
@@ -340,10 +342,16 @@ var SIDE=XHZ.side,IS_BACK=SIDE==="back",sideNs="xhz-"+SIDE+"-",writeNs="xhz-writ
   }
   function cellsHtml(word, syl) {
     var chars = Array.from(word), out = "", i, p;
+    if (!syl) {
+      return chars.map(function (c) {
+        return /[\uff0c\u00b7]/.test(c) ? c : '<span class="xr-c"><span class="xr-h">' + esc(c) + "</span></span>";
+      }).join("");
+    }
     if (chars.length !== syl.length) {
       return '<span class="xr-c"><span class="xr-rt">' + syl.map(syllableHtml).join(" ") + '</span><span class="xr-h">' + esc(word) + "</span></span>";
     }
     for (i = 0; i < chars.length; i++) {
+      if (/[\uff0c\u00b7]/.test(chars[i])) { out += esc(chars[i]); continue; }
       p = parse(syl[i]);
       out += '<span class="xr-c"><span class="xr-rt xr-py' + toneClass(p) + '">' + readingHtml(p) + "</span>" +
              '<span class="xr-h' + (!DICT && HANZI.test(chars[i]) ? " char-tone" + p.tone : "") + '">' + esc(chars[i]) + "</span></span>";
@@ -376,6 +384,13 @@ var SIDE=XHZ.side,IS_BACK=SIDE==="back",sideNs="xhz-"+SIDE+"-",writeNs="xhz-writ
   function convert(text) {
     var re = new RegExp(REF, "g"), out = "", last = 0, hit = false, m, word, gap, syl, ok, i, hanzi;
     while ((m = re.exec(text))) {
+      if (m[4]) {
+        if (!HANZI.test(m[4])) continue;
+        out += textHtml(text.slice(last, m.index)) + pairHtml(m[4], null);
+        last = m.index + m[0].length;
+        hit = true;
+        continue;
+      }
       word = m[1] || "";
       gap = m[2] || "";
       syl = splitSyllables(m[3]);

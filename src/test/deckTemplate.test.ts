@@ -132,7 +132,7 @@ describe('buildNoteTemplates — field selection', () => {
 		expect(front).toContain('"Writing"'); // writer sits on the front
 		// Back shows the dictionary card: its rows, and no writing section.
 		expect(back).toContain('["toggle","text-radical","Radical"]');
-		expect(back).toContain('["toggle","text-meaning","Meaning"]');
+		expect(back).toContain('["toggle","text-meaning","Definitions"]');
 		expect(back).not.toContain('Writing');
 		expect(back).not.toContain('practice-select');
 	});

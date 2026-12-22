@@ -68,7 +68,7 @@ The deck generator is the heart of the app. Layering matters because correctness
   `data/note-id-seeds.json` holds the words whose simplified form was wrong (着名 → 著名).
 - **`src/lib/dict/simplify.ts`** — traditional input to simplified. A word is looked up as typed
   first: converting blindly turned 著名 into 着名.
-- **Hiding stroke practice** — the sidebar's Writing → Show row (`text-writing`) puts `no-writing` on
+- **Hiding stroke practice** — the sidebar's Writing → Show writing row (`text-writing`) puts `no-writing` on
   the body; the cell, its buttons and the other writing rows go with it.
 - **`src/lib/dict/sentences.ts`** — pure example-sentence ranking (difficulty + length score); DB lookup stays in `cedict.ts`.
 - **`src/routes/create/+page.svelte`** — the UI orchestrator (~400 lines) wiring all of the above: word/paragraph/file input → segmentation → dict lookup → live `CardPreview` → `.apkg` export. The bulk of the UI lives in extracted components under `src/lib/components/` (`WordSourceInput`, `WordReviewTable`, `CardCustomizer`, `AppearancePanel`, `ExportPreview`, `ExportSuccess`, …).

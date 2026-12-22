@@ -129,7 +129,7 @@ const SIDEBAR_JS =
     // off there are no sentences to colour, so their two colour rows would be
     // dead switches — hide them (and the section title, when nothing is left).
     var DEPENDENT_ROWS = {
-        "text-examples": ["text-ex-color-hanzi", "text-ex-color-pinyin"],
+        "text-examples": ["text-ex-pinyin", "text-ex-translation", "text-ex-color-hanzi", "text-ex-color-pinyin"],
         "text-writing": ["practice-select", "text-grid", "text-outline", "text-stroke-color", "draw-size", "stroke-size", "hint-miss"]
     };
     function syncDependentRows() {
@@ -253,6 +253,30 @@ const CARD_JS =
         var st = document.getElementById('char-trad-id'), dt = document.getElementById('char_trad');
         if (st && dt && st.textContent.trim()) dt.innerHTML = '〔' + st.innerHTML + '〕';
     }
+    // "Tone marks" off: ma for mā, so the reader has to know the tone. The tone
+    // colours go too, or they would give it away.
+    function setTones(on) {
+        document.body.classList.toggle("no-tones", !on);
+        var plain = function (s) { return s.normalize("NFD").replace(/[\u0300\u0301\u0304\u030c\u02ca\u02c7\u02cb\u02d9\u30fb]/g, "").normalize("NFC"); };
+        document.querySelectorAll(".example-pinyin").forEach(function (el) {
+            if (el._toned == null) el._toned = el.innerHTML;
+            el.innerHTML = on ? el._toned : plain(el._toned);
+        });
+        document.querySelectorAll("#char_pinyin,.pinyin,#char_zhuyin,.zhuyin").forEach(function (el) {
+            var full = el.getAttribute("data-toned");
+            if (!on && full == null) {
+                full = el.textContent;
+                el.setAttribute("data-toned", full);
+                el.textContent = plain(full);
+                el.setAttribute("data-colored", "1");
+            } else if (on && full != null) {
+                el.textContent = full;
+                el.removeAttribute("data-toned");
+                el.removeAttribute("data-colored");
+                if (el.id == "char_pinyin" || el.classList.contains("pinyin")) colorPinyinEl(el);
+            }
+        });
+    }
     function toggleMeaning(bar) {
         var card = bar.parentElement;
         var c = card.querySelector('.meaning-content');
@@ -317,6 +341,9 @@ const CONTROL_BAR =
             <i class="material-icons">play_arrow</i>
         </div>
     </a>
+    <a class="btn tts-settings" onclick="window.showConfig&&window.showConfig()">
+        <div class="icon"><i class="material-icons">settings</i></div>
+    </a>
     <a class="btn" id='btnMoreOptions' onclick="openSidebar('more-info-sidebar')">
         <div class="icon"><i class="material-icons">more_vert</i></div>
     </a>
@@ -339,6 +366,21 @@ const sideScript = (frontBack: 'front' | 'back') =>
     // This sidebar belongs to one side of the card and configures only that side;
     // preferences are namespaced by side so the two never overwrite each other.
     var frontBack = "${frontBack}";
+    // How the front asks, when the deck lets the reader choose: one of ASK_MODES'
+    // names. On a computer Anki forgets the sidebar when it closes, so change this
+    // line (Tools > Manage Note Types > Cards) to make a choice stick there.
+    var ASK_WITH = "Hanzi";
+    // Fields the front can show but starts without.
+    var optionalFields = [];
+    var ASK_MODES = {
+        Hanzi: ["text-sim"],
+        Meaning: ["text-simple"],
+        Pinyin: ["text-pinyin"],
+        Audio: [],
+        Sentence: ["text-examples"]
+    };
+    // Its own namespace: v2.4 saved the back's switches under "front".
+    if (optionalFields.length) frontBack = "ask-";
     var colorIds = ["text-color-hanzi", "text-color-pinyin", "text-ex-color-hanzi", "text-ex-color-pinyin"];
     // Sidebar contents for THIS side, seeded by the deck assembler from the fields
     // the side actually shows.
@@ -360,8 +402,14 @@ ${SIDEBAR_JS}
     function applyField(id, isShow) {
         if (id == "text-pinyin") showHide(".pinyin", isShow);
         if (id == "text-zhuyin") showHide(".zhuyin", isShow);
+        if (id == "text-tones") setTones(isShow);
+        if (id == "text-ex-pinyin" || id == "text-ex-translation") {
+            document.body.classList.toggle(id.replace("text-", "show-"), isShow);
+            document.body.classList.toggle(id.replace("text-", "hide-"), !isShow);
+        }
         if (id == "text-sim") showHide("#char-sim-id", isShow);
         if (id == "text-trad") { showHide("#char-trad-id", isShow); showHide(".sep", isShow); }
+        if (id == "text-writing") document.body.classList.toggle("no-writing", !isShow);
         if (id == "text-grid") document.body.classList.toggle("no-grid", !isShow);
         if (id == "text-color-hanzi") document.body.classList.toggle("no-hanzi-color", !isShow);
         if (id == "text-color-pinyin") document.body.classList.toggle("no-pinyin-color", !isShow);
@@ -380,6 +428,7 @@ ${CARD_JS}
             var on;
             if (stored != null) on = stored != "false";
             else if (colorIds.indexOf(_id) != -1) on = !document.body.classList.contains(colorClassOf(_id));
+            else if (isAskField(_id)) on = (ASK_MODES[ASK_WITH] || ASK_MODES.Hanzi).indexOf(_id) != -1;
             else on = defaultOff.indexOf(_id) == -1;
             cb.checked = on;
             if (on) Persistence.setItem(frontBack + _id, "true");
@@ -395,15 +444,74 @@ ${CARD_JS}
             applyField(_off, false);
         }
         syncDependentRows();
+        syncAsk();
+    }
+
+    // Mark the word being asked in each example, or a sentence is no question.
+    function markAskedWord() {
+        var sim = document.getElementById("char_sim");
+        var word = sim ? sim.textContent.trim() : "";
+        if (!word) return;
+        document.querySelectorAll(".examples-ask .example-sim").forEach(function (line) {
+            var chars = line.querySelectorAll("span");
+            for (var i = 0; i + word.length <= chars.length; i++) {
+                var run = "";
+                for (var j = i; run.length < word.length && j < chars.length; j++) run += chars[j].textContent;
+                if (run == word) while (j > i) chars[--j].classList.add("asked");
+            }
+        });
+    }
+
+    function isAskField(id) {
+        return optionalFields.length > 0 && (id == "text-sim" || optionalFields.indexOf(id) != -1);
+    }
+    function askFieldsOn() {
+        return switchIdList.filter(function (id) { return isAskField(id) && document.getElementById(id).checked; });
+    }
+    // Name the choice the switches add up to, and never leave the front empty: a
+    // word with no example sentence asks with its hanzi instead.
+    function syncAsk() {
+        var sel = document.getElementById("ask-with");
+        if (!sel) return;
+        var on = askFieldsOn(), name = "Custom";
+        for (var m in ASK_MODES) if (ASK_MODES[m].join() == on.join()) name = m;
+        sel.value = name;
+        var pin = document.getElementById("char_pinyin");
+        if (pin) pin.classList.toggle("ask-solo", name == "Pinyin");
+        if (!on.length) return;
+        var blank = on.every(function (id) {
+            var el = document.getElementById(id.replace("text-", "char_"));
+            var body = el && (el.querySelector(".meaning-content") || el);
+            return !body || !body.textContent.trim();
+        });
+        var sim = document.getElementById("char_sim");
+        if (sim && !document.getElementById("text-sim").checked) sim.style.display = blank ? "block" : "none";
     }
 
     function setPrefs(e) {
+        if (e.id == "ask-with") {
+            var want = ASK_MODES[e.value];
+            if (want) switchIdList.filter(isAskField).forEach(function (id) {
+                var cb = document.getElementById(id);
+                cb.checked = want.indexOf(id) != -1;
+                setPrefs(cb);
+            });
+            return syncAsk();
+        }
+        if (e.id == "practice-select") {
+            Persistence.setItem(frontBack + e.id, e.selectedIndex);
+            characters = document.getElementById(e.selectedIndex == 0 ? "char_sim" : "char_trad").textContent;
+            return doPractice();
+        }
+        if (e.type == "number") Persistence.setItem(frontBack + e.id, e.value);
         if (e.type != "checkbox") return;
         Persistence.setItem(frontBack + e.id, e.checked.toString());
         var dv = document.getElementById(e.id.replace("text-", "char_"));
         if (dv) dv.style.display = e.checked ? "block" : "none";
         applyField(e.id, e.checked);
         syncDependentRows();
+        syncAsk();
+        if (e.id == "text-writing" && e.checked) startWriter();
     }
 
     function playAudio() {
@@ -415,7 +523,7 @@ ${CARD_JS}
     var btnAudio = document.getElementById("btnPlayAudio");
     if (btnAudio) btnAudio.onclick = playAudio;
 
-    function initSide() { initSwitchPrefs(); colorChars(); colorPinyin(); initMeaning(); }
+    function initSide() { initSwitchPrefs(); colorChars(); colorPinyin(); initMeaning(); if (optionalFields.length) markAskedWord(); }
     if (Persistence.isAvailable()) ankiWhenReady(initSide);
 </script>
 `;
@@ -451,6 +559,38 @@ const WRITER_COLOR_JS =
     }
 </script>`;
 
+// The writing rows of a sidebar: practice form, sizes and hints, as saved for this side.
+const WRITER_PREFS_JS =
+`    function initPractice() {
+        var _id = frontBack + "practice-select";
+        var store = Persistence.getItem(_id);
+        var idx = store == undefined ? 0 : store;
+        var sel = document.getElementById("practice-select");
+        if (!sel) return;
+        sel.selectedIndex = idx;
+        Persistence.setItem(_id, idx);
+    }
+
+    function initDrawPrefs() {
+        var defaults = { "draw-size": 400, "stroke-size": 64, "hint-miss": 5 };
+        for (var _id in defaults) {
+            var el = document.getElementById(_id);
+            if (!el) continue;
+            var perId = frontBack + _id;
+            var store = Persistence.getItem(perId);
+            if (store) {
+                el.value = store;
+            } else {
+                el.value = defaults[_id];
+                Persistence.setItem(perId, defaults[_id]);
+            }
+        }
+        var perIndex = Persistence.getItem(frontBack + "practice-select");
+        var sel = document.getElementById("practice-select");
+        if (sel) sel.selectedIndex = perIndex ? 1 : 0;
+        characters = document.getElementById(perIndex ? 'char_trad' : 'char_sim').textContent;
+    }`;
+
 // The Hanzi Writer engine: grid painting, the stroke quiz, the finished-glyph
 // row and the reveal / replay / next wiring. Expects the writer markup ids
 // (character-target-div, onfinish-character-target-div, ch_load_status), the
@@ -473,7 +613,10 @@ const WRITER_ENGINE_JS =
         var audio = new Audio();
         audio.src = "_press.mp3";
         audio.load();
-        audio.play();
+        // Refused or missing: only a tap sound, and an uncaught rejection would open
+        // anki-tts's log.
+        var tapped = audio.play();
+        if (tapped && tapped.catch) tapped.catch(function () {});
     }
 
     function playAudio() {
@@ -519,6 +662,12 @@ const WRITER_ENGINE_JS =
         return out;
     }
 
+    // The "Show writing" switch as saved; the row itself may not be set up yet.
+    function writingIsOn() {
+        var stored = Persistence.getItem(frontBack + "text-writing");
+        return stored != null ? stored != "false" : defaultOff.indexOf("text-writing") == -1;
+    }
+
     // Paint the gray practice grid synchronously, before the async stroke-data
     // fetch resolves and doPractice() runs. Without this the target div stays a
     // blank 0px box until the fetch finishes, so the grid pops in white -> gray
@@ -558,7 +707,6 @@ const WRITER_ENGINE_JS =
             if (status) status.style.display = "block";
         }
     }
-    prefillGrid();
 
     function generateHanziOnFinishQuiz(style = "none", finish = false) {
         var drawGrid = document.getElementById('onfinish-character-target-div');
@@ -817,6 +965,9 @@ const WRITER_ENGINE_JS =
             generateHanziOnFinishQuiz("unset", true);
         }
 
+        // A front whose fields the reader picked is still asking: show nothing more.
+        if (typeof optionalFields != "undefined" && optionalFields.length) return showNextAndRevealBtn(false);
+
         playAudio();
         showHide("#char_sim", true);
         showTraditionalChar();
@@ -834,18 +985,56 @@ const WRITER_ENGINE_JS =
     }
 
     function showNextAndRevealBtn(show) {
-        showHide("#btnGoNextCard", show);
-        showHide("#btnRevealChar", show);
+        showHide("#btnGoNextCard", show, "inline-block");
+        showHide("#btnRevealChar", show, "inline-block");
     }
 
-    if (Persistence.isAvailable()) {
+    // The stroke data is large, so it is read only once writing is on. A run counter
+    // drops the answer of a load that outlived its card.
+    var writerRun = (window.writerRun || 0) + 1;
+    var writerStarted = false;
+    function startWriter() {
+        if (writerStarted) return;
+        writerStarted = true;
+        var run = writerRun;
+        prefillGrid();
         fetch("_hanzi-writer-data.json")
             .then(function (r) { return r.json(); })
-            .then(function (d) { HANZI_DATA = d; })
+            .then(function (d) { if (run == writerRun) HANZI_DATA = d; })
             .catch(function () { /* offline data missing; loader returns undefined */ })
-            .finally(function () { doPractice(); });
+            .finally(function () { if (run == writerRun) doPractice(); });
     }
+    if (Persistence.isAvailable() && writingIsOn()) startWriter();
 </script>`;
+
+const WRITER_CELL =
+`<div id="onfinish-character-target-div" class="tappable"></div>
+<div id="character-target-div" class="tappable"></div>
+<div id="ch_load_status" style="color:#ea2322; margin-top: -36px; display: none;">&#8226;</div>`;
+
+const WRITER_BUTTONS =
+`    <a class="btn" id='btnRevealChar'>
+        <div class="icon"><i class="material-icons">gesture</i></div>
+    </a>
+    <a class="btn" id='btnReloadQuiz'>
+        <div class="icon"><i class="material-icons">replay</i></div>
+    </a>
+    <a class="btn" id='btnGoNextCard'>
+        <div class="icon"><i class="material-icons">navigate_next</i></div>
+    </a>
+`;
+
+// The writing cell for a front built from fields: the same engine and switches,
+// placed in the card body by the assembler, after DECK_HTML_FRONT_CHROME.
+const FRONT_WRITER =
+`${WRITER_COLOR_JS}
+<script>
+    var charClass = (document.getElementById("char-sim-id") || document.createElement("i")).children;
+${WRITER_PREFS_JS}
+    if (Persistence.isAvailable()) ankiWhenReady(function () { initPractice(); initDrawPrefs(); });
+</script>
+${WRITER_ENGINE_JS}
+`;
 
 const DECK_HTML_WITH_HANZI_WRITER =
 `
@@ -855,9 +1044,7 @@ ${WRITER_COLOR_JS}
 <div id="char_pinyin">{{Pinyin}}</div>
 <div id="char_sim" class="char-card">{{Simplified}}</div>
 <div id="char_trad" class="char-card">{{Traditional}}</div>
-<div id="onfinish-character-target-div" class="tappable"></div>
-<div id="character-target-div" class="tappable"></div>
-<div id="ch_load_status" style="color:#ea2322; margin-top: -36px; display: none;">&#8226;</div>
+${WRITER_CELL}
 <div id='audio' style='display:none'>{{Audio}}</div>
 
 <div class="modal-footer1">
@@ -867,14 +1054,8 @@ ${WRITER_COLOR_JS}
     <a class="btn" id='btnPlayAudio'>
         <div class="icon"><i class="material-icons">play_arrow</i></div>
     </a>
-    <a class="btn" id='btnRevealChar'>
-        <div class="icon"><i class="material-icons">gesture</i></div>
-    </a>
-    <a class="btn" id='btnReloadQuiz'>
-        <div class="icon"><i class="material-icons">replay</i></div>
-    </a>
-    <a class="btn" id='btnGoNextCard'>
-        <div class="icon"><i class="material-icons">navigate_next</i></div>
+${WRITER_BUTTONS}    <a class="btn tts-settings" onclick="window.showConfig&&window.showConfig()">
+        <div class="icon"><i class="material-icons">settings</i></div>
     </a>
     <a class="btn" id='btnMoreOptions' onclick="openSidebar('more-info-sidebar')">
         <div class="icon"><i class="material-icons">more_vert</i></div>
@@ -897,6 +1078,8 @@ ${PERSISTENCE}
     var SIDEBAR_SECTIONS = [];
     // Fields shipped but deselected for this side; they start hidden.
     var defaultOff = [];
+    // None here, and said so: Anki keeps one page, so the front's list would linger.
+    var optionalFields = [];
     function colorClassOf(id) {
         if (id == "text-color-hanzi") return "no-hanzi-color";
         if (id == "text-color-pinyin") return "no-pinyin-color";
@@ -911,23 +1094,20 @@ ${CARD_JS}
     buildSections("sidebar-toggles", SIDEBAR_SECTIONS);
     var switchIdList = toggleIdsOf(SIDEBAR_SECTIONS);
 
-    // The writer only ever runs on the side it was placed on, so this sidebar and
-    // these preferences belong to that side alone.
-    var frontBack = document.getElementById("back") ? "back" : "front";
+    // The side this page is built for (the deck assembler fills it in): its sidebar
+    // and preferences belong to that side alone.
+    var frontBack = "front";
 
-    function initPractice() {
-        var _id = frontBack + "practice-select";
-        var store = Persistence.getItem(_id);
-        var idx = store == undefined ? 0 : store;
-        var sel = document.getElementById("practice-select");
-        if (!sel) return;
-        sel.selectedIndex = idx;
-        Persistence.setItem(_id, idx);
-    }
+${WRITER_PREFS_JS}
 
     function applyField(id, isShow) {
         if (id == "text-pinyin") showHide(".pinyin", isShow);
         if (id == "text-zhuyin") showHide(".zhuyin", isShow);
+        if (id == "text-tones") setTones(isShow);
+        if (id == "text-ex-pinyin" || id == "text-ex-translation") {
+            document.body.classList.toggle(id.replace("text-", "show-"), isShow);
+            document.body.classList.toggle(id.replace("text-", "hide-"), !isShow);
+        }
         if (id == "text-sim") showHide("#char-sim-id", isShow);
         if (id == "text-trad") { showHide("#char-trad-id", isShow); showHide(".sep", isShow); }
         if (id == "text-writing") document.body.classList.toggle("no-writing", !isShow);
@@ -978,26 +1158,6 @@ ${CARD_JS}
         }
     }
 
-    function initDrawPrefs() {
-        var defaults = { "draw-size": 400, "stroke-size": 64, "hint-miss": 5 };
-        for (var _id in defaults) {
-            var el = document.getElementById(_id);
-            if (!el) continue;
-            var perId = frontBack + _id;
-            var store = Persistence.getItem(perId);
-            if (store) {
-                el.value = store;
-            } else {
-                el.value = defaults[_id];
-                Persistence.setItem(perId, defaults[_id]);
-            }
-        }
-        var perIndex = Persistence.getItem(frontBack + "practice-select");
-        var sel = document.getElementById("practice-select");
-        if (sel) sel.selectedIndex = perIndex ? 1 : 0;
-        characters = document.getElementById(perIndex ? 'char_trad' : 'char_sim').textContent;
-    }
-
     function setPrefs(e) {
         var perId = frontBack + e.id;
         if (e.id == "practice-select") {
@@ -1012,6 +1172,7 @@ ${CARD_JS}
             if (dv) dv.style.display = e.checked ? "block" : "none";
             applyField(e.id, e.checked);
             syncDependentRows();
+            if (e.id == "text-writing" && e.checked) startWriter();
         }
         if (e.type == "number") {
             Persistence.setItem(perId, e.value);
@@ -1082,8 +1243,8 @@ const DECK_CSS =
   --surface2: rgb(255, 255, 254);
   --surface3: rgb(249, 249, 249);
   --surface4: rgb(212, 212, 212);
-  --text1: rgb(48, 48, 48);
-  --text2: rgb(94, 94, 94);
+  --text1: rgb(74, 74, 74);
+  --text2: rgb(108, 108, 108);
   --brand: var(--accent, rgb(47, 167, 214));
   --on-accent: #ffffff;
   --thumb-highlight-color: rgba(0, 0, 0, 0.2);
@@ -1183,6 +1344,25 @@ const DECK_CSS =
   display: none;
 }
 
+/* The front's "Ask with" menu. */
+.fieldset-item.practice:has(#ask-with) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#ask-with {
+  flex: none;
+  width: 104px;
+  height: 26px;
+  background: var(--brand);
+}
+#char_pinyin.ask-solo {
+  font-size: 2em;
+}
+.asked {
+  border-bottom: 2px solid currentColor;
+}
+
 /* "Writing" switched off: no practice cell and none of its buttons. */
 .no-writing #character-target-div,
 .no-writing #onfinish-character-target-div,
@@ -1216,6 +1396,22 @@ const DECK_CSS =
   display: inline-block;
   margin: 0 8px;
   float: none;
+}
+
+/* Sentence-voice settings. anki-tts adds its own Settings button under the card;
+   once it has loaded, the bar's gear replaces it. Offline it never loads, so no
+   gear. Seven buttons have to share one row on a phone. */
+.modal-footer1 .tts-settings {
+  display: none;
+}
+body:has(#ttsConfigContainer) .modal-footer1 .tts-settings {
+  display: inline-block;
+}
+body:has(#ttsConfigContainer):has(.tts-settings) #ttsSettingsContainer {
+  display: none;
+}
+body:has(#ttsConfigContainer) .modal-footer1 a {
+  margin: 0 clamp(0px, calc((100vw - 370px) / 14), 8px);
 }
 
 .text-color1 {
@@ -1376,7 +1572,13 @@ img {
 .no-hanzi-color .char-tone2,
 .no-hanzi-color .char-tone3,
 .no-hanzi-color .char-tone4,
-.no-hanzi-color .char-tone5 {
+.no-hanzi-color .char-tone5,
+.no-tones .char-tone1,
+.no-tones .char-tone2,
+.no-tones .char-tone3,
+.no-tones .char-tone4,
+.no-tones .char-tone5,
+.no-tones [class^="ex-tone"] {
   color: inherit !important;
 }
 
@@ -1724,10 +1926,10 @@ hr {
   right: 16px;
   width: 30px;
   height: 30px;
-  background: var(--accent, red);
+  background: var(--close-bg, var(--accent, red));
   border-radius: 24px;
   align-self: center;
-  color: var(--on-accent, white);
+  color: var(--close-fg, var(--on-accent, white));
   line-height: 1.5;
 }
 
@@ -1753,11 +1955,10 @@ hr {
 }
 
 .sidebar-section-title {
-  padding: 10px 16px 2px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  padding: 10px 20px 2px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
   color: var(--text2);
 }
 
@@ -1822,6 +2023,9 @@ export default {
     DECK_HTML_FRONT_CHROME,
     DECK_HTML_BACK,
     DECK_HTML_WITH_HANZI_WRITER,
+    WRITER_CELL,
+    WRITER_BUTTONS,
+    FRONT_WRITER,
     DECK_CSS
 };
 

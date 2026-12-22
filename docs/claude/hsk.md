@@ -57,6 +57,15 @@ A separate, much lighter stack from the deck generator — it must never pull th
   released v2.x decks looked like. The premium line's panel layout is a separate
   product; **nothing in `scripts/` reads from `premium/`** and the free deck is
   not a premium subset.
+  **Both sides can show or hide every field.** `frontOptional` in `cardLayout` puts the
+  back's fields on the front too, hidden, with switches and an "Ask with" menu
+  (Hanzi / Meaning / Pinyin / Audio / Sentence). Writing is there too, off at first; its
+  32 MB of stroke data loads only when switched on (`startWriter`). Example sentences come
+  only from `hsk_sentences.db`; a word with no match has none. Each side saves its own choices, the
+  front under `ask-` because v2.4 saved the back's under `front`. Keep it one card
+  template: a second one makes Anki skip every note when a reader imports the update.
+  Anki on a computer forgets the choices when it closes; `ASK_WITH` in the front
+  template sets a lasting default.
   It runs the *real* browser code (`src/lib/deck.ts` → `buildDeckPackage`) under
   the Node shims in `scripts/lib/node-env.mjs`, which (a) resolve `$app/paths` to
   a stub whose `base` is the absolute path of `static/` and (b) serve every

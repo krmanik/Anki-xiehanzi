@@ -7,6 +7,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { buildNoteTemplates, type TabContent } from '$lib/deckTemplate';
+import { hskDeckModel } from '$lib/hskDeckLayout';
 
 const FIELDS = [
 	'Simplified',
@@ -108,12 +109,12 @@ describe('review sidebar — one side, one sidebar', () => {
 		// Front is the hanzi + the writer: no rows for the back's dictionary card.
 		expect(rowLabels()).toContain('Simplified');
 		expect(rowLabels()).not.toContain('Radical');
-		expect(rowLabels()).not.toContain('Meaning');
+		expect(rowLabels()).not.toContain('Definitions');
 
 		document.body.innerHTML = '';
 		mount(t.afmt);
 		expect(rowLabels()).toContain('Radical');
-		expect(rowLabels()).toContain('Meaning');
+		expect(rowLabels()).toContain('Definitions');
 	});
 
 	it('has no side picker on either side', () => {
@@ -154,7 +155,7 @@ describe('review sidebar — one side, one sidebar', () => {
 		);
 		mount(t.afmt);
 		expect(document.getElementById('practice-select')).toBeNull();
-		expect(rowLabels()).toEqual(['Simplified', 'Meaning', 'Color hanzi']);
+		expect(rowLabels()).toEqual(['Simplified', 'Definitions', 'Color hanzi']);
 	});
 });
 
@@ -198,5 +199,122 @@ describe('review sidebar — per-side preferences', () => {
 		mount(t.afmt);
 		expect(document.getElementById('text-zhuyin')).toBeNull();
 		expect((document.getElementById('char_zhuyin') as HTMLElement).style.display).toBe('none');
+	});
+});
+
+describe('prebuilt HSK deck — every field can be switched on both sides', () => {
+	const [{ qfmt, afmt }] = hskDeckModel().model.tmpls;
+	const el = (id: string) => document.getElementById(id) as HTMLInputElement;
+	const shown = (id: string) => el(id).style.display !== 'none';
+	const flip = (id: string, on: boolean) => {
+		el(id).checked = on;
+		(window as never as { setPrefs(e: Element): void }).setPrefs(el(id));
+	};
+	const ask = (how: string) => {
+		el('ask-with').value = how;
+		(window as never as { setPrefs(e: Element): void }).setPrefs(el('ask-with'));
+	};
+	const FIELD_ROWS = [
+		'Simplified', 'Traditional', 'Pinyin', 'Zhuyin', 'Part of speech', 'Common meaning',
+		'Definitions', 'Breakdown', 'Radical', 'HSK level', 'Frequency'
+	];
+	let store: Record<string, string>;
+
+	beforeEach(() => {
+		store = installPersistence();
+		document.body.innerHTML = '';
+	});
+
+	it('lists every field on the front and on the back', () => {
+		for (const side of [qfmt, afmt]) {
+			mount(side);
+			expect(rowLabels()).toEqual(expect.arrayContaining(FIELD_ROWS));
+			expect(el('text-examples')).not.toBeNull();
+		}
+	});
+
+	it('opens with the hanzi alone, the rest hidden in the markup itself', () => {
+		expect(qfmt).toMatch(/<div style="display:none"[^>]*id=.char_pinyin/);
+		mount(qfmt);
+		expect(shown('char_sim')).toBe(true);
+		for (const f of ['trad', 'pinyin', 'zhuyin', 'simple', 'meaning', 'examples'])
+			expect(shown(`char_${f}`), f).toBe(false);
+	});
+
+	it('asks with the meaning, and names a mix of its own "Custom"', () => {
+		mount(qfmt);
+		ask('Meaning');
+		expect([shown('char_sim'), shown('char_simple')]).toEqual([false, true]);
+		flip('text-pinyin', true);
+		expect(el('ask-with').value).toBe('Custom');
+		ask('Hanzi');
+		expect([shown('char_sim'), shown('char_simple'), shown('char_pinyin')]).toEqual([true, false, false]);
+	});
+
+	it('remembers each side on its own', () => {
+		mount(qfmt);
+		ask('Pinyin');
+		mount(afmt);
+		expect(el('text-sim').checked).toBe(true);
+		flip('text-radical', false);
+		flip('text-writing', false);
+		expect(document.body.classList.contains('no-writing')).toBe(true);
+		mount(qfmt);
+		expect(el('ask-with').value).toBe('Pinyin');
+		expect(shown('char_sim')).toBe(false);
+		flip('text-radical', true);
+		mount(afmt);
+		expect(shown('char_radical')).toBe(false);
+		expect(document.body.classList.contains('no-writing')).toBe(true);
+	});
+
+	it('can put writing on the front, off at first and loading nothing until then', () => {
+		const calls: string[] = [];
+		const before = window.fetch;
+		window.fetch = ((u: string) => (calls.push(u), new Promise(() => {}))) as never;
+		mount(qfmt);
+		expect(document.body.classList.contains('no-writing')).toBe(true);
+		expect(rowLabels()).toContain('Show writing');
+		expect(calls).toEqual([]);
+		flip('text-writing', true);
+		expect(document.body.classList.contains('no-writing')).toBe(false);
+		expect(document.querySelectorAll('#character-target-div > div').length).toBe(1);
+		expect(el('text-outline').checked).toBe(false);
+		expect(calls).toEqual(['_hanzi-writer-data.json']);
+		mount(afmt);
+		flip('text-writing', false);
+		calls.length = 0;
+		mount(qfmt);
+		expect(calls).toEqual(['_hanzi-writer-data.json']);
+		window.fetch = before;
+	});
+
+	it('ignores switches v2.4 saved for the back under "front"', () => {
+		store['fronttext-sim'] = 'false';
+		mount(qfmt);
+		expect(shown('char_sim')).toBe(true);
+	});
+
+	it('shows or hides the pinyin and translation of the examples, each side apart', () => {
+		const has = (c: string) => document.body.classList.contains(c);
+		mount(qfmt);
+		// On the front they are the answer, so they start hidden.
+		expect([has('hide-ex-pinyin'), has('hide-ex-translation')]).toEqual([true, true]);
+		flip('text-ex-pinyin', true);
+		expect([has('show-ex-pinyin'), has('show-ex-translation')]).toEqual([true, false]);
+		mount(afmt);
+		expect([has('show-ex-pinyin'), has('show-ex-translation')]).toEqual([true, true]);
+		flip('text-ex-translation', false);
+		mount(qfmt);
+		expect([has('show-ex-pinyin'), has('show-ex-translation')]).toEqual([true, false]);
+	});
+
+	it('takes the tone marks off the pinyin and puts them back', () => {
+		mount(qfmt.replaceAll('{{Pinyin}}', 'xué xí'));
+		ask('Pinyin');
+		flip('text-tones', false);
+		expect(el('char_pinyin').textContent).toContain('xue xi');
+		flip('text-tones', true);
+		expect(el('char_pinyin').textContent).toContain('xué xí');
 	});
 });

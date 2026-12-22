@@ -27,6 +27,8 @@ export interface TabContent {
 		front: string[];
 		back: string[];
 		additional: string[];
+		// Fields the front also carries but starts without; its sidebar can show them.
+		frontOptional?: string[];
 		// Per-card-type visual overrides. Each card type styles its elements
 		// independently; the export scopes them via a `.ctN` wrapper class.
 		elementStyles: CardElementStyles;
@@ -217,6 +219,7 @@ export function commonMeaningStandsAlone(tabContent: TabContent): boolean {
 	return Object.values(tabContent).some(
 		(c) =>
 			!!c.design ||
+			!!c.frontOptional?.includes('SimpleMeaning') ||
 			(c.front.includes('frontSimpleMeaning') && !c.front.includes('frontDefinitions')) ||
 			(c.back.includes('backSimpleMeaning') && !c.back.includes('backDefinitions'))
 	);
@@ -375,6 +378,9 @@ export function buildGlobalCss(t: TemplateOpts): string {
 		'.example-tts-btn:active{background:var(--surface4);}\n' +
 		'.example-trad,.example-sim{font-size:1em;}\n' +
 		'.example-pinyin{font-size:0.85em;color:var(--text2);margin-top:2px;}\n' +
+		// A front that asks with a sentence: the reading and the English are the answer.
+		'body:not(.show-ex-pinyin) .examples-ask .example-pinyin,.hide-ex-pinyin .example-pinyin,' +
+		'body:not(.show-ex-translation) .examples-ask .example-translation,.hide-ex-translation .example-translation{display:none;}\n' +
 		'.example-translation{font-size:0.85em;color:var(--text2);margin-top:1px;}\n' +
 		// Example hanzi/pinyin are tone-colored with their OWN `ex-tone*` classes so
 		// the "Example sentences" sidebar section can turn them on/off independently
@@ -397,6 +403,15 @@ export function buildGlobalCss(t: TemplateOpts): string {
 	css += TONE_KEYS.map((k) => `.tone${k}{color:${palette[k]};}`).join('') + '\n';
 	// Example-sentence tone palette (independent of the main card colors).
 	css += TONE_KEYS.map((k) => `.ex-tone${k}{color:${palette[k]};}`).join('') + '\n';
+
+	// Without a theme, panel titles are small quiet labels, not black text on a band,
+	// and the sidebar's close button is plain. Themes set their own.
+	if (!t.cardTheme)
+		css +=
+			'.card{--section-title-size:0.7em;--section-title-weight:600;--section-title-color:var(--text2);' +
+			'--panel-title-bg:transparent;--close-bg:transparent;--close-fg:var(--text2);}\n' +
+			'.info-card-title{padding:10px 14px 0;}.meaning-bar{padding:10px 14px;}' +
+			'.meaning-bar:not(.collapsed)+.meaning-content{padding-top:0;}\n';
 
 	// Card theme: emit CSS vars scoped to `.card`; auto mode also emits `.card.night_mode`.
 	if (t.cardTheme) {
@@ -462,6 +477,9 @@ export function buildCardCss(
 		const sel = SCOPED_SELECTORS[id];
 		css += `${pre} ${sel}{order:${elementOrder(es, id, bodyOrder)};}\n`;
 	}
+
+	// The front's optional writing cell sits right above the control bar.
+	css += `${pre} .writing-cell{order:${elementOrder(es, 'controlButtons', bodyOrder)};width:100%;}\n`;
 
 	// Group containers: layout (flex row/column or block) + box style + flex order.
 	for (const g of groups) {
@@ -604,8 +622,8 @@ export const TOGGLE_LABEL: Record<string, string> = {
 	Pinyin: 'Pinyin',
 	Zhuyin: 'Zhuyin',
 	PartOfSpeech: 'Part of speech',
-	SimpleMeaning: 'Simple meaning',
-	Definitions: 'Meaning',
+	SimpleMeaning: 'Common meaning',
+	Definitions: 'Definitions',
 	Breakdown: 'Breakdown',
 	Radical: 'Radical',
 	HskLevel: 'HSK level',
@@ -620,12 +638,15 @@ export type SidebarRow =
 	| ['select', string, string, string[]];
 
 /** `[section title ('' = untitled), rows]`. */
+/** The gear in the control bar; the writing buttons go before it. */
+const TTS_BTN = '    <a class="btn tts-settings"';
+
 export type SidebarSection = [string, SidebarRow[]];
 
 // The writing component's own controls. Rendered only in the sidebar of the side
 // the component was placed on — the other side has no writer to configure.
 const WRITING_ROWS: SidebarRow[] = [
-	['toggle', 'text-writing', 'Show'],
+	['toggle', 'text-writing', 'Show writing'],
 	['select', 'practice-select', 'Practice', ['简', '繁']],
 	['toggle', 'text-grid', 'Grid'],
 	['toggle', 'text-outline', 'Outline'],
@@ -648,19 +669,28 @@ export function sidebarSections(
 	fields: string[],
 	sel: string[],
 	prefix: 'front' | 'back',
-	hasWriter: boolean
+	hasWriter: boolean,
+	optional: string[] = []
 ): SidebarSection[] {
-	const shown = fields.filter((f) => FIELD_TOGGLE[f] && sel.includes(`${prefix}${f}`));
+	const shown = fields.filter(
+		(f) => FIELD_TOGGLE[f] && (sel.includes(`${prefix}${f}`) || optional.includes(f))
+	);
 	const main: SidebarRow[] = shown
 		.filter((f) => f !== 'Examples')
 		.map((f) => ['toggle', FIELD_TOGGLE[f], TOGGLE_LABEL[f]]);
 	if (shown.includes('Simplified') || shown.includes('Traditional'))
 		main.push(['toggle', 'text-color-hanzi', 'Color hanzi']);
-	if (shown.includes('Pinyin')) main.push(['toggle', 'text-color-pinyin', 'Color pinyin']);
+	if (shown.includes('Pinyin'))
+		main.push(['toggle', 'text-color-pinyin', 'Color pinyin'], ['toggle', 'text-tones', 'Tone marks']);
 
 	// Every section is titled, so the sidebar reads as a short labelled list rather
 	// than one long run of switches.
 	const sections: SidebarSection[] = [];
+	if (optional.length)
+		sections.push([
+			'Front of the card',
+			[['select', 'ask-with', 'Ask with', ['Hanzi', 'Meaning', 'Pinyin', 'Audio', 'Sentence', 'Custom']]]
+		]);
 	if (main.length) sections.push(['Fields', main]);
 	if (hasWriter) sections.push(['Writing', WRITING_ROWS]);
 	if (shown.includes('Examples'))
@@ -668,6 +698,8 @@ export function sidebarSections(
 			'Example sentences',
 			[
 				['toggle', 'text-examples', 'Examples'],
+				['toggle', 'text-ex-pinyin', 'Pinyin'],
+				['toggle', 'text-ex-translation', 'Translation'],
 				['toggle', 'text-ex-color-hanzi', 'Color hanzi'],
 				['toggle', 'text-ex-color-pinyin', 'Color pinyin']
 			]
@@ -904,6 +936,11 @@ export function buildNoteTemplates(opts: {
 		ci++;
 
 		const frontSel = tabContent[card]['front'];
+		const frontOptional = (tabContent[card].frontOptional ?? []).filter(
+			(f) => !frontSel.includes(`front${f}`)
+		);
+		// Writing the reader can switch on for the front (its data loads only then).
+		const askWriting = frontOptional.includes('writingComponent');
 
 		let hideSimp = true;
 		let hideTrad = true;
@@ -932,11 +969,11 @@ export function buildNoteTemplates(opts: {
 		const frontOrder: string[] = [];
 		const frontHtml: Record<string, string> = {};
 		for (const f of fields) {
-			if (!frontSel.includes(`front${f}`)) continue;
-			if (FIELD_DIV[f]) {
-				frontOrder.push(f);
-				frontHtml[f] = FIELD_DIV[f];
-			}
+			const picked = frontSel.includes(`front${f}`);
+			if (!FIELD_DIV[f] || !(picked || frontOptional.includes(f))) continue;
+			frontOrder.push(f);
+			// Hidden in the markup, not only by the script: it may hold the answer.
+			frontHtml[f] = picked ? FIELD_DIV[f] : FIELD_DIV[f].replace('<div ', '<div style="display:none" ').replace('examples-card', 'examples-card examples-ask');
 		}
 		const addToFront = wrapGroups(frontOrder, frontHtml, groups);
 
@@ -996,7 +1033,7 @@ for (var _hide of hideList) {
 		// the Definitions value hidden so the big hanzi still gets tone-colored.
 		const frontHasHanzi =
 			frontSel.includes('frontSimplified') || frontSel.includes('frontTraditional');
-		const frontHasDef = frontSel.includes('frontDefinitions');
+		const frontHasDef = frontSel.includes('frontDefinitions') || frontOptional.includes('Definitions');
 		const colorSource =
 			frontHasHanzi && !frontHasDef && fields.includes('Definitions')
 				? `<div class="char-color-src" style="display:none">{{Definitions}}</div>\n`
@@ -1025,12 +1062,21 @@ for (var _hide of hideList) {
 		const frontSep = frontSel.includes('frontSeparator');
 		const frontAudio = includeAudio && frontSel.includes('frontAudio');
 		const frontChrome =
-			(frontControls ? barFor(frontAudio) + '\n' + audioFor(frontAudio) : '') +
+			(askWriting ? `<div class="writing-cell">\n${CONSTANTS.WRITER_CELL}\n</div>\n` : '') +
+			(frontControls
+				? (askWriting
+						? barFor(frontAudio).replace(TTS_BTN, CONSTANTS.WRITER_BUTTONS + TTS_BTN)
+						: barFor(frontAudio)) +
+					'\n' +
+					audioFor(frontAudio)
+				: '') +
 			(frontSep ? '<hr>\n' : '');
 
 		const frontBody = `<div class="${ct} card-body">\n${addToFront}\n${frontChrome}${colorSource}</div>`;
 		let QFMT =
-			frontBody + hideScript + (frontControls ? CONSTANTS.DECK_HTML_FRONT_CHROME : CONSTANTS.DECK_HTML_FRONT);
+			frontBody + hideScript + (frontControls ? CONSTANTS.DECK_HTML_FRONT_CHROME : CONSTANTS.DECK_HTML_FRONT) +
+			(askWriting ? CONSTANTS.FRONT_WRITER : '');
+		if (askWriting) usesWriter = true;
 
 		// Build the back's display fields in the user's field order; grouped members
 		// are wrapped into their container. The control bar / separator are injected
@@ -1078,7 +1124,10 @@ for (var _hide of hideList) {
 				FIELDS.AUDIO
 			]);
 			const writerFor = (sel: string[], prefix: 'front' | 'back') => {
-				let tpl = CONSTANTS.DECK_HTML_WITH_HANZI_WRITER;
+				let tpl = CONSTANTS.DECK_HTML_WITH_HANZI_WRITER.replace(
+					'var frontBack = "front";',
+					`var frontBack = "${prefix}";`
+				);
 				if (!includeAudio) {
 					tpl = tpl.replace(`<div id='audio' style='display:none'>{{Audio}}</div>`, '');
 					tpl = tpl.replace(
@@ -1151,7 +1200,19 @@ for (var _hide of hideList) {
 			t
 				.replace('var SIDEBAR_SECTIONS = [];', `var SIDEBAR_SECTIONS = ${JSON.stringify(sections)};`)
 				.replace('var defaultOff = [];', `var defaultOff = ${JSON.stringify(off)};`);
-		QFMT = seedSide(QFMT, sidebarSections(fields, frontSel, 'front', writingFront), frontDefaultOff);
+		QFMT = seedSide(
+			QFMT.replace(
+				'var optionalFields = [];',
+				`var optionalFields = ${JSON.stringify(frontOptional.map((f) => FIELD_TOGGLE[f]).filter(Boolean))};`
+			),
+			sidebarSections(fields, frontSel, 'front', writingFront || askWriting, frontOptional),
+			[
+				...frontDefaultOff,
+				...(frontOptional.includes('Examples') ? ['text-ex-pinyin', 'text-ex-translation'] : []),
+				// The outline is the answer to "write it".
+				...(askWriting ? ['text-writing', 'text-outline'] : [])
+			]
+		);
 		AFMT = seedSide(AFMT, sidebarSections(fields, backSel, 'back', writingBack), backDefaultOff);
 
 		// When Simplified and Traditional are identical, hide the redundant
@@ -1170,7 +1231,7 @@ for (var _hide of hideList) {
         if (s && t) {
             var a = s.textContent.trim();
             var b = t.textContent.replace(/[〔〕\\s]/g, '');
-            if (a && a === b) { t.style.display = 'none'; }
+            if (a && a === b && s.style.display !== 'none') { t.style.display = 'none'; }
         }
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dedupe, false);
@@ -1183,7 +1244,7 @@ for (var _hide of hideList) {
 		// writing template's own guard, so a sentence playing when the reader
 		// advances doesn't bleed into the next card.
 		const ttsScript = `${CONSTANTS.ANKI_TTS_SCRIPT}\n<script>window.stopTts?.();</script>`;
-		QFMT = colorDefaultScript + QFMT + dedupeScript + (frontSel.includes('frontExamples') ? ttsScript : '');
+		QFMT = colorDefaultScript + QFMT + dedupeScript + (frontSel.includes('frontExamples') || frontOptional.includes('Examples') ? ttsScript : '');
 		AFMT = colorDefaultScript + AFMT + dedupeScript + (backSel.includes('backExamples') ? ttsScript : '');
 
 		tmpls.push({ name: card, qfmt: QFMT, afmt: AFMT });

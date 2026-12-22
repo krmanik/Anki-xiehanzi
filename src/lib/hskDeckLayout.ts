@@ -61,6 +61,8 @@ export function cardLayout({ audio = true, examples = true }: HskLayoutOpts = {}
 		'Card 1': {
 			front,
 			back,
+			// Every other field is one switch away, so the deck can ask from any side.
+			frontOptional: [...BACK_FIELDS.slice(1), ...(examples ? [F.EXAMPLES] : []), WRITING],
 			additional: [],
 			elementStyles: {}
 		}

@@ -5,7 +5,7 @@
 	import X from '@lucide/svelte/icons/x';
 	import { onDestroy } from 'svelte';
 	import { base } from '$app/paths';
-	import { optionsOf, questionsOf, scoreTest, wordsIn, type Answers, type TestPaper, type TestQuestion } from '$lib/learn/hskTest';
+	import { COUNTED, isOpen, isRight, optionsOf, questionsOf, rangeOf, scoreTest, wordsIn, type Answers, type TestPaper, type TestQuestion } from '$lib/learn/hskTest';
 	import { path, progress } from '$lib/learn/store.svelte';
 	import { buttonClass, chipClass, ICON_BUTTON, LEARN_CARD } from '$lib/ui/styles';
 	import Cast from '../Cast.svelte';
@@ -23,7 +23,7 @@
 
 	const score = $derived(scoreTest(paper, answers, only));
 	const all = $derived(questionsOf(paper, only));
-	const pct = $derived(Math.round((score.right / score.total) * 100));
+	const pct = $derived(Math.round((score.right / Math.max(1, score.total)) * 100));
 	/** Path words in the missed questions that are not in the reviews yet. */
 	const fresh = $derived([
 		...new Set(all.filter(({ q }) => score.missed.includes(q.n)).flatMap(({ q, part }) => wordsIn(part, q)))
@@ -51,19 +51,19 @@
 <div class="{LEARN_CARD} p-6 text-center sm:p-9">
 	<Cast pose={pct >= 60 ? 'teacher-lin-cheer' : 'teacher-lin-point'} class="h-36" />
 	<div class="mt-1 text-[64px] leading-none font-extrabold tracking-[-0.04em] text-ink tabular-nums">{score.right}<span class="text-[30px] text-muted">/{score.total}</span></div>
-	<p class="mt-2 mb-5 text-[15px] text-muted">{pct}% right. The real exam scales its scores, so this is a guide.</p>
+	<p class="mt-2 mb-5 text-[15px] text-muted">{pct}% right. The real exam scales its scores, so this is a guide.{score.open ? ` ${score.open} written ${score.open > 1 ? 'answers are' : 'answer is'} not scored.` : ''}</p>
 	{#if !only}
 		<div class="mx-auto mb-6 grid max-w-[520px] gap-4 text-left sm:grid-cols-2">
 			{#each paper.sections as s, i (i)}
 				<div>
 					<div class="mb-1.5 flex justify-between text-[15px] font-bold text-ink"><span>{s.title}</span><span class="tabular-nums">{score.sections[i].right}/{score.sections[i].total}</span></div>
-					{#each paper.parts.map((p, k) => ({ p, k })).filter((x) => x.p.section === i) as { k }, n (k)}
+					{#each paper.parts.map((p, k) => ({ p, k })).filter((x) => x.p.section === i) as { p, k } (k)}
 						{@const v = score.parts[k]}
-						<div class="mb-1 flex items-center gap-2 text-[13px] text-muted">
-							<span class="w-11">Part {n + 1}</span>
+						{#if v.total}<div class="mb-1 flex items-center gap-2 text-[13px] text-muted">
+							<span class="w-11 tabular-nums">{rangeOf(p)}</span>
 							<span class="h-2 flex-1 overflow-hidden rounded-full bg-line"><span class="block h-full rounded-full bg-ok" style="width:{(v.right / v.total) * 100}%"></span></span>
 							<span class="w-7 text-right tabular-nums">{v.right}/{v.total}</span>
-						</div>
+						</div>{/if}
 					{/each}
 				</div>
 			{/each}
@@ -88,16 +88,22 @@
 	{/if}
 </div>
 <div class="grid gap-3">
-	{#each all.filter(({ q }) => !missedOnly || score.missed.includes(q.n)) as { q, part } (q.n)}
-		{@const ok = answers[q.n] === q.answer}
+	{#each all.filter(({ q }) => !missedOnly || score.missed.includes(q.n) || isOpen(q)) as { q, part } (q.n)}
+		{@const ok = isRight(q, answers[q.n])}
+		{@const open = isOpen(q)}
 		<section class="{LEARN_CARD} p-4 sm:p-5" aria-label="Question {q.n}">
-			<div class="mb-2 flex items-center gap-2 text-[15px] font-bold {ok ? 'text-ok-ink' : 'text-err-ink'}">
-				{#if ok}<Check class="size-4" strokeWidth={3} />{:else}<X class="size-4" strokeWidth={3} />{/if}{q.n}
+			<div class="mb-2 flex items-center gap-2 text-[15px] font-bold {open ? 'text-muted' : ok ? 'text-ok-ink' : 'text-err-ink'}">
+				{#if open}{:else if ok}<Check class="size-4" strokeWidth={3} />{:else}<X class="size-4" strokeWidth={3} />{/if}{q.n}
 				{#if !answers[q.n]}<span class="font-medium text-muted">not answered</span>{/if}
 				{#if q.at}<button type="button" class="{ICON_BUTTON} ml-auto" aria-label="Play question {q.n}" onclick={() => say(q)}><Play class="size-4 fill-current" /></button>{/if}
 			</div>
-			<TestQuestionText {q} spoken />
-			<div class="mt-3"><TestOptions paper={paper.id} options={optionsOf(part, q)} picked={answers[q.n]} answer={q.answer} label="Question {q.n}" /></div>
+			<TestQuestionText paper={paper.id} {q} spoken />
+			{#if open || q.accept}
+				{#if answers[q.n]}<p class="mt-2 mb-0 text-[18px] whitespace-pre-wrap text-ink" lang="zh-CN">{answers[q.n].replace(COUNTED, '')}</p>{/if}
+				{#if q.answer && !ok}<p class="mt-1 mb-0 text-[18px] font-semibold text-ok-ink" lang="zh-CN">{q.answer}</p>{/if}
+			{:else}
+				<div class="mt-3"><TestOptions paper={paper.id} options={optionsOf(part, q)} picked={answers[q.n]} answer={q.answer} label="Question {q.n}" /></div>
+			{/if}
 		</section>
 	{/each}
 </div>

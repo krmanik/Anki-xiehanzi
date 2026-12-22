@@ -12,7 +12,7 @@ export interface TestOption {
 export interface TestQuestion {
 	/** Its number in the paper; 0 is the part's example. */
 	n: number;
-	/** The right option's letter. */
+	/** The right option's letter; the model answer when it is typed or written. */
 	answer: string;
 	/** Own options; a `match` part's questions share the part's bank. */
 	options?: TestOption[];
@@ -26,13 +26,25 @@ export interface TestQuestion {
 	script?: Zh[];
 	/** Where it is in the recording, in seconds. */
 	at?: [number, number];
+	/** Several questions on one dialogue: its index in the paper's `clips`. */
+	clip?: number;
+	/** The answer is typed; any of these counts. */
+	accept?: string[];
+	/** A sentence or an essay: at least this many characters, never scored. */
+	write?: number;
+	/** Pictures the question prints. */
+	pics?: string[];
+	/** Words worth reviewing, where the lines carry no pinyin. */
+	words?: string[];
 }
 export interface TestPart {
 	section: number;
 	kind: 'choice' | 'match';
 	ask: string;
 	bank?: TestOption[];
-	example: TestQuestion;
+	/** What its questions are about; `＿36＿` is a numbered gap, `_x_` is underlined. */
+	passage?: Zh[];
+	example?: TestQuestion;
 	questions: TestQuestion[];
 }
 export interface TestSection {
@@ -49,13 +61,19 @@ export interface TestPaper {
 	title: string;
 	audio: string;
 	sections: TestSection[];
+	/** One screen each in the exam: a passage or a run of questions of one kind. */
 	parts: TestPart[];
+	/** Dialogues that several questions share. */
+	clips?: { at: [number, number]; script: Zh[] }[];
 }
 /** Exam: the real clock, the recording once, no hints. Test: no clock, replay, answers checked at once. */
 export type TestMode = 'exam' | 'test';
 export type Answers = Record<number, string>;
 
-export const PAPERS = [{ id: 'hsk1-sample', level: '1', title: 'Official sample paper', questions: 40, minutes: 35, parts: 'Listening 20 · Reading 20' }];
+export const PAPERS = [
+	{ id: 'hsk1-sample', level: '1', title: 'Official sample paper', questions: 40, minutes: 35, parts: 'Listening 20 · Reading 20' },
+	{ id: 'hsk2-sample', level: '2', title: 'Official sample paper', questions: 60, minutes: 55, parts: 'Listening 25 · Reading 25 · Writing 10' }
+];
 
 export const letter = (i: number): string => 'ABCDEFGH'[i];
 
@@ -89,6 +107,23 @@ export function questionsOf(paper: TestPaper, only?: number[]): Placed[] {
 	return paper.parts.flatMap((part, partIndex) => part.questions.map((q) => ({ q, part, partIndex }))).filter((p) => !only || only.includes(p.q.n));
 }
 
+/** `6–10`, the numbers a part covers. */
+export const rangeOf = (part: TestPart): string => {
+	const [a, b] = [part.questions[0].n, part.questions.at(-1)!.n];
+	return a === b ? `${a}` : `${a}–${b}`;
+};
+
+/** Marks a typed answer the learner compared with the model answer and counted as right. */
+export const COUNTED = '✓';
+const bare = (s: string) => s.normalize('NFKC').replace(/[\s\p{P}]/gu, '').toLowerCase();
+export function isRight(q: TestQuestion, a: string | undefined): boolean {
+	if (!a) return false;
+	if (q.accept) return a.endsWith(COUNTED) || q.accept.some((x) => bare(x) === bare(a));
+	return a === q.answer;
+}
+/** An essay or a sentence nobody can mark here. */
+export const isOpen = (q: TestQuestion): boolean => q.write !== undefined;
+
 export interface PartScore {
 	right: number;
 	total: number;
@@ -97,12 +132,18 @@ export interface TestScore extends PartScore {
 	sections: PartScore[];
 	parts: PartScore[];
 	missed: number[];
+	/** Written answers, not scored. */
+	open: number;
 }
 export function scoreTest(paper: TestPaper, answers: Answers, only?: number[]): TestScore {
 	const zero = () => ({ right: 0, total: 0 });
-	const out: TestScore = { ...zero(), sections: paper.sections.map(zero), parts: paper.parts.map(zero), missed: [] };
+	const out: TestScore = { ...zero(), sections: paper.sections.map(zero), parts: paper.parts.map(zero), missed: [], open: 0 };
 	for (const { q, part, partIndex } of questionsOf(paper, only)) {
-		const ok = answers[q.n] === q.answer;
+		if (isOpen(q)) {
+			out.open++;
+			continue;
+		}
+		const ok = isRight(q, answers[q.n]);
 		for (const s of [out, out.sections[part.section], out.parts[partIndex]]) {
 			s.total++;
 			if (ok) s.right++;
@@ -123,13 +164,14 @@ export function partAt(paper: TestPaper, t: number): number {
 	let on = 0;
 	paper.parts.forEach((p, i) => {
 		const before = paper.parts[i - 1]?.questions.at(-1)?.at;
-		if (before && p.questions[0].at && t >= before[1] + 9) on = i;
+		if (before && p.questions[0].at && t >= Math.min(before[1] + 9, p.questions[0].at[0] - 1)) on = i;
 	});
 	return on;
 }
 
 /** Words of a question a learner would review: the path's words in it, once each. */
 export function wordsIn(part: TestPart, q: TestQuestion): string[] {
+	if (q.words) return q.words;
 	const right = optionsOf(part, q)['ABCDEFGH'.indexOf(q.answer)];
 	const lines = [...(q.script ?? []), ...(q.text ?? []), ...(q.ask ? [q.ask] : []), ...(right?.zh ? [right.zh] : [])];
 	return [...new Set(lines.flatMap((l) => tokens(l).filter((w) => w.y).map((w) => w.t)))];

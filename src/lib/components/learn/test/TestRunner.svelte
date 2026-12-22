@@ -16,13 +16,16 @@
 	import Snail from '@lucide/svelte/icons/snail';
 	import X from '@lucide/svelte/icons/x';
 	import { base } from '$app/paths';
-	import { clock, letter, optionsOf, partAt, questionAt, questionsOf, wordsIn, type Answers, type TestMode, type TestPaper } from '$lib/learn/hskTest';
+	import { clock, COUNTED, isOpen, isRight, letter, optionsOf, partAt, questionAt, plain, questionsOf, rangeOf, scoreTest, wordsIn, type Answers, type TestMode, type TestPaper } from '$lib/learn/hskTest';
 	import { hskTests } from '$lib/learn/hskTestStore.svelte';
 	import { path } from '$lib/learn/store.svelte';
 	import { sfx } from '$lib/learn/sfx.svelte';
 	import { buttonClass, ICON_BUTTON, LEARN_CARD } from '$lib/ui/styles';
 	import { modalFocus } from '$lib/ui/modalFocus';
+	import TestPassage from './TestPassage.svelte';
+	import TestWrite from './TestWrite.svelte';
 	import TestOptions from './TestOptions.svelte';
+	import ZhLine from './ZhLine.svelte';
 	import TestQuestionText from './TestQuestionText.svelte';
 	import TestResult from './TestResult.svelte';
 
@@ -62,7 +65,11 @@
 	const partsHere = $derived(paper.parts.map((p, i) => ({ p, i })).filter(({ p }) => p.section === section));
 	const blank = $derived(partsHere.flatMap(({ p }) => p.questions).filter((q) => !answers[q.n]).length);
 	const cur = $derived(all[Math.min(at, all.length - 1)]);
-	const picked = $derived(answers[cur.q.n]);
+	/** Typed and written answers wait for Check; a picked option is final at once. */
+	let checked = $state<Record<number, true>>({});
+	const typed = $derived(!!cur.q.accept || isOpen(cur.q));
+	const picked = $derived(typed && !checked[cur.q.n] ? undefined : answers[cur.q.n]);
+	const right = $derived(isRight(cur.q, picked));
 
 	// Keep the question being played on screen.
 	$effect(() => {
@@ -150,6 +157,7 @@
 			section = saved.section;
 			left = saved.left;
 			at = saved.at;
+			if (!exam) checked = Object.fromEntries(Object.keys(saved.answers).map((n) => [n, true as const]));
 			heard = saved.audio;
 		} else {
 			if (!only) hskTests.drop(paper.id, mode);
@@ -185,8 +193,8 @@
 		stage = 'done';
 		sfx.play('done');
 		if (only) return;
-		const right = all.filter(({ q }) => answers[q.n] === q.answer).length;
-		hskTests.finish(paper.id, mode, right, all.length);
+		const s = scoreTest(paper, answers);
+		hskTests.finish(paper.id, mode, s.right, s.total);
 	}
 	function close() {
 		if (stage === 'run' && exam && !asking) return void (asking = 'quit');
@@ -194,18 +202,25 @@
 	}
 
 	// ─── test mode ─────────────────────────────────────────────
-	function sayQuestion(rate = 1) {
-		const q = all[at].q;
-		if (!q.at || !audio) return;
-		until = q.at[1];
+	/** The first question on a shared dialogue plays from the dialogue's start. */
+	const sliceOf = (i: number): [number, number] | undefined => {
+		const q = all[i].q;
+		if (!q.at) return;
+		const shared = q.clip !== undefined && all[i - 1]?.q.clip !== q.clip ? paper.clips![q.clip].at[0] : q.at[0];
+		return [shared, q.at[1]];
+	};
+	function sayQuestion(rate = 1, slice = sliceOf(at)) {
+		if (!slice || !audio) return;
+		until = slice[1];
 		audio.playbackRate = rate;
-		audio.currentTime = q.at[0];
+		audio.currentTime = slice[0];
 		void audio.play().catch(() => (playing = false));
 	}
 	function pick(x: string) {
-		if (picked) return;
+		if (picked || !x) return;
 		answers[cur.q.n] = x;
-		sfx.play(x === cur.q.answer ? 'right' : 'wrong');
+		checked[cur.q.n] = true;
+		if (!isOpen(cur.q)) sfx.play(isRight(cur.q, x) ? 'right' : 'wrong');
 		keep();
 	}
 	function go(step: number) {
@@ -221,10 +236,15 @@
 	);
 
 	function onkey(e: KeyboardEvent) {
+		const el = e.target as HTMLElement;
 		if (e.key === 'Escape') return asking ? (asking = null) : close();
 		if (stage !== 'run' || exam || e.metaKey || e.ctrlKey || e.altKey) return;
 		// Enter and Space on a focused button press that button.
-		if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).closest?.('button')) return;
+		if ((e.key === 'Enter' || e.key === ' ') && el.closest?.('button')) return;
+		if (el.matches?.('input, textarea')) {
+			if (e.key === 'Enter' && el.matches('input') && !e.isComposing) pick(answers[cur.q.n]);
+			return;
+		}
 		const n = Number(e.key) || 'abcdef'.indexOf(e.key.toLowerCase()) + 1;
 		const opts = optionsOf(cur.part, cur.q);
 		if (n >= 1 && n <= opts.length && !used.includes(letter(n - 1))) pick(letter(n - 1));
@@ -236,9 +256,10 @@
 			sayQuestion();
 		}
 	}
+	const hasPinyin = $derived(JSON.stringify(cur.q).includes('|') || JSON.stringify(cur.part.bank ?? '').includes('|'));
 	/** In a shared bank the example's letter is spent. */
-	const used = $derived(cur.part.bank ? [cur.part.example.answer] : []);
-	const share = $derived(stage === 'done' ? 1 : exam ? Object.keys(answers).length / all.length : (at + (picked ? 1 : 0)) / all.length);
+	const used = $derived(cur.part.bank && cur.part.example ? [cur.part.example.answer] : []);
+	const share = $derived(stage === 'done' ? 1 : exam ? all.filter(({ q }) => answers[q.n]).length / all.length : (at + (picked ? 1 : 0)) / all.length);
 </script>
 
 <svelte:window onkeydown={onkey} />
@@ -288,28 +309,33 @@
 				<TestResult {paper} {answers} {only} {onclose} {onretry} />
 			{:else if exam}
 				{@const p = paper.parts[part]}
-				{@const n = partsHere.findIndex((x) => x.i === part)}
 				<div class="mb-4 flex flex-wrap items-baseline gap-x-3">
-					<h2 class="m-0 text-[22px] font-bold text-ink">{sec.title} · part {n + 1}</h2>
+					<h2 class="m-0 text-[22px] font-bold text-ink">{sec.title} · {rangeOf(p)}</h2>
 					<span class="text-[15.5px] text-muted">{p.ask}</span>
 				</div>
+				{#if p.passage}<TestPassage lines={p.passage} />{/if}
 				{#if p.bank}
-					<!-- the shared options, always in reach while the questions scroll -->
-					<div class="{LEARN_CARD} sticky -top-3 z-10 mb-4 p-2 sm:-top-5 sm:p-3"><TestOptions paper={paper.id} options={p.bank} compact disabled used={[p.example.answer]} label="Options" /></div>
+					{@const long = p.bank.some((o) => o.zh && plain(o.zh).length > 14)}
+					<!-- the shared options, in reach while the questions scroll; whole sentences would cover them -->
+					<div class="{LEARN_CARD} mb-4 p-2 sm:p-3 {long ? '' : 'sticky -top-3 z-10 sm:-top-5'}"><TestOptions paper={paper.id} options={p.bank} compact disabled used={p.example ? [p.example.answer] : []} label="Options" /></div>
 				{/if}
 				<div class="grid gap-3">
-					{#each [p.example, ...p.questions] as q (q.n)}
+					{#each p.example ? [p.example, ...p.questions] : p.questions as q (q.n)}
 						{@const eg = q.n === 0}
 						<section data-q={q.n} class="{LEARN_CARD} p-4 sm:p-5 {q.n && q.n === nowOn ? 'ring-2 ring-ink' : ''} {eg ? 'opacity-75' : ''}" aria-label={eg ? 'Example' : `Question ${q.n}`}>
 							<div class="mb-2 text-[15px] font-bold text-muted">{eg ? 'Example' : q.n}</div>
-							<TestQuestionText {q} spoken={eg} />
-							<div class={q.text || eg ? 'mt-3' : ''}>
-								{#if p.bank}
+							<TestQuestionText paper={paper.id} {q} spoken={eg} />
+							<div class={q.text || q.ask || eg ? 'mt-3' : ''}>
+								{#if eg && (q.accept || isOpen(q))}
+									<p class="m-0 text-[19px] font-semibold text-ok-ink" lang="zh-CN">{q.answer}</p>
+								{:else if q.accept || isOpen(q)}
+									<TestWrite {q} value={answers[q.n]} onchange={(t) => (answers[q.n] = t)} />
+								{:else if p.bank}
 									<div class="flex flex-wrap gap-2" role="group" aria-label="Answer {eg ? 'example' : q.n}">
 										{#each p.bank as _, i (i)}
 											{@const x = letter(i)}
 											{@const on = eg ? x === q.answer : answers[q.n] === x}
-											<button type="button" disabled={eg || x === p.example.answer} aria-pressed={on} onclick={() => (answers[q.n] = x)} class="grid size-11 cursor-pointer place-items-center rounded-xl border text-[16px] font-bold disabled:cursor-default {on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink hover:bg-sunk disabled:opacity-35'}">{x}</button>
+											<button type="button" disabled={eg || x === p.example?.answer} aria-pressed={on} onclick={() => (answers[q.n] = x)} class="grid size-11 cursor-pointer place-items-center rounded-xl border text-[16px] font-bold disabled:cursor-default {on ? 'border-ink bg-ink text-ground' : 'border-line bg-surface text-ink hover:bg-sunk disabled:opacity-35'}">{x}</button>
 										{/each}
 									</div>
 								{:else}
@@ -320,26 +346,35 @@
 					{/each}
 				</div>
 			{:else}
+				{#if cur.part.passage}<TestPassage lines={cur.part.passage} {pinyin} />{/if}
 				<div class="{LEARN_CARD} p-5 sm:p-8">
 					<div class="mb-4 flex items-start justify-between gap-3">
 						<div>
 							<div class="text-[13px] font-semibold text-muted">{paper.sections[cur.part.section].title} · question {cur.q.n}</div>
 							<h2 class="m-0 text-[20px] font-bold text-ink">{cur.part.ask}</h2>
 						</div>
-						<button type="button" aria-pressed={pinyin} onclick={() => (pinyin = !pinyin)} class="{buttonClass('secondary', 'sm')} shrink-0 {pinyin ? '' : 'opacity-60'}">Pinyin {pinyin ? 'on' : 'off'}</button>
+						{#if hasPinyin}<button type="button" aria-pressed={pinyin} onclick={() => (pinyin = !pinyin)} class="{buttonClass('secondary', 'sm')} shrink-0 {pinyin ? '' : 'opacity-60'}">Pinyin {pinyin ? 'on' : 'off'}</button>{/if}
 					</div>
 					{#if cur.q.at}
 						<div class="mb-5 flex items-center gap-2">
 							<button type="button" class={buttonClass('primary', 'lg')} onclick={() => sayQuestion()}><Play class="size-5 fill-current" />{playing ? 'Playing' : 'Play'}</button>
 							<button type="button" class="{ICON_BUTTON} size-12" aria-label="Play slowly" title="Play slowly" onclick={() => sayQuestion(0.75)}><Snail class="size-5" /></button>
+							{#if cur.q.clip !== undefined}<button type="button" class={buttonClass('secondary', 'lg')} onclick={() => sayQuestion(1, paper.clips![cur.q.clip!].at)}>Dialogue</button>{/if}
 						</div>
 						{#if failed}<p class="rounded-xl bg-err-soft p-3 text-err-ink">The recording could not load. Check the connection.</p>{/if}
 					{/if}
-					<TestQuestionText q={cur.q} {pinyin} spoken={!!picked} fill={picked ? optionsOf(cur.part, cur.q)['ABCDEFGH'.indexOf(cur.q.answer)].zh : undefined} />
-					<div class="mt-4"><TestOptions paper={paper.id} options={optionsOf(cur.part, cur.q)} {picked} answer={picked ? cur.q.answer : undefined} {used} {pinyin} label="Answers" onpick={pick} /></div>
-					{#if picked}
-						<div class="mt-5 rounded-xl p-4 {picked === cur.q.answer ? 'bg-ok-soft text-ok-ink' : 'bg-err-soft text-err-ink'}" role="status">
-							<b class="text-[18px]">{picked === cur.q.answer ? 'Right' : `The answer is ${cur.q.answer}`}</b>
+					{#if picked && cur.q.clip !== undefined}
+						<div class="mb-4 border-b border-line pb-3">{#each paper.clips![cur.q.clip].script as l, i (i)}<p class="m-0 text-[17px] leading-[1.8] text-ink"><ZhLine zh={l} {pinyin} /></p>{/each}</div>
+					{/if}
+					<TestQuestionText paper={paper.id} q={cur.q} {pinyin} spoken={!!picked} fill={picked ? optionsOf(cur.part, cur.q)['ABCDEFGH'.indexOf(cur.q.answer)]?.zh : undefined} />
+					<div class="mt-4">{#if typed}
+						<TestWrite q={cur.q} value={answers[cur.q.n]} disabled={!!picked} onchange={(t) => (answers[cur.q.n] = t)} />
+						{#if !picked}<button type="button" class="{buttonClass('primary', 'lg')} mt-3" disabled={!answers[cur.q.n]?.trim()} onclick={() => pick(answers[cur.q.n])}>{isOpen(cur.q) ? 'Done' : 'Check'}</button>{/if}
+					{:else}<TestOptions paper={paper.id} options={optionsOf(cur.part, cur.q)} {picked} answer={picked ? cur.q.answer : undefined} {used} {pinyin} label="Answers" onpick={pick} />{/if}</div>
+					{#if picked && (!isOpen(cur.q) || cur.q.answer)}
+						<div class="mt-5 rounded-xl p-4 {isOpen(cur.q) ? 'bg-sunk text-ink' : right ? 'bg-ok-soft text-ok-ink' : 'bg-err-soft text-err-ink'}" role="status">
+							<b class="text-[18px]">{isOpen(cur.q) ? `One answer: ${cur.q.answer}` : right ? 'Right' : `The answer is ${cur.q.answer}`}</b>
+							{#if cur.q.accept && !right && cur.q.answer.length > 1}<button type="button" class="{buttonClass('secondary', 'sm')} mt-2 block" onclick={() => ((answers[cur.q.n] += COUNTED), keep())}>Mine means the same</button>{/if}
 							{#if gloss.length}
 								<ul class="mt-2 mb-0 grid gap-x-5 gap-y-1 p-0 text-[15px] text-ink sm:grid-cols-2">
 									{#each gloss as w (w.s)}<li class="flex min-w-0 items-baseline gap-2"><span class="font-zh text-[18px] font-semibold whitespace-nowrap" lang="zh-CN">{w.s}</span><span class="text-muted whitespace-nowrap">{w.y}</span><span class="truncate">{w.m}</span></li>{/each}
@@ -356,7 +391,7 @@
 		<footer class="border-t border-line bg-surface px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] sm:px-6">
 			<div class="mx-auto flex w-full max-w-[720px] items-center gap-3">
 				{#if asking}
-					<span class="flex-1 text-[15px] font-semibold text-ink">{asking === 'quit' ? 'Leave the exam? You can continue it later.' : blank ? `${blank} not answered yet.` : section ? 'Hand in the exam?' : 'Close listening?'}</span>
+					<span class="flex-1 text-[15px] font-semibold text-ink">{asking === 'quit' ? 'Leave the exam? You can continue it later.' : blank ? `${blank} not answered yet.` : section + 1 >= paper.sections.length ? 'Hand in the exam?' : `Close ${sec.title.toLowerCase()}?`}</span>
 					<button type="button" class={buttonClass('secondary', 'sm')} onclick={() => (asking = null)}>Stay</button>
 					<button type="button" class={buttonClass('primary', 'sm')} onclick={() => (asking === 'quit' ? onclose() : nextSection())}>{asking === 'quit' ? 'Leave' : section + 1 < paper.sections.length ? `Go to ${paper.sections[section + 1].title.toLowerCase()}` : 'Hand in'}</button>
 				{:else if exam && (paused || failed)}
@@ -364,12 +399,12 @@
 					<button type="button" class={buttonClass('primary', 'sm')} onclick={() => ((failed = false), playFrom(heard))}>{failed ? 'Try again' : 'Continue'}</button>
 				{:else if exam}
 					<nav class="flex flex-1 gap-1.5 overflow-x-auto" aria-label="Parts">
-						{#each partsHere as { p, i }, k (i)}
+						{#each partsHere as { p, i } (i)}
 							{@const done = p.questions.filter((q) => answers[q.n]).length}
-							<button type="button" aria-current={i === part ? 'true' : undefined} onclick={() => show(i)} class="min-h-11 min-w-[58px] cursor-pointer rounded-xl border-0 px-2 text-[13px] leading-tight font-semibold tabular-nums {i === part ? 'bg-ink text-ground' : 'bg-sunk text-muted hover:text-ink'}">Part {k + 1}<br />{done}/{p.questions.length}</button>
+							<button type="button" aria-current={i === part ? 'true' : undefined} onclick={() => show(i)} class="min-h-11 min-w-[58px] cursor-pointer rounded-xl border-0 px-2 text-[13px] leading-tight font-semibold tabular-nums {i === part ? 'bg-ink text-ground' : 'bg-sunk text-muted hover:text-ink'}">{rangeOf(p)}<br />{done}/{p.questions.length}</button>
 						{/each}
 					</nav>
-					<button type="button" class="{buttonClass('primary', 'md')} shrink-0" disabled={left === null} title={left === null ? 'Opens when the recording ends' : undefined} onclick={() => (asking = 'next')}>{section + 1 < paper.sections.length ? 'Reading' : 'Hand in'}</button>
+					<button type="button" class="{buttonClass('primary', 'md')} shrink-0" disabled={left === null} title={left === null ? 'Opens when the recording ends' : undefined} onclick={() => (asking = 'next')}>{paper.sections[section + 1]?.title ?? 'Hand in'}</button>
 				{:else}
 					<button type="button" class={buttonClass('ghost', 'md')} disabled={at === 0} onclick={() => go(-1)}><ArrowLeft class="size-[18px]" />Back</button>
 					<span class="flex-1"></span>

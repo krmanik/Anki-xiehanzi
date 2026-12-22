@@ -71,7 +71,7 @@ describe('exam mode', () => {
 		expect(question(1).getByRole('button', { name: /^A/ }).className).not.toContain('ring-err');
 		expect(btn('Reading')).toHaveProperty('disabled', true);
 		FakeAudio.last.at(paper.parts[1].questions[0].at![0] + 0.5);
-		expect(await screen.findByText('Listening · part 2')).toBeTruthy();
+		expect(await screen.findByText('Listening · 6–10')).toBeTruthy();
 	});
 
 	it('gives the checking time after the recording, then closes listening for good', async () => {

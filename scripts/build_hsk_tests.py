@@ -23,6 +23,8 @@ rows = lambda *ns: [f"1-{n}{x}" for n in ns for x in "abc"]
 PAPERS = {
     "hsk1-sample": ("一级", "样卷", {2: rows(0, 1, 2, 3), 3: rows(4, 5), 5: bank(3), 9: bank(5)}),
     "hsk2-sample": ("二级", "样卷", {2: rows(0, 1, 2, 3), 3: rows(4, 5), 4: bank(2), 5: bank(3, "abcde"), 9: bank(5), 17: [f"7-{n}" for n in range(6)]}),
+    "hsk3-sample": ("三级", "样卷", {2: bank(1), 3: bank(2, "abcde"), 16: [f"7-{n}" for n in range(6)]}),
+    "hsk4-sample": ("四级", "样卷", {14: [f"7-{n}" for n in range(1, 6)]}),
 }
 
 
@@ -96,7 +98,7 @@ def build(path, id):
     with tempfile.NamedTemporaryFile(suffix=".mp3") as f:
         f.write(z.read(byname[f"HSK（{level}）{kind}.mp3"]))
         f.flush()
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f.name, "-ac", "1", "-ar", "24000", "-b:a", "48k", str(dest / "audio.mp3")], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f.name, "-ac", "1", "-ar", "24000", "-b:a", "32k", str(dest / "audio.mp3")], check=True)
     return f"{id}: {sum(p.stat().st_size for p in dest.iterdir()) // 1024} KB, {len(list(dest.glob('*.webp')))} pictures, key matches"
 
 

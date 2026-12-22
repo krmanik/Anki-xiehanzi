@@ -14,6 +14,7 @@
 	import { dueWords, topicStats, topicStatus } from '$lib/learn/progress';
 	import { topicKey } from '$lib/learn/types';
 	import { path, progress } from '$lib/learn/store.svelte';
+	import { SKILLS } from '$lib/learn/skills';
 	import WorkbookCard from './WorkbookCard.svelte';
 
 	const here = $derived(page.url.pathname.slice(base.length).replace(/\/$/, '') || '/');
@@ -23,7 +24,7 @@
 	const items = $derived([
 		{ href: '/learn', label: 'Overview', icon: LayoutDashboard, on: here === '/learn', badge: due },
 		{ href: `/learn/${level}`, label: 'Path', icon: Route, on: /^\/learn\/\d/.test(here) },
-		{ href: '/learn/practice', label: 'Practice', icon: Target, on: here === '/learn/practice' },
+		{ href: '/learn/practice', label: 'Practice', icon: Target, on: here === '/learn/practice' || SKILLS.some((s) => here.startsWith(s.href)) },
 		{ href: '/learn/tests', label: 'Tests', icon: FilePenLine, on: here.startsWith('/learn/tests') },
 		{ href: '/learn/studied', label: 'Studied', icon: BookCheck, on: here === '/learn/studied' },
 		{ href: '/learn/stats', label: 'Stats', icon: ChartColumn, on: here === '/learn/stats' }
@@ -75,6 +76,12 @@
 			<Icon class="size-[18px]" />{it.label}
 			{#if it.badge}<span class="ml-auto grid min-w-6 place-items-center rounded-full bg-ok px-1.5 text-[11.5px] font-bold text-white" title="{it.badge} due today">{it.badge}</span>{/if}
 		</a>
+		{#if it.href === '/learn/practice'}
+			{#each SKILLS as s (s.href)}
+				{@const here2 = here.startsWith(s.href)}
+				<a href="{base}{s.href}" aria-current={here2 ? 'page' : undefined} class="ml-[21px] flex min-h-8 items-center border-l border-line pl-5 text-[14.5px] no-underline {here2 ? 'font-semibold text-ok-ink' : 'text-muted hover:text-ink'}">{s.label}</a>
+			{/each}
+		{/if}
 	{/each}
 
 	<div class="mt-5 mb-1 px-3 text-[11.5px] font-semibold tracking-[0.11em] text-muted uppercase">Chapters</div>

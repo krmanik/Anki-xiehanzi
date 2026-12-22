@@ -191,6 +191,15 @@ def main() -> None:
                 ex.append(aid)
                 if not (AUDIO / f"{aid}.mp3").exists():
                     todo.setdefault(aid, (ex[0], ex[1]))
+    # The grammar points' sentences: their id goes in `a`.
+    grammar_file = LEARN / "grammar.json"
+    grammar = json.loads(grammar_file.read_text())
+    for p in grammar:
+        for ex in p["examples"]:
+            text = "".join(ex["t"])
+            ex["a"] = audio_id(text)
+            if not (AUDIO / f"{ex['a']}.mp3").exists():
+                todo.setdefault(ex["a"], (text, ex["y"]))
     print(f"{len(todo)} sentences to read")
 
     review = json.loads(REVIEW.read_text()) if REVIEW.exists() else {}
@@ -245,6 +254,13 @@ def main() -> None:
                 else:
                     del ex[3:]  # not read yet (--limit): the card falls back to the syllable clips
         f.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
+    for p in grammar:
+        for ex in p["examples"]:
+            if (AUDIO / f"{ex['a']}.mp3").exists():
+                keep.add(f"{ex['a']}.mp3")
+            else:
+                del ex["a"]
+    grammar_file.write_text(json.dumps(grammar, ensure_ascii=False, separators=(",", ":")))
     stale = [p for p in AUDIO.glob("*.mp3") if p.name not in keep] if not args.limit else []
     for p in stale:
         p.unlink()

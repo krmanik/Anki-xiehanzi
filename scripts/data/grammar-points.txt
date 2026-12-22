@@ -1,0 +1,212 @@
+# Grammar points for /learn/grammar, from the HSK 3.0 syllabus (HSK-3.0-words-list, "HSK Grammar").
+# level ;; pattern ;; name ;; how it works ;; match
+# match: "=a|b" a whole word; anything else is a regex on the sentence whose groups are the drill's gaps.
+1 ;; A 是 B ;; A is B ;; 是 links two nouns. It never links an adjective. ;; ^(?:我|你|他|她|这|那|他们|我们|她们|今天)(是)(?!不是)[^的吗]+。$
+1 ;; 不 / 没 ;; Not ;; 不 denies habits, wishes and the future. 没 denies the past and 有. ;; =不|没|没有
+1 ;; 有 ;; To have ;; Someone + 有 + thing. The negative is always 没有. ;; ^(?:我|你|他|她|我们|他们|她们)(有)[^没过]+[。？]$
+1 ;; place + 有 + thing ;; There is ;; Place first, then 有, then what is there. ;; (?:里|上|边|这儿|那儿|家)(有)[^没]+[。？]$
+1 ;; 在 + place ;; To be at ;; Person + 在 + place. For doing something somewhere, 在 + place goes before the verb. ;; =在 && 在(?:家|学校|哪|这|那|北京|中国|医院|车|商店|房|外|楼)
+1 ;; ……吗？ ;; Yes or no question ;; Add 吗 to a statement. The word order stays the same. ;; (吗)？$
+1 ;; A 不 A ;; Yes or no question ;; Say the verb twice with 不 between. No 吗 at the end. ;; (是不是|好不好|去不去|要不要|会不会|能不能|想不想|有没有|对不对|忙不忙)
+1 ;; 什么 ;; What ;; It stands where the answer will stand. ;; =什么 && 什么.*？$
+1 ;; 谁 ;; Who ;; It stands where the answer will stand. ;; =谁 && 谁.*？$
+1 ;; 哪 / 哪儿 ;; Which, where ;; 哪 + measure word is "which". 哪儿 and 哪里 are "where". ;; =哪|哪儿|哪里|哪个 && ？$
+1 ;; 几 / 多少 ;; How many ;; 几 expects a small number and needs a measure word. 多少 takes any number. ;; =几|多少 && ？$
+1 ;; 怎么 ;; How ;; 怎么 + verb asks how to do it. ;; =怎么 && ？$
+1 ;; 怎么样 ;; How is it ;; At the end, it asks for an opinion. ;; =怎么样 && ？$
+1 ;; ……呢？ ;; And you? ;; Topic + 呢 asks the same question back. ;; ，(?:你|您|他|她|你们|他们|你的)(呢)？$
+1 ;; 的 ;; Belonging ;; Owner + 的 + thing. It can drop out before family and close people. ;; (?:我|你|他|她|老师|朋友|我们)(的)[^。？]
+1 ;; number + measure word ;; Counting things ;; A measure word stands between the number and the noun. ;; [一两三四五六七八九十]([本个家口块件只杯])[^月半儿]
+1 ;; 很 + adjective ;; Is + adjective ;; An adjective needs no 是. A plain statement takes 很. ;; ^(?!.*[得也]).{1,6}(很)[^喜想爱多少].{0,2}。$
+1 ;; 太……了 ;; Too, so ;; 太 before the adjective, 了 after it. ;; (太)[^不].{0,4}(了)
+1 ;; 都 ;; All ;; It stands after the people or things and before the verb. ;; =都 && ^(?!.*[每什谁哪]).*(?:们|人|天)都
+1 ;; 也 ;; Also ;; It stands after the subject and before the verb. ;; =也 && ^[^，都连]+也[^许不没]
+1 ;; 还 ;; Still, also ;; It stands before the verb. ;; =还
+1 ;; 会 / 能 / 可以 ;; Can ;; 会 is a learned skill, 能 is being able to, 可以 is being allowed to. ;; =会|能|可以
+1 ;; 想 / 要 ;; Want ;; 想 is a wish, 要 is a firm plan or a demand. ;; =想|要 && ^(?:我|你|他|她|我们)(?:想|要)[^要]
+1 ;; 在 / 正在 + verb ;; Doing right now ;; 在 or 正在 before the verb. 呢 may end the sentence. ;; =正在 | (在)(?:看|吃|做|听|说|写|学习|工作|睡觉|等|喝|想)
+1 ;; verb + 了 ;; Done ;; 了 after the verb marks a finished action. ;; (?:买|吃|看|喝|学|写|去|来|做|住)(了)[一两三四五六七八九十几很]
+1 ;; ……了 ;; A change ;; 了 at the end says the situation is new. ;; ^(?!.*[太过]).{2,7}(?:饿|累|好|大|冷|热|懂|走|来|回家|忙|贵|天|点|晚)(了)。$
+1 ;; ……吧 ;; Suggestion ;; It softens a request or a suggestion. ;; ^(?!.*还是)[^？]+(吧)[。！]$
+1 ;; 和 ;; And, with ;; It joins nouns, not sentences. ;; =和
+1 ;; 去 / 来 + verb ;; Go to do ;; The purpose follows the movement. ;; (?:我|你|他|她|们|想|要)(去|来)(?:[^。的了]{0,3})(?:看|买|吃|学习|玩|上课|工作|喝)
+1 ;; 给 / 教 + someone + thing ;; Give someone something ;; The person comes first, the thing second. ;; (给|教|问)(?:我|你|他|她|我们|他们|她们)(?:一|两|三|汉语|英语|这|那|钱|个|几).*
+2 ;; verb + 过 ;; Have ever done ;; 过 marks an experience. The negative is 没 + verb + 过. ;; [^不经路超通难](过)[^来去得程分年节生]
+2 ;; verb + 着 ;; A lasting state ;; 着 says the state goes on: a door is open, a coat is on. ;; (?:开|关|坐|站|拿|穿|看|等|放|笑|写|带|听|住)(着)
+2 ;; place + verb + 着 + thing ;; What is there, and how ;; Place first, then how the thing is placed. ;; (?:上|里|边|口|前|外|旁)(?:坐|放|站|写|挂|停|住)(着)[^。真吗]
+2 ;; A 比 B + adjective ;; More than ;; No 很 before the adjective. ;; =比 && 比[^赛较如]+(?:大|小|高|好|多|少|快|慢|贵|便宜|忙|冷|热|重要|漂亮|长|矮|年轻)[^的]{0,3}。$
+2 ;; A 没有 B + adjective ;; Not as ... as ;; The negative of 比. ;; (没有)(?:你|我|他|她|这|那|以前|昨天).{0,4}(?:大|高|好|多|快|贵|忙|冷|热|难|漂亮|聪明)。$
+2 ;; 是……的 ;; When, where, how it happened ;; For a finished act, 是……的 puts the weight on the time, place or way. ;; (是).{0,8}(?:什么时候|怎么|昨天|去年|坐|在哪|从|跟谁|年|走路).{0,8}(来|买|去|到|认识|做|出生|学)(的)[。？]$
+2 ;; verb + 得 + how ;; How well it is done ;; 得 after the verb, then the judgement. ;; (?:说|写|做|跑|吃|睡|唱|来|走|起|玩|考|长|学|过|打|跳)(得)(?:很|太|真|非常|不|好|比|怎么)
+2 ;; adjective + 地 + verb ;; The way it is done ;; 地 turns a describing word into "-ly". ;; [^土当各此本目场基陆草工墓田这那重余外谷大](地)(?:说|笑|看|走|问|做|学|跑|工作|吃|回答|听|告诉|等|写|睡|过|生活|点)
+2 ;; 从 ;; From ;; 从 + place or time stands before the verb. ;; =从 && 从(?!来|不|没|此|事|小)
+2 ;; 从……到…… ;; From ... to ... ;; For time and for distance. ;; (从)(?!来|不|没|哪)[^，。]{1,8}(到)(?!了|它|他|我|你|她|家|达|处|目)
+2 ;; 往 ;; Toward ;; 往 + direction + verb. ;; =往 && 往(?:前|后|左|右|东|南|西|北|上|下|外|里|回)
+2 ;; 离 ;; Distance from ;; A 离 B + far or near. ;; =离 && 离.*(?:远|近|米|里|分钟)
+2 ;; 给 + person + verb ;; For, to someone ;; 给 + person stands before the verb. ;; (给)(?:我|你|他|她|妈妈|爸爸|朋友|大家|您|们)(?:打|买|写|做|发|介绍|送|看|讲|拿|倒)
+2 ;; 跟 ;; With ;; 跟 + person stands before the verb. ;; =跟 && 跟[^上着前]+(?:去|说|来|玩|谈|走|学|住|工作|吃|结婚|见面)
+2 ;; 已经……了 ;; Already ;; 已经 before the verb, 了 at the end. ;; (已经).+(了)[。！]$
+2 ;; 快 / 要 / 就要……了 ;; About to happen ;; Something is close: 了 closes the sentence. ;; (快要|就要|快)(?!乐|点|递|餐|速|些|跑|去|来|走|一点)[^，不]{1,6}(了)[。！]$
+2 ;; 别 ;; Do not ;; 别 + verb. 别……了 means stop doing it. ;; =别 && ^(?:请|你|您)?别[^的人]
+2 ;; verb + verb ;; Have a go ;; Saying the verb twice makes it short and light. ;; (看看|听听|试试|想想|说说|走走|等等|看一看|试一试|休息休息|谈谈|问问(?!题)|尝尝)
+2 ;; verb + 完 / 懂 / 错 / 好 / 会 ;; The result ;; A second word after the verb says how it ended. ;; (?:吃|看|听|做|写|说|学|卖|用|准备|打|走|喝|读)(完|懂|错|好|会)(?:了|[。？，])
+2 ;; verb + 来 / 去 ;; Toward me, away from me ;; 来 comes to the speaker, 去 goes away. ;; (?:进|出|回|过|上|下)(来|去)(?:了|吧|[。！？])
+2 ;; verb + time ;; For how long ;; How long comes after the verb. ;; (?:了|过|学|等|住|睡|工作|坐)([一两三四五六七八九十几]+(?:个小时|年|天|分钟|个月|个星期))[。了的]
+2 ;; 因为……，所以…… ;; Because, so ;; Both halves can stay in Chinese. ;; (因为).+，(所以)
+2 ;; 虽然……，但是…… ;; Although, but ;; Chinese keeps the "but". ;; (虽然).+，.{0,3}(但是|但)
+2 ;; 还是 ;; Or, in a question ;; 还是 offers a choice. In a statement use 或者. ;; [^，]+(还是)[^，]+？$
+2 ;; 一……就…… ;; As soon as ;; Two acts close together. ;; [我你他她们](一)(?:到|看|听|回|出|下|来|吃|想|说|有|喝|见).{0,8}(就)
+2 ;; 最 ;; The most ;; 最 before the adjective or a feeling. ;; =最 && 最(?!后|近|初|终|多|少)
+2 ;; 请 / 让 / 叫 + person + verb ;; Ask, let, tell someone ;; The person is told, then does. ;; (请|让|叫)(?:他|她|我|他们|我们|孩子|你)(?:去|来|们|做|走|吃|等|看|帮|进|回|买|打|写|知道|休息)
+2 ;; 每……都…… ;; Every ;; 每 + measure word, then 都 before the verb. ;; (每)(?:天|个|年|次|家|人|件|本).{0,8}(都)
+2 ;; adjective + adjective ;; Vivid description ;; Doubled, an adjective is livelier. No 很. ;; (大大|小小|高高|长长|慢慢|好好|早早|高高兴兴|干干净净|漂漂亮亮|白白|红红|清清楚楚|快快乐乐)
+2 ;; 有时候 ;; Sometimes ;; Before the verb or at the start. ;; =有时候|有时
+2 ;; 一起 ;; Together ;; 一起 before the verb. ;; =一起
+2 ;; 一点儿 / 一下 ;; A little, a moment ;; After a verb they make it lighter and more polite. ;; (?:等|看|休息|介绍|帮|问|听|试|想|来|吃|喝|买|说|坐)(一下|一点儿|一点)
+2 ;; 啊 ;; Feeling ;; At the end it adds warmth or surprise. ;; (啊)[！。？]$
+3 ;; 把 + thing + verb + 在 / 到 ;; Put it somewhere ;; 把 brings the thing forward, so the sentence ends with where it went. ;; (把)[^，]{1,8}(?:放|挂|送|写|带|停|搬|拿|留|忘)(在|到)
+3 ;; 把 + thing + verb + result ;; Do something to it ;; The verb needs an ending: a result, a direction or 了. ;; (把)[^，]{1,6}(?:吃|做|洗|关|打|写|喝|看|拿|忘|用|弄|修|卖|带|穿)(?:完|好|干净|上|开|走|来|出|错|坏|掉|回|了|起)
+3 ;; 把 + thing + verb + 给 + person ;; Hand it over ;; 把 thing, verb 给, person. ;; (把).{1,8}(?:交|送|借|递|还|卖|寄|拿|留|带|介绍)(给)
+3 ;; 被 ;; Something was done to it ;; Receiver + 被 + (doer) + verb + result. ;; =被 && 被.+了。$
+3 ;; 如果……，就…… ;; If, then ;; 就 stands after the second subject. ;; (如果).+，.{0,3}(就)
+3 ;; ……的话 ;; If ;; It closes the "if" half. ;; (的话)，
+3 ;; 只要……，就…… ;; As long as ;; The condition is enough. ;; (只要).+，?.{0,3}(就)
+3 ;; 只有……，才…… ;; Only if ;; The condition is a must. ;; (只有).+(才)
+3 ;; 不但……，而且…… ;; Not only, but also ;; The second half goes further. ;; (不但).+，.{0,3}(而且|也|还)
+3 ;; 为了 ;; In order to ;; The aim comes first. ;; =为了
+3 ;; 先……，再 / 然后…… ;; First, then ;; Two steps in order. ;; (先).{1,8}，?.{0,3}(再|然后)
+3 ;; 一边……，一边…… ;; At the same time ;; One person, two acts. ;; (一边).+(一边)
+3 ;; 又……又…… ;; Both ... and ... ;; Two qualities at once. ;; (又)[^，。了]{1,4}，?(又)
+3 ;; 越来越 ;; More and more ;; 越来越 + adjective, 了 often ends it. ;; =越来越 | (越来越)
+3 ;; 越……越…… ;; The more, the more ;; The second grows with the first. ;; (越)(?!来|南|野|过)[^，。]{1,5}，?.{0,2}(越)
+3 ;; 除了……以外 ;; Besides, except ;; With 还 or 也 it adds. With 都 it leaves out. ;; (除了).+，.*(还|也|都)
+3 ;; 对……来说 ;; For someone ;; It names whose view it is. ;; (对)[^，]{1,6}(来说)
+3 ;; 一……也 / 都 + 不 / 没 ;; Not even one ;; Stronger than a plain 不. ;; (一[点个句次本件分])[^，]{0,3}(也|都)(?:不|没)
+3 ;; verb + 得 / 不 + result ;; Can, cannot manage to ;; 得 in the middle is "can", 不 is "cannot". ;; (看不见|听不懂|看不懂|听得懂|看得见|找不到|做不完|买不到|睡不着|听不见|看得懂|吃不完|买不起|想不起来|走不动|受不了|看不清楚|回不来|进不去)
+3 ;; verb + 起来 ;; To start to ;; It begins and goes on. ;; (?:笑|哭|下|唱|跑|跳|说|叫|热|好|忙|高兴|玩|打|多|紧张)(起来)
+3 ;; verb + 下去 ;; To go on ;; It keeps going from now. ;; (?:说|做|活|走|坚持|学|讲|等|继续|写|读|这样)(下去)
+3 ;; 刚 / 刚才 ;; Just now ;; 刚 stands before the verb. 刚才 is a time word, like 今天. ;; =刚|刚才|刚刚
+3 ;; 才 ;; Only then, late ;; 才 says later or harder than expected. ;; =才 && (?:点|天|年|晚|现在|明天|时候).{0,3}才
+3 ;; 就 ;; Already, soon ;; 就 says sooner or easier than expected. ;; =就 && ^[^，如果只要一]*(?:点|马上|小时候|早|今天|明天|天)就
+3 ;; 一直 ;; All along ;; Without a break. Also "straight ahead". ;; =一直
+3 ;; 更 ;; Even more ;; A 比 B 更 + adjective. ;; (比).+(更|还)(?!多的|有|是|没)
+3 ;; A 跟 B 一样 ;; The same as ;; An adjective may follow 一样. ;; (跟|和)[^，]{1,6}(一样)
+3 ;; 比较 / 挺 / 特别 ;; Fairly, quite, especially ;; How strong the adjective is. ;; =比较|挺|特别
+3 ;; 应该 / 必须 ;; Should, must ;; From advice to duty. ;; =应该|必须
+3 ;; 不用 / 不必 ;; No need to ;; The negative of "have to". ;; =不用|不必
+3 ;; 或者 ;; Or, in a statement ;; In a question use 还是. ;; =或者|或
+3 ;; 不是……吗？ ;; Isn't it so? ;; It does not ask. It reminds. ;; (不是)[^，]+(吗)？$
+3 ;; 什么 / 谁 / 哪儿 + 都 ;; Any, every ;; A question word + 都 or 也 means "any". ;; (什么|谁|哪儿|哪里|怎么)[^，？]{0,3}(都|也)[^，？]+。$
+3 ;; 看起来 / 看上去 ;; It looks ;; A guess from what you see. ;; (看起来|看上去)
+3 ;; 好像 ;; It seems ;; A soft guess. ;; =好像
+3 ;; 其实 ;; Actually ;; What follows corrects the first idea. ;; =其实
+3 ;; 终于……了 ;; At last ;; After a long wait. ;; (终于).+(了)[。！]$
+3 ;; 几乎 / 差不多 ;; Almost ;; Close to all of it. ;; =几乎|差不多
+3 ;; 为 ;; For ;; 为 + person stands before the verb. ;; =为 && 为(?:我|你|他|她|大家|们|孩子|自己|人民)
+3 ;; 向 ;; To, toward ;; 向 + person or direction + verb. ;; =向
+3 ;; 关于 ;; About ;; It names the topic. ;; =关于
+3 ;; 根据 ;; According to ;; It names the source. ;; =根据
+3 ;; 总是 / 常常 ;; Always, often ;; Both stand before the verb. ;; =总是|常常
+3 ;; ……以前 / 以后 ;; Before, after ;; Chinese puts it after the event. ;; (?!^)(以前|以后)，
+3 ;; ……，可是…… ;; But ;; Like 但是, more spoken. ;; ，(可是)
+4 ;; 即使……，也…… ;; Even if ;; The result stays the same. ;; (即使).+(也)
+4 ;; 不管 / 无论……，都…… ;; No matter ;; A question word or a choice must follow. ;; (不管|无论).+(都|也)
+4 ;; 既然……，就…… ;; Since it is so ;; From a known fact to a conclusion. ;; (既然).+，.{0,4}(就)
+4 ;; 尽管……，但是…… ;; Even though ;; The fact is real, unlike 即使. ;; (尽管).+，.{0,4}(但是|但|可是|还是|仍然)
+4 ;; 由于……，因此…… ;; Because of, therefore ;; Written and formal. ;; (由于)
+4 ;; 因此 ;; Therefore ;; It opens the result. ;; =因此
+4 ;; 要是……，就…… ;; If ;; Spoken 如果. ;; (要是)
+4 ;; ……，否则…… ;; Otherwise ;; What happens if you do not. ;; (否则)
+4 ;; 不仅……，还 / 而且…… ;; Not only ;; Like 不但. ;; (不仅)(?!仅).+(还|也|而且)
+4 ;; ……，甚至…… ;; Even ;; It adds the extreme case. ;; (甚至)
+4 ;; 连……也 / 都…… ;; Even ;; The most surprising case. ;; (连)(?!续|忙|接|衣)[^，]{1,8}(也|都)
+4 ;; 不是……，就是…… ;; Either, or ;; One of the two is true. ;; (不是)[^，]+，(就是)
+4 ;; 不是……，而是…… ;; Not this, but that ;; It corrects. ;; (不是).+，?(而是)
+4 ;; 既……又…… ;; Both, and ;; Two facts at once. ;; (既)(?!然)[^，]{1,8}，?(又|也)
+4 ;; 一方面……，另一方面…… ;; On the one hand ;; Two sides. ;; (一方面).+(另一方面|一方面)
+4 ;; 首先…… ;; First of all ;; 然后 or 其次 brings the next step. ;; (首先)
+4 ;; ……，于是…… ;; So, then ;; The second act follows from the first. ;; (?<!终)(于是)
+4 ;; ……，然而…… ;; However ;; Written "but". ;; (然而)
+4 ;; ……，不过…… ;; Though ;; A light "but". ;; ，(不过)
+4 ;; 难道……吗？ ;; Don't tell me ;; A question that expects a no. ;; (难道).+(吗)？$
+4 ;; 到底 / 究竟 ;; On earth ;; It presses for the answer. Never with 吗. ;; =到底|究竟
+4 ;; 却 ;; Yet ;; It stands after the subject. ;; =却
+4 ;; 从来 + 不 / 没 ;; Never ;; 从来不 is a habit, 从来没……过 is an experience. ;; (从来)(不|没)
+4 ;; 再也 + 不 / 没 ;; Never again ;; It is over for good. ;; (再也)(不|没)
+4 ;; 差点儿 ;; Nearly ;; It almost happened. ;; (差点儿|差一点|差点)
+4 ;; 只好 ;; Have no choice but ;; No other way. ;; =只好
+4 ;; 竟然 ;; To one's surprise ;; Unexpected. ;; =竟然
+4 ;; 恐怕 / 也许 ;; I am afraid, perhaps ;; 恐怕 is for bad news. ;; =恐怕|也许
+4 ;; 千万 ;; Whatever you do ;; With 别 or 要, a strong warning. ;; =千万
+4 ;; 来得及 / 来不及 ;; In time, too late ;; Enough time or not. ;; (来得及|来不及)
+4 ;; 随着 ;; Along with ;; One change brings another. ;; ^(随着)
+4 ;; 按照 / 按 ;; According to ;; Follow the plan or the rule. ;; =按照|按
+4 ;; 对于 ;; As for ;; Formal 对. ;; =对于
+4 ;; 作为 ;; As ;; In the role of. ;; =作为
+4 ;; A 不如 B ;; Not as good as ;; B is better. ;; =不如
+4 ;; 跟 / 和……相比 ;; Compared with ;; It sets the measure. ;; (相比)
+4 ;; adjective / verb + 死了 ;; To death ;; Spoken and strong. ;; (?:累|饿|热|冷|气|吓|高兴|急|烦|困|渴)(死)(?:我|了)
+4 ;; verb + 得 / 不 + 了 ;; Can, cannot do it ;; 了 is read liǎo. ;; (?:忘|受|做|去|买|吃|走|来|少|完成|帮|改变|出|解决|错|好|到|理解|坚持|活|卖|带)(不了|得了)(?!解|多)
+4 ;; 使 ;; To make ;; Something causes a feeling or a change. Written 让. ;; =使 && 使(?:我|他|她|你|人|们|大家)
+4 ;; 互相 ;; Each other ;; Before the verb. ;; =互相|相互
+4 ;; 本来 / 原来 ;; At first, so that is it ;; 本来 is the old plan. 原来 can also be a discovery. ;; =本来|原来
+4 ;; 往往 ;; Usually ;; A pattern, not a wish. ;; =往往
+4 ;; 等 ;; And so on ;; It closes a list. ;; 、[^。，]{1,6}?(等等|等)(?=[。，]|[^待到着我你他一了级于同])
+5 ;; 一旦……，就…… ;; Once ;; From that moment on. ;; (一旦)
+5 ;; 哪怕……，也…… ;; Even if ;; Stronger and more spoken than 即使. ;; (哪怕)
+5 ;; 假如 ;; If ;; Written 如果. ;; =假如
+5 ;; 万一 ;; Just in case ;; A small, unwanted chance. ;; =万一
+5 ;; ……，不然…… ;; Or else ;; Spoken 否则. ;; ，(不然|要不然)
+5 ;; 不但没 / 不但不……，反而…… ;; On the contrary ;; The opposite of what was expected. ;; (反而)
+5 ;; 从而 ;; Thereby ;; One subject, act and result. ;; =从而
+5 ;; 可见 ;; It shows that ;; The conclusion from the evidence. ;; ，(可见)|^(可见)
+5 ;; 总之 ;; In short ;; It sums up. ;; =总之
+5 ;; 因而 ;; Thus ;; Written "so". ;; =因而
+5 ;; 毕竟 ;; After all ;; The deciding fact. ;; =毕竟
+5 ;; 居然 ;; Unexpectedly ;; Like 竟然, more spoken. ;; =居然
+5 ;; 果然 ;; As expected ;; The guess was right. ;; =果然
+5 ;; 根本 ;; At all ;; With 不 or 没, a full denial. ;; (根本)(不|没)
+5 ;; 简直 ;; Simply ;; An exaggeration. ;; =简直
+5 ;; 反正 ;; Anyway ;; It makes no difference. ;; =反正
+5 ;; 的确 ;; Indeed ;; It confirms. ;; =的确
+5 ;; 似乎 / 仿佛 ;; As if ;; Written 好像. ;; =似乎|仿佛
+5 ;; ……似的 ;; Like ;; 像……似的. ;; (似的|一样)[。，] && 似的
+5 ;; 始终 ;; From start to end ;; It never changed. ;; =始终
+5 ;; 曾经 ;; Once, in the past ;; It is over now. ;; =曾经
+5 ;; 渐渐 ;; Little by little ;; A slow change. ;; =渐渐|渐渐地
+5 ;; 尽量 / 尽快 ;; As much, as soon as possible ;; Do what you can. ;; =尽量|尽快
+5 ;; 亲自 ;; In person ;; Not through others. ;; =亲自
+5 ;; 自从 ;; Ever since ;; From a point in the past. ;; =自从
+5 ;; 朝 / 沿着 ;; Toward, along ;; Direction of the act. ;; =朝|沿着
+5 ;; 替 ;; On behalf of ;; In someone's place, or for them. ;; =替
+5 ;; 凭 ;; By, on the strength of ;; What you rely on. ;; =凭
+5 ;; 以及 ;; As well as ;; It joins the last item of a list. ;; =以及
+5 ;; ……得不得了 ;; Extremely ;; Very strong degree. ;; (不得了)
+5 ;; 用不着 ;; No need ;; Spoken 不用. ;; (用不着)
+5 ;; verb + 来 + verb + 去 ;; Back and forth ;; Over and over. ;; (走来走去|跑来跑去|想来想去|飞来飞去|说来说去|看来看去|翻来覆去|找来找去|跳来跳去|游来游去|走来走去)
+5 ;; 由……组成 ;; Made up of ;; The parts come first. ;; (由).+(组成)
+6 ;; 要么……，要么…… ;; Either, or ;; Choose one. ;; (要么).+(要么)
+6 ;; 除非 ;; Unless ;; The one condition that changes it. ;; =除非
+6 ;; 凡是……都…… ;; Every single one ;; No exceptions. ;; (凡是)
+6 ;; 就算……，也…… ;; Even if ;; Spoken 即使. ;; (就算)
+6 ;; ……，以便…… ;; So that ;; The aim comes second. ;; (以便)(?!宜)
+6 ;; 不料 ;; Unexpectedly ;; It opens the surprise. ;; (不料)
+6 ;; 至于 ;; As for ;; A new topic. ;; =至于
+6 ;; 未必 ;; Not necessarily ;; It doubts. ;; =未必
+6 ;; 倒是 ;; Actually, though ;; A soft contrast. ;; =倒是
+6 ;; 干脆 ;; Might as well ;; The simple, quick way. ;; =干脆
+6 ;; 明明 ;; Clearly ;; The fact is plain, and yet. ;; =明明
+6 ;; 总算 ;; At long last ;; After much trouble. ;; =总算
+6 ;; 不禁 ;; Cannot help ;; It happens by itself. ;; =不禁
+6 ;; 一向 ;; Always have ;; A lasting habit. ;; =一向
+6 ;; 仍旧 / 依旧 ;; Still ;; Nothing changed. ;; =仍旧|依旧
+6 ;; 再三 / 一再 ;; Again and again ;; Repeated on purpose. ;; =再三|一再
+6 ;; 特地 / 特意 ;; Specially ;; For this purpose only. ;; =特地|特意
+6 ;; 偷偷 ;; Secretly ;; Without being seen. ;; (?<!小)(偷偷)
+6 ;; 所 + verb ;; That which ;; 所 + verb + 的 works as a noun. ;; (所)(?:说|做|知道|需|见|想|写|爱|学)
+6 ;; 于 ;; In, at, from ;; Written 在, often after the verb. ;; (?:生|出生|死|位|毕业|成立|发生|建|处|来自|源|始)(于)
+6 ;; 人家 ;; Others, they ;; Also a playful "I". ;; =人家
+6 ;; 嘛 ;; Obviously ;; It says this is plain. ;; (嘛)[。！]
+6 ;; 好不容易 ;; With great effort ;; 好容易 means the same. ;; (好不容易|好容易)
+6 ;; 到……为止 ;; Up to ;; Where it stops. ;; (到).+(为止)
+6 ;; 算了 ;; Forget it ;; Let it be. ;; (算了)

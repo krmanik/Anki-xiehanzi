@@ -164,3 +164,13 @@ Cloud Functions) needs the pay-as-you-go Blaze plan.
 - Test mode: each question plays its own slice (`at`, seconds) of the one recording.
 - `play()` must run inside the Start tap: phones block a later start.
 - Letters follow the paper. In a shared bank the example's letter is spent.
+
+## Grammar (`/learn/grammar`)
+
+- `scripts/data/grammar-points.txt`: one point a line (level, pattern, name, one-line note, what to
+  match), from the HSK 3.0 syllabus. `npm run build:learn-grammar` finds up to 6 sentences for each in
+  the sentence DB; sentences are never written by hand. Read new ones: a regex also matches wrong
+  senses (问问题 is not 问问). Rejected sentences go in `grammar-block.txt`.
+- `grammar.ts` makes the drills: gaps are the regex groups; wrong choices share no character with the
+  answer. Word order allows "Mine is fine too": Chinese often has a second order.
+- `skills.ts` is the one list of practice rooms: the sidebar and the Practice page both read it.

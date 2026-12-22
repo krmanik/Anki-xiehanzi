@@ -203,6 +203,13 @@ def main() -> None:
                     ex[1] = p
         file.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
         print(f"{file.name}: {changed} of {sum(len(v) for v in data.values())} readings changed")
+    # The grammar points' sentences (build-learn-grammar.mjs), same fixes.
+    file = LEARN / "grammar.json"
+    points = json.loads(file.read_text())
+    for p in points:
+        for ex in p["examples"]:
+            ex["y"] = fix("".join(ex["t"]), ex["y"])
+    file.write_text(json.dumps(points, ensure_ascii=False, separators=(",", ":")))
 
 
 if __name__ == "__main__":

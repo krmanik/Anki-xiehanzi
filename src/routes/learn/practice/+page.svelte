@@ -4,6 +4,7 @@
   is visible; the mode tiles say what they will ask of that choice.
 -->
 <script lang="ts">
+	import { base } from '$app/paths';
 	import Check from '@lucide/svelte/icons/check';
 	import { dueWords, weakWords } from '$lib/learn/progress';
 	import { SESSION_SIZE, type Mode } from '$lib/learn/quiz';
@@ -11,7 +12,8 @@
 	import { isLearned } from '$lib/learn/srs';
 	import { path, progress } from '$lib/learn/store.svelte';
 	import type { LearnWord } from '$lib/learn/types';
-	import { LEARN_PICKED } from '$lib/ui/styles';
+	import { LEARN_PICKED, LEARN_TILE } from '$lib/ui/styles';
+	import { SKILLS } from '$lib/learn/skills';
 	import Hanzi from '$lib/components/learn/Hanzi.svelte';
 	import ModeGrid from '$lib/components/learn/ModeGrid.svelte';
 
@@ -60,6 +62,16 @@
 <svelte:head><title>Practice · Learn · Anki-xiehanzi</title></svelte:head>
 
 <h1 class="mt-0 mb-4 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">Practice</h1>
+
+<nav aria-label="Skills" class="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5 xl:grid-cols-4">
+	{#each SKILLS as s (s.href)}
+		{@const Icon = s.icon}
+		<a href="{base}{s.href}" class="{LEARN_TILE} flex items-center gap-3 p-3 no-underline">
+			<span class="grid size-10 shrink-0 place-items-center rounded-lg bg-sunk"><Icon class="size-5" /></span>
+			<span class="min-w-0"><b class="block text-[15px] leading-tight text-ink">{s.label}</b><span class="hidden truncate text-[12.5px] text-muted sm:block">{s.sub}</span></span>
+		</a>
+	{/each}
+</nav>
 
 <section class="rounded-card border border-line bg-surface p-5 shadow-object sm:p-6">
 	<!-- 1 · which words -->

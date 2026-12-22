@@ -1,0 +1,1 @@
+import{b as e}from"./872OTDqm.js";var t=e(`primary`,`sm`),n=e(`secondary`,`sm`);e(`danger`,`sm`);export{n,t};

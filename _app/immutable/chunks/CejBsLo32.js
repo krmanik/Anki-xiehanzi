@@ -1,0 +1,1 @@
+import{Ft as e}from"./C_yYg7MP.js";var t,n=e((()=>{t=globalThis||self}));export{n,t};

@@ -1,0 +1,1 @@
+import{c as e,l as t}from"./C_yYg7MP.js";import"./xihTtKlq.js";import{t as n}from"./CLSBkHUs.js";var r=new Set([`$$slots`,`$$events`,`$$legacy`]);function i(i,a){let o=e(a,r),s=[[`path`,{d:`M15 3h6v6`}],[`path`,{d:`M10 14 21 3`}],[`path`,{d:`M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6`}]];n(i,t({name:`external-link`},()=>o,{get iconNode(){return s}}))}export{i as t};

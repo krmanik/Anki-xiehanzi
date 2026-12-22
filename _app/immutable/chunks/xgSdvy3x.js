@@ -1,0 +1,1 @@
+import{c as e,l as t}from"./C_yYg7MP.js";import"./xihTtKlq.js";import{t as n}from"./CLSBkHUs.js";var r=new Set([`$$slots`,`$$events`,`$$legacy`]);function i(i,a){let o=e(a,r),s=[[`path`,{d:`M18 6 6 18`}],[`path`,{d:`m6 6 12 12`}]];n(i,t({name:`x`},()=>o,{get iconNode(){return s}}))}export{i as t};

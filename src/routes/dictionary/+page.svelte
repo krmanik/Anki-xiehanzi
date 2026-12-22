@@ -225,8 +225,8 @@
 	</div>
 
 	<!-- Search -->
-	<div class="sticky top-[76px] z-20 -mx-4 bg-ground/90 px-4 py-3 backdrop-blur sm:top-[84px] sm:-mx-7 sm:px-7">
-		<div class="{FIELD} min-h-14 bg-surface shadow-object">
+	<div class="sticky top-[76px] z-20 sm:top-[84px] rounded-[20px] bg-surface/90 p-2.5 shadow-raised backdrop-blur-md sm:rounded-[24px] sm:p-3">
+		<div class="{FIELD} min-h-14 ring-transparent">
 			<Search size={18} class="shrink-0 text-muted" />
 			<input
 				value={query}
@@ -250,7 +250,7 @@
 			{/if}
 		</div>
 
-		<div class="mt-2 flex flex-wrap items-center gap-2 empty:hidden">
+		<div class="mt-2 flex flex-wrap items-center gap-2 not-has-[*]:hidden">
 			{#if entryOnly && (hits.length > 1 || !query)}
 				<button
 					type="button"
@@ -405,13 +405,13 @@
 			{:else}
 				<div class="overflow-hidden rounded-tile bg-surface shadow-object">
 					{#if daily}
-						<div class="grid items-center gap-6 p-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:p-9">
-							<button type="button" onclick={() => open(daily.s)} class="cursor-pointer border-0 bg-transparent p-0 text-left" aria-label="Open {daily.s}">
-								<span class="font-zh text-[88px] leading-none font-bold sm:text-[112px]" lang="zh-Hans">
+						<div class="grid items-stretch sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+							<button type="button" onclick={() => open(daily.s)} class="xhz-tint grid cursor-pointer place-items-center border-0 px-5 py-9" aria-label="Open {daily.s}">
+								<span class="rounded-2xl bg-surface px-7 py-6 font-zh leading-none font-bold shadow-raised {daily.s.length > 2 ? 'text-[44px] sm:text-[56px]' : 'text-[72px] sm:text-[88px]'}" lang="zh-Hans">
 									{#each colorizeHanzi(daily.s, daily.p) as part, i (i)}<span class="tone{part.tone}">{part.ch}</span>{/each}
 								</span>
 							</button>
-							<div class="min-w-0">
+							<div class="min-w-0 self-center p-6 sm:p-8">
 								<div class="text-[11.5px] font-semibold tracking-[0.11em] text-muted uppercase">Word of the day · HSK {daily.level}</div>
 								<div class="mt-2 flex items-center gap-2 text-[24px] font-semibold text-ink">
 									{daily.y}

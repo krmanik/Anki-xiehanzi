@@ -62,7 +62,7 @@
 </script>
 
 {#if words.length === 0}
-	<p class="m-0 rounded-panel bg-sunk px-4 py-10 text-center text-muted">No words yet.</p>
+	<p class="xhz-tint m-0 rounded-[24px] px-4 py-10 text-center text-[16px] text-muted">No words yet.</p>
 {:else}
 	<div class="mb-3 flex min-h-9 flex-wrap items-center gap-2">
 		<h3 class="m-0 text-base font-semibold text-ink">

@@ -92,7 +92,7 @@
 		{/snippet}
 	</PageHeader>
 
-	<div class="sticky top-[76px] z-30 -mx-4 bg-ground/90 px-4 py-3 backdrop-blur sm:top-[84px] sm:-mx-7 sm:px-7">
+	<div class="sticky top-[76px] z-30 sm:top-[84px] rounded-[20px] bg-surface/90 p-2.5 shadow-raised backdrop-blur-md sm:rounded-[24px] sm:p-3">
 		<div class="flex flex-wrap items-center gap-2">
 			<div class="relative min-w-[220px] flex-1">
 				<Search class="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted" />
@@ -118,7 +118,7 @@
 
 		{#if counts.length}
 			<div class="xhz-seg mt-2.5 max-w-full flex-nowrap overflow-x-auto sm:flex-wrap sm:overflow-visible" role="group" aria-label="Stroke count">
-				<button type="button" onclick={() => (strokes = null)} aria-pressed={strokes === null} class="{chipClass(strokes === null)} shrink-0 min-h-[34px]">
+				<button type="button" onclick={() => (strokes = null)} aria-pressed={strokes === null} class="shrink-0">
 					All
 				</button>
 				{#each counts as n (n)}
@@ -126,7 +126,7 @@
 						type="button"
 						onclick={() => (strokes = strokes === n ? null : n)}
 						aria-pressed={strokes === n}
-						class="{chipClass(strokes === n)} min-h-[34px] min-w-9 shrink-0 justify-center px-2.5! tabular-nums"
+						class="min-w-9 shrink-0 justify-center px-2.5! tabular-nums"
 						title="{n} stroke{n === 1 ? '' : 's'}"
 					>
 						{n}

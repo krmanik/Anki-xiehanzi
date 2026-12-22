@@ -4,6 +4,7 @@
   whole list's Anki deck is the prebuilt download for the list.
 -->
 <script lang="ts">
+	import LevelArt from '$lib/components/scene/LevelArt.svelte';
 	import { base } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -124,7 +125,7 @@
 		'min-h-12 rounded-card border-0 bg-sunk py-0 pr-9 pl-4 text-[15px] font-semibold text-ink focus:ring-2 focus:ring-accent';
 </script>
 
-<div class={PAGE}>
+<div class={PAGE} data-level={level}>
 	<header class="flex flex-wrap items-end justify-between gap-6 pt-9 pb-6 sm:pt-[60px] sm:pb-[26px]">
 		<div class="min-w-0">
 			<a href="{base}/hsk#decks" class="font-semibold text-muted no-underline hover:text-ink"
@@ -159,7 +160,9 @@
 			</div>
 		</div>
 		{#if meta}
-			<nav aria-label="Levels" class="flex flex-wrap gap-2">
+			<div class="lg:w-[430px]">
+			<LevelArt {level} class="mb-4 h-[190px] rounded-2xl shadow-raised max-lg:hidden" />
+			<nav aria-label="Levels" data-sveltekit-noscroll class="flex flex-wrap gap-2 lg:justify-between">
 				{#each meta.levels as l (l.level)}
 					<a
 						href="{base}/hsk/{meta.id}/{l.level}"
@@ -170,6 +173,7 @@
 					>
 				{/each}
 			</nav>
+			</div>
 		{/if}
 	</header>
 

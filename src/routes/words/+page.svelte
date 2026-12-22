@@ -8,7 +8,8 @@
 	import { onMount } from 'svelte';
 	import { base } from '$app/paths';
 	import { goto } from '$app/navigation';
-	import { Button, buttonClass, PageHeader } from '$lib/ui';
+	import { Button, buttonClass, PageHeader, SECTION_BUTTON, SECTION_LINK } from '$lib/ui';
+	import EmptyScene from '$lib/components/scene/EmptyScene.svelte';
 	import { setPendingWords, type PendingThen } from '$lib/hskHandoff';
 	import {
 		deleteDeck,
@@ -172,13 +173,10 @@
 	{/if}
 
 	{#if empty}
-		<div class="{panel} text-center">
-			<p class="m-0 mb-4 text-muted">Nothing yet. Decks you build and words you star land here.</p>
-			<div class="flex flex-wrap justify-center gap-2">
-				<a href="{base}/create" class={buttonClass('primary', 'sm')}>Create a deck</a>
-				<a href="{base}/dictionary" class={buttonClass('secondary', 'sm')}>Dictionary</a>
-			</div>
-		</div>
+		<EmptyScene art="anki" zh="生词" pinyin="shēngcí" title="Nothing yet" text="Decks you build and words you star land here.">
+			<a href="{base}/create" class="{SECTION_BUTTON} px-3!">Create a deck</a>
+			<a href="{base}/dictionary" class="{SECTION_LINK} px-3!">Dictionary</a>
+		</EmptyScene>
 	{/if}
 
 	{#if draft}

@@ -16,7 +16,12 @@
 	import { base } from '$app/paths';
 	import { levelLabel, type HskIndex, type HskListMeta } from '$lib/hsk';
 	import HskDeckModal from '$lib/components/HskDeckModal.svelte';
-	import WriterLoop from '$lib/components/home/WriterLoop.svelte';
+	import CardArt, { type ArtId } from '$lib/components/scene/CardArt.svelte';
+	import LevelArt from '$lib/components/scene/LevelArt.svelte';
+	import type { Mood } from '$lib/nav';
+	import SceneCard from '$lib/components/scene/SceneCard.svelte';
+	import { SECTION_BUTTON, SECTION_LINK } from '$lib/ui/styles';
+	import CardTour from '$lib/components/home/CardTour.svelte';
 	import {
 		findDeck,
 		formatBytes,
@@ -24,10 +29,7 @@
 		type HskDeckEntry,
 		type HskDeckManifest
 	} from '$lib/hskDecks';
-	import { Badge, Button, buttonClass, cx, PAGE, SECTION_H2, SEG, toneText } from '$lib/ui';
-	import { playHskWord } from '$lib/hskAudio';
-	import Plane from '@lucide/svelte/icons/plane';
-	import Volume2 from '@lucide/svelte/icons/volume-2';
+	import { Badge, Button, buttonClass, cx, PAGE, SECTION_H2 } from '$lib/ui';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Download from '@lucide/svelte/icons/download';
@@ -50,23 +52,10 @@
 		{ c: '了', p: 'le', tone: 'text-tone-5' }
 	];
 
-	/** The faint glyph behind each list's tile. */
-	const GLYPH: Record<string, string> = { new: '新', old: '旧' };
+	/** The word on each list's hanging label. */
+	const TAB: Record<string, { zh: string; pinyin: string }> = { new: { zh: '新', pinyin: 'xīn' }, old: { zh: '旧', pinyin: 'jiù' } };
 
 	const levelHref = (list: HskListMeta, level: string) => `${base}/hsk/${list.id}/${level}`;
-
-	// "In every deck": small live demos rather than a row of labels.
-	let script = $state<'pinyin' | 'zhuyin'>('pinyin');
-	let offline = $state(true);
-	/** 我们需要发展 with its tones. */
-	const SENTENCE: [string, number][] = [
-		['我', 3],
-		['们', 5],
-		['需', 1],
-		['要', 4],
-		['发', 1],
-		['展', 3]
-	];
 
 	/** Which list to learn, said on the card itself rather than in a section of its own. */
 	const PICK: Record<string, string> = {
@@ -74,10 +63,10 @@
 		old: 'Most textbooks still use this list.'
 	};
 
-	const more = [
-		{ href: `${base}/radicals`, title: 'Kangxi radicals', text: 'The 214 building blocks of every character.', glyph: '部', peek: ['氵', '口', '木', '扌'] },
-		{ href: `${base}/shop`, title: 'Premium', text: 'Writing cards and a dictionary in every card.', glyph: '写', premium: true, peek: ['写', '字'] },
-		{ href: `${base}/create`, title: 'Your own words', text: 'Any word list, the same card design.', glyph: '词', peek: ['你好', '学习', '+'] }
+	const more: { href: string; title: string; text: string; go: string; zh: string; pinyin: string; section: Mood; art?: ArtId }[] = [
+		{ href: `${base}/radicals`, title: 'Kangxi radicals', text: 'The 214 building blocks of every character.', go: 'See the radicals', zh: '部首', pinyin: 'bùshǒu', section: 'spring', art: 'dictionary' },
+		{ href: `${base}/create`, title: 'Your own words', text: 'Any word list, the same card design.', go: 'Create a deck', zh: '词', pinyin: 'cí', section: 'sunset', art: 'anki' },
+		{ href: `${base}/shop`, title: 'Premium', text: 'Writing cards and a dictionary in every card.', go: 'See Premium', zh: '写字', pinyin: 'xiězì', section: 'night' }
 	];
 
 	const rel = 'https://github.com/krmanik/Anki-xiehanzi/releases';
@@ -127,8 +116,6 @@
 	];
 
 	const tile = 'relative overflow-hidden rounded-[24px] bg-surface p-[22px] shadow-object sm:rounded-tile sm:p-[30px]';
-	const feat = cx(tile, 'xhz-lift flex min-h-[160px] flex-col justify-between sm:min-h-[210px]');
-	const featTitle = 'm-0 mt-4 text-[17px] font-semibold tracking-[-0.01em] text-ink';
 </script>
 
 <div class={PAGE}>
@@ -154,69 +141,44 @@
 	<!-- The two free decks. -->
 	<section id="decks" class="scroll-mt-24" aria-label="HSK decks">
 		<span id="lists" class="block scroll-mt-24"></span>
-		<div class="grid gap-3 md:grid-cols-12 md:gap-4">
+		<div class="grid gap-6 md:grid-cols-2 lg:gap-8">
 			{#each lists as list, li (list.id)}
 				{@const deck = findDeck(decks, list.id)}
-				{@const dark = li === 0}
-				<article
-					class={cx(
-						'relative flex flex-col overflow-hidden rounded-[24px] p-[22px] shadow-object sm:rounded-tile sm:p-[30px] md:min-h-[440px]',
-						dark ? 'xhz-invert bg-fill text-on-fill md:col-span-7' : 'bg-surface text-ink md:col-span-5'
-					)}
-				>
-					<span
-						class="pointer-events-none absolute -top-[26px] -right-2.5 font-zh text-[150px] leading-none font-extrabold {dark ? 'opacity-10' : 'opacity-[0.055]'} sm:text-[210px]"
-						aria-hidden="true">{GLYPH[list.id] ?? '词'}</span
-					>
-					<span class="relative text-sm font-semibold {dark ? 'text-on-fill' : 'text-muted'}">{list.year}</span>
-					<h2 class="relative mt-2 mb-2.5 text-[38px] leading-none font-bold tracking-[-0.04em] sm:text-[46px]">
-						{list.name}
-					</h2>
-					<p class="relative m-0 mb-1 text-[17px]">{PICK[list.id] ?? list.subtitle}</p>
+				{@const tab = TAB[list.id] ?? { zh: '词', pinyin: 'cí' }}
+				<SceneCard zh={tab.zh} pinyin={tab.pinyin} section={li === 0 ? 'day' : 'jade'} label={list.name} artClass="h-[190px] sm:h-[220px]">
+					{#snippet art()}<CardArt id={li === 0 ? 'hsk' : 'print'} />{/snippet}
+					<h2 class="m-0 text-[34px] leading-none font-bold tracking-[-0.04em] text-(--section-ink) sm:text-[40px]">{list.name}</h2>
+					<p class="mt-2.5 mb-0 text-[17px] font-medium text-ink">{PICK[list.id] ?? list.subtitle}</p>
 					<!-- The deck's own word count when there is a deck: the list total
 					     differs (words with no dictionary data are left out). -->
-					<p class="relative mt-0 mb-6 text-[15px] {dark ? 'text-on-fill' : 'text-muted'}">
-						{roundWords(deck?.words ?? list.total)} words · {list.levels.length} levels{#if deck}{' · '}<span class="font-semibold {dark ? '' : 'text-ok-ink'}">Free</span>{/if}
-					</p>
+					<p class="mt-0.5 mb-5 text-[15px] text-muted">{list.year} · {roundWords(deck?.words ?? list.total)} words · {list.levels.length} levels</p>
 
 					{#if deck && decks}
-						<div class="relative">
-							<button
-								type="button"
-								class={cx(buttonClass(dark ? 'secondary' : 'primary', 'lg'), dark && '!bg-white !text-[#0f5f3b]')}
-								onclick={() => (chosen = { list, deck })}
-							>
-								<Download class="size-5" />Download free deck
-								<span class="font-medium opacity-80">{formatBytes(deck.bytes)}</span>
-							</button>
-						</div>
+						<button type="button" class="{SECTION_BUTTON} max-sm:w-full" onclick={() => (chosen = { list, deck })}>
+							<Download class="size-5" />Download free deck <span class="font-medium">{formatBytes(deck.bytes)}</span>
+						</button>
 					{:else}
-						<p class="relative m-0 text-[15px] {dark ? 'text-on-fill' : 'text-muted'}">
+						<p class="m-0 text-[15px] text-muted">
 							Deck coming soon.
 							<a href="{base}/create" class="font-semibold text-inherit underline underline-offset-4">Build it yourself</a>
 						</p>
 					{/if}
 
-					<nav class="relative mt-6 flex flex-wrap gap-2" aria-label="{list.name} word lists">
+					<nav class="mt-6 flex flex-wrap justify-center gap-2" aria-label="{list.name} word lists">
 						{#each list.levels as lvl (lvl.level)}
-							<a
-								href={levelHref(list, lvl.level)}
-								class="xhz-key"
-								aria-label="{levelLabel(lvl.level)}, {lvl.count.toLocaleString()} words"
+							<a href={levelHref(list, lvl.level)} class="xhz-key" aria-label="{levelLabel(lvl.level)}, {lvl.count.toLocaleString()} words"
 								>{lvl.level.replace('-', '–')}<small>{lvl.count.toLocaleString()}</small></a
 							>
 						{/each}
 					</nav>
 
-					<p class="relative mt-auto mb-0 flex items-center justify-between pt-[22px] text-[15px]">
-						<span class={dark ? 'text-on-fill' : 'text-muted'}>Writing cards?</span>
-						<a
-							href="{base}/shop"
-							class="inline-flex items-center gap-1.5 font-semibold text-inherit no-underline hover:underline hover:underline-offset-4"
+					<p class="mt-auto mb-0 pt-5 text-[15px] text-muted">
+						Writing cards?
+						<a href="{base}/shop" class="ml-1.5 inline-flex items-center gap-1.5 font-semibold text-ink no-underline hover:underline hover:underline-offset-4"
 							><span class="size-2 rounded-full bg-gold" aria-hidden="true"></span>See Premium</a
 						>
 					</p>
-				</article>
+				</SceneCard>
 			{/each}
 		</div>
 	</section>
@@ -224,123 +186,20 @@
 	<!-- What every deck holds, shown rather than listed. -->
 	<section class="mt-14 sm:mt-[88px]" aria-labelledby="every-h">
 		<h2 id="every-h" class="{SECTION_H2} mb-6">In every deck</h2>
-		<div class="grid grid-cols-2 gap-2.5 md:grid-cols-12 md:gap-4">
-			<div class="{feat} col-span-2 md:col-span-5">
-				<button
-					type="button"
-					class="flex w-fit cursor-pointer items-center gap-3.5 rounded-full border-0 bg-sunk py-2.5 pr-4 pl-2.5 text-ink"
-					aria-label="Play 你好"
-					onclick={() => playHskWord('你好', 'ni3 hao3')}
-				>
-					<span class="grid size-[42px] place-items-center rounded-full bg-fill text-on-fill"
-						><Volume2 class="size-[18px]" /></span
-					>
-					<span class="font-zh text-[22px] font-semibold text-tone-3" lang="zh-Hans">你好</span>
-					<span class="bars" aria-hidden="true"
-						>{#each [10, 22, 16, 26, 12, 20, 8] as h, i (i)}<i style:height="{h}px" style:animation-delay="{i * 0.1}s"
-							></i>{/each}</span
-					>
-				</button>
-				<h3 class={featTitle}>Native audio</h3>
-			</div>
-			<div class="{feat} col-span-1 md:col-span-3">
-				<div class="relative size-24 rounded-[18px] bg-sunk p-1">
-					<svg class="absolute inset-0 size-full text-line" viewBox="0 0 100 100" aria-hidden="true">
-						<path d="M50 4 V96 M4 50 H96" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" fill="none" />
-					</svg>
-					<WriterLoop char="中" tone={1} size={88} />
-				</div>
-				<h3 class={featTitle}>Stroke order</h3>
-			</div>
-			<div class="{feat} col-span-1 md:col-span-4">
-				<div class="flex flex-wrap items-center gap-3.5">
-					<span class="font-zh text-[44px] leading-none font-semibold text-tone-1 sm:text-[52px]" lang="zh-Hans">中</span>
-					<div class={SEG} role="group" aria-label="Reading">
-						<button type="button" aria-pressed={script === 'pinyin'} onclick={() => (script = 'pinyin')}>zhōng</button>
-						<button type="button" aria-pressed={script === 'zhuyin'} onclick={() => (script = 'zhuyin')}>ㄓㄨㄥ</button>
-					</div>
-				</div>
-				<h3 class={featTitle}>Pinyin &amp; zhuyin</h3>
-			</div>
-			<div class="{feat} col-span-2 md:col-span-7">
-				<div>
-					<div class="font-zh text-[24px] font-semibold tracking-[0.02em] sm:text-[30px]" lang="zh-Hans">
-						{#each SENTENCE as [c, t] (c)}<span class={toneText(t)}>{c}</span>{/each}。
-					</div>
-					<div class="mt-1 text-muted">We need to develop.</div>
-				</div>
-				<h3 class={featTitle}>Example sentences</h3>
-			</div>
-			<div class="{feat} col-span-1 md:col-span-5">
-				<div class="flex items-center gap-2.5 font-zh text-[32px] font-semibold sm:text-[40px]" lang="zh-Hans">
-					<span class="text-tone-3">好</span><span class="text-[22px] text-muted">=</span><span>女</span><span
-						class="text-[22px] text-muted">+</span
-					><span>子</span>
-				</div>
-				<h3 class={featTitle}>Character breakdown</h3>
-			</div>
-			<div class="{feat} col-span-1 md:col-span-4">
-				<div class="text-[19px] leading-[1.35]">within; among;<br /><span class="text-muted">in the middle</span></div>
-				<h3 class={featTitle}>Meanings</h3>
-			</div>
-			<div class="{feat} col-span-1 md:col-span-4">
-				<label class="flex w-fit cursor-pointer items-center gap-3 text-ink">
-					<Plane class="size-5" aria-hidden="true" />
-					<input type="checkbox" role="switch" bind:checked={offline} class="peer sr-only" aria-label="Offline" />
-					<span class="xhz-switch" aria-hidden="true"></span>
-				</label>
-				<h3 class={featTitle}>Works offline</h3>
-			</div>
-			<div class="{feat} col-span-1 md:col-span-4">
-				<div class="text-[44px] leading-none font-bold tracking-[-0.04em] sm:text-[56px]">1–9</div>
-				<h3 class={featTitle}>Every level, one file</h3>
-			</div>
-		</div>
+		<CardTour />
 	</section>
 
 	<!-- What else the project makes. -->
 	<section class="mt-14 sm:mt-[88px]" aria-labelledby="more-h">
 		<h2 id="more-h" class="{SECTION_H2} mb-6">More decks</h2>
-		<div class="grid gap-2.5 md:grid-cols-3 md:gap-4">
+		<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
 			{#each more as m (m.href)}
-				<a
-					href={m.href}
-					class={cx(
-						tile,
-						'xhz-lift group flex min-h-[200px] flex-col justify-between text-ink no-underline sm:min-h-[230px]',
-						m.premium && 'shadow-[0_0_0_1px_var(--xhz-gold-soft),var(--xhz-shadow)]'
-					)}
-				>
-					<span
-						class={cx(
-							'pointer-events-none absolute -top-5 -right-3 font-zh text-[150px] leading-none font-extrabold transition-transform duration-500 ease-spring group-hover:-rotate-6',
-							m.premium ? 'text-gold opacity-[0.16]' : 'opacity-[0.055]'
-						)}
-						aria-hidden="true">{m.glyph}</span
-					>
-					<span class="relative flex gap-1.5" aria-hidden="true">
-						{#each m.peek as p (p)}
-							<span
-								class={cx(
-									'grid h-10 min-w-10 place-items-center rounded-xl px-2 font-zh text-lg font-semibold',
-									m.premium
-										? 'border-[1.5px] border-dashed border-gold/70 text-gold-ink'
-										: 'bg-sunk',
-									p === '+' && 'text-muted'
-								)}>{p}</span
-							>
-						{/each}
-					</span>
-					<div class="relative">
-						<h3 class="m-0 flex items-center gap-1.5 text-[17px] font-semibold tracking-[-0.01em]">
-							{#if m.premium}<span class="size-2 rounded-full bg-gold" aria-hidden="true"></span>{/if}{m.title}<ChevronRight
-								class="size-4 text-muted transition-transform group-hover:translate-x-0.5"
-								aria-hidden="true"
-							/>
-						</h3>
-						<p class="m-0 mt-1 max-w-[30ch] text-[15px] text-muted">{m.text}</p>
-					</div>
-				</a>
+				<SceneCard zh={m.zh} pinyin={m.pinyin} section={m.section} artClass="h-[200px]">
+					{#snippet art()}{#if m.art}<CardArt id={m.art} />{:else}<LevelArt level="7-9" number={false} />{/if}{/snippet}
+					<h3 class="m-0 text-[24px] font-bold tracking-[-0.03em] text-(--section-ink)">{m.title}</h3>
+					<p class="mt-1 mb-5 text-[15px] text-muted">{m.text}</p>
+					<a href={m.href} class="{SECTION_LINK} mt-auto">{m.go}<ChevronRight class="size-4" /></a>
+				</SceneCard>
 			{/each}
 		</div>
 	</section>
@@ -444,22 +303,5 @@
 		.sticker-6 { right: 23%; top: 6px; width: 70px; height: 80px; }
 		.sticker-5 b,
 		.sticker-6 b { font-size: 34px; }
-	}
-
-	.bars {
-		display: flex;
-		align-items: center;
-		gap: 3px;
-		height: 26px;
-	}
-	.bars i {
-		width: 4px;
-		border-radius: 2px;
-		background: var(--xhz-ink);
-		animation: xhz-bars 1s ease-in-out infinite;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.bars i { animation: none; }
 	}
 </style>

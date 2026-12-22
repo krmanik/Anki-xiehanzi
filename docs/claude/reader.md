@@ -1,0 +1,49 @@
+# Reader (`/tools/reader`)
+
+Open an EPUB, PDF, text or subtitle file (or paste text) and tap any word. Files are read in the
+browser and kept in IndexedDB (`xhz-reader`); nothing is uploaded.
+
+## Where things are
+
+- `src/lib/reader/` — the logic. Pure and unit-tested (`reader.test.ts`): `book` (types,
+  `paginate`), `text`, `subtitles`, `pdfText`, `segment`, `pages`. The rest touches the browser:
+  `epub`, `pdf` (pdf.js), `library` (IndexedDB), `words` (segmenter + `cedict.db`), `prefs`, `speech`.
+- `src/lib/components/reader/` — `Shelf`, and `BookView` over the whole screen: `TextView` (pages
+  or a scroll) or `PdfPages`, with `ContentsPanel`, `WordsPanel`, `ReaderSettings`, `PageSlider`.
+- The open book is in the address (`?book=<id>`), so Back closes it and a reload keeps the place.
+  The id is a hash of the file, so the same file twice is one book.
+
+## Pages of text
+
+- `TextView` lays a section out in CSS columns inside a sideways scroller with snap points, so a
+  finger drags the page itself. Two pages side by side from 960 px.
+- **Set a column count and a width.** With a count of one alone Safari makes no columns, and
+  everything after the first page is unreachable.
+- **The page turn is our own animation**, with snapping off while it runs. The browser's smooth
+  scroll loses a turn when the next key comes before it is done.
+- `hold` is the word to come back to after a resize, a new size or a late font. Only a move by
+  the reader changes it; otherwise the place creeps back a little with every resize.
+- A section is at most about 2,400 characters (`paginate`): each word is an element, and a longer
+  one takes a slow phone too long. The first paragraphs are drawn first, the rest is only ever
+  added after them, and the next section is read ahead.
+- Page numbers cover the whole book. The open section's count is real, the others are guessed by
+  lines (`pages.ts`) and replaced once seen, so the total may move by one or two.
+
+## PDF
+
+- `PdfPages` places every page by arithmetic and draws only those near the window. A canvas is
+  emptied when its page goes: Safari keeps the memory otherwise.
+- **Do not call pdf.js's `getTextContent()`**: it loops over a stream with `for await`, which iOS
+  Safari cannot. `pageLines` reads the stream by hand.
+- Text in a named Chinese encoding needs the character maps bundled in `pdf.ts`.
+- Phones show a PDF as text at first; the button in the bar shows the pages.
+- A scan has no text to tap; `parsePdf` says so when it is opened.
+
+## Rules
+
+- The bars keep their space when they fade on a phone, so nothing moves.
+- The reader's theme is put on `<html>` while a book is open and taken off again on closing. Paper
+  is the light theme plus `data-paper` (`app.css`).
+- Words up to the chosen HSK level, marked by hand, or mastered in Learn count as known; the rest
+  get pinyin and an underline.
+- Reading aloud uses the device's own Mandarin voice when it has a good one, else the site's voice.

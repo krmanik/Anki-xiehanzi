@@ -51,7 +51,7 @@ export const SHOP: NavItem = { label: 'Premium', path: '/shop', icon: 'star', hu
 
 /** The tools, kept as their own list: their pages live under /tools. */
 export const TOOLS: NavItem[] = [
-	{ label: 'Reader', path: '/tools/reader', icon: 'reader', hue: 'sky', blurb: 'Paste text, tap any word' },
+	{ label: 'Reader', path: '/tools/reader', icon: 'reader', hue: 'sky', blurb: 'Open a book, tap any word' },
 	{ label: 'HSK coverage', path: '/tools/coverage', icon: 'gauge', hue: 'mint', blurb: 'How much of a text you know' },
 	{ label: 'Worksheets', path: '/tools/worksheets', icon: 'pencil', hue: 'apricot', blurb: 'Stroke practice to print' },
 	{ label: 'Flashcards', path: '/tools/flashcards', icon: 'cards', hue: 'rose', blurb: 'Two-sided cards to print' }

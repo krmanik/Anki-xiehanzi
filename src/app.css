@@ -229,6 +229,24 @@
 	color-scheme: dark;
 }
 
+/* The reader's paper: the light theme on a warm page. On <html> only while a book is open. */
+:root[data-paper] {
+	--xhz-ground: #f3ead7;
+	--xhz-surface: #faf4e6;
+	--xhz-sunk: #efe6d2;
+	--xhz-ink: #33291d;
+	--xhz-muted: #6f6046;
+	--xhz-line: #e3d8c0;
+	--xhz-ok-soft: #dfeedd;
+	--xhz-warn-soft: #f8e3bd;
+	--xhz-gold-soft: #f9e6a8;
+	--xhz-t1: #c81a37;
+	--xhz-t2: #9c4b00;
+	--xhz-t3: #00713f;
+	--xhz-t4: #0a60c0;
+	--xhz-t5: #6b6354;
+}
+
 /* An Anki card rendered in the page keeps the deck's own tone defaults, not
    the site's, and does not follow the theme. (The /create previews render in
    iframes and never see these; this guards any in-page card.) */

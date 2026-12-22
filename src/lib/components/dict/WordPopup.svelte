@@ -14,12 +14,16 @@
 	 * word here, so the fallback is usually exactly what "十个" should have
 	 * shown as two words to begin with.
 	 */
-	import { lookup, type CedictEntry } from '$lib/dict/cedict';
-	import { orderReadings, senses } from '$lib/dictionary';
+	import { listReadingOf, lookup, type CedictEntry } from '$lib/dict/cedict';
+	import { leadReading, orderReadings, senses } from '$lib/dictionary';
+	import { listMeaning } from '$lib/hsk';
+	import { hskLevel } from '$lib/reader/segment';
+	import { levelChip } from '$lib/ui/styles';
 	import { toneOfPinyin } from '$lib/tone';
 	import { speak } from '$lib/dict/audio';
 	import Volume2 from '@lucide/svelte/icons/volume-2';
-	import Plus from '@lucide/svelte/icons/plus';
+	import Bookmark from '@lucide/svelte/icons/bookmark';
+	import BookmarkCheck from '@lucide/svelte/icons/bookmark-check';
 	import Check from '@lucide/svelte/icons/check';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 
@@ -31,6 +35,9 @@
 		onOpenWord,
 		saved = false,
 		onToggleSave,
+		known,
+		onToggleKnown,
+		reading,
 		colorize = true
 	}: {
 		word: string;
@@ -42,6 +49,11 @@
 		onOpenWord?: (word: string) => void;
 		saved?: boolean;
 		onToggleSave?: () => void;
+		/** The reader's "I know it" mark; the button shows only with `onToggleKnown`. */
+		known?: boolean;
+		onToggleKnown?: () => void;
+		/** The reading the word has where it was tapped, numbered: shown first. */
+		reading?: string;
 		/** Mirrors the reader's own Colorize toggle — off means plain black/grey. */
 		colorize?: boolean;
 	} = $props();
@@ -59,7 +71,8 @@
 	let left = $state(-9999);
 	let ready = $state(false);
 
-	const readings = $derived(orderReadings(entry?.readings ?? []));
+	const readings = $derived(leadReading(orderReadings(entry?.readings ?? []), reading ?? listReadingOf(word) ?? ''));
+	const level = $derived(hskLevel(entry?.level ?? null, word));
 
 	/** Tone per character of `entry.simplified`, from the main reading's syllables. */
 	function tonesOf(pinyinPlain: string): number[] {
@@ -130,7 +143,8 @@
 		return () => clearTimeout(id);
 	});
 	function onWindowClick(e: MouseEvent) {
-		if (armed && el && !el.contains(e.target as Node)) onclose();
+		// The path, not `contains`: Save swaps its icon, so the tapped one is already out of the page.
+		if (armed && el && !e.composedPath().includes(el)) onclose();
 	}
 	function onkeydown(e: KeyboardEvent) {
 		if (e.key === 'Escape') onclose();
@@ -142,7 +156,7 @@
 <div
 	bind:this={el}
 	style="top:{top}px; left:{left}px; visibility:{ready ? 'visible' : 'hidden'}"
-	class="fixed z-50 w-72 max-w-[calc(100vw-16px)] rounded-card bg-surface p-3.5 text-sm text-ink shadow-raised"
+	class="{ready ? 'opacity-100' : 'opacity-0'} max-h-[calc(100dvh-16px)] overflow-y-auto transition-opacity duration-150 fixed z-50 w-72 pointer-coarse:w-80 max-w-[calc(100vw-16px)] rounded-card bg-surface p-3.5 text-sm text-ink shadow-raised"
 	lang="zh-Hans"
 >
 	{#if loading}
@@ -163,21 +177,21 @@
 				<button
 					type="button"
 					onclick={() => speak(entry!.simplified, { pinyin: readings[0]?.syllable })}
-					class="rounded p-1 text-muted transition hover:brightness-95 hover:text-ink"
+					class="grid size-8 place-items-center rounded-lg pointer-coarse:size-10 text-muted transition hover:bg-sunk hover:text-ink"
 					aria-label="Listen"
 				>
-					<Volume2 size={14} />
+					<Volume2 size={16} />
 				</button>
 				{#if onToggleSave}
 					<button
 						type="button"
 						onclick={onToggleSave}
-						class="rounded p-1 transition hover:brightness-95 {saved
+						class="grid size-8 place-items-center rounded-lg pointer-coarse:size-10 transition hover:bg-sunk {saved
 							? 'text-ok-ink'
 							: 'text-muted hover:text-ink'}"
-						aria-label={saved ? 'Remove from word list' : 'Add to word list'}
+						aria-label={saved ? 'Remove from saved words' : 'Save word'}
 					>
-						{#if saved}<Check size={14} />{:else}<Plus size={14} />{/if}
+						{#if saved}<BookmarkCheck size={16} />{:else}<Bookmark size={16} />{/if}
 					</button>
 				{/if}
 			</div>
@@ -195,7 +209,7 @@
 						{#each senses(reading.definition) as sense, i (i)}
 							<li class="flex gap-1.5">
 								<span class="text-muted">{i + 1}.</span>
-								<span>{sense}</span>
+								<span>{listMeaning(sense)}</span>
 							</li>
 						{/each}
 					</ol>
@@ -212,14 +226,19 @@
 			</p>
 		{/if}
 
-		<div class="mt-2 flex items-center justify-between border-t border-warn-soft pt-2">
-			<span class="text-xs text-muted"
-				>{charCount} character{charCount === 1 ? '' : 's'}</span
-			>
+		<div class="mt-2 flex items-center justify-between border-t border-line pt-2">
+			<span class="flex items-center gap-2 text-xs text-muted">
+				{#if level}<span class="rounded-full px-2 py-0.5 font-semibold {levelChip(level === 7 ? '7-9' : String(level), false)}">HSK {level === 7 ? '7–9' : level}</span>{:else if !onToggleKnown}{charCount} character{charCount === 1 ? '' : 's'}{/if}
+				{#if onToggleKnown}
+					<button type="button" onclick={onToggleKnown} aria-pressed={known} class="-my-2 flex items-center gap-1 py-2 font-medium transition pointer-coarse:text-sm hover:text-ink {known ? 'text-ok-ink' : 'text-muted'}">
+						<Check size={12} />{known ? 'Known' : 'I know it'}
+					</button>
+				{/if}
+			</span>
 			<button
 				type="button"
 				onclick={onMore}
-				class="flex items-center gap-1 text-xs font-medium text-accent hover:text-ink"
+				class="-my-2 flex items-center gap-1 py-2 text-xs font-medium text-accent pointer-coarse:text-sm hover:text-ink"
 			>
 				More info <ArrowRight size={12} />
 			</button>

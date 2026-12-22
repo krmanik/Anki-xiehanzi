@@ -75,6 +75,9 @@ things are the way they are (most of it learned from a bug that shipped).
   `docs/claude/dictionary.md`.
 - **Learn path + progress sync** (`/learn`, `src/lib/learn/`, `firestore.rules`) →
   `docs/claude/learn.md`. Learning needs no account; sync is optional and merges, never overwrites.
+- **Reader** (`/tools/reader`, `src/lib/reader/`, `components/reader/`) →
+  `docs/claude/reader.md`. Opens EPUB, PDF, text and subtitles in the browser. Check page turns
+  and PDFs in iOS Safari, not only Chrome: both have broken there alone.
 - **Kangxi radicals + radical deck** (`/radicals`, `radicalDeck.ts`, `build-radical-*`) →
   `docs/claude/radicals.md`. Card scripts and audio rules there are unit-tested; read them first.
 - **Nothing in `scripts/` or `src/` reads from `premium/`**; the free decks are not a premium subset.

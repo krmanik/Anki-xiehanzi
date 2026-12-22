@@ -10,29 +10,7 @@
 	import Download from '@lucide/svelte/icons/download';
 	import Eye from '@lucide/svelte/icons/eye';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
-	import { GlobalWorkerOptions, getDocument } from 'pdfjs-dist';
-	import pdfjsWorkerUrl from 'pdfjs-dist/build/pdf.worker.mjs?url';
-
-	// Same reasoning as the worksheets page: a blob-URL iframe/embed depends on
-	// the browser's own PDF viewer plugin, which headless/automated Chromium
-	// never has. Rendering with pdf.js onto a canvas has no such dependency.
-	GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl;
-
-	async function renderPdfPreview(bytes: Uint8Array, pageNumber: number, canvas: HTMLCanvasElement): Promise<void> {
-		const loadingTask = getDocument({ data: bytes.slice() });
-		try {
-			const pdf = await loadingTask.promise;
-			const pg = await pdf.getPage(Math.min(pageNumber, pdf.numPages));
-			const viewport = pg.getViewport({ scale: 2 });
-			canvas.width = viewport.width;
-			canvas.height = viewport.height;
-			const ctx = canvas.getContext('2d');
-			if (!ctx) return;
-			await pg.render({ canvasContext: ctx, viewport, canvas }).promise;
-		} finally {
-			await loadingTask.destroy();
-		}
-	}
+	import { renderPdfPreview } from '$lib/pdf/preview';
 
 	let wordsText = $state('');
 	const words = $derived(wordsText.split(/\s+/).filter(Boolean));
@@ -216,7 +194,7 @@
 				// every sheet of a long list for it froze the tab.
 				const result = await buildFlashcardPdf(list, { ...opts, maxPages: 2 });
 				if (token !== previewToken || !previewCanvas) return;
-				await renderPdfPreview(result.bytes, side === 'front' ? 1 : 2, previewCanvas);
+				await renderPdfPreview(result.bytes, previewCanvas, side === 'front' ? 1 : 2);
 				if (token !== previewToken) return;
 				previewReady = true;
 			} catch (e) {
@@ -231,10 +209,6 @@
 		return () => clearTimeout(timer);
 	});
 </script>
-
-<svelte:head>
-	<title>Printable flashcards · Anki-xiehanzi</title>
-</svelte:head>
 
 <div class="mx-auto max-w-[1180px] px-4 pb-8 sm:px-7">
 	<PageHeader title="Printable flashcards" subtitle="Two-sided cards that line up on a duplex print." />

@@ -71,7 +71,6 @@
 	}
 </script>
 
-<svelte:head><title>Level test · Learn · Anki-xiehanzi</title></svelte:head>
 <svelte:window {onkeydown} />
 
 <div class="mx-auto max-w-[860px]">

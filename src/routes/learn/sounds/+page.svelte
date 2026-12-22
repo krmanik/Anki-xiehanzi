@@ -15,8 +15,6 @@
 	onMount(() => sounds.load());
 </script>
 
-<svelte:head><title>Pinyin & tones · Learn · Anki-xiehanzi</title></svelte:head>
-
 <h1 class="mt-0 mb-4 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">Pinyin & tones</h1>
 <div class="{SEG} mb-4" role="group" aria-label="Mode">
 	{#each TABS as t (t.id)}<button type="button" class={chipClass(t.id === tab)} aria-pressed={t.id === tab} onclick={() => (tab = t.id)}>{t.name}</button>{/each}

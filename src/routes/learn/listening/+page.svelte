@@ -211,7 +211,6 @@
 	}
 </script>
 
-<svelte:head><title>Listening · Learn · Anki-xiehanzi</title></svelte:head>
 <svelte:window {onkeydown} />
 
 <h1 class="mt-0 mb-4 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">Listening</h1>

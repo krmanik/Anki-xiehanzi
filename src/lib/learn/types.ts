@@ -53,9 +53,8 @@ export function parseTopics(file: TopicsFile): Chapter[] {
 }
 
 /**
- * Topics per level. The prerendered routes are listed from this (the static
- * adapter cannot crawl a client-rendered app); a test keeps it equal to
- * `topics.json`.
+ * Topics per level. The prerendered routes and the sitemap are listed from
+ * this; a test keeps it equal to `topics.json`.
  */
 export const TOPIC_COUNTS: Record<string, number> = { '1': 25, '2': 21, '3': 43, '4': 66, '5': 81, '6': 74 };
 export const LEVELS = Object.keys(TOPIC_COUNTS);

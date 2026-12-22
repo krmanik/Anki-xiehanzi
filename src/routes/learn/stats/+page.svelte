@@ -45,8 +45,6 @@
 	const H2 = 'm-0 text-[17px] font-bold tracking-[-0.01em] text-ink';
 </script>
 
-<svelte:head><title>Stats · Learn · Anki-xiehanzi</title></svelte:head>
-
 <header class="mb-5 flex flex-wrap items-end gap-x-4 gap-y-2">
 	<h1 class="m-0 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">Stats</h1>
 	{#if known}

@@ -5,21 +5,19 @@
 	 * `static/data/books.json` (see `$lib/books`).
 	 */
 	import { onMount } from 'svelte';
-	import { amazonHref, loadBooks, type BookCatalog } from '$lib/books';
+	import { amazonHref } from '$lib/books';
 	import BookCard from '$lib/components/BookCard.svelte';
 	import { chipClass, PAGE, PageHeader } from '$lib/ui';
 
-	let catalog = $state<BookCatalog | null>(null);
-	let loading = $state(true);
+	let { data } = $props();
+	const catalog = $derived(data.catalog);
 	/** The series in view, lit in the sidebar. */
 	let active = $state('');
 	/** While a click scrolls the page, the clicked series stays lit. */
 	let lockUntil = 0;
 	let chips = $state<HTMLElement>();
 
-	onMount(async () => {
-		catalog = await loadBooks();
-		loading = false;
+	onMount(() => {
 		active = catalog?.series[0]?.id ?? '';
 	});
 
@@ -75,28 +73,10 @@
 		'block rounded-lg px-3 py-1.5 text-sm no-underline transition-colors focus-visible:outline-3 focus-visible:outline-accent';
 </script>
 
-<svelte:head>
-	<title>Books · Anki-xiehanzi</title>
-	<meta
-		name="description"
-		content="Printed Chinese workbooks and picture dictionaries for HSK 1 to 6, and a book of the 214 Kangxi radicals. On Amazon."
-	/>
-</svelte:head>
-
 <section class={PAGE}>
 	<PageHeader title="Books" subtitle="Workbooks and picture dictionaries for every HSK level. Paperback on Amazon." />
 
-	{#if loading}
-		<div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
-			{#each [0, 1, 2] as n (n)}
-				<div class="rounded-[22px] bg-surface p-2 shadow-object ring-1 ring-line">
-					<div class="aspect-[2/1.4] animate-pulse rounded-[16px] bg-sunk"></div>
-					<div class="mx-2 mt-3 h-4 w-3/4 animate-pulse rounded bg-sunk"></div>
-					<div class="mx-2 mt-2 mb-2 h-9 animate-pulse rounded-full bg-sunk"></div>
-				</div>
-			{/each}
-		</div>
-	{:else if catalog}
+	{#if catalog}
 		<!-- Phone and tablet: one chip per series, pinned under the top bar. -->
 		<nav
 			aria-label="Book series"

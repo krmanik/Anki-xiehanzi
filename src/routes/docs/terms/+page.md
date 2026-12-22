@@ -6,6 +6,8 @@ title: Terms of use
 	import { base } from '$app/paths';
 </script>
 
+# Terms of use
+
 _Last updated: 12 December 2026_
 
 By using Anki-xiehanzi you agree to these terms.

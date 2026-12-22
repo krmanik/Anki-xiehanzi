@@ -57,8 +57,6 @@
 	});
 </script>
 
-<svelte:head><title>HSK tests · Learn · Anki-xiehanzi</title></svelte:head>
-
 <div class="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
 	<h1 class="m-0 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">HSK tests</h1>
 	<div class="w-full sm:w-auto">

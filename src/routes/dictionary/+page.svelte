@@ -219,14 +219,6 @@
 	const chip = 'rounded-full bg-sunk px-2.5 py-0.5 text-xs font-semibold text-muted';
 </script>
 
-<svelte:head>
-	<title>Dictionary · Anki-xiehanzi</title>
-	<meta
-		name="description"
-		content="Search Chinese words and characters by hanzi, pinyin or English — readings, senses, stroke order, components, origin and example sentences."
-	/>
-</svelte:head>
-
 <div class={PAGE}>
 	<div class={entryOnly ? 'max-lg:sr-only' : ''}>
 		<PageHeader title="Dictionary" subtitle="Hanzi, pinyin or English. Tap a character to see how it is written." />

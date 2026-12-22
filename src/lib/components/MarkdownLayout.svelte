@@ -2,10 +2,6 @@
 	let { title, children } = $props();
 </script>
 
-<svelte:head>
-	{#if title}<title>{title} — Anki-xiehanzi</title>{/if}
-</svelte:head>
-
 {#if title}
 	<div class="mx-auto max-w-3xl px-5 pt-12">
 		<p class="text-[13px] text-muted font-semibold">{title}</p>

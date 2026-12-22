@@ -17,25 +17,23 @@
 	import { page } from '$app/state';
 	import ShopProductCard from '$lib/components/ShopProductCard.svelte';
 	import ShopProductModal from '$lib/components/ShopProductModal.svelte';
-	import { loadShop, visibleProducts, type ShopManifest, type ShopProduct } from '$lib/shop';
+	import { visibleProducts, type ShopProduct } from '$lib/shop';
 	import { buttonClass, Card, chipClass, PAGE, PageHeader, SECTION_H2 } from '$lib/ui';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 
 	const PATREON_SHOP = 'https://www.patreon.com/cw/krmani/shop';
 
-	let manifest = $state<ShopManifest | null>(null);
-	let loading = $state(true);
+	let { data } = $props();
+	const manifest = $derived(data.manifest);
 	let selected = $state<ShopProduct | null>(null);
 
 	const products = $derived(visibleProducts(manifest));
 
 	onMount(() => {
-		void start();
+		start();
 	});
 
-	async function start() {
-		manifest = await loadShop();
-		loading = false;
+	function start() {
 		// `?p=<id>` opens a product straight away, so one product can be linked
 		// to and shared even though the detail is a dialog rather than a route.
 		const id = page.url.searchParams.get('p');
@@ -72,24 +70,10 @@
 	];
 </script>
 
-<svelte:head>
-	<title>Shop · Anki-xiehanzi</title>
-	<meta
-		name="description"
-		content="Premium Anki decks for Mandarin: HSK word decks with recognition and writing cards, a cloze sentence deck, the 214 Kangxi radicals, and print-ready PDFs."
-	/>
-</svelte:head>
-
 <section class={PAGE}>
 	<PageHeader title="Premium decks" subtitle="Writing cards, a redesigned layout and a dictionary inside the card. Buying one pays for the free decks." />
 
-	{#if loading}
-		<div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-			{#each [0, 1, 2] as n (n)}
-				<div class="h-96 animate-pulse rounded-tile bg-sunk"></div>
-			{/each}
-		</div>
-	{:else if manifest}
+	{#if manifest}
 		<!-- Three products fill three columns; a fourth column only once there is a fourth. -->
 		<div class="mt-6 grid gap-5 sm:grid-cols-2 {products.length > 3 ? 'xl:grid-cols-4' : 'lg:grid-cols-3'}">
 			{#each products as product (product.id)}

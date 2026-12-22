@@ -58,8 +58,6 @@
 	}
 </script>
 
-<svelte:head><title>Practice · Learn · Anki-xiehanzi</title></svelte:head>
-
 <h1 class="mt-0 mb-4 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">Practice</h1>
 
 <section class="rounded-card border border-line bg-surface p-5 shadow-object sm:p-6">

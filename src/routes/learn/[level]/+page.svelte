@@ -24,8 +24,6 @@
 	} as const;
 </script>
 
-<svelte:head><title>HSK {level} path · Learn · Anki-xiehanzi</title></svelte:head>
-
 {#if chapter && all}
 	<!-- chapter header over its landscape -->
 	<section class="grid overflow-hidden rounded-card border border-line bg-surface shadow-object md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">

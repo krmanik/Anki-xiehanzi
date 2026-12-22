@@ -24,8 +24,9 @@
 	import Palette from '@lucide/svelte/icons/palette';
 	import Search from '@lucide/svelte/icons/search';
 
-	let radicals = $state<Radical[]>([]);
-	let loading = $state(true);
+	let { data } = $props();
+	let full = $state<Radical[] | null>(null);
+	const radicals = $derived(full ?? data.radicals);
 	let error = $state('');
 
 	let query = $state('');
@@ -48,12 +49,10 @@
 	$effect(() => {
 		loadRadicals()
 			.then((index) => {
-				radicals = index.radicals;
-				loading = false;
+				full = index.radicals;
 			})
 			.catch((e) => {
 				error = e instanceof Error ? e.message : String(e);
-				loading = false;
 			});
 		loadRadicalDeck().then((m) => (deck = m));
 	});
@@ -84,18 +83,10 @@
 	<RadicalDeckModal {radicals} {visible} {deck} onClose={() => (building = false)} />
 {/if}
 
-<svelte:head>
-	<title>The 214 Kangxi Radicals — meanings, readings, stroke order — Anki-xiehanzi</title>
-	<meta
-		name="description"
-		content="Browse all 214 Kangxi radicals: meaning, pinyin, Hán-Việt, Japanese and Korean readings, the Chinese teaching name, stroke-order animation, oracle-bone to regular-script evolution, regional printed forms, and the characters each radical builds."
-	/>
-</svelte:head>
-
 <section class="mx-auto max-w-[1180px] px-4 pb-8 sm:px-7">
 	<PageHeader title="The 214 radicals" subtitle="Meaning, readings, stroke order and the characters built from each.">
 		{#snippet actions()}
-			<Button onclick={() => (building = true)} disabled={!radicals.length}>
+			<Button onclick={() => (building = true)} disabled={!full}>
 				<Download class="size-[18px]" /> Get the deck
 			</Button>
 		{/snippet}
@@ -145,12 +136,10 @@
 		{/if}
 	</div>
 
-	{#if loading}
-		<p class="mt-10 text-sm text-muted">Loading the radical table…</p>
-	{:else if error}
+	{#if error}
 		<p class="mt-10 text-sm text-err-ink">Could not load the radicals: {error}</p>
 	{:else}
-		{#if current}
+		{#if current && full}
 			<div class="mt-6 scroll-mt-[150px]" bind:this={panel}>
 				<RadicalDetail radical={current} {colorize} onClose={() => (selected = null)} />
 			</div>

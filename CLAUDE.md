@@ -35,6 +35,7 @@ npm run shoot:card-previews  # screenshot a deck's cards from Anki (hand tool; n
 npm run build:learn-sentences  # Learn example sentences; then build:learn-pinyin, then build:learn-audio (local Qwen TTS)
 python3 scripts/build_hsk_tests.py --zip <HSK3.0.zip>  # HSK test pictures + audio; checks every paper.json against the official key
 npm run build:learn-grammar  # grammar points for /learn/grammar; then build:learn-pinyin, build:learn-audio
+npm run build:stories    # story library: text, pictures, recordings (ffmpeg + ImageMagick; slow first run)
 npm run build:pdf-fonts  # regenerate static/fonts/*.ttf (needs python3 + fonttools)
 npm run shop:sync        # pull post links and prices into static/data/shop.json (public API)
 npm run dev          # vite dev server
@@ -75,9 +76,13 @@ things are the way they are (most of it learned from a bug that shipped).
   `docs/claude/dictionary.md`.
 - **Learn path + progress sync** (`/learn`, `src/lib/learn/`, `firestore.rules`) →
   `docs/claude/learn.md`. Learning needs no account; sync is optional and merges, never overwrites.
+- **Stories** (`/stories`, `src/lib/stories.ts`, `build-stories`) → `docs/claude/stories.md`.
+  Written by people, licences checked in the build, every story credited. No CC BY-NC.
 - **Reader** (`/tools/reader`, `src/lib/reader/`, `components/reader/`) →
   `docs/claude/reader.md`. Opens EPUB, PDF, text and subtitles in the browser. Check page turns
   and PDFs in iOS Safari, not only Chrome: both have broken there alone.
+- **Titles, descriptions, sitemap, prerendering** (`src/lib/seo.ts`, any new route) →
+  `docs/claude/seo.md`. Every page is rendered in Node at build time and has one entry in `PAGES`.
 - **Kangxi radicals + radical deck** (`/radicals`, `radicalDeck.ts`, `build-radical-*`) →
   `docs/claude/radicals.md`. Card scripts and audio rules there are unit-tested; read them first.
 - **Nothing in `scripts/` or `src/` reads from `premium/`**; the free decks are not a premium subset.

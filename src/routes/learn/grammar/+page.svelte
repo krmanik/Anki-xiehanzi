@@ -42,8 +42,6 @@
 	});
 </script>
 
-<svelte:head><title>Grammar · Learn · Anki-xiehanzi</title></svelte:head>
-
 <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
 	<h1 class="m-0 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">Grammar</h1>
 	{#if points.length}<button type="button" class={buttonClass('primary', 'md')} onclick={mixed}>Practise HSK {level}</button>{/if}

@@ -89,8 +89,6 @@
 	const H2 = 'mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink';
 </script>
 
-<svelte:head><title>Profile · Anki-xiehanzi</title></svelte:head>
-
 <section class="mx-auto max-w-[880px] px-4 pt-6 pb-16 sm:px-7 sm:pt-10">
 	{#if deleted}
 		<div class="{CARD} text-center">

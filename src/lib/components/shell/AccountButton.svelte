@@ -5,6 +5,7 @@
   site has no Firebase config (shown in dev, so it can be styled).
 -->
 <script lang="ts">
+	import { browser } from '$app/environment';
 	import { base } from '$app/paths';
 	import { page } from '$app/state';
 	import Cloud from '@lucide/svelte/icons/cloud';
@@ -29,7 +30,7 @@
 	});
 
 	const here = $derived(stripBase(page.url.pathname, base));
-	const signInHref = $derived(`${base}/signin${here.startsWith('/signin') ? '' : `?next=${encodeURIComponent(here + page.url.search)}`}`);
+	const signInHref = $derived(`${base}/signin${here.startsWith('/signin') ? '' : `?next=${encodeURIComponent(here + (browser ? page.url.search : ''))}`}`);
 
 	const status = $derived(
 		cloud.status === 'syncing' || cloud.status === 'connecting'

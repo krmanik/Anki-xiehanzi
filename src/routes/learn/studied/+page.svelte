@@ -58,8 +58,6 @@
 	}
 </script>
 
-<svelte:head><title>Studied words · Learn · Anki-xiehanzi</title></svelte:head>
-
 <header class="mb-5 flex flex-wrap items-end justify-between gap-3">
 	<div>
 		<h1 class="m-0 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">{studied.length} {studied.length === 1 ? 'word' : 'words'} learned</h1>

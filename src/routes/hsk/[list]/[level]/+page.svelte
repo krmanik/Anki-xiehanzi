@@ -15,13 +15,11 @@
 		hanziTones,
 		levelLabel,
 		listMeaning,
-		loadHskIndex,
 		loadHskLevel,
 		pinyinTones,
 		sortEntries,
 		SORT_MODES,
 		type HskEntry,
-		type HskListMeta,
 		type SortMode
 	} from '$lib/hsk';
 	import { findDeck, formatBytes, loadHskDecks, type HskDeckManifest } from '$lib/hskDecks';
@@ -36,13 +34,16 @@
 	import SquarePlus from '@lucide/svelte/icons/square-plus';
 	import Volume2 from '@lucide/svelte/icons/volume-2';
 
+	let { data } = $props();
 	const listId = $derived(page.params.list ?? 'new');
 	const level = $derived(page.params.level ?? '1');
 
-	let lists = $state<HskListMeta[]>([]);
-	let entries = $state<HskEntry[]>([]);
+	const lists = $derived(data.lists);
+	let full = $state<HskEntry[]>([]);
 	let loading = $state(true);
 	let error = $state('');
+	/** The page comes with its first words; the whole list follows. */
+	const entries = $derived(loading ? data.first : full);
 
 	let sort = $state<SortMode>('list');
 	let selected = $state<string[]>([]);
@@ -59,7 +60,6 @@
 	});
 
 	const meta = $derived(lists.find((l) => l.id === listId) ?? null);
-	const levelIndex = $derived(meta?.levels.findIndex((l) => l.level === level) ?? 0);
 	const listName = $derived(
 		meta ? `${meta.name} (${meta.year})` : listId === 'old' ? 'Old HSK' : 'New HSK'
 	);
@@ -76,13 +76,12 @@
 		loading = true;
 		error = '';
 		selected = [];
-		Promise.all([loadHskIndex(), loadHskLevel(id, lvl)])
-			.then(([index, data]) => {
+		loadHskLevel(id, lvl)
+			.then((words) => {
 				// A slow fetch for a level the reader has already left must not
 				// overwrite the current one.
 				if (id !== listId || lvl !== level) return;
-				lists = index.lists;
-				entries = data;
+				full = words;
 				loading = false;
 			})
 			.catch((e) => {
@@ -125,14 +124,6 @@
 		'min-h-12 rounded-card border-0 bg-sunk py-0 pr-9 pl-4 text-[15px] font-semibold text-ink focus:ring-2 focus:ring-accent';
 </script>
 
-<svelte:head>
-	<title>{label} word list — {listName} — Anki-xiehanzi</title>
-	<meta
-		name="description"
-		content="All {meta?.levels[levelIndex]?.count ?? ''} {listName} {label} words with tone-coloured pinyin, zhuyin, traditional characters and meanings. Free download as CSV, Excel, Word, PDF, text or an Anki deck."
-	/>
-</svelte:head>
-
 <div class={PAGE}>
 	<header class="flex flex-wrap items-end justify-between gap-6 pt-9 pb-6 sm:pt-[60px] sm:pb-[26px]">
 		<div class="min-w-0">
@@ -141,7 +132,7 @@
 			>
 			<h1 class="m-0 text-[60px] leading-[0.9] font-bold tracking-[-0.05em] text-ink sm:text-[84px]">{label}</h1>
 			<p class="mt-2.5 mb-0 text-[17px] text-muted">
-				{loading ? '…' : `${entries.length.toLocaleString()} words`}
+				{data.count.toLocaleString('en')} words
 			</p>
 			<div class="mt-4 flex flex-wrap items-center gap-2">
 				{#if prebuilt && deckManifest}
@@ -153,7 +144,7 @@
 				<Button
 					size="sm"
 					variant="secondary"
-					disabled={loading || !entries.length}
+					disabled={loading}
 					onclick={() => (exporting = { entries: sorted, filtered: false })}
 				>
 					<FileDown class="size-4" />Export list
@@ -184,19 +175,12 @@
 
 	{#if error}
 		<p class="rounded-card bg-err-soft p-4 text-err-ink">Could not load {label}: {error}</p>
-	{:else if loading}
-		<div class="flex flex-col gap-3" aria-busy="true" aria-label="Loading words">
-			<div class="h-12 animate-pulse rounded-card bg-sunk"></div>
-			<div class="h-10 w-2/3 animate-pulse rounded-card bg-sunk"></div>
-			{#each Array(8) as _, i (i)}
-				<div class="h-16 animate-pulse rounded-[20px] bg-sunk"></div>
-			{/each}
-		</div>
 	{:else}
 		{#key `${listId}/${level}`}
 			<DataTable
 				rows={sorted}
 				key={entryKey}
+				total={loading ? data.count : undefined}
 				text={entrySearchText}
 				facets={(e) => e.o ?? []}
 				rowLabel={(e) => e.s}

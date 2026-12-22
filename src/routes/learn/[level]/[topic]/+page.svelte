@@ -27,8 +27,6 @@
 	});
 </script>
 
-<svelte:head><title>{topic?.name ?? 'Topic'} · HSK {level} · Learn · Anki-xiehanzi</title></svelte:head>
-
 {#if topic && st && chapter}
 	<nav aria-label="Breadcrumb" class="mb-3 text-sm text-muted">
 		<a href="{base}/learn/{level}" class="text-muted no-underline hover:text-ink">HSK {level}</a>

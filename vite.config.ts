@@ -5,6 +5,13 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
 	plugins: [
+		{
+			// genanki-js imports file-saver, which needs a browser just to load. Nothing is saved while prerendering.
+			name: 'no-file-saver-in-node',
+			enforce: 'pre',
+			resolveId: (id, _from, { ssr }) => (ssr && id === 'file-saver' ? '\0no-file-saver' : undefined),
+			load: (id) => (id === '\0no-file-saver' ? 'export const saveAs = () => {}; export default saveAs;' : undefined)
+		},
 		tailwindcss(),
 		sveltekit(),
 		// genanki-js + sql.js expect Node globals (Buffer, crypto, stream, process).
@@ -15,6 +22,8 @@ export default defineConfig({
 			include: ['buffer', 'crypto', 'stream', 'path', 'process']
 		})
 	],
+	// Written for a bundler: Node cannot load them by itself while prerendering.
+	ssr: { noExternal: ['@kingdanx/edge-tts-browser', 'genanki-js', 'file-saver'] },
 	optimizeDeps: {
 		exclude: ['jieba-wasm']
 	},

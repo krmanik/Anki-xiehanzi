@@ -647,10 +647,6 @@
 	const h2 = 'm-0 mb-5 text-[24px] leading-[1.05] font-bold tracking-[-0.03em] text-ink sm:text-[28px]';
 </script>
 
-<svelte:head>
-	<title>Create a deck · Anki-xiehanzi</title>
-</svelte:head>
-
 <div class={PAGE}>
 	<PageHeader title="Create a deck" subtitle="Your words, the same card design as the HSK decks." />
 

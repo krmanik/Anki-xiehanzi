@@ -13,9 +13,10 @@
 	import { Button, chipClass, FIELD, FIELD_INPUT, ICON_BUTTON, PAGE, SECTION_H2 } from '$lib/ui';
 	import HeroStudyCard from '$lib/components/home/HeroStudyCard.svelte';
 	import { NAV_ICONS } from '$lib/components/shell/navIcons';
-	import { ANKI_MENU, HSK_MENU, LEARN_MENU, PRACTICE_MENU, PRINT_MENU, searchHref, withBase, type NavItem } from '$lib/nav';
+	import { ANKI_MENU, HSK_MENU, LEARN_MENU, PRINT_MENU, READ_MENU, searchHref, withBase, type NavItem } from '$lib/nav';
 	import { topicIconSrc } from '$lib/learn/art';
 	import { allBooks, loadBooks, type Book } from '$lib/books';
+	import StoryRow from '$lib/components/stories/StoryRow.svelte';
 	import BookCard from '$lib/components/BookCard.svelte';
 
 	/** Every book, the ones on Amazon first. */
@@ -24,8 +25,8 @@
 		books = allBooks(await loadBooks());
 	});
 
-	/** Everything to do in the browser: the path, every practice room, the tests. */
-	const BROWSER: NavItem = { ...LEARN_MENU, children: [LEARN_MENU.children![0], ...PRACTICE_MENU.children!, HSK_MENU.children![0]] };
+	/** What to do in the browser: the path and its rooms, stories, listening, the tests. */
+	const BROWSER: NavItem = { ...LEARN_MENU, children: [...LEARN_MENU.children!.slice(0, 4), READ_MENU.children![0], READ_MENU.children![2], HSK_MENU.children![0]] };
 	/**
 	 * The three ways to study, the links are the top bar's
 	 * own entries, so a page added to a menu shows up here too.
@@ -76,14 +77,6 @@
 		if (href) goto(href);
 	}
 </script>
-
-<svelte:head>
-	<title>Anki-xiehanzi — learn to read and write Chinese</title>
-	<meta
-		name="description"
-		content="Learn to read and write Chinese: a free HSK 1–9 path in your browser, Anki decks with stroke order and native audio, and workbooks to print."
-	/>
-</svelte:head>
 
 <div class={PAGE}>
 	<!-- hero: a sky-tinted panel -->
@@ -227,6 +220,9 @@
 		</div>
 	</section>
 
+	<!-- stories -->
+	<StoryRow title="Stories written by people" class="mt-14 sm:mt-[88px]" />
+
 	<!-- the Anki card -->
 	<section class="mt-14 sm:mt-[88px]" aria-labelledby="shots-h">
 		<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -238,7 +234,7 @@
 			>
 		</div>
 		<div
-			class="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0"
+			class="-mx-4 -mt-3 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pt-3 pb-4 sm:mx-0 sm:mt-0 sm:pt-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0"
 		>
 			{#each shots as s (s.src)}
 				<figure class="xhz-lift m-0 w-[78%] shrink-0 snap-start rounded-tile bg-surface p-3 pb-4 shadow-object sm:w-auto">
@@ -295,7 +291,7 @@
 			</div>
 			<div
 				bind:this={shelf}
-				class="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-4 pt-1 pb-5 [scrollbar-width:none] sm:-mx-7 sm:scroll-px-7 sm:gap-4 sm:px-7 [&::-webkit-scrollbar]:hidden"
+				class="-mx-4 -mt-2 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-4 pt-3 pb-5 [scrollbar-width:none] sm:-mx-7 sm:scroll-px-7 sm:gap-4 sm:px-7 [&::-webkit-scrollbar]:hidden"
 			>
 				{#each books as b (b.id)}
 					<BookCard book={b} class="w-[72%] shrink-0 snap-start sm:w-[264px]" />

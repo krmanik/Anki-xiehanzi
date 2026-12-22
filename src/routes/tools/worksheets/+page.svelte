@@ -10,32 +10,7 @@
 	import Download from '@lucide/svelte/icons/download';
 	import Eye from '@lucide/svelte/icons/eye';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
-	import { GlobalWorkerOptions, getDocument } from 'pdfjs-dist';
-	import pdfjsWorkerUrl from 'pdfjs-dist/build/pdf.worker.mjs?url';
-
-	// A blob-URL `<iframe>`/`<embed>` only shows a PDF if the browser's own PDF
-	// viewer plugin is enabled — off in some browsers, and never present in
-	// headless/automated Chromium at all, where it silently renders nothing
-	// ("Couldn't load plugin" / an aborted navigation, no error surfaced to
-	// the page). Rendering the page ourselves with pdf.js onto a canvas has no
-	// such dependency.
-	GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl;
-
-	async function renderPdfPreview(bytes: Uint8Array, canvas: HTMLCanvasElement): Promise<void> {
-		const loadingTask = getDocument({ data: bytes.slice() });
-		try {
-			const pdf = await loadingTask.promise;
-			const pg = await pdf.getPage(1);
-			const viewport = pg.getViewport({ scale: 2 });
-			canvas.width = viewport.width;
-			canvas.height = viewport.height;
-			const ctx = canvas.getContext('2d');
-			if (!ctx) return;
-			await pg.render({ canvasContext: ctx, viewport, canvas }).promise;
-		} finally {
-			await loadingTask.destroy();
-		}
-	}
+	import { renderPdfPreview } from '$lib/pdf/preview';
 
 	type Template = 'practice' | 'study';
 	let template = $state<Template>('practice');
@@ -456,10 +431,6 @@
 		return () => clearTimeout(timer);
 	});
 </script>
-
-<svelte:head>
-	<title>Worksheet generator · Anki-xiehanzi</title>
-</svelte:head>
 
 <div class="mx-auto max-w-[1180px] px-4 pb-8 sm:px-7">
 	<PageHeader title="Worksheets" subtitle="Stroke practice and study pages, as a PDF." />

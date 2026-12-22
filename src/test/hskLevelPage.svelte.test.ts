@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, within } from '@testing-library/svelte';
+import { render, screen, within, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { page } from '$app/state';
 import { PENDING_WORDS_KEY } from '$lib/hskHandoff';
@@ -22,6 +22,8 @@ const index = {
 	]
 };
 
+const data = { lists: index.lists, first: words.slice(0, 2), count: 3, seo: { title: '', description: '' } };
+
 beforeEach(() => {
 	sessionStorage.clear();
 	goto.mockClear();
@@ -38,9 +40,12 @@ beforeEach(() => {
 describe('HSK level page', () => {
 	it('lists the words and filters by compact pinyin', async () => {
 		const user = userEvent.setup();
-		render(Page);
-		const list = await screen.findByRole('list', { name: 'HSK 3 words' });
-		expect(within(list).getAllByRole('listitem')).toHaveLength(3);
+		render(Page, { data });
+		const list = screen.getByRole('list', { name: 'HSK 3 words' });
+		// The page comes with the first words and says how many there are; the rest load after.
+		expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+		expect(screen.getByText('3 of 3')).toBeInTheDocument();
+		await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(3));
 		await user.type(screen.getByRole('searchbox'), 'fazhan');
 		expect(within(list).getAllByRole('listitem')).toHaveLength(1);
 		expect(screen.getByText('1 of 3')).toBeInTheDocument();
@@ -48,7 +53,7 @@ describe('HSK level page', () => {
 
 	it('hands the selected words to the deck creator', async () => {
 		const user = userEvent.setup();
-		render(Page);
+		render(Page, { data });
 		await screen.findByRole('list', { name: 'HSK 3 words' });
 		await user.click(screen.getByRole('checkbox', { name: 'Select 会' }));
 		await user.click(screen.getByRole('checkbox', { name: 'Select 发展' }));

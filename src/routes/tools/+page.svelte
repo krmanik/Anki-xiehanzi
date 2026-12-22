@@ -10,14 +10,6 @@
 	import { NAV_ICONS } from '$lib/components/shell/navIcons';
 </script>
 
-<svelte:head>
-	<title>Tools · Anki-xiehanzi</title>
-	<meta
-		name="description"
-		content="Study tools for Mandarin learners: a paste-text reader, an HSK coverage check, stroke-practice worksheets and printable flashcards."
-	/>
-</svelte:head>
-
 <div class="mx-auto max-w-2xl px-4 py-8 sm:px-6">
 	<PageHeader title="Tools" />
 	<ul class="m-0 flex list-none flex-col gap-2 p-0">

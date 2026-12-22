@@ -36,7 +36,8 @@
 		head,
 		row,
 		bulk,
-		empty
+		empty,
+		total
 	}: {
 		rows: readonly T[];
 		/** Stable id of a row; also the selection key. */
@@ -62,6 +63,8 @@
 		row: Snippet<[T, boolean]>;
 		bulk?: Snippet<[string[], () => void]>;
 		empty?: Snippet;
+		/** How many rows there will be, while `rows` is only the first of them. */
+		total?: number;
 	} = $props();
 
 	let query = $state('');
@@ -129,7 +132,7 @@
 			</div>
 		{/if}
 		<span class="ml-auto text-sm text-muted" aria-live="polite"
-			>{visible.length.toLocaleString()} of {rows.length.toLocaleString()}</span
+			>{(total && !query && !facet ? total : visible.length).toLocaleString('en')} of {(total ?? rows.length).toLocaleString('en')}</span
 		>
 	</div>
 

@@ -6,6 +6,8 @@ title: Privacy policy
 	import { base } from '$app/paths';
 </script>
 
+# Privacy policy
+
 _Last updated: 12 December 2026_
 
 Anki-xiehanzi is a free site for learning Chinese and making Anki decks. You can use all of it without an account. We collect as little as we can.

@@ -4,16 +4,16 @@
 	import { PAGE } from '$lib/ui';
 	import { page } from '$app/state';
 	import { base } from '$app/paths';
-	import { activeEntry, LEARN_MENU, stripBase } from '$lib/nav';
-	import PracticeTabs from '$lib/components/learn/PracticeTabs.svelte';
+	import { activeEntry, PATH_PAGES, stripBase } from '$lib/nav';
 	import LearnNav from '$lib/components/learn/LearnNav.svelte';
+	import OutlineView from '$lib/components/learn/OutlineView.svelte';
 	import Session from '$lib/components/learn/Session.svelte';
 	import { session } from '$lib/learn/session.svelte';
 	import { path, progress } from '$lib/learn/store.svelte';
 
-	let { children } = $props();
+	let { children, data } = $props();
 	/** The sidebar belongs to the path: tests and practice rooms use the full width. */
-	const side = $derived(LEARN_MENU.children!.includes(activeEntry(stripBase(page.url.pathname, base))!));
+	const side = $derived(PATH_PAGES.includes(activeEntry(stripBase(page.url.pathname, base))?.path ?? ''));
 
 	onMount(() => {
 		progress.load();
@@ -31,15 +31,10 @@
 	<div class={side ? 'lg:grid lg:grid-cols-[216px_minmax(0,1fr)] lg:gap-8' : ''}>
 		<LearnNav {side} />
 		<div class="min-w-0">
-			<PracticeTabs />
 			{#if path.error}
 				<p class="rounded-card bg-err-soft p-4 text-err-ink">The path could not load ({path.error}). Check the connection and reload.</p>
 			{:else if !path.chapters}
-				<div class="grid grid-cols-1 gap-4" aria-busy="true">
-					<div class="h-10 w-64 animate-pulse rounded-xl bg-line/70"></div>
-					<div class="h-48 animate-pulse rounded-card border border-line bg-surface"></div>
-					<div class="h-32 animate-pulse rounded-card border border-line bg-surface"></div>
-				</div>
+				<OutlineView outline={data.outline} />
 			{:else}
 				{@render children()}
 			{/if}

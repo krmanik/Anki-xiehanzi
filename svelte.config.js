@@ -26,7 +26,9 @@ const config = {
 			fallback: '404.html'
 		}),
 		paths: {
-			base: dev ? '' : '/Anki-xiehanzi'
+			base: dev ? '' : '/Anki-xiehanzi',
+			// Absolute links in the prerendered HTML: `base` must be the same there and in the browser.
+			relative: false
 		}
 	}
 };

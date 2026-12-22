@@ -4,6 +4,7 @@
   signing in it returns to the page that sent the learner here (`?next=`).
 -->
 <script lang="ts">
+	import { browser } from '$app/environment';
 	import { base } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -12,7 +13,7 @@
 	import { cloud, safeNext } from '$lib/learn/cloud.svelte';
 	import { buttonClass, FIELD, FIELD_INPUT } from '$lib/ui/styles';
 
-	let create = $state(page.url.searchParams.get('mode') === 'create');
+	let create = $state(browser && page.url.searchParams.get('mode') === 'create');
 	let email = $state('');
 	let password = $state('');
 	let reveal = $state(false);
@@ -20,7 +21,7 @@
 	let tried = $state(false);
 
 	const next = $derived.by(() => {
-		const n = page.url.searchParams.get('next') ?? '';
+		const n = (browser && page.url.searchParams.get('next')) || '';
 		return safeNext(n);
 	});
 	const busy = $derived(cloud.status === 'connecting');
@@ -48,8 +49,6 @@
 
 	const LABEL = 'mb-1.5 block text-[13.5px] font-semibold text-ink';
 </script>
-
-<svelte:head><title>{create ? 'Create account' : 'Sign in'} · Anki-xiehanzi</title></svelte:head>
 
 <section class="mx-auto grid min-h-[70vh] max-w-[1180px] place-items-center px-4 py-10 sm:py-16">
 	<div class="w-full max-w-[420px] rounded-panel bg-surface p-6 shadow-raised sm:p-9">

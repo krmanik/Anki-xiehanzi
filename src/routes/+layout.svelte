@@ -14,6 +14,7 @@
 	import AccountButton from '$lib/components/shell/AccountButton.svelte';
 	import HeaderLinks from '$lib/components/shell/HeaderLinks.svelte';
 	import { cloud } from '$lib/learn/cloud.svelte';
+	import Seo from '$lib/components/shell/Seo.svelte';
 	import Logo from '$lib/components/shell/Logo.svelte';
 	import NavMenu from '$lib/components/shell/NavMenu.svelte';
 	import NavDropdown from '$lib/components/shell/NavDropdown.svelte';
@@ -74,6 +75,8 @@
 	const link =
 		'inline-flex h-10 items-center rounded-xl px-2.5 text-[15px] font-medium xl:px-3.5 no-underline transition-colors focus-visible:outline-3 focus-visible:outline-accent';
 </script>
+
+<Seo />
 
 <svelte:window
 	onkeydown={(e) => {

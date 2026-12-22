@@ -144,11 +144,6 @@
 		'grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-sunk hover:text-ink focus-visible:outline-3 focus-visible:outline-accent';
 </script>
 
-<svelte:head>
-	<title>My words · Anki-xiehanzi</title>
-	<meta name="description" content="The decks you built and the words you saved, kept in this browser." />
-</svelte:head>
-
 <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6">
 	<PageHeader title="My words" subtitle="Kept in this browser.">
 		{#snippet actions()}

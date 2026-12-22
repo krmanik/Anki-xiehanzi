@@ -126,8 +126,6 @@
 	const eyebrow = 'text-[11.5px] font-semibold tracking-[0.11em] text-muted uppercase';
 </script>
 
-<svelte:head><title>Learn Chinese · HSK path · Anki-xiehanzi</title></svelte:head>
-
 <header class="mb-4 flex flex-wrap items-end justify-between gap-3">
 	<div class="min-w-0">
 		<div class="text-sm text-muted">{new Date().toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric' })}</div>

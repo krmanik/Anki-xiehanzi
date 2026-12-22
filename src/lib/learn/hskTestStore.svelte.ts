@@ -20,6 +20,8 @@ export interface Result {
 interface Saved {
 	results: Record<string, { last: Result; best: Result }>;
 	open: Record<string, Attempt>;
+	/** The level test's last answer: a level, or "done" when every level is known. */
+	level?: { start: string; t: number };
 }
 const KEY = 'xhz-hsk-tests';
 const key = (id: string, mode: TestMode) => `${id}:${mode}`;
@@ -54,6 +56,10 @@ class HskTests {
 	}
 	drop(id: string, mode: TestMode) {
 		delete this.data.open[key(id, mode)];
+		this.#save();
+	}
+	saveLevel(start: string) {
+		this.data.level = { start, t: Date.now() };
 		this.#save();
 	}
 	finish(id: string, mode: TestMode, right: number, total: number, t = Date.now()) {

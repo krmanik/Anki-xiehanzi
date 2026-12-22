@@ -1,6 +1,7 @@
 <!-- HSK tests: each paper as an exam (real clock) or a test (at your own pace). -->
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { base } from '$app/paths';
 	import BookOpenCheck from '@lucide/svelte/icons/book-open-check';
 	import Clock from '@lucide/svelte/icons/clock';
 	import { PAPERS, type TestMode, type TestPaper } from '$lib/learn/hskTest';
@@ -38,6 +39,14 @@
 
 <h1 class="mt-0 mb-4 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">HSK tests</h1>
 {#if error}<p class="rounded-card bg-err-soft p-4 text-err-ink" role="alert">{error}</p>{/if}
+
+<section class="{LEARN_CARD} mb-6 flex items-center gap-4 p-4 sm:p-5" aria-label="Level test">
+	<div class="min-w-0 flex-1">
+		<h2 class="m-0 text-[21px] font-bold text-ink">Which level am I?</h2>
+		<p class="m-0 text-[14.5px] text-muted">{#if hskTests.data.level}Last time: {hskTests.data.level.start === 'done' ? 'HSK 1 to 6 known' : `start at HSK ${hskTests.data.level.start}`}{:else}About 20 words · 2 min{/if}</p>
+	</div>
+	<a href="{base}/learn/tests/level" class={buttonClass('primary', 'md')}>Find out</a>
+</section>
 
 <div class="mb-5 flex flex-wrap gap-x-7 gap-y-2 text-[15px] text-muted">
 	{#each MODES as m (m.mode)}{@const Icon = m.icon}<span class="inline-flex items-center gap-2"><Icon class="size-4" /><b class="text-ink">{m.name}</b> {m.hint}</span>{/each}

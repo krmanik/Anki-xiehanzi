@@ -216,7 +216,9 @@
 								{fresh ? 'Start' : 'Start today'}<ArrowRight class="size-[18px]" />
 							</button>
 						{/if}
-						{#if !fresh}
+						{#if fresh}
+							<a href="{base}/learn/tests/level" class={buttonClass('ghost', 'lg')}>Find my level</a>
+						{:else}
 							<a href="{base}/learn/practice" class={buttonClass('ghost', 'lg')}>Other practice</a>
 						{/if}
 					</div>

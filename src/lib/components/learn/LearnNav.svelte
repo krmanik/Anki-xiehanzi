@@ -24,7 +24,7 @@
 		{ href: '/learn', label: 'Overview', icon: LayoutDashboard, on: here === '/learn', badge: due },
 		{ href: `/learn/${level}`, label: 'Path', icon: Route, on: /^\/learn\/\d/.test(here) },
 		{ href: '/learn/practice', label: 'Practice', icon: Target, on: here === '/learn/practice' },
-		{ href: '/learn/tests', label: 'Tests', icon: FilePenLine, on: here === '/learn/tests' },
+		{ href: '/learn/tests', label: 'Tests', icon: FilePenLine, on: here.startsWith('/learn/tests') },
 		{ href: '/learn/studied', label: 'Studied', icon: BookCheck, on: here === '/learn/studied' },
 		{ href: '/learn/stats', label: 'Stats', icon: ChartColumn, on: here === '/learn/stats' }
 	]);

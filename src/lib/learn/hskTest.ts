@@ -32,6 +32,10 @@ export interface TestQuestion {
 	accept?: string[];
 	/** A sentence or an essay: at least this many characters, never scored. */
 	write?: number;
+	/** Spoken: at most this many seconds, never scored. */
+	speak?: number;
+	/** English to put into Chinese. */
+	en?: string;
 	/** Pictures the question prints. */
 	pics?: string[];
 	/** Words worth reviewing, where the lines carry no pinyin. */
@@ -125,8 +129,10 @@ export function isRight(q: TestQuestion, a: string | undefined): boolean {
 	if (q.accept) return a.endsWith(COUNTED) || q.accept.some((x) => bare(x) === bare(a));
 	return a === q.answer;
 }
-/** An essay or a sentence nobody can mark here. */
-export const isOpen = (q: TestQuestion): boolean => q.write !== undefined;
+/** An essay, a sentence or a talk nobody can mark here. */
+export const isOpen = (q: TestQuestion): boolean => q.write !== undefined || q.speak !== undefined;
+/** Stands for a spoken answer: the voice itself is not kept. */
+export const SPOKEN = 'spoken';
 
 export interface PartScore {
 	right: number;
@@ -167,8 +173,15 @@ export function questionAt(paper: TestPaper, t: number): number | null {
 export function partAt(paper: TestPaper, t: number): number {
 	let on = 0;
 	paper.parts.forEach((p, i) => {
-		const before = paper.parts[i - 1]?.questions.at(-1)?.at;
-		if (before && p.questions[0].at && t >= Math.min(before[1] + 9, p.questions[0].at[0] - 1)) on = i;
+		const at = p.questions[0].at;
+		const before = paper.parts[i - 1];
+		// The first part of a section with its own stretch of recording (HSK 7–9: listening, then speaking).
+		if (at && before && before.section !== p.section) {
+			if (t >= paper.sections[p.section].audio![0]) on = i;
+			return;
+		}
+		const end = before?.questions.at(-1)?.at?.[1];
+		if (end && at && t >= Math.min(end + 9, at[0] - 1)) on = i;
 	});
 	return on;
 }

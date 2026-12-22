@@ -23,6 +23,7 @@
 	import { buttonClass, ICON_BUTTON, LEARN_CARD } from '$lib/ui/styles';
 	import { modalFocus } from '$lib/ui/modalFocus';
 	import TestPassage from './TestPassage.svelte';
+	import TestSpeak from './TestSpeak.svelte';
 	import TestWrite from './TestWrite.svelte';
 	import TestOptions from './TestOptions.svelte';
 	import ZhLine from './ZhLine.svelte';
@@ -185,7 +186,13 @@
 		asking = null;
 		if (section + 1 >= paper.sections.length) return finish();
 		section++;
-		left = (paper.sections[section].minutes ?? 0) * 60;
+		const next = paper.sections[section];
+		if (next.audio) heard = next.audio[0];
+		left = next.audio ? null : (next.minutes ?? 0) * 60;
+		follow = paper.parts.findIndex((p) => p.section === section);
+		// The recording of a later section starts inside this tap too.
+		if (next.audio) playFrom(heard);
+		else audio?.pause();
 		show(paper.parts.findIndex((p) => p.section === section));
 		keep();
 	}
@@ -208,6 +215,8 @@
 	const sliceOf = (i: number): [number, number] | undefined => {
 		const q = all[i].q;
 		if (!q.at) return;
+		// Statements about one recording have no words of their own.
+		if (q.clip !== undefined && !q.script) return paper.clips![q.clip].at;
 		const shared = q.clip !== undefined && all[i - 1]?.q.clip !== q.clip ? paper.clips![q.clip].at[0] : q.at[0];
 		return [shared, q.at[1]];
 	};
@@ -231,7 +240,8 @@
 		audio?.pause();
 		body?.scrollTo({ top: 0 });
 		keep();
-		if (!answers[all[at].q.n]) sayQuestion();
+		const same = all[at].q.clip !== undefined && !all[at].q.script && all[at - 1]?.q.clip === all[at].q.clip;
+		if (!answers[all[at].q.n] && !same) sayQuestion();
 	}
 	const gloss = $derived(
 		picked ? wordsIn(cur.part, cur.q).map((s) => path.word(s)).filter((w): w is NonNullable<typeof w> => !!w) : []
@@ -330,6 +340,8 @@
 							<div class={q.text || q.ask || eg ? 'mt-3' : ''}>
 								{#if eg && (q.accept || isOpen(q))}
 									<p class="m-0 text-[19px] font-semibold text-ok-ink" lang="zh-CN">{q.answer}</p>
+								{:else if q.speak}
+									<TestSpeak {q} onchange={(t) => (answers[q.n] = t)} />
 								{:else if q.accept || isOpen(q)}
 									<TestWrite {q} value={answers[q.n]} onchange={(t) => (answers[q.n] = t)} />
 								{:else if p.bank}
@@ -361,7 +373,7 @@
 						<div class="mb-5 flex items-center gap-2">
 							<button type="button" class={buttonClass('primary', 'lg')} onclick={() => sayQuestion()}><Play class="size-5 fill-current" />{playing ? 'Playing' : 'Play'}</button>
 							<button type="button" class="{ICON_BUTTON} size-12" aria-label="Play slowly" title="Play slowly" onclick={() => sayQuestion(0.75)}><Snail class="size-5" /></button>
-							{#if cur.q.clip !== undefined}<button type="button" class={buttonClass('secondary', 'lg')} onclick={() => sayQuestion(1, paper.clips![cur.q.clip!].at)}>Dialogue</button>{/if}
+							{#if cur.q.clip !== undefined && cur.q.script}<button type="button" class={buttonClass('secondary', 'lg')} onclick={() => sayQuestion(1, paper.clips![cur.q.clip!].at)}>Dialogue</button>{/if}
 						</div>
 						{#if failed}<p class="rounded-xl bg-err-soft p-3 text-err-ink">The recording could not load. Check the connection.</p>{/if}
 					{/if}
@@ -370,7 +382,7 @@
 					{/if}
 					<TestQuestionText paper={paper.id} q={cur.q} {pinyin} spoken={!!picked} fill={picked ? optionsOf(cur.part, cur.q)['ABCDEFGH'.indexOf(cur.q.answer)]?.zh : undefined} />
 					<div class="mt-4">{#if typed}
-						<TestWrite q={cur.q} value={answers[cur.q.n]} disabled={!!picked} onchange={(t) => (answers[cur.q.n] = t)} />
+						{#if cur.q.speak}{#key cur.q.n}<TestSpeak q={cur.q} disabled={!!picked} onstart={() => audio?.pause()} onchange={(t) => (answers[cur.q.n] = t)} />{/key}{:else}<TestWrite q={cur.q} value={answers[cur.q.n]} disabled={!!picked} onchange={(t) => (answers[cur.q.n] = t)} />{/if}
 						{#if !picked}<button type="button" class="{buttonClass('primary', 'lg')} mt-3" disabled={!answers[cur.q.n]?.trim()} onclick={() => pick(answers[cur.q.n])}>{isOpen(cur.q) ? 'Done' : 'Check'}</button>{/if}
 					{:else}<TestOptions paper={paper.id} options={optionsOf(cur.part, cur.q)} {picked} answer={picked ? cur.q.answer : undefined} {used} {pinyin} label="Answers" onpick={pick} />{/if}</div>
 					{#if picked && (!isOpen(cur.q) || cur.q.answer)}

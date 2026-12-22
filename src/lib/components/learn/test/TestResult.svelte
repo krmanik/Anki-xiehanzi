@@ -51,7 +51,7 @@
 <div class="{LEARN_CARD} p-6 text-center sm:p-9">
 	<Cast pose={pct >= 60 ? 'teacher-lin-cheer' : 'teacher-lin-point'} class="h-36" />
 	<div class="mt-1 text-[64px] leading-none font-extrabold tracking-[-0.04em] text-ink tabular-nums">{score.right}<span class="text-[30px] text-muted">/{score.total}</span></div>
-	<p class="mt-2 mb-5 text-[15px] text-muted">{pct}% right. The real exam scales its scores, so this is a guide.{score.open ? ` ${score.open} written ${score.open > 1 ? 'answers are' : 'answer is'} not scored.` : ''}</p>
+	<p class="mt-2 mb-5 text-[15px] text-muted">{pct}% right. The real exam scales its scores, so this is a guide.{score.open ? ` ${score.open} open ${score.open > 1 ? 'answers are' : 'answer is'} not scored.` : ''}</p>
 	{#if !only}
 		<div class="mx-auto mb-6 grid max-w-[520px] gap-4 text-left sm:grid-cols-2">
 			{#each paper.sections as s, i (i)}
@@ -99,7 +99,7 @@
 			</div>
 			<TestQuestionText paper={paper.id} {q} spoken />
 			{#if open || q.accept}
-				{#if answers[q.n]}<p class="mt-2 mb-0 text-[18px] whitespace-pre-wrap text-ink" lang="zh-CN">{answers[q.n].replace(COUNTED, '')}</p>{/if}
+				{#if answers[q.n] && !q.speak}<p class="mt-2 mb-0 text-[18px] whitespace-pre-wrap text-ink" lang="zh-CN">{answers[q.n].replace(COUNTED, '')}</p>{/if}
 				{#if q.answer && !ok}<p class="mt-1 mb-0 text-[18px] font-semibold text-ok-ink" lang="zh-CN">{q.answer}</p>{/if}
 			{:else}
 				<div class="mt-3"><TestOptions paper={paper.id} options={optionsOf(part, q)} picked={answers[q.n]} answer={q.answer} label="Question {q.n}" /></div>

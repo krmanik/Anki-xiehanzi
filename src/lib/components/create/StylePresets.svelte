@@ -9,6 +9,7 @@
 	import Eye from '@lucide/svelte/icons/eye';
 	import PencilLine from '@lucide/svelte/icons/pencil-line';
 	import BookOpen from '@lucide/svelte/icons/book-open';
+	import AudioWaveform from '@lucide/svelte/icons/audio-waveform';
 	import MessageSquareText from '@lucide/svelte/icons/message-square-text';
 	import Award from '@lucide/svelte/icons/award';
 	import { cx } from '$lib/ui';
@@ -32,6 +33,7 @@
 		beginner: { label: 'Beginner', blurb: 'Word → pinyin and meaning', icon: Eye },
 		writing: { label: 'Writing', blurb: 'Meaning → write the character', icon: PencilLine },
 		reading: { label: 'Reading', blurb: 'Hanzi + pinyin → meaning', icon: BookOpen },
+		tones: { label: 'Tones', blurb: 'Pinyin without marks → the tones', icon: AudioWaveform },
 		examples: { label: 'Sentences', blurb: 'Word → meaning + example sentences', icon: MessageSquareText },
 		hsk: { label: 'HSK Exam', blurb: 'Everything: readings, parts, level', icon: Award }
 	};
@@ -46,6 +48,8 @@
 			aria-pressed={on}
 			onclick={() => onpick(preset)}
 			class={cx(
+				// A last tile alone in its row fills it.
+				'sm:max-xl:last:odd:col-span-2 xl:last:nth-[3n+1]:col-span-3',
 				'flex cursor-pointer items-start gap-3 rounded-[20px] border-0 bg-surface p-4 text-left transition-[transform,box-shadow] duration-[400ms] ease-spring focus-visible:outline-3 focus-visible:outline-accent',
 				on
 					? 'shadow-[0_0_0_2px_var(--xhz-accent),var(--xhz-shadow-raised)] motion-safe:animate-[xhz-pop_0.35s_var(--ease-spring)]'

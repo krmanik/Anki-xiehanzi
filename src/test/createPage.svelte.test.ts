@@ -132,6 +132,21 @@ describe('Create page — style tiles', () => {
 		expect(screen.getByRole('switch', { name: /Audio/ })).not.toBeChecked();
 	});
 
+	it('Tones starts with plain pinyin on the front, and is a custom card once the marks are back', async () => {
+		const user = userEvent.setup();
+		render(Page);
+		await toStep(user, 'Card style');
+		await user.click(tile(/^Tones/));
+		expect(screen.getByRole('button', { name: /^Tones/, pressed: true })).toBeInTheDocument();
+		const marks = (side: string) =>
+			within(screen.getByRole('region', { name: `${side} of the card` })).getByRole('checkbox', { name: 'Tone marks' });
+		expect(marks('Front')).not.toBeChecked();
+		expect(marks('Back')).toBeChecked();
+		expect(screen.getByRole('switch', { name: /Audio/ })).toBeChecked();
+		await user.click(marks('Front'));
+		expect(screen.queryByRole('button', { name: /^Tones/, pressed: true })).toBeNull();
+	});
+
 	it('asks before a tile replaces a hand-edited card, and can add it instead', async () => {
 		const user = userEvent.setup();
 		render(Page);

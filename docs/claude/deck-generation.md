@@ -88,7 +88,7 @@ The deck generator is the heart of the app. Layering matters because correctness
   the hand-off in its own `onMount` (which runs before the page's) and reports
   it through `onimport`. Card style leads with **tiles** (`STYLE_PRESETS` in
   `cardPresets.ts`: Standard = `newCard()`, Beginner, Writing, Reading,
-  Sentences, HSK Exam); `matchPreset` lights the tile the deck is, and a
+  Tones, Sentences, HSK Exam); `matchPreset` lights the tile the deck is, and a
   hand-edited deck gets a replace/add confirm instead. A tile whose card
   carries Audio (`presetNeedsAudio`) turns the audio switch on; a tile
   without it leaves the switch alone. Under the tiles, **On the card**

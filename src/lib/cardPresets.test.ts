@@ -11,11 +11,12 @@ import {
 import { newCard } from './cardEditorModel';
 
 describe('card presets', () => {
-	it('exposes the six named presets', () => {
+	it('exposes the seven named presets', () => {
 		expect(CARD_PRESETS.map((p) => p.name)).toEqual([
 			'Beginner',
 			'Intermediate',
 			'Reading',
+			'Tones',
 			'Writing',
 			'Example Sentences',
 			'HSK Exam'
@@ -65,12 +66,22 @@ describe('style tiles', () => {
 	});
 
 	it('leads with Standard and keeps Intermediate for the advanced picker', () => {
-		expect(STYLE_PRESETS.map((p) => p.id)).toEqual(['standard', 'beginner', 'writing', 'reading', 'examples', 'hsk']);
+		expect(STYLE_PRESETS.map((p) => p.id)).toEqual(['standard', 'beginner', 'writing', 'reading', 'tones', 'examples', 'hsk']);
 	});
 
 	it('matches a preset whatever order its fields were ticked in', () => {
 		const writing = presetToCard(STYLE_PRESETS.find((p) => p.id === 'writing')!);
 		expect(matchPreset([{ front: writing.front, back: [...writing.back].reverse() }])?.id).toBe('writing');
+	});
+
+	it('tells Tones from other cards by its plain front pinyin', () => {
+		const card = (id: string) => presetToCard(STYLE_PRESETS.find((p) => p.id === id)!);
+		expect(matchPreset([card('tones')])?.id).toBe('tones');
+		expect(matchPreset([{ ...card('tones'), frontToneMarks: true }])).toBeNull();
+		expect(matchPreset([{ ...card('reading'), frontToneMarks: false }])).toBeNull();
+		expect(matchPreset([{ ...card('beginner'), backToneMarks: false }])).toBeNull();
+		// Left over from a Pinyin field that is no longer on the side.
+		expect(matchPreset([{ ...card('beginner'), frontToneMarks: false }])?.id).toBe('beginner');
 	});
 
 	it('is no preset once a field changes or a second card type exists', () => {

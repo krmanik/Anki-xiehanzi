@@ -23,11 +23,14 @@ export interface CardPreset {
 	front: string[];
 	/** Field ids (un-prefixed) shown on the back. */
 	back: string[];
+	/** `false`: the front's pinyin starts without its tone marks. */
+	frontToneMarks?: false;
 }
 
 export interface PresetCard {
 	front: string[];
 	back: string[];
+	frontToneMarks?: false;
 	additional: string[];
 	elementStyles: CardElementStyles;
 }
@@ -53,6 +56,14 @@ export const CARD_PRESETS: CardPreset[] = [
 		description: 'Hanzi + pinyin on the front, meaning on the back',
 		front: [F.SIMPLIFIED, F.PINYIN],
 		back: [F.SIMPLE_MEANING, ...CHROME]
+	},
+	{
+		id: 'tones',
+		name: 'Tones',
+		description: 'Hanzi + pinyin without tone marks → the tones, meaning, audio',
+		front: [F.SIMPLIFIED, F.PINYIN],
+		back: [F.SIMPLIFIED, F.PINYIN, F.SIMPLE_MEANING, F.AUDIO, ...CHROME],
+		frontToneMarks: false
 	},
 	{
 		id: 'writing',
@@ -97,7 +108,8 @@ export function presetToCard(preset: CardPreset): PresetCard {
 		front: preset.front.map((f) => `front${f}`),
 		back: preset.back.map((f) => `back${f}`),
 		additional: [],
-		elementStyles: {}
+		elementStyles: {},
+		...(preset.frontToneMarks === false ? { frontToneMarks: false as const } : {})
 	};
 }
 
@@ -141,6 +153,7 @@ export const STYLE_PRESETS: CardPreset[] = [
 	byId('beginner'),
 	byId('writing'),
 	byId('reading'),
+	byId('tones'),
 	byId('examples'),
 	byId('hsk')
 ];
@@ -149,19 +162,22 @@ const sameSet = (a: string[], b: string[]) => a.length === b.length && new Set([
 
 /**
  * Which preset a deck is, if any: exactly one card type whose front and back
- * hold the preset's fields (order aside — position comes from the field order).
+ * hold the preset's fields (order aside — position comes from the field order)
+ * and show or hide the tone marks as it does.
  * `null` once the reader has edited fields or added a second card type.
  */
 export function matchPreset(
-	cards: { front: string[]; back: string[]; design?: string }[],
+	cards: { front: string[]; back: string[]; design?: string; frontToneMarks?: boolean; backToneMarks?: boolean }[],
 	presets: CardPreset[] = STYLE_PRESETS
 ): CardPreset | null {
 	if (cards.length !== 1 || cards[0].design) return null;
 	const [card] = cards;
+	if (card.backToneMarks === false && card.back.includes(`back${F.PINYIN}`)) return null;
+	const plainFront = card.frontToneMarks === false && card.front.includes(`front${F.PINYIN}`);
 	return (
 		presets.find((p) => {
 			const c = presetToCard(p);
-			return sameSet(c.front, card.front) && sameSet(c.back, card.back);
+			return sameSet(c.front, card.front) && sameSet(c.back, card.back) && plainFront === (p.frontToneMarks === false);
 		}) ?? null
 	);
 }

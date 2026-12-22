@@ -39,7 +39,8 @@ which on the **back**.
 ### Available fields
 
 - **Simplified** / **Traditional** characters
-- **Pinyin** (tone-marked) and **Zhuyin** (Bopomofo)
+- **Pinyin** and **Zhuyin** (Bopomofo). Untick **Tone marks** under a side to print its
+  pinyin plain, or pick the **Tones** tile
 - **Part of speech**
 - **Meaning** (short gloss) and full **Definitions** (CC-CEDICT)
 - **Breakdown**, **Radical**, **HSK level**, **Frequency**

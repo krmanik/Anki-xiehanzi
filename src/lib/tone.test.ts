@@ -3,9 +3,18 @@ import {
 	toneDigits,
 	colorizeHanzi,
 	toneOfPinyin,
+	plainTones,
 	colorizeSentenceHanzi,
 	colorizePinyinString
 } from './tone';
+
+describe('plainTones', () => {
+	it('drops the marks and keeps the letters', () => {
+		expect(plainTones('Zhōng guó')).toBe('Zhong guo');
+		expect(plainTones('nǚ ér')).toBe('nü er');
+		expect(plainTones('ㄍㄨㄛˊ')).toBe('ㄍㄨㄛ');
+	});
+});
 
 describe('toneDigits', () => {
 	it('reads the tone digit at the end of each syllable', () => {

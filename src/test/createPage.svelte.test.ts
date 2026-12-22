@@ -200,6 +200,9 @@ describe('Create page — field front/back selection', () => {
 		await user.click(frontTones);
 		expect(frontTones).not.toBeChecked();
 		expect(backTones).toBeChecked();
+		// The sample card, shown until there are words, follows the switch.
+		expect(screen.getByText('Zhong guo')).toBeInTheDocument();
+		expect(document.body.textContent).toContain('Zhōng guó');
 		await user.click(within(front).getByRole('button', { name: 'Remove Pinyin from the front' }));
 		expect(within(front).queryByRole('checkbox', { name: 'Tone marks' })).toBeNull();
 	});

@@ -29,6 +29,14 @@ export function toneOfPinyin(syllable: string): number {
 	return 5; // neutral
 }
 
+/** Pinyin or zhuyin without its tone marks (xué → xue, nǚ → nü), as the card's "Tone marks" switch prints it. */
+export function plainTones(s: string): string {
+	return (s ?? '')
+		.normalize('NFD')
+		.replace(/[\u0300\u0301\u0304\u030c\u02ca\u02c7\u02cb\u02d9\u30fb]/g, '')
+		.normalize('NFC');
+}
+
 /**
  * Best-effort tone-pairing of a whole sentence's hanzi. Splits the sentence's
  * tone-marked pinyin into syllables and assigns them in order to the CJK

@@ -72,6 +72,11 @@ The deck generator is the heart of the app. Layering matters because correctness
   first: converting blindly turned 著名 into 着名.
 - **Hiding stroke practice** — the sidebar's Writing → Show writing row (`text-writing`) puts `no-writing` on
   the body; the cell, its buttons and the other writing rows go with it.
+- **Tone marks off** — "Tone marks" under a side that has Pinyin (`CardSides`) sets `frontToneMarks` /
+  `backToneMarks`; `false` starts that side's pinyin plain (#84). Such a side saves its switches under
+  `front-plain-` / `back-plain-`, since all card types share `front` / `back` and an ordinary card saves
+  the marks as on. `no-tones` goes on the card as well as the body: desktop Anki resets the body's
+  classes after a question's scripts run, and the coloured hanzi gave the tone away.
 - **`src/lib/dict/sentences.ts`** — pure example-sentence ranking (difficulty + length score); DB lookup stays in `cedict.ts`.
 - **`src/routes/create/+page.svelte`** — the UI orchestrator (~400 lines) wiring all of the above: word/paragraph/file input → segmentation → dict lookup → live `CardPreview` → `.apkg` export. The bulk of the UI lives in extracted components under `src/lib/components/` (`WordSourceInput`, `WordReviewTable`, `CardCustomizer`, `AppearancePanel`, `ExportPreview`, `ExportSuccess`, …).
   **Three steps: Words → Card style → Export** (`create/CreateSteps`). Words

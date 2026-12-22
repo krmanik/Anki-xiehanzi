@@ -29,7 +29,7 @@ export interface TabContent {
 		additional: string[];
 		// Fields the front also carries but starts without; its sidebar can show them.
 		frontOptional?: string[];
-		// Initial tone-mark visibility for each side; undefined keeps the marks.
+		// Whether each side's pinyin starts with its tone marks; undefined keeps them.
 		frontToneMarks?: boolean;
 		backToneMarks?: boolean;
 		// Per-card-type visual overrides. Each card type styles its elements
@@ -1203,23 +1203,32 @@ for (var _hide of hideList) {
 			t
 				.replace('var SIDEBAR_SECTIONS = [];', `var SIDEBAR_SECTIONS = ${JSON.stringify(sections)};`)
 				.replace('var defaultOff = [];', `var defaultOff = ${JSON.stringify(off)};`);
+		// Tone marks off, on a side that prints pinyin. The flag outlives a Pinyin
+		// field taken off the side, where no switch could turn the marks back on.
+		const plainFront = tabContent[card].frontToneMarks === false && frontSel.includes('frontPinyin');
+		const plainBack = tabContent[card].backToneMarks === false && backSel.includes('backPinyin');
+		// Such a side saves its switches under its own prefix. Every card type shares
+		// the prefix otherwise, and a side showing marks saves "text-tones" as on, so
+		// one ordinary card would put the marks back here.
+		const ownPrefs = (t: string, side: 'front' | 'back', plain: boolean) =>
+			plain ? t.replace(`var frontBack = "${side}";`, `var frontBack = "${side}-plain-";`) : t;
 		QFMT = seedSide(
-			QFMT.replace(
+			ownPrefs(QFMT, 'front', plainFront).replace(
 				'var optionalFields = [];',
 				`var optionalFields = ${JSON.stringify(frontOptional.map((f) => FIELD_TOGGLE[f]).filter(Boolean))};`
 			),
 			sidebarSections(fields, frontSel, 'front', writingFront || askWriting, frontOptional),
 			[
 				...frontDefaultOff,
-				...(tabContent[card].frontToneMarks === false ? ['text-tones'] : []),
+				...(plainFront ? ['text-tones'] : []),
 				...(frontOptional.includes('Examples') ? ['text-ex-pinyin', 'text-ex-translation'] : []),
 				// The outline is the answer to "write it".
 				...(askWriting ? ['text-writing', 'text-outline'] : [])
 			]
 		);
-		AFMT = seedSide(AFMT, sidebarSections(fields, backSel, 'back', writingBack), [
+		AFMT = seedSide(ownPrefs(AFMT, 'back', plainBack), sidebarSections(fields, backSel, 'back', writingBack), [
 			...backDefaultOff,
-			...(tabContent[card].backToneMarks === false ? ['text-tones'] : [])
+			...(plainBack ? ['text-tones'] : [])
 		]);
 
 		// When Simplified and Traditional are identical, hide the redundant
@@ -1245,21 +1254,25 @@ for (var _hide of hideList) {
     else dedupe();
 })();
 </script>`;
-		// Apply a toneless initial view on sides without the control bar too. A saved
-		// sidebar choice wins when the card is reviewed again.
-		const initialTones = (side: 'front' | 'back', visible: boolean | undefined) => {
-			if (visible !== false) return '';
-			const key = `${side === 'front' && frontOptional.length ? 'ask-' : side}text-tones`;
-			return `<script>ankiWhenReady(function(){if(Persistence.getItem(${JSON.stringify(key)})==null)setTones(false);});</script>\n`;
-		};
+		// A side without the control bar has no switch to start off, so its marks come
+		// off here. The class goes on the card as well as on the body: desktop Anki
+		// resets the body's classes after a question's scripts have run, and the hanzi
+		// went back to their tone colours beside the plain pinyin.
+		const plainScript = `<script>ankiWhenReady(function () {
+    var card = document.querySelector(".${ct}"), sw = document.getElementById("text-tones");
+    function sync() { card.classList.toggle("no-tones", !(sw && sw.checked)); }
+    if (sw) sw.addEventListener("change", sync);
+    else setTones(false);
+    sync();
+});</script>\n`;
 		// anki-tts, only on a side that actually shows Examples. Its module runs
 		// once (module scripts don't re-execute on re-insertion), so it's safe to
 		// emit on every card of that shape; stopTts?.() re-runs each card, like the
 		// writing template's own guard, so a sentence playing when the reader
 		// advances doesn't bleed into the next card.
 		const ttsScript = `${CONSTANTS.ANKI_TTS_SCRIPT}\n<script>window.stopTts?.();</script>`;
-		QFMT = colorDefaultScript + QFMT + initialTones('front', tabContent[card].frontToneMarks) + dedupeScript + (frontSel.includes('frontExamples') || frontOptional.includes('Examples') ? ttsScript : '');
-		AFMT = colorDefaultScript + AFMT + initialTones('back', tabContent[card].backToneMarks) + dedupeScript + (backSel.includes('backExamples') ? ttsScript : '');
+		QFMT = colorDefaultScript + QFMT + (plainFront ? plainScript : '') + dedupeScript + (frontSel.includes('frontExamples') || frontOptional.includes('Examples') ? ttsScript : '');
+		AFMT = colorDefaultScript + AFMT + (plainBack ? plainScript : '') + dedupeScript + (backSel.includes('backExamples') ? ttsScript : '');
 
 		tmpls.push({ name: card, qfmt: QFMT, afmt: AFMT });
 

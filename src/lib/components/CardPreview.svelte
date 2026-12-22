@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { colorizeHanzi, toneOfPinyin } from '$lib/tone';
+	import { colorizeHanzi, plainTones, toneOfPinyin } from '$lib/tone';
 	import { elementOrder, groupOrder, bodyOrderFromLayout, withMetaCluster, META_CLUSTER_ID, FIELD_TO_ELEMENT, DEFAULT_EXAMPLE_OPTIONS, type CardElementId, type CardElementStyles, type CardGroup, type ElementStyle, type ExampleOptions } from '$lib/deckTemplate';
 	import { resolveTheme, mergeElementStyles } from '$lib/cardThemes';
 	import { hskLevelLabel, frequencyBand } from '$lib/dict/meta';
@@ -27,6 +27,7 @@
 		side = 'front',
 		colorize = true,
 		colorPinyin = false,
+		toneMarks = true,
 		font = 'default',
 		collapseDict = false,
 		commonPinyinOnly = false,
@@ -48,6 +49,8 @@
 		side?: 'front' | 'back';
 		colorize?: boolean;
 		colorPinyin?: boolean;
+		/** Off: pinyin and zhuyin print without their tone marks. */
+		toneMarks?: boolean;
 		font?: string;
 		collapseDict?: boolean;
 		commonPinyinOnly?: boolean;
@@ -502,7 +505,7 @@
 					onclick={(e) => select('pinyin', e)}
 					onkeydown={onkey('pinyin')}
 				>
-					{@html pinyinHtml(src.pinyin)}
+					{@html pinyinHtml(toneMarks ? src.pinyin : plainTones(src.pinyin))}
 					{#if interactive && selectedElement === 'pinyin'}<span class={SEL_BADGE}>Pinyin</span>{/if}
 				</div>
 
@@ -515,7 +518,7 @@
 					onclick={(e) => select('zhuyin', e)}
 					onkeydown={onkey('zhuyin')}
 				>
-					{src.zhuyin}
+					{toneMarks ? src.zhuyin : plainTones(src.zhuyin)}
 					{#if interactive && selectedElement === 'zhuyin'}<span class={SEL_BADGE}>Zhuyin</span>{/if}
 				</div>
 
@@ -661,7 +664,7 @@
 							{#if exOpts.showPinyin && (!isHidden('examplePinyin') || interactive)}
 								<div class="text-xs {selClass('examplePinyin')} {isHidden('examplePinyin') ? 'opacity-30' : ''}"
 									style="color:var(--text2);{elStyle('examplePinyin')}" role="button" tabindex="0"
-									onclick={(e) => select('examplePinyin', e)} onkeydown={onkey('examplePinyin')}>{@html exPinyinHtml(s.pinyin)}</div>
+									onclick={(e) => select('examplePinyin', e)} onkeydown={onkey('examplePinyin')}>{@html exPinyinHtml(toneMarks ? s.pinyin : plainTones(s.pinyin))}</div>
 							{/if}
 							{#if exOpts.showTranslation && (!isHidden('exampleTranslation') || interactive)}
 								<div class="text-xs {selClass('exampleTranslation')} {isHidden('exampleTranslation') ? 'opacity-30' : ''}"

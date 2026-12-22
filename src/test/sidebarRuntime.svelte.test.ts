@@ -217,6 +217,60 @@ describe('review sidebar — per-side preferences', () => {
 		expect(document.getElementById('char_pinyin')?.textContent).toBe('xué xí');
 		expect(document.body.classList.contains('no-tones')).toBe(false);
 	});
+
+	const pinyin = (t: string) => {
+		mount(t.replaceAll('{{Pinyin}}', 'xué xí'));
+		return document.getElementById('char_pinyin')?.textContent;
+	};
+	const switchTonesOn = () => {
+		const sw = document.getElementById('text-tones') as HTMLInputElement;
+		sw.checked = true;
+		// jsdom does not run the row's inline handler in the page's scope.
+		sw.removeAttribute('onchange');
+		(window as never as { setPrefs(e: Element): void }).setPrefs(sw);
+		sw.dispatchEvent(new Event('change'));
+	};
+
+	it.each([
+		['with a control bar', ['frontPinyin', 'frontControlButtons']],
+		['without one', ['frontPinyin']],
+		['with the writer', ['frontPinyin', 'frontwritingComponent']]
+	])('stays toneless after a card type that shows the marks, on a front %s', (_name, front) => {
+		installPersistence();
+		const toned = build(['frontPinyin', 'frontControlButtons'], ['backPinyin']);
+		const plain = build(front, ['backPinyin'], { frontToneMarks: false });
+		expect(pinyin(toned.qfmt)).toBe('xué xí');
+		expect(pinyin(plain.qfmt)).toBe('xue xi');
+		expect(pinyin(toned.qfmt)).toBe('xué xí');
+	});
+
+	it('stays toneless on the back too, and remembers the switch once it is used', () => {
+		installPersistence();
+		const toned = build(['frontSimplified'], ['backPinyin']);
+		const plain = build(['frontSimplified'], ['backPinyin'], { backToneMarks: false });
+		expect(pinyin(toned.afmt)).toBe('xué xí');
+		expect(pinyin(plain.afmt)).toBe('xue xi');
+		switchTonesOn();
+		expect(document.getElementById('char_pinyin')?.textContent).toBe('xué xí');
+		expect(pinyin(plain.afmt)).toBe('xué xí');
+	});
+
+	it('keeps the hanzi uncoloured when Anki resets the body classes', () => {
+		installPersistence();
+		const plain = build(['frontSimplified', 'frontPinyin', 'frontControlButtons'], ['backPinyin'], { frontToneMarks: false });
+		pinyin(plain.qfmt);
+		document.body.className = 'card card1';
+		const hanzi = document.getElementById('char_sim')!;
+		expect(hanzi.closest('.no-tones')).not.toBeNull();
+		switchTonesOn();
+		expect(hanzi.closest('.no-tones')).toBeNull();
+	});
+
+	it('leaves the marks alone on a side whose pinyin field was removed', () => {
+		installPersistence();
+		const t = build(['frontSimplified'], ['backSimplified', 'backDefinitions'], { frontToneMarks: false, backToneMarks: false });
+		expect(t).toEqual(build(['frontSimplified'], ['backSimplified', 'backDefinitions']));
+	});
 });
 
 describe('prebuilt HSK deck — every field can be switched on both sides', () => {

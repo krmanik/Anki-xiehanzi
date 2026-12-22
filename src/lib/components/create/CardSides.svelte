@@ -214,7 +214,7 @@
 							onchange={(e) => setToneMarks(s, e.currentTarget.checked)}
 						/>
 						Tone marks
-						<span class="ml-auto font-zh text-[13px]" aria-hidden="true">ā á ǎ à</span>
+						<span class="ml-auto text-[13px]" aria-hidden="true">ā á ǎ à</span>
 					</label>
 				{/if}
 				{#if !items.length}

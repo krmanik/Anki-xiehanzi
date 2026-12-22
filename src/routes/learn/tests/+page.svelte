@@ -4,7 +4,7 @@
 	import { base } from '$app/paths';
 	import BookOpenCheck from '@lucide/svelte/icons/book-open-check';
 	import Clock from '@lucide/svelte/icons/clock';
-	import { PAPERS, type TestMode, type TestPaper } from '$lib/learn/hskTest';
+	import { LEVEL_PAPERS, type TestMode, type TestPaper } from '$lib/learn/hskTest';
 	import { hskTests, loadPaper } from '$lib/learn/hskTestStore.svelte';
 	import { buttonClass, LEARN_CARD } from '$lib/ui/styles';
 	import TestRunner from '$lib/components/learn/test/TestRunner.svelte';
@@ -53,22 +53,27 @@
 </div>
 
 <div class="grid gap-3">
-	{#each PAPERS as p (p.id)}
-		<section class="{LEARN_CARD} flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5" aria-label="HSK {p.level}">
-			<div class="min-w-0 flex-1">
-				<h2 class="m-0 text-[21px] font-bold text-ink">HSK {p.level}</h2>
-				<p class="m-0 text-[14.5px] text-muted">{p.title} · {p.questions} questions · {p.minutes} min</p>
-			</div>
-			<div class="grid grid-cols-2 gap-2 sm:w-[300px]">
-				{#each MODES as m (m.mode)}
-					{@const best = hskTests.result(p.id, m.mode)?.best}
-					{@const saved = hskTests.attempt(p.id, m.mode)}
-					<div class="text-center">
-						<button type="button" class="{buttonClass(m.mode === 'exam' ? 'primary' : 'secondary', 'md')} w-full" aria-label="HSK {p.level} {m.name.toLowerCase()}" onclick={() => open(p.id, m.mode)}>{m.name}</button>
-						{#if saved || best}<div class="mt-1 text-[13px] font-semibold tabular-nums {saved ? 'text-muted' : 'text-ok-ink'}">{saved ? 'In progress' : `Best ${best!.right}/${best!.total}`}</div>{/if}
+	{#each LEVEL_PAPERS as { level, papers } (level)}
+		<section class="{LEARN_CARD} grid gap-4 p-4 sm:p-5" aria-label="HSK {level}">
+			{#each papers as p, i (p.id)}
+				{@const name = `HSK ${level}${i ? ' speaking' : ''}`}
+				<div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+					<div class="min-w-0 flex-1">
+						{#if i}<h3 class="m-0 text-[16px] font-bold text-ink">{p.title}</h3>{:else}<h2 class="m-0 text-[21px] font-bold text-ink">HSK {level.replace('-', '–')}</h2>{/if}
+						<p class="m-0 text-[14.5px] text-muted">{i ? '' : `${p.title} · `}{p.questions} questions · {p.minutes} min</p>
 					</div>
-				{/each}
-			</div>
+					<div class="grid grid-cols-2 gap-2 sm:w-[300px]">
+						{#each MODES as m (m.mode)}
+							{@const best = hskTests.result(p.id, m.mode)?.best}
+							{@const saved = hskTests.attempt(p.id, m.mode)}
+							<div class="text-center">
+								<button type="button" class="{buttonClass(m.mode === 'exam' && !i ? 'primary' : 'secondary', 'md')} w-full" aria-label="{name} {m.name.toLowerCase()}" onclick={() => open(p.id, m.mode)}>{m.name}</button>
+								{#if saved || best}<div class="mt-1 text-[13px] font-semibold tabular-nums {saved ? 'text-muted' : 'text-ok-ink'}">{saved ? 'In progress' : best!.total ? `Best ${best!.right}/${best!.total}` : 'Done'}</div>{/if}
+							</div>
+						{/each}
+					</div>
+				</div>
+			{/each}
 		</section>
 	{/each}
 </div>

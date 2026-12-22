@@ -1,0 +1,146 @@
+{
+ "id": "hsk4-speaking",
+ "level": "4",
+ "title": "HSK 4 speaking",
+ "audio": "audio.mp3",
+ "sections": [
+  {
+   "title": "Speaking",
+   "audio": [
+    99.3,
+    1258.5
+   ],
+   "spare": 0
+  }
+ ],
+ "parts": [
+  {
+   "section": 0,
+   "kind": "choice",
+   "ask": "Listen, then retell it in your own words after the tone.",
+   "questions": [
+    {
+     "n": 1,
+     "answer": "",
+     "speak": 40,
+     "at": [
+      117.2,
+      130.7
+     ],
+     "say": [
+      133.7,
+      173.6
+     ],
+     "script": [
+      "我们俩打算今年九月五号结婚，选择那天结婚，是因为我们两个是七年前的那天认识的。"
+     ],
+     "words": [
+      "俩",
+      "打算",
+      "结婚",
+      "选择"
+     ]
+    },
+    {
+     "n": 2,
+     "answer": "",
+     "speak": 40,
+     "at": [
+      173.7,
+      193.5
+     ],
+     "say": [
+      196.4,
+      236.1
+     ],
+     "script": [
+      "这个房子周围环境不错，很安静，虽然现在交通不太方便，但年底就通地铁了。当然，最关键的一点是，这个房子的价格是我们可以接受的。"
+     ],
+     "words": [
+      "周围",
+      "交通",
+      "年底",
+      "通",
+      "关键",
+      "价格",
+      "接受",
+      "房子"
+     ]
+    }
+   ]
+  },
+  {
+   "section": 0,
+   "kind": "choice",
+   "ask": "Tell the story in the pictures. Three minutes to prepare.",
+   "questions": [
+    {
+     "n": 3,
+     "answer": "",
+     "speak": 120,
+     "at": [
+      236.2,
+      254.4
+     ],
+     "say": [
+      440.4,
+      560.4
+     ],
+     "pics": [
+      "3a",
+      "3b",
+      "3c"
+     ],
+     "words": []
+    }
+   ]
+  },
+  {
+   "section": 0,
+   "kind": "choice",
+   "ask": "Answer the question. Three and a half minutes to prepare.",
+   "questions": [
+    {
+     "n": 4,
+     "answer": "",
+     "speak": 120,
+     "at": [
+      561,
+      574.2
+     ],
+     "say": [
+      789.6,
+      909.6
+     ],
+     "ask": "如果给你七天假，你打算怎么安排？",
+     "words": [
+      "假",
+      "安排",
+      "如果",
+      "打算"
+     ]
+    },
+    {
+     "n": 5,
+     "answer": "",
+     "speak": 120,
+     "at": [
+      910.2,
+      922
+     ],
+     "say": [
+      1137.3,
+      1257.3
+     ],
+     "ask": "刚到一个新公司工作时，为了使自己更快适应环境，你会怎么做？",
+     "words": [
+      "使",
+      "适应",
+      "为了",
+      "环境"
+     ]
+    }
+   ]
+  }
+ ]
+}

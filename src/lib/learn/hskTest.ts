@@ -34,6 +34,8 @@ export interface TestQuestion {
 	write?: number;
 	/** Spoken: at most this many seconds, never scored. */
 	speak?: number;
+	/** When to speak, in the exam's recording: it records by itself then. */
+	say?: [number, number];
 	/** English to put into Chinese. */
 	en?: string;
 	/** Pictures the question prints. */
@@ -80,8 +82,15 @@ export const PAPERS = [
 	{ id: 'hsk3-sample', level: '3', title: 'Official sample paper', questions: 70, minutes: 78 },
 	{ id: 'hsk4-sample', level: '4', title: 'Official sample paper', questions: 70, minutes: 80 },
 	{ id: 'hsk5-sample', level: '5', title: 'Official sample paper', questions: 72, minutes: 105 },
-	{ id: 'hsk6-sample', level: '6', title: 'Official sample paper', questions: 82, minutes: 120 }
+	{ id: 'hsk6-sample', level: '6', title: 'Official sample paper', questions: 82, minutes: 120 },
+	{ id: 'hsk7-9-sample', level: '7-9', title: 'Official sample paper', questions: 91, minutes: 200 },
+	{ id: 'hsk3-speaking', level: '3', title: 'Speaking', questions: 15, minutes: 15 },
+	{ id: 'hsk4-speaking', level: '4', title: 'Speaking', questions: 5, minutes: 20 },
+	{ id: 'hsk5-speaking', level: '5', title: 'Speaking', questions: 5, minutes: 23 },
+	{ id: 'hsk6-speaking', level: '6', title: 'Speaking', questions: 5, minutes: 23 }
 ];
+/** The papers of each level: the main one, then its separate speaking paper. */
+export const LEVEL_PAPERS = [...new Set(PAPERS.map((p) => p.level))].map((level) => ({ level, papers: PAPERS.filter((p) => p.level === level) }));
 
 export const letter = (i: number): string => 'ABCDEFGH'[i];
 
@@ -131,6 +140,8 @@ export function isRight(q: TestQuestion, a: string | undefined): boolean {
 }
 /** An essay, a sentence or a talk nobody can mark here. */
 export const isOpen = (q: TestQuestion): boolean => q.write !== undefined || q.speak !== undefined;
+/** A question with something to hear; a talk's stretch of recording may be only the time to prepare. */
+export const isHeard = (q: TestQuestion): boolean => !!q.at && !(q.speak && !q.script);
 /** Stands for a spoken answer: the voice itself is not kept. */
 export const SPOKEN = 'spoken';
 
@@ -180,8 +191,9 @@ export function partAt(paper: TestPaper, t: number): number {
 			if (t >= paper.sections[p.section].audio![0]) on = i;
 			return;
 		}
-		const end = before?.questions.at(-1)?.at?.[1];
-		if (end && at && t >= Math.min(end + 9, at[0] - 1)) on = i;
+		const last = before?.questions.at(-1);
+		if (!last?.at || !at) return;
+		if (t >= (last.say ? Math.min(last.say[1], at[0]) : Math.min(last.at[1] + 9, at[0] - 1))) on = i;
 	});
 	return on;
 }

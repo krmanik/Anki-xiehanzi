@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { clock, COUNTED, isRight, optionsOf, PAPERS, partAt, plain, questionAt, questionsOf, scoreTest, tokens, wordsIn, type TestPaper } from './hskTest';
+import { clock, COUNTED, isHeard, isOpen, isRight, optionsOf, PAPERS, partAt, plain, questionAt, questionsOf, scoreTest, tokens, wordsIn, type TestPaper } from './hskTest';
 
 const load = (id: string): TestPaper => JSON.parse(readFileSync(`static/data/tests/${id}/paper.json`, 'utf8'));
 const paper = load('hsk1-sample');
@@ -12,7 +12,7 @@ describe.each(PAPERS)('paper $id', ({ id, questions }) => {
 		const all = questionsOf(p);
 		expect(all.map(({ q }) => q.n)).toEqual(Array.from({ length: questions }, (_, i) => i + 1));
 		for (const { q, part } of all) {
-			if (q.write !== undefined) expect(optionsOf(part, q), `${q.n}`).toHaveLength(0);
+			if (isOpen(q)) expect(optionsOf(part, q), `${q.n}`).toHaveLength(0);
 			else if (q.accept) expect(q.accept, `${q.n}`).toContain(q.answer);
 			else expect(optionsOf(part, q)['ABCDEFGH'.indexOf(q.answer)], `${q.n}`).toBeTruthy();
 		}
@@ -36,7 +36,7 @@ describe.each(PAPERS)('paper $id', ({ id, questions }) => {
 	it('numbers every gap of a passage with one of its questions', () => {
 		for (const part of p.parts) {
 			const gaps = (part.passage ?? []).flatMap((l) => [...l.matchAll(/＿(\d+)＿/g)].map((m) => +m[1]));
-			if (gaps.length) expect(gaps).toEqual(part.questions.map((q) => q.n));
+			if (gaps.length) expect(gaps).toEqual(part.questions.map((q) => q.n).filter((n) => gaps.includes(n)));
 		}
 	});
 	it('gives the shared recordings of a clip before its questions', () => {
@@ -50,6 +50,16 @@ describe.each(PAPERS)('paper $id', ({ id, questions }) => {
 			last = q.at![1];
 			expect(last).toBeLessThan(p.sections[part.section].audio![1]);
 		}
+	});
+	it('gives each talk its full time, after its question and before the next', () => {
+		const talks = questionsOf(p).filter(({ q }) => q.speak);
+		talks.forEach(({ q, part }, i) => {
+			expect(q.say![0], `${q.n}`).toBeGreaterThanOrEqual(q.at![1]);
+			expect(q.say![1] - q.say![0], `${q.n}`).toBeGreaterThan(q.speak! - 0.5);
+			expect(q.say![1], `${q.n}`).toBeLessThanOrEqual(talks[i + 1]?.q.at![0] ?? p.sections[part.section].audio![1]);
+			expect(partAt(p, q.say![1] - 0.1), `${q.n}`).toBe(p.parts.indexOf(part));
+			if (q.ask || q.pics) expect(isHeard(q) && !q.script).toBe(false);
+		});
 	});
 });
 

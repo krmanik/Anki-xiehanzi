@@ -32,6 +32,7 @@ npm run build:radical-deck  # build dist-decks/Anki-xiehanzi-Kangxi-Radicals.apk
 npm run preview:radical-card # render the cards to dist-decks/radical-card.html (design check)
 npm run shoot:card-previews  # screenshot a deck's cards from Anki (hand tool; needs Anki + AnkiConnect)
 npm run build:learn-sentences  # Learn example sentences; then build:learn-pinyin, then build:learn-audio (local Qwen TTS)
+python3 scripts/build_hsk_tests.py --zip <HSK3.0.zip>  # HSK test pictures + audio; checks every paper.json against the official key
 npm run build:pdf-fonts  # regenerate static/fonts/*.ttf (needs python3 + fonttools)
 npm run shop:sync        # pull post links and prices into static/data/shop.json (public API)
 npm run dev          # vite dev server

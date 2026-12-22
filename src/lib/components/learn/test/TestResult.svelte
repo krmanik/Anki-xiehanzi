@@ -5,7 +5,7 @@
 	import X from '@lucide/svelte/icons/x';
 	import { onDestroy } from 'svelte';
 	import { base } from '$app/paths';
-	import { COUNTED, isOpen, isRight, optionsOf, questionsOf, rangeOf, scoreTest, wordsIn, type Answers, type TestPaper, type TestQuestion } from '$lib/learn/hskTest';
+	import { COUNTED, isHeard, isOpen, isRight, optionsOf, questionsOf, rangeOf, scoreTest, wordsIn, type Answers, type TestPaper, type TestQuestion } from '$lib/learn/hskTest';
 	import { path, progress } from '$lib/learn/store.svelte';
 	import { buttonClass, chipClass, ICON_BUTTON, LEARN_CARD } from '$lib/ui/styles';
 	import Cast from '../Cast.svelte';
@@ -15,11 +15,13 @@
 	interface Props {
 		paper: TestPaper;
 		answers: Answers;
+		/** Recordings of the spoken answers, by question. */
+		voices?: Record<number, string>;
 		only?: number[];
 		onclose: () => void;
 		onretry: (missed: number[]) => void;
 	}
-	let { paper, answers, only, onclose, onretry }: Props = $props();
+	let { paper, answers, voices = {}, only, onclose, onretry }: Props = $props();
 
 	const score = $derived(scoreTest(paper, answers, only));
 	const all = $derived(questionsOf(paper, only));
@@ -49,7 +51,10 @@
 </script>
 
 <div class="{LEARN_CARD} p-6 text-center sm:p-9">
-	<Cast pose={pct >= 60 ? 'teacher-lin-cheer' : 'teacher-lin-point'} class="h-36" />
+	<Cast pose={pct >= 60 || !score.total ? 'teacher-lin-cheer' : 'teacher-lin-point'} class="h-36" />
+	{#if !score.total}
+		<h2 class="mt-3 mb-5 text-[26px] font-bold text-ink">Done. Now listen to yourself.</h2>
+	{:else}
 	<div class="mt-1 text-[64px] leading-none font-extrabold tracking-[-0.04em] text-ink tabular-nums">{score.right}<span class="text-[30px] text-muted">/{score.total}</span></div>
 	<p class="mt-2 mb-5 text-[15px] text-muted">{pct}% right. The real exam scales its scores, so this is a guide.{score.open ? ` ${score.open} open ${score.open > 1 ? 'answers are' : 'answer is'} not scored.` : ''}</p>
 	{#if !only}
@@ -68,6 +73,7 @@
 				</div>
 			{/each}
 		</div>
+	{/if}
 	{/if}
 	<div class="flex flex-col justify-center gap-2 sm:flex-row sm:flex-wrap">
 		{#if score.missed.length}<button type="button" class={buttonClass('primary', 'lg')} onclick={() => onretry(score.missed)}>Retry {score.missed.length} missed</button>{/if}
@@ -95,11 +101,12 @@
 			<div class="mb-2 flex items-center gap-2 text-[15px] font-bold {open ? 'text-muted' : ok ? 'text-ok-ink' : 'text-err-ink'}">
 				{#if open}{:else if ok}<Check class="size-4" strokeWidth={3} />{:else}<X class="size-4" strokeWidth={3} />{/if}{q.n}
 				{#if !answers[q.n]}<span class="font-medium text-muted">not answered</span>{/if}
-				{#if q.at}<button type="button" class="{ICON_BUTTON} ml-auto" aria-label="Play question {q.n}" onclick={() => say(q)}><Play class="size-4 fill-current" /></button>{/if}
+				{#if isHeard(q)}<button type="button" class="{ICON_BUTTON} ml-auto" aria-label="Play question {q.n}" onclick={() => say(q)}><Play class="size-4 fill-current" /></button>{/if}
 			</div>
 			<TestQuestionText paper={paper.id} {q} spoken />
 			{#if open || q.accept}
 				{#if answers[q.n] && !q.speak}<p class="mt-2 mb-0 text-[18px] whitespace-pre-wrap text-ink" lang="zh-CN">{answers[q.n].replace(COUNTED, '')}</p>{/if}
+				{#if voices[q.n]}<audio controls src={voices[q.n]} class="mt-2 h-11 max-w-full"></audio>{/if}
 				{#if q.answer && !ok}<p class="mt-1 mb-0 text-[18px] font-semibold text-ok-ink" lang="zh-CN">{q.answer}</p>{/if}
 			{:else}
 				<div class="mt-3"><TestOptions paper={paper.id} options={optionsOf(part, q)} picked={answers[q.n]} answer={q.answer} label="Question {q.n}" /></div>

@@ -27,6 +27,11 @@ PAPERS = {
     "hsk4-sample": ("四级", "样卷", {14: [f"7-{n}" for n in range(1, 6)]}),
     "hsk5-sample": ("五级", "样卷", {17: ["8-1"]}),
     "hsk6-sample": ("六级", "样卷", {}),
+    "hsk7-9-sample": ("七—九级", "样卷", {18: ["9-1"], 23: ["9-2"]}),
+    "hsk3-speaking": ("三级", "口语样卷", {1: [str(n) for n in range(9, 14)]}),
+    "hsk4-speaking": ("四级", "口语样卷", {1: bank(3, "abc")}),
+    "hsk5-speaking": ("五级", "口语样卷", {1: bank(3, "abc")}),
+    "hsk6-speaking": ("六级", "口语样卷", {1: bank(3, "abcd")}),
 }
 
 
@@ -67,18 +72,27 @@ def pictures(doc, page, dest, ids):
 
 
 def check(paper, dest, key_text):
-    """Our answers against the official key, in order (HSK 2's key misnumbers its last part)."""
-    text = re.sub(r"\s+", " ", key_text)
-    key = re.findall(r"\d+．\s*([A-F一-鿿])(?![一-鿿])", text)
+    """Our answers against the official key; a speaking paper has none."""
     qs = [q for p in paper["parts"] for q in p["questions"]]
-    ours = [q["answer"] for q in qs if "write" not in q]
-    assert ours == key, [(q["n"], a, k) for q, a, k in zip(qs, ours, key) if a != k] or (len(ours), len(key))
+    marked = [q for q in qs if "write" not in q and "speak" not in q]
+    if paper["level"] == "7-9":
+        flat = lambda s: re.sub(r"\s+", "", s).replace("√", "A").replace("×", "B").replace("〇", "C")
+        key = {int(n): flat(a) for n, a in re.findall(r"(?m)^(\d+)\.\s*(.+?)\s*$", key_text)}
+        wrong = [(q["n"], q["answer"], key.get(q["n"])) for q in marked if flat(q["answer"]) not in key.get(q["n"], "").split("/")]
+        assert not wrong, wrong
+    elif key_text:
+        # In order: HSK 2's key misnumbers its last part.
+        key = re.findall(r"\d+．\s*([A-F一-鿿])(?![一-鿿])", re.sub(r"\s+", " ", key_text))
+        ours = [q["answer"] for q in marked]
+        assert ours == key, [(q["n"], a, k) for q, a, k in zip(marked, ours, key) if a != k] or (len(ours), len(key))
+    else:
+        assert not marked
     assert [q["n"] for q in qs] == list(range(1, len(qs) + 1))
     last = 0
     for p in paper["parts"]:
         for q in p["questions"]:
             options = q.get("options", p.get("bank", []))
-            assert "accept" in q or "write" in q or "ABCDEFGH".index(q["answer"]) < len(options), q["n"]
+            assert "accept" in q or "write" in q or "speak" in q or "ABCDEFGH".index(q["answer"]) < len(options), q["n"]
             if "at" in q:
                 assert last <= q["at"][0] < q["at"][1], q["n"]
                 last = q["at"][1]
@@ -96,12 +110,19 @@ def build(path, id):
     doc = pdf(f"HSK（{level}）{kind}.pdf")
     for page, ids in pages.items():
         pictures(doc, page, dest, ids)
-    check(paper, dest, "".join(p.get_text() for p in pdf(f"HSK（{level}）{kind}答案.pdf")))
-    with tempfile.NamedTemporaryFile(suffix=".mp3") as f:
-        f.write(z.read(byname[f"HSK（{level}）{kind}.mp3"]))
-        f.flush()
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f.name, "-ac", "1", "-ar", "24000", "-b:a", "32k", str(dest / "audio.mp3")], check=True)
-    return f"{id}: {sum(p.stat().st_size for p in dest.iterdir()) // 1024} KB, {len(list(dest.glob('*.webp')))} pictures, key matches"
+    key = f"HSK（{level}）{kind}答案.pdf"
+    check(paper, dest, "".join(p.get_text() for p in pdf(key)) if key in byname else "")
+    # HSK 7–9 has two recordings, listening and speaking: one file, end to end.
+    ends = ("听力", "口试") if level == "七—九级" else ("",)
+    with tempfile.TemporaryDirectory() as d:
+        inputs = []
+        for i, end in enumerate(ends):
+            f = Path(d) / f"{i}.mp3"
+            f.write_bytes(z.read(byname[f"HSK（{level}）{kind}{end}.mp3"]))
+            inputs += ["-i", str(f)]
+        join = "".join(f"[{i}:a]" for i in range(len(ends))) + f"concat=n={len(ends)}:v=0:a=1"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", join, "-ac", "1", "-ar", "24000", "-b:a", "32k", str(dest / "audio.mp3")], check=True)
+    return f"{id}: {sum(p.stat().st_size for p in dest.iterdir()) // 1024} KB, {len(list(dest.glob('*.webp')))} pictures, {'key matches' if key in byname else 'no key'}"
 
 
 def main():

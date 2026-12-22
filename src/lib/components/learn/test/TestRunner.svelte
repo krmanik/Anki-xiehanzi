@@ -16,7 +16,7 @@
 	import Snail from '@lucide/svelte/icons/snail';
 	import X from '@lucide/svelte/icons/x';
 	import { base } from '$app/paths';
-	import { clock, COUNTED, isOpen, isRight, letter, optionsOf, partAt, questionAt, plain, questionsOf, rangeOf, scoreTest, wordsIn, type Answers, type TestMode, type TestPaper } from '$lib/learn/hskTest';
+	import { clock, COUNTED, isHeard, isOpen, isRight, letter, optionsOf, partAt, questionAt, plain, questionsOf, rangeOf, scoreTest, wordsIn, type Answers, type TestMode, type TestPaper } from '$lib/learn/hskTest';
 	import { hskTests } from '$lib/learn/hskTestStore.svelte';
 	import { path } from '$lib/learn/store.svelte';
 	import { sfx } from '$lib/learn/sfx.svelte';
@@ -66,6 +66,19 @@
 	const partsHere = $derived(paper.parts.map((p, i) => ({ p, i })).filter(({ p }) => p.section === section));
 	const blank = $derived(partsHere.flatMap(({ p }) => p.questions).filter((q) => !answers[q.n]).length);
 	const cur = $derived(all[Math.min(at, all.length - 1)]);
+	/** Spoken answers, for hearing them back: in this page's memory only, never saved or sent. */
+	let voices = $state<Record<number, string>>({});
+	function spoke(n: number, value: string, voice?: string) {
+		answers[n] = value;
+		if (!voice) return;
+		if (voices[n]) URL.revokeObjectURL(voices[n]);
+		voices[n] = voice;
+	}
+	/** Asks for the microphone before it is needed, not in the middle of an answer. */
+	function readyMic() {
+		if (partsHere.some(({ p }) => p.questions.some((q) => q.speak)))
+			void navigator.mediaDevices?.getUserMedia({ audio: true }).then((s) => s.getTracks().forEach((t) => t.stop())).catch(() => {});
+	}
 	/** Typed and written answers wait for Check; a picked option is final at once. */
 	let checked = $state<Record<number, true>>({});
 	const typed = $derived(!!cur.q.accept || isOpen(cur.q));
@@ -101,6 +114,7 @@
 			window.removeEventListener('pagehide', leave);
 			keep();
 			audio!.ontimeupdate = audio!.onpause = audio!.onplaying = audio!.onerror = null;
+			for (const v of Object.values(voices)) URL.revokeObjectURL(v);
 			audio!.pause();
 			audio!.removeAttribute('src');
 		};
@@ -136,7 +150,9 @@
 		if (stage !== 'run' || left !== null || !sec.audio) return;
 		heard = t;
 		const p = partAt(paper, t);
-		if (p !== follow) {
+		// Time to talk: its question has to be on screen, or the microphone would not start.
+		const talk = p !== part && paper.parts[p].questions.some((q) => q.say && t >= q.say[0] && t < q.say[1]);
+		if (p !== follow || talk) {
 			follow = p;
 			show(p);
 		}
@@ -172,7 +188,10 @@
 		stage = 'run';
 		if (exam) {
 			// play() inside the tap: phones block a later start.
-			if (left === null) playFrom(heard);
+			if (left === null) {
+				playFrom(heard);
+				readyMic();
+			}
 		} else sayQuestion();
 	}
 	function playFrom(t: number) {
@@ -191,8 +210,10 @@
 		left = next.audio ? null : (next.minutes ?? 0) * 60;
 		follow = paper.parts.findIndex((p) => p.section === section);
 		// The recording of a later section starts inside this tap too.
-		if (next.audio) playFrom(heard);
-		else audio?.pause();
+		if (next.audio) {
+			playFrom(heard);
+			readyMic();
+		} else audio?.pause();
 		show(paper.parts.findIndex((p) => p.section === section));
 		keep();
 	}
@@ -214,11 +235,11 @@
 	/** The first question on a shared dialogue plays from the dialogue's start. */
 	const sliceOf = (i: number): [number, number] | undefined => {
 		const q = all[i].q;
-		if (!q.at) return;
+		if (!isHeard(q)) return;
 		// Statements about one recording have no words of their own.
 		if (q.clip !== undefined && !q.script) return paper.clips![q.clip].at;
 		const shared = q.clip !== undefined && all[i - 1]?.q.clip !== q.clip ? paper.clips![q.clip].at[0] : q.at[0];
-		return [shared, q.at[1]];
+		return [shared, q.at![1]];
 	};
 	function sayQuestion(rate = 1, slice = sliceOf(at)) {
 		if (!slice || !audio) return;
@@ -257,13 +278,13 @@
 			if (e.key === 'Enter' && el.matches('input') && !e.isComposing) pick(answers[cur.q.n]);
 			return;
 		}
-		const n = Number(e.key) || 'abcdef'.indexOf(e.key.toLowerCase()) + 1;
+		const n = Number(e.key) || 'abcdefgh'.indexOf(e.key.toLowerCase()) + 1;
 		const opts = optionsOf(cur.part, cur.q);
 		if (n >= 1 && n <= opts.length && !used.includes(letter(n - 1))) pick(letter(n - 1));
 		else if (e.key === 'Enter' && picked) {
 			e.preventDefault();
 			go(1);
-		} else if (e.key === ' ' && cur.q.at) {
+		} else if (e.key === ' ' && isHeard(cur.q)) {
 			e.preventDefault();
 			sayQuestion();
 		}
@@ -318,7 +339,7 @@
 					</div>
 				</div>
 			{:else if stage === 'done'}
-				<TestResult {paper} {answers} {only} {onclose} {onretry} />
+				<TestResult {paper} {answers} {voices} {only} {onclose} {onretry} />
 			{:else if exam}
 				{@const p = paper.parts[part]}
 				<div class="mb-4 flex flex-wrap items-baseline gap-x-3">
@@ -341,7 +362,7 @@
 								{#if eg && (q.accept || isOpen(q))}
 									<p class="m-0 text-[19px] font-semibold text-ok-ink" lang="zh-CN">{q.answer}</p>
 								{:else if q.speak}
-									<TestSpeak {q} onchange={(t) => (answers[q.n] = t)} />
+									<TestSpeak {q} voice={voices[q.n]} live={q.say && left === null && !paused ? heard >= q.say[0] && heard < q.say[1] : undefined} onchange={(t, v) => spoke(q.n, t, v)} />
 								{:else if q.accept || isOpen(q)}
 									<TestWrite {q} value={answers[q.n]} onchange={(t) => (answers[q.n] = t)} />
 								{:else if p.bank}
@@ -369,11 +390,11 @@
 						</div>
 						{#if hasPinyin}<button type="button" aria-pressed={pinyin} onclick={() => (pinyin = !pinyin)} class="{buttonClass('secondary', 'sm')} shrink-0 {pinyin ? '' : 'opacity-60'}">Pinyin {pinyin ? 'on' : 'off'}</button>{/if}
 					</div>
-					{#if cur.q.at}
-						<div class="mb-5 flex items-center gap-2">
+					{#if isHeard(cur.q)}
+						<div class="mb-5 flex flex-wrap items-center gap-2">
 							<button type="button" class={buttonClass('primary', 'lg')} onclick={() => sayQuestion()}><Play class="size-5 fill-current" />{playing ? 'Playing' : 'Play'}</button>
 							<button type="button" class="{ICON_BUTTON} size-12" aria-label="Play slowly" title="Play slowly" onclick={() => sayQuestion(0.75)}><Snail class="size-5" /></button>
-							{#if cur.q.clip !== undefined && cur.q.script}<button type="button" class={buttonClass('secondary', 'lg')} onclick={() => sayQuestion(1, paper.clips![cur.q.clip!].at)}>Dialogue</button>{/if}
+							{#if cur.q.clip !== undefined && cur.q.script}<button type="button" class={buttonClass('secondary', 'lg')} onclick={() => sayQuestion(1, paper.clips![cur.q.clip!].at)}>Whole recording</button>{/if}
 						</div>
 						{#if failed}<p class="rounded-xl bg-err-soft p-3 text-err-ink">The recording could not load. Check the connection.</p>{/if}
 					{/if}
@@ -382,7 +403,7 @@
 					{/if}
 					<TestQuestionText paper={paper.id} q={cur.q} {pinyin} spoken={!!picked} fill={picked ? optionsOf(cur.part, cur.q)['ABCDEFGH'.indexOf(cur.q.answer)]?.zh : undefined} />
 					<div class="mt-4">{#if typed}
-						{#if cur.q.speak}{#key cur.q.n}<TestSpeak q={cur.q} disabled={!!picked} onstart={() => audio?.pause()} onchange={(t) => (answers[cur.q.n] = t)} />{/key}{:else}<TestWrite q={cur.q} value={answers[cur.q.n]} disabled={!!picked} onchange={(t) => (answers[cur.q.n] = t)} />{/if}
+						{#if cur.q.speak}{@const q = cur.q}{#key q.n}<TestSpeak q={cur.q} voice={voices[cur.q.n]} disabled={!!picked} onstart={() => audio?.pause()} onchange={(t, v) => spoke(q.n, t, v)} />{/key}{:else}<TestWrite q={cur.q} value={answers[cur.q.n]} disabled={!!picked} onchange={(t) => (answers[cur.q.n] = t)} />{/if}
 						{#if !picked}<button type="button" class="{buttonClass('primary', 'lg')} mt-3" disabled={!answers[cur.q.n]?.trim()} onclick={() => pick(answers[cur.q.n])}>{isOpen(cur.q) ? 'Done' : 'Check'}</button>{/if}
 					{:else}<TestOptions paper={paper.id} options={optionsOf(cur.part, cur.q)} {picked} answer={picked ? cur.q.answer : undefined} {used} {pinyin} label="Answers" onpick={pick} />{/if}</div>
 					{#if picked && (!isOpen(cur.q) || cur.q.answer)}

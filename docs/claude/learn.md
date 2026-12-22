@@ -150,8 +150,13 @@ Cloud Functions) needs the pay-as-you-go Blaze plan.
 
 ## HSK tests (`/learn/tests`)
 
-- `scripts/build_hsk_tests.py --zip <papers.zip>` writes `static/data/tests/<id>/` (paper.json,
-  audio.mp3, pictures) and stops if an answer differs from the official key. Hand-run.
+- `static/data/tests/<id>/paper.json` is the source, edited by hand (types in `hskTest.ts`).
+  `scripts/build_hsk_tests.py --zip <papers.zip>` makes its audio and pictures and stops if an
+  answer differs from the official key. Hand-run.
+- Speaking: `say` is the tone-to-tone stretch of the recording; in an exam the microphone opens and
+  closes by itself then. Voices stay in the page's memory: never saved, never sent, never scored.
+- Level test (`levelTest.ts`, `/learn/tests/level`): a Bayes estimate over HSK 1–6, 12–24 words
+  (5 when none are known); "Not sure" counts as unknown without guess allowance.
 - `hskTest.ts` is pure (scoring, which part the recording is on); `hskTestStore.svelte.ts` keeps
   attempts and best scores in this browser (`xhz-hsk-tests`, not synced).
 - Exam mode: the recording's own position is the clock, so a stalled download never costs time.

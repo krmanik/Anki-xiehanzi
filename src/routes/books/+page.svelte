@@ -81,7 +81,7 @@
 		<nav
 			aria-label="Book series"
 			bind:this={chips}
-			class="sticky top-[72px] z-30 -mx-4 mb-2 flex gap-2 overflow-x-auto bg-ground/90 px-4 py-2 backdrop-blur-md sm:-mx-7 sm:px-7 lg:hidden"
+			class="sticky top-[76px] z-30 mb-2 flex gap-2 overflow-x-auto rounded-[18px] bg-surface/90 p-2 shadow-object backdrop-blur-md lg:hidden"
 		>
 			{#each catalog.series as series (series.id)}
 				<a
@@ -105,7 +105,7 @@
 							onclick={(e) => jump(e, series.id)}
 							aria-current={active === series.id ? 'location' : undefined}
 							class="{sideLink} mt-3 font-semibold first:mt-0 {active === series.id
-								? 'bg-sunk text-ink'
+								? 'bg-fill text-on-fill'
 								: 'text-ink hover:bg-sunk'}">{series.name}</a
 						>
 						{#each series.books as book (book.id)}
@@ -127,7 +127,7 @@
 					<section id={series.id} class="scroll-mt-[136px] lg:scroll-mt-24" aria-labelledby="{series.id}-h">
 						<h2
 							id="{series.id}-h"
-							class="mt-10 mb-5 text-xl font-bold tracking-[-0.02em] text-ink sm:text-2xl {series === catalog.series[0]
+							class="mt-10 mb-5 text-xl font-bold tracking-[-0.02em] text-accent sm:text-2xl {series === catalog.series[0]
 								? 'lg:mt-0'
 								: ''}"
 						>

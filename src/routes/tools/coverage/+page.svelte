@@ -93,7 +93,7 @@
 	<PageHeader title="HSK coverage" subtitle="How much of a text sits inside each HSK level." />
 
 	<!-- one composer: the text, then its tools in a bar along the bottom -->
-	<div class="rounded-[20px] bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.05)] ring-1 ring-line transition-shadow ring-inset focus-within:ring-2 focus-within:ring-ok">
+	<div class="rounded-[20px] bg-surface shadow-raised ring-1 ring-line transition-shadow ring-inset focus-within:ring-2 focus-within:ring-accent">
 		<textarea
 			bind:value={text}
 			rows={6}
@@ -103,7 +103,7 @@
 		></textarea>
 		<div class="flex flex-wrap items-center gap-2 border-t border-line px-3 py-2.5">
 			{#if index}
-				<select bind:value={listId} aria-label="Word list" class="min-h-9 rounded-full border-0 bg-sunk py-1 pr-8 pl-3.5 text-[13.5px] font-semibold text-ink focus:ring-2 focus:ring-ok">
+				<select bind:value={listId} aria-label="Word list" class="min-h-9 rounded-full border-0 bg-sunk py-1 pr-8 pl-3.5 text-[13.5px] font-semibold text-ink focus:ring-2 focus:ring-accent">
 					{#each index.lists as list (list.id)}
 						<option value={list.id}>{list.name}</option>
 					{/each}
@@ -113,7 +113,7 @@
 				<span class="text-[13px] text-muted tabular-nums">{[...text.replace(/\s/g, '')].length} characters</span>
 				<button type="button" onclick={() => (text = '')} class="cursor-pointer rounded-full border-0 bg-transparent px-2.5 py-1.5 text-[13px] font-semibold text-muted hover:bg-sunk hover:text-ink">Clear</button>
 			{:else}
-				<button type="button" onclick={loadSample} class="cursor-pointer rounded-full border-0 bg-ok-soft px-3.5 py-1.5 text-[13px] font-semibold text-ok-ink hover:brightness-95">Try a sample</button>
+				<button type="button" onclick={loadSample} class="cursor-pointer rounded-full border-0 bg-sunk px-3.5 py-1.5 text-[13px] font-semibold text-accent hover:brightness-95">Try a sample</button>
 			{/if}
 			<button type="button" onclick={analyze} disabled={analyzing || !text.trim()} class="{btnPrimary} ml-auto">
 				{analyzing ? 'Analyzing…' : 'Analyze'}
@@ -123,8 +123,8 @@
 	{#if error}<p class="mt-2 text-sm text-err-ink">{error}</p>{/if}
 
 	{#if result}
-		<div class="mt-8">
-			<p class="text-sm text-muted">
+		<div class="mt-6 rounded-[20px] bg-surface p-5 shadow-object sm:p-7">
+			<p class="mt-0 text-[15.5px] text-muted">
 				<strong>{knownCount}</strong> of <strong>{result.total}</strong> unique words are in
 				{listName}
 				({result.total ? Math.round((knownCount / result.total) * 100) : 0}%).
@@ -132,12 +132,12 @@
 
 			<div class="mt-4 space-y-2">
 				{#each result.byLevel as row (row.level)}
-					<div class="flex items-center gap-3">
-						<span class="w-20 shrink-0 text-[13px] text-muted font-semibold">
+					<div class="flex items-center gap-3" data-level={row.level}>
+						<span class="w-20 shrink-0 text-[14px] font-semibold text-accent">
 							{levelLabel(row.level)}
 						</span>
-						<div class="h-2 flex-1 overflow-hidden rounded-full bg-sunk">
-							<div class="h-full rounded-full bg-accent" style="width:{row.percent}%"></div>
+						<div class="h-3 flex-1 overflow-hidden rounded-full bg-sunk">
+							<div class="h-full rounded-full bg-fill" style="width:{row.percent}%"></div>
 						</div>
 						<span class="w-16 shrink-0 text-right text-xs text-muted">
 							{row.count} · {Math.round(row.percent)}%

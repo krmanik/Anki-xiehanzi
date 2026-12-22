@@ -1,33 +1,34 @@
 <!--
-  The Tools entry is a submenu in the top bar; this page only catches old
-  links to /tools, so it is the same four rows, not a page to read.
+  The tools stand in the top bar's menus; this page only catches old links to /tools, so it is
+  the same four, as picture cards.
 -->
 <script lang="ts">
 	import { base } from '$app/paths';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
-	import { PageHeader } from '$lib/ui';
-	import { TOOLS, withBase } from '$lib/nav';
-	import { NAV_ICONS } from '$lib/components/shell/navIcons';
+	import CardArt, { type ArtId } from '$lib/components/scene/CardArt.svelte';
+	import SceneCard from '$lib/components/scene/SceneCard.svelte';
+	import { type Mood, TOOLS, withBase } from '$lib/nav';
+	import { PAGE, PageHeader, SECTION_LINK } from '$lib/ui';
+
+	const LOOK: Record<string, { zh: string; pinyin: string; section: Mood; art: ArtId }> = {
+		'/tools/reader': { zh: '阅读', pinyin: 'yuèdú', section: 'jade', art: 'read' },
+		'/tools/coverage': { zh: '生词', pinyin: 'shēngcí', section: 'spring', art: 'dictionary' },
+		'/tools/worksheets': { zh: '写字', pinyin: 'xiězì', section: 'dusk', art: 'print' },
+		'/tools/flashcards': { zh: '卡片', pinyin: 'kǎpiàn', section: 'sunset', art: 'anki' }
+	};
 </script>
 
-<div class="mx-auto max-w-2xl px-4 py-8 sm:px-6">
+<div class="{PAGE} pb-10">
 	<PageHeader title="Tools" />
-	<ul class="m-0 flex list-none flex-col gap-2 p-0">
+	<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
 		{#each TOOLS as tool (tool.path)}
-			{@const Icon = NAV_ICONS[tool.icon]}
-			<li>
-				<a
-					href={withBase(tool.path, base)}
-					class="xhz-lift group flex items-center gap-3.5 rounded-panel bg-surface p-4 no-underline shadow-object focus-visible:outline-3 focus-visible:outline-accent"
-				>
-					<span class="grid size-10 shrink-0 place-items-center rounded-xl bg-sunk text-ink [&_svg]:size-5" aria-hidden="true"><Icon /></span>
-					<span class="min-w-0 flex-1">
-						<span class="block text-base font-semibold text-ink">{tool.label}</span>
-						<span class="block text-[15px] text-muted">{tool.blurb}</span>
-					</span>
-					<ChevronRight class="size-5 shrink-0 text-muted" />
-				</a>
-			</li>
+			{@const look = LOOK[tool.path]}
+			<SceneCard zh={look.zh} pinyin={look.pinyin} section={look.section} artClass="h-[170px]">
+				{#snippet art()}<CardArt id={look.art} />{/snippet}
+				<h2 class="m-0 text-[22px] font-bold tracking-[-0.03em] text-(--section-ink)">{tool.label}</h2>
+				<p class="mt-1 mb-5 text-[15px] text-muted">{tool.blurb}</p>
+				<a href={withBase(tool.path, base)} class="{SECTION_LINK} mt-auto w-full">Open<ChevronRight class="size-4" /></a>
+			</SceneCard>
 		{/each}
-	</ul>
+	</div>
 </div>

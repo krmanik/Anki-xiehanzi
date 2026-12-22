@@ -17,7 +17,8 @@
 	import { accuracy, bestStreak, dayKey, streakInfo } from '$lib/learn/progress';
 	import { isLearned, isMastered } from '$lib/learn/srs';
 	import { path, progress } from '$lib/learn/store.svelte';
-	import { buttonClass, FIELD, FIELD_INPUT } from '$lib/ui/styles';
+	import { buttonClass, FIELD, FIELD_INPUT, SECTION_BUTTON } from '$lib/ui/styles';
+	import EmptyScene from '$lib/components/scene/EmptyScene.svelte';
 	import LearnSettings from '$lib/components/learn/LearnSettings.svelte';
 	import ActivityCalendar from '$lib/components/learn/ActivityCalendar.svelte';
 
@@ -97,15 +98,14 @@
 			<a href="{base}/learn" class={buttonClass('primary', 'md')}>Back to Learn</a>
 		</div>
 	{:else if !cloud.user}
-		<div class="{CARD} text-center">
-			{#if cloud.status === 'connecting'}
-				<p class="m-0 text-[15px] text-muted">Loading your profile…</p>
-			{:else}
-				<h1 class="mt-0 mb-2 text-[26px] font-bold tracking-[-0.03em] text-ink">Your profile</h1>
-				<p class="mt-0 mb-6 text-[15px] text-muted">Sign in to keep your progress on every device.</p>
-				<a href="{base}/signin?next=/account" class={buttonClass('primary', 'md')}>Sign in</a>
-			{/if}
-		</div>
+		{#if cloud.status === 'connecting'}
+			<div class="{CARD} text-center"><p class="m-0 text-[15px] text-muted">Loading your profile…</p></div>
+		{:else}
+			<h1 class="sr-only">Your profile</h1>
+			<EmptyScene art="learn" zh="我" pinyin="wǒ" title="Your profile" text="Sign in to keep your progress on every device.">
+				<a href="{base}/signin?next=/account" class={SECTION_BUTTON}>Sign in</a>
+			</EmptyScene>
+		{/if}
 	{:else}
 		<!-- Who -->
 		<div class="{CARD} flex flex-wrap items-center gap-5">

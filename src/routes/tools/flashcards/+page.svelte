@@ -8,6 +8,8 @@
 	import { btnPrimary, btnSecondary } from '$lib/buttonStyles';
 	import ToolWordInput from '$lib/components/ToolWordInput.svelte';
 	import Download from '@lucide/svelte/icons/download';
+	import Check from '@lucide/svelte/icons/check';
+	import PaperArt from '$lib/components/scene/PaperArt.svelte';
 	import Eye from '@lucide/svelte/icons/eye';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import { renderPdfPreview } from '$lib/pdf/preview';
@@ -216,30 +218,33 @@
 	<ToolWordInput bind:value={wordsText} />
 
 	<div class="mt-6">
-		<h2 class="mb-2 text-[13px] font-semibold text-muted">Templates</h2>
-		<div class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-			{#each TEMPLATES as t (t.id)}
+		<h2 class="mt-0 mb-3 text-[20px] font-bold tracking-[-0.02em] text-ink">Templates</h2>
+		<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+			{#each TEMPLATES as t, i (t.id)}
+				{@const on = activeTemplate === t.id}
 				<button
 					type="button"
+					aria-pressed={on}
 					onclick={() => pickTemplate(t)}
-					class="rounded-lg border p-3 text-left transition {activeTemplate === t.id
-						? 'border-transparent bg-sunk'
-						: 'border-line hover:border-muted'}"
+					class="relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border-0 bg-surface p-0 text-left transition-[transform,box-shadow] duration-300 ease-spring hover:-translate-y-0.5 hover:shadow-raised focus-visible:outline-3 focus-visible:outline-accent {on
+						? 'shadow-raised ring-3 ring-accent'
+						: 'shadow-object'}"
 				>
-					<span class="block text-sm font-medium text-ink">{t.name}</span>
-					<span class="mt-0.5 block text-xs text-muted">{t.description}</span>
+					<span class="block h-[96px] w-full sm:h-[112px]"><PaperArt id={t.id} n={i} /></span>
+					{#if on}<span class="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-fill text-on-fill shadow-raised"><Check class="size-4" strokeWidth={3} /></span>{/if}
+					<span class="block px-3.5 pt-2.5 pb-3">
+						<span class="block text-[15px] font-bold text-ink">{t.name}</span>
+						<span class="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-muted">{t.description}</span>
+					</span>
 				</button>
 			{/each}
 		</div>
-		<p class="mt-2 text-xs text-muted">
-			A template just fills in a starting point — every option below stays yours to change.
-		</p>
 	</div>
 
 	<div class="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
 		<div class="min-w-0 space-y-5">
 			<section class="rounded-panel bg-surface p-5 shadow-object">
-				<h2 class="mb-3 text-[13px] font-semibold text-muted">Card content</h2>
+				<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">Card content</h2>
 				<div class="grid gap-4 sm:grid-cols-2">
 					<div>
 						<p class="mb-2 text-sm font-medium text-ink">Front</p>
@@ -247,7 +252,7 @@
 							{#each FLASHCARD_FIELDS as f (f.id)}
 								<label class="flex items-center gap-2 text-sm text-muted">
 									<input
-										type="checkbox"
+										type="checkbox" class="xhz-check"
 										checked={front.includes(f.id)}
 										onchange={(e) => toggleField('front', f.id, e.currentTarget.checked)}
 									/>
@@ -262,7 +267,7 @@
 							{#each FLASHCARD_FIELDS as f (f.id)}
 								<label class="flex items-center gap-2 text-sm text-muted">
 									<input
-										type="checkbox"
+										type="checkbox" class="xhz-check"
 										checked={back.includes(f.id)}
 										onchange={(e) => toggleField('back', f.id, e.currentTarget.checked)}
 									/>
@@ -281,14 +286,14 @@
 			</section>
 
 			<section class="rounded-panel bg-surface p-5 shadow-object">
-				<h2 class="mb-3 text-[13px] font-semibold text-muted">Card style</h2>
+				<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">Card style</h2>
 				<div class="grid grid-cols-3 gap-2">
 					{#each CARD_STYLES as s (s.id)}
 						<button
 							type="button"
 							onclick={() => (cardStyle = s.id)}
-							class="rounded-lg border p-3 text-left transition {cardStyle === s.id
-								? 'border-transparent bg-sunk'
+							class="cursor-pointer rounded-xl border bg-surface p-3 text-left transition {cardStyle === s.id
+								? 'border-accent bg-sunk! ring-1 ring-accent'
 								: 'border-line hover:border-muted'}"
 						>
 							<span class="block text-sm font-medium text-ink">{s.label}</span>
@@ -299,7 +304,7 @@
 			</section>
 
 			<section class="rounded-panel bg-surface p-5 shadow-object">
-				<h2 class="mb-3 text-[13px] font-semibold text-muted">Sheet layout</h2>
+				<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">Sheet layout</h2>
 				<div class="grid grid-cols-2 gap-4 sm:w-1/2">
 					<label class={fieldLabel}>
 						Columns

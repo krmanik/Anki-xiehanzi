@@ -8,6 +8,8 @@
 	import { btnPrimary, btnSecondary } from '$lib/buttonStyles';
 	import ToolWordInput from '$lib/components/ToolWordInput.svelte';
 	import Download from '@lucide/svelte/icons/download';
+	import Check from '@lucide/svelte/icons/check';
+	import PaperArt from '$lib/components/scene/PaperArt.svelte';
 	import Eye from '@lucide/svelte/icons/eye';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import { renderPdfPreview } from '$lib/pdf/preview';
@@ -441,24 +443,27 @@
 	{/if}
 
 	<div class="mt-6">
-		<h2 class="mb-2 text-[13px] font-semibold text-muted">Templates</h2>
-		<div class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-			{#each TEMPLATES as t (t.id)}
+		<h2 class="mt-0 mb-3 text-[20px] font-bold tracking-[-0.02em] text-ink">Templates</h2>
+		<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+			{#each TEMPLATES as t, i (t.id)}
+				{@const on = activeTemplate === t.id}
 				<button
 					type="button"
+					aria-pressed={on}
 					onclick={() => pickTemplate(t)}
-					class="rounded-lg border p-3 text-left transition {activeTemplate === t.id
-						? 'border-transparent bg-sunk'
-						: 'border-line hover:border-muted'}"
+					class="relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border-0 bg-surface p-0 text-left transition-[transform,box-shadow] duration-300 ease-spring hover:-translate-y-0.5 hover:shadow-raised focus-visible:outline-3 focus-visible:outline-accent {on
+						? 'shadow-raised ring-3 ring-accent'
+						: 'shadow-object'}"
 				>
-					<span class="block text-sm font-medium text-ink">{t.name}</span>
-					<span class="mt-0.5 block text-xs text-muted">{t.description}</span>
+					<span class="block h-[96px] w-full sm:h-[112px]"><PaperArt id={t.id} n={i} /></span>
+					{#if on}<span class="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-fill text-on-fill shadow-raised"><Check class="size-4" strokeWidth={3} /></span>{/if}
+					<span class="block px-3.5 pt-2.5 pb-3">
+						<span class="block text-[15px] font-bold text-ink">{t.name}</span>
+						<span class="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-muted">{t.description}</span>
+					</span>
 				</button>
 			{/each}
 		</div>
-		<p class="mt-2 text-xs text-muted">
-			A template just fills in a starting point — every option below stays yours to change.
-		</p>
 	</div>
 
 	{#snippet boxStylePicker()}
@@ -468,8 +473,8 @@
 				<button
 					type="button"
 					onclick={() => (gridStyle = opt.id)}
-					class="flex flex-col items-center gap-1 rounded-lg border p-2 transition {gridStyle === opt.id
-						? 'border-transparent bg-sunk'
+					class="flex flex-col items-center gap-1 cursor-pointer rounded-xl border bg-surface p-2 transition {gridStyle === opt.id
+						? 'border-accent bg-sunk! ring-1 ring-accent'
 						: 'border-line hover:border-muted'}"
 				>
 					<svg viewBox="0 0 40 40" width="36" height="36" class="text-muted">
@@ -500,22 +505,22 @@
 		<div class="min-w-0 space-y-5">
 			{#if template === 'study'}
 				<section class="rounded-panel bg-surface p-5 shadow-object">
-					<h2 class="mb-3 text-[13px] font-semibold text-muted">Character card content</h2>
+					<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">Character card content</h2>
 					<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
 						<label class="flex items-center gap-2 text-sm text-muted">
-							<input type="checkbox" bind:checked={showPinyin} />
+							<input type="checkbox" class="xhz-check" bind:checked={showPinyin} />
 							Pinyin
 						</label>
 						<label class="flex items-center gap-2 text-sm text-muted">
-							<input type="checkbox" bind:checked={showDefinition} />
+							<input type="checkbox" class="xhz-check" bind:checked={showDefinition} />
 							Definition
 						</label>
 						<label class="flex items-center gap-2 text-sm text-muted">
-							<input type="checkbox" bind:checked={showVocabulary} />
+							<input type="checkbox" class="xhz-check" bind:checked={showVocabulary} />
 							Vocabulary
 						</label>
 						<label class="flex items-center gap-2 text-sm text-muted">
-							<input type="checkbox" bind:checked={showExamples} />
+							<input type="checkbox" class="xhz-check" bind:checked={showExamples} />
 							Example sentences
 						</label>
 					</div>
@@ -545,9 +550,9 @@
 				</section>
 
 				<section class="rounded-panel bg-surface p-5 shadow-object">
-					<h2 class="mb-3 text-[13px] font-semibold text-muted">Practice section</h2>
+					<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">Practice section</h2>
 					<label class="mb-3 flex items-center gap-2 text-sm text-muted">
-						<input type="checkbox" bind:checked={showStrokeOrder} />
+						<input type="checkbox" class="xhz-check" bind:checked={showStrokeOrder} />
 						Show stroke order row
 					</label>
 					<div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -568,7 +573,7 @@
 				</section>
 			{:else}
 				<section class="rounded-panel bg-surface p-5 shadow-object">
-					<h2 class="mb-3 text-[13px] font-semibold text-muted">Page & grid</h2>
+					<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">Page & grid</h2>
 					<div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
 						<label class={fieldLabel}>
 							Layout
@@ -601,7 +606,7 @@
 				</section>
 
 				<section class="rounded-panel bg-surface p-5 shadow-object">
-					<h2 class="mb-3 text-[13px] font-semibold text-muted">Pinyin</h2>
+					<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">Pinyin</h2>
 					<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
 						<label class={fieldLabel}>
 							Display
@@ -612,12 +617,12 @@
 							</select>
 						</label>
 						<label class="flex items-center gap-2 text-sm text-muted sm:mt-6">
-							<input type="checkbox" bind:checked={toneColors} />
+							<input type="checkbox" class="xhz-check" bind:checked={toneColors} />
 							Use tone colors
 						</label>
 						{#if layout === 'grid'}
 							<label class="flex items-center gap-2 text-sm text-muted sm:mt-6">
-								<input type="checkbox" bind:checked={pinyinRuled} />
+								<input type="checkbox" class="xhz-check" bind:checked={pinyinRuled} />
 								Ruled line under pinyin
 							</label>
 						{/if}
@@ -626,7 +631,7 @@
 
 				{#if layout === 'sentence'}
 					<section class="rounded-panel bg-surface p-5 shadow-object">
-						<h2 class="mb-3 text-[13px] font-semibold text-muted">
+						<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">
 							Repeat <span class="font-normal normal-case text-muted">— how many times the line copies down the page</span>
 						</h2>
 						<label class="{fieldLabel} block max-w-[10rem]">
@@ -636,7 +641,7 @@
 					</section>
 				{:else}
 					<section class="rounded-panel bg-surface p-5 shadow-object">
-						<h2 class="mb-3 text-[13px] font-semibold text-muted">Row content</h2>
+						<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">Row content</h2>
 						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 							<label class={fieldLabel}>
 								Group by
@@ -646,14 +651,14 @@
 								</select>
 							</label>
 							<label class="flex items-center gap-2 text-sm text-muted sm:mt-6">
-								<input type="checkbox" bind:checked={showMeaning} />
+								<input type="checkbox" class="xhz-check" bind:checked={showMeaning} />
 								Show English meaning under the pinyin
 							</label>
 						</div>
 					</section>
 
 					<section class="rounded-panel bg-surface p-5 shadow-object">
-						<h2 class="mb-3 text-[13px] font-semibold text-muted">Stroke order</h2>
+						<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">Stroke order</h2>
 						<label class={fieldLabel}>
 							Mode
 							<select bind:value={strokeOrderMode} class="{fieldSelect} max-w-xs">
@@ -665,7 +670,7 @@
 					</section>
 
 					<section class="rounded-panel bg-surface p-5 shadow-object">
-						<h2 class="mb-3 text-[13px] font-semibold text-muted">
+						<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">
 							Hint boxes <span class="font-normal normal-case text-muted">— full guide glyph</span>
 						</h2>
 						<div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -682,7 +687,7 @@
 								</select>
 							</label>
 							<label class="flex items-center gap-2 text-sm text-muted sm:mt-6">
-								<input type="checkbox" bind:checked={useHintColor} />
+								<input type="checkbox" class="xhz-check" bind:checked={useHintColor} />
 								Custom color
 							</label>
 							{#if useHintColor}
@@ -692,7 +697,7 @@
 					</section>
 
 					<section class="rounded-panel bg-surface p-5 shadow-object">
-						<h2 class="mb-3 text-[13px] font-semibold text-muted">
+						<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">
 							Trace boxes <span class="font-normal normal-case text-muted">— faded, trace-over glyph</span>
 						</h2>
 						<div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -718,7 +723,7 @@
 					</section>
 
 					<section class="rounded-panel bg-surface p-5 shadow-object">
-						<h2 class="mb-3 text-[13px] font-semibold text-muted">
+						<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">
 							Blank boxes <span class="font-normal normal-case text-muted">— no guide at all, added after the hints/traces above</span>
 						</h2>
 						<label class="{fieldLabel} block max-w-[10rem]">
@@ -728,7 +733,7 @@
 					</section>
 
 					<section class="rounded-panel bg-surface p-5 shadow-object">
-						<h2 class="mb-3 text-[13px] font-semibold text-muted">
+						<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">
 							How far to fill <span class="font-normal normal-case text-muted">— every row of boxes always reaches the page's right edge</span>
 						</h2>
 						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -744,7 +749,7 @@
 								/>
 							</label>
 							<label class="flex items-center gap-2 text-sm text-muted sm:mt-6">
-								<input type="checkbox" bind:checked={fillPage} />
+								<input type="checkbox" class="xhz-check" bind:checked={fillPage} />
 								Fill the whole page instead — one item per page
 							</label>
 						</div>

@@ -51,7 +51,8 @@
 </script>
 
 <section class="mx-auto grid min-h-[70vh] max-w-[1180px] place-items-center px-4 py-10 sm:py-16">
-	<div class="w-full max-w-[420px] rounded-panel bg-surface p-6 shadow-raised sm:p-9">
+	<div class="w-full max-w-[440px] overflow-hidden rounded-2xl bg-surface shadow-raised">
+		<div class="p-6 sm:p-9">
 		{#if cloud.user && !tried}
 			<h1 class="mt-0 mb-1.5 text-[26px] font-bold tracking-[-0.03em] text-ink">You're signed in</h1>
 			<p class="mt-0 mb-6 text-[15px] text-muted">{cloud.user.email || cloud.user.name}</p>
@@ -138,6 +139,7 @@
 				>
 			</p>
 		{/if}
+		</div>
 	</div>
 	<p class="mt-5 mb-0 max-w-[420px] text-center text-[12.5px] text-muted">
 		Learning needs no account. By signing in you agree to the <a href="{base}/docs/terms" class="text-ink">terms</a> and <a href="{base}/docs/privacy" class="text-ink">privacy policy</a>.

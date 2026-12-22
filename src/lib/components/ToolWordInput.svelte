@@ -45,17 +45,17 @@
 	}
 </script>
 
-<div>
+<div class="overflow-hidden rounded-[20px] bg-surface shadow-raised ring-1 ring-line ring-inset focus-within:ring-2 focus-within:ring-accent">
 	<textarea
 		bind:value
-		rows={8}
+		rows={6}
 		placeholder="One word or character per line — or paste a list"
-		class="w-full rounded-card border-0 bg-sunk p-3 text-[15px] text-ink outline-none placeholder:text-muted/70 transition-[background-color,box-shadow] focus:bg-surface focus:ring-2 focus:ring-accent"
+		class="block w-full resize-y border-0 bg-transparent px-5 pt-4 pb-2 font-zh text-[18px] leading-relaxed text-ink outline-none placeholder:font-sans placeholder:text-[15px] placeholder:text-muted/70 focus:ring-0"
 		lang="zh-Hans"
 	></textarea>
 
 	{#if index}
-		<div class="mt-4 flex flex-wrap items-center gap-3 rounded-panel bg-sunk p-3">
+		<div class="flex flex-wrap items-center gap-2.5 border-t border-line px-4 py-3">
 			<span class="text-[13px] font-medium text-muted">
 				Or fill from
 			</span>
@@ -79,5 +79,5 @@
 		</div>
 	{/if}
 
-	{#if error}<p class="mt-2 text-xs text-err-ink">{error}</p>{/if}
+	{#if error}<p class="m-0 px-5 pb-3 text-xs text-err-ink">{error}</p>{/if}
 </div>

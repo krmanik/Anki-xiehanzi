@@ -22,15 +22,15 @@
 </script>
 
 {#snippet list(items: string[])}
-	<ul class="m-0 grid list-none gap-x-8 gap-y-3 p-0 sm:grid-cols-2">
-		{#each items as item (item)}<li class="flex gap-3 text-[16px] text-ink"><Check class="mt-1 size-[18px] shrink-0 text-ok" strokeWidth={3} />{item}</li>{/each}
+	<ul class="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
+		{#each items as item (item)}<li class="flex items-center gap-3.5 rounded-2xl bg-surface px-4 py-3.5 text-[16px] text-ink shadow-object"><span class="grid size-8 shrink-0 place-items-center rounded-full bg-fill text-on-fill"><Check class="size-4" strokeWidth={3} /></span>{item}</li>{/each}
 	</ul>
 {/snippet}
 
-<div class="{PAGE} pt-6 pb-16 sm:pt-9">
+<div class="{PAGE} pt-6 pb-16 sm:pt-9" data-level={book.level}>
 	<a href="{base}/books" class="text-[15px] font-semibold text-muted no-underline hover:text-ink">Books</a>
 	<section class="mt-4 grid items-center gap-8 md:grid-cols-2 md:gap-12">
-		<div class="grid grid-cols-2 items-center gap-3 rounded-tile bg-sunk p-4 sm:gap-5 sm:p-7">
+		<div class="xhz-tint grid grid-cols-2 items-center gap-3 rounded-2xl p-4 shadow-raised sm:gap-5 sm:p-7">
 			<img src={coverSrc(book)} alt="Cover of {book.title}" width="480" height="621" class="{img} {inside ? '' : 'col-span-2 mx-auto w-3/5!'}" />
 			{#if inside}<img src={inside} alt="A page from {book.title}" width="600" height="600" class="{img} aspect-[480/621]" />{/if}
 		</div>
@@ -63,8 +63,8 @@
 		<ol class="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-3">
 			{#each data.topics as t, i (t.name + i)}
 				<li>
-					<a href="{base}/learn/{book.level}/{i + 1}" class="flex h-full items-baseline gap-3 rounded-card bg-surface px-4 py-3 text-ink no-underline ring-1 ring-line transition-colors ring-inset hover:bg-sunk">
-						<span class="w-6 shrink-0 text-[14px] text-muted tabular-nums">{i + 1}</span>
+					<a href="{base}/learn/{book.level}/{i + 1}" class="flex h-full items-center gap-3 rounded-2xl bg-surface px-3.5 py-3 text-ink no-underline shadow-object transition-[transform,box-shadow] duration-300 ease-spring hover:-translate-y-0.5 hover:shadow-raised">
+						<span class="grid size-9 shrink-0 place-items-center rounded-xl bg-sunk text-[14.5px] font-bold text-accent tabular-nums">{i + 1}</span>
 						<span class="min-w-0"><b class="block text-[15px] font-semibold">{t.name}</b><span class="block truncate font-zh text-[14px] text-muted" lang="zh-Hans">{t.first}</span></span>
 						<span class="ml-auto shrink-0 text-[13px] text-muted">{t.words} words</span>
 					</a>

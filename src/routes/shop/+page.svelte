@@ -18,7 +18,11 @@
 	import ShopProductCard from '$lib/components/ShopProductCard.svelte';
 	import ShopProductModal from '$lib/components/ShopProductModal.svelte';
 	import { visibleProducts, type ShopProduct } from '$lib/shop';
-	import { buttonClass, Card, chipClass, PAGE, PageHeader, SECTION_H2 } from '$lib/ui';
+	import { buttonClass, Card, PAGE, PageHeader, SECTION_H2, SECTION_LINK } from '$lib/ui';
+	import type { Mood } from '$lib/nav';
+	import CardArt, { type ArtId } from '$lib/components/scene/CardArt.svelte';
+	import SceneCard from '$lib/components/scene/SceneCard.svelte';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 
 	const PATREON_SHOP = 'https://www.patreon.com/cw/krmani/shop';
@@ -68,6 +72,12 @@
 		{ title: 'Download from the post', body: "The product's Patreon post holds the .apkg once bought." },
 		{ title: 'Import into Anki', body: 'File → Import in Anki, desktop or phone.' }
 	];
+	const STEP_LOOK: Mood[] = ['dusk', 'spring', 'jade'];
+	const free: { title: string; go: string; path: string; zh: string; pinyin: string; section: Mood; art: ArtId }[] = [
+		{ title: 'HSK decks', go: 'Pick a level', path: '/hsk', zh: '汉语', pinyin: 'Hànyǔ', section: 'autumn', art: 'hsk' },
+		{ title: 'The 214 radicals', go: 'Browse them', path: '/radicals', zh: '部首', pinyin: 'bùshǒu', section: 'spring', art: 'dictionary' },
+		{ title: 'Your own deck', go: 'Create a deck', path: '/create', zh: '卡片', pinyin: 'kǎpiàn', section: 'sunset', art: 'anki' }
+	];
 </script>
 
 <section class={PAGE}>
@@ -106,31 +116,28 @@
 	<!-- How a purchase reaches Anki. Buying a deck file is not the checkout most
 	     people expect, so say it before they ask. -->
 	<h2 class="{SECTION_H2} mt-14 mb-6 sm:mt-[88px]">How it works</h2>
-	<ol class="m-0 grid list-none gap-4 p-0 sm:grid-cols-3">
+	<ol class="m-0 grid list-none gap-6 p-0 sm:grid-cols-3">
 		{#each steps as step, i (step.title)}
-			<li>
-				<Card class="h-full">
-					<h3 class="m-0 flex items-center gap-2.5 text-[17px] font-semibold text-ink">
-						<span
-							class="grid size-7 shrink-0 place-items-center rounded-full bg-fill text-sm font-bold text-on-fill"
-							aria-hidden="true">{i + 1}</span
-						>
-						{step.title}
-					</h3>
-					<p class="mt-2 mb-0 text-[15px] leading-relaxed text-muted">{step.body}</p>
-				</Card>
+			<li class="xhz-tint rounded-2xl p-5 sm:p-6" data-section={STEP_LOOK[i]}>
+				<div>
+					<span class="mb-4 grid size-12 place-items-center rounded-2xl bg-fill text-[22px] font-bold text-on-fill" aria-hidden="true">{i + 1}</span>
+					<h3 class="m-0 text-[19px] font-bold tracking-[-0.02em] text-ink">{step.title}</h3>
+					<p class="mt-1.5 mb-0 text-[15px] leading-relaxed text-muted">{step.body}</p>
+				</div>
 			</li>
 		{/each}
 	</ol>
 
-	<Card tint="sunk" class="mt-4 flex flex-wrap items-center justify-between gap-3">
-		<p class="m-0 text-[15px] text-ink"><span class="font-bold">Not ready to buy?</span> <span class="text-muted">Everything below is free.</span></p>
-		<div class="flex flex-wrap gap-2">
-			<a href="{base}/hsk" class={chipClass(false, true)}>Free HSK decks</a>
-			<a href="{base}/radicals" class={chipClass(false, true)}>Radicals</a>
-			<a href="{base}/create" class={chipClass(false, true)}>Deck creator</a>
-		</div>
-	</Card>
+	<h2 class="{SECTION_H2} mt-14 mb-6 sm:mt-[88px]">Free, too</h2>
+	<div class="grid gap-6 pb-8 sm:grid-cols-3">
+		{#each free as f (f.path)}
+			<SceneCard zh={f.zh} pinyin={f.pinyin} section={f.section} artClass="h-[170px]">
+				{#snippet art()}<CardArt id={f.art} />{/snippet}
+				<h3 class="mt-0 mb-4 text-[21px] font-bold tracking-[-0.03em] text-(--section-ink)">{f.title}</h3>
+				<a href="{base}{f.path}" class="{SECTION_LINK} mt-auto w-full">{f.go}<ChevronRight class="size-4" /></a>
+			</SceneCard>
+		{/each}
+	</div>
 </section>
 
 {#if selected && manifest}

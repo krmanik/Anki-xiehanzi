@@ -34,8 +34,8 @@
 				{#each docs as doc}
 					<a
 						href={doc.href}
-						class="rounded-md px-3 py-1.5 text-sm transition {doc.slug === current
-							? 'bg-sunk font-medium text-ink'
+						class="rounded-lg px-3 py-1.5 text-sm transition {doc.slug === current
+							? 'bg-fill font-semibold text-on-fill'
 							: 'text-muted hover:text-ink'}"
 					>{doc.label}</a>
 				{/each}
@@ -56,7 +56,7 @@
 					<a
 						href={doc.href}
 						class="rounded-md px-3 py-2 text-sm transition {doc.slug === current
-							? 'font-medium text-ink'
+							? 'font-semibold text-accent'
 							: 'text-muted hover:text-ink'}"
 					>{doc.label}</a>
 				{/each}

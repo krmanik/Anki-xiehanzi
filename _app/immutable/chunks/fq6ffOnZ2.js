@@ -1,1 +1,0 @@
-import{Nt as e}from"./DoLB4u2t.js";var t,n=e((()=>{t=globalThis||self}));export{n,t};

@@ -71,10 +71,11 @@ export type TestMode = 'exam' | 'test';
 export type Answers = Record<number, string>;
 
 export const PAPERS = [
-	{ id: 'hsk1-sample', level: '1', title: 'Official sample paper', questions: 40, minutes: 35, parts: 'Listening 20 · Reading 20' },
-	{ id: 'hsk2-sample', level: '2', title: 'Official sample paper', questions: 60, minutes: 55, parts: 'Listening 25 · Reading 25 · Writing 10' },
-	{ id: 'hsk3-sample', level: '3', title: 'Official sample paper', questions: 70, minutes: 78, parts: 'Listening 30 · Reading 30 · Writing 10' },
-	{ id: 'hsk4-sample', level: '4', title: 'Official sample paper', questions: 70, minutes: 80, parts: 'Listening 32 · Reading 32 · Writing 6' }
+	{ id: 'hsk1-sample', level: '1', title: 'Official sample paper', questions: 40, minutes: 35 },
+	{ id: 'hsk2-sample', level: '2', title: 'Official sample paper', questions: 60, minutes: 55 },
+	{ id: 'hsk3-sample', level: '3', title: 'Official sample paper', questions: 70, minutes: 78 },
+	{ id: 'hsk4-sample', level: '4', title: 'Official sample paper', questions: 70, minutes: 80 },
+	{ id: 'hsk5-sample', level: '5', title: 'Official sample paper', questions: 72, minutes: 105 }
 ];
 
 export const letter = (i: number): string => 'ABCDEFGH'[i];

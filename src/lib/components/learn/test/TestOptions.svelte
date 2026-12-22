@@ -23,6 +23,8 @@
 	}
 	let { paper, options, picked, answer, pinyin = true, used = [], disabled = false, compact = false, label, onpick }: Props = $props();
 	const pics = $derived(options.some((o) => o.img));
+	const longest = $derived(Math.max(0, ...options.map((o) => (o.zh ? plain(o.zh).length : 0))));
+	const cols = $derived(longest > 26 ? '' : options.length === 4 ? (longest > 8 ? 'sm:grid-cols-2' : 'grid-cols-2') : options.length > 3 ? 'grid-cols-2 sm:grid-cols-3' : 'sm:grid-cols-3');
 
 	const tone = (x: string) =>
 		answer && x === answer
@@ -34,7 +36,7 @@
 					: 'border-line bg-surface';
 </script>
 
-<div role="group" aria-label={label} class="grid {compact ? 'gap-1.5' : 'gap-2.5'} {compact && pics ? 'grid-cols-3 sm:grid-cols-6' : pics ? 'grid-cols-3' : options.length > 3 ? 'grid-cols-2 sm:grid-cols-3' : 'sm:grid-cols-3'}">
+<div role="group" aria-label={label} class="grid {compact ? 'gap-1.5' : 'gap-2.5'} {compact && pics ? 'grid-cols-3 sm:grid-cols-6' : pics ? 'grid-cols-3' : cols}">
 	{#each options as o, i (i)}
 		{@const x = letter(i)}
 		{@const off = disabled || !!answer || used.includes(x)}

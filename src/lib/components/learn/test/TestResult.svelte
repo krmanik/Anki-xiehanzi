@@ -56,7 +56,7 @@
 		<div class="mx-auto mb-6 grid max-w-[520px] gap-4 text-left sm:grid-cols-2">
 			{#each paper.sections as s, i (i)}
 				<div>
-					<div class="mb-1.5 flex justify-between text-[15px] font-bold text-ink"><span>{s.title}</span><span class="tabular-nums">{score.sections[i].right}/{score.sections[i].total}</span></div>
+					<div class="mb-1.5 flex justify-between text-[15px] font-bold text-ink"><span>{s.title}</span><span class="tabular-nums">{score.sections[i].total ? `${score.sections[i].right}/${score.sections[i].total}` : '–'}</span></div>
 					{#each paper.parts.map((p, k) => ({ p, k })).filter((x) => x.p.section === i) as { p, k } (k)}
 						{@const v = score.parts[k]}
 						{#if v.total}<div class="mb-1 flex items-center gap-2 text-[13px] text-muted">

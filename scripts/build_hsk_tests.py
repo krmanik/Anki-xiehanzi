@@ -25,6 +25,8 @@ PAPERS = {
     "hsk2-sample": ("二级", "样卷", {2: rows(0, 1, 2, 3), 3: rows(4, 5), 4: bank(2), 5: bank(3, "abcde"), 9: bank(5), 17: [f"7-{n}" for n in range(6)]}),
     "hsk3-sample": ("三级", "样卷", {2: bank(1), 3: bank(2, "abcde"), 16: [f"7-{n}" for n in range(6)]}),
     "hsk4-sample": ("四级", "样卷", {14: [f"7-{n}" for n in range(1, 6)]}),
+    "hsk5-sample": ("五级", "样卷", {17: ["8-1"]}),
+    "hsk6-sample": ("六级", "样卷", {}),
 }
 
 
@@ -60,7 +62,7 @@ def pictures(doc, page, dest, ids):
     for r, name in zip(boxes, ids):
         px = p.get_pixmap(clip=r, dpi=260)
         im = Image.frombytes("RGB", (px.width, px.height), px.samples)
-        im.thumbnail((360, 360))
+        im.thumbnail((360, 360) if len(ids) > 1 else (760, 760))
         im.save(dest / f"{name}.webp", quality=82)
 
 

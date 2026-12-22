@@ -6,7 +6,7 @@
   Both keep the attempt in this browser, so closing the tab loses nothing.
 -->
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Check from '@lucide/svelte/icons/check';
@@ -79,6 +79,7 @@
 	let audio: HTMLAudioElement | undefined;
 	let until = 0;
 	let body: HTMLElement | undefined = $state();
+	let tabs: HTMLElement | undefined = $state();
 
 	onMount(() => {
 		audio = new Audio(`${base}/data/tests/${paper.id}/${paper.audio}`);
@@ -91,11 +92,11 @@
 		};
 		audio.onplaying = () => ((playing = true), (paused = false), (failed = false));
 		audio.onerror = () => (failed = true);
-		const tick = setInterval(ontick, 250);
+		const timer = setInterval(ontick, 250);
 		const leave = () => keep();
 		window.addEventListener('pagehide', leave);
 		return () => {
-			clearInterval(tick);
+			clearInterval(timer);
 			window.removeEventListener('pagehide', leave);
 			keep();
 			audio!.ontimeupdate = audio!.onpause = audio!.onplaying = audio!.onerror = null;
@@ -149,6 +150,7 @@
 	function show(i: number) {
 		part = i;
 		body?.scrollTo({ top: 0 });
+		void tick().then(() => tabs?.querySelector('[aria-current]')?.scrollIntoView?.({ inline: 'center', block: 'nearest' }));
 	}
 
 	function start(resume: boolean) {
@@ -398,10 +400,10 @@
 					<span class="flex-1 text-[15px] font-semibold text-ink">{failed ? 'The recording could not load.' : 'The recording stopped.'}</span>
 					<button type="button" class={buttonClass('primary', 'sm')} onclick={() => ((failed = false), playFrom(heard))}>{failed ? 'Try again' : 'Continue'}</button>
 				{:else if exam}
-					<nav class="flex flex-1 gap-1.5 overflow-x-auto" aria-label="Parts">
+					<nav bind:this={tabs} class="flex min-w-0 flex-1 gap-1.5 overflow-x-auto" aria-label="Parts">
 						{#each partsHere as { p, i } (i)}
 							{@const done = p.questions.filter((q) => answers[q.n]).length}
-							<button type="button" aria-current={i === part ? 'true' : undefined} onclick={() => show(i)} class="min-h-11 min-w-[58px] cursor-pointer rounded-xl border-0 px-2 text-[13px] leading-tight font-semibold tabular-nums {i === part ? 'bg-ink text-ground' : 'bg-sunk text-muted hover:text-ink'}">{rangeOf(p)}<br />{done}/{p.questions.length}</button>
+							<button type="button" aria-current={i === part ? 'true' : undefined} onclick={() => show(i)} class="min-h-11 min-w-[58px] shrink-0 cursor-pointer whitespace-nowrap rounded-xl border-0 px-2 text-[13px] leading-tight font-semibold tabular-nums {i === part ? 'bg-ink text-ground' : 'bg-sunk text-muted hover:text-ink'}">{rangeOf(p)}<br />{done}/{p.questions.length}</button>
 						{/each}
 					</nav>
 					<button type="button" class="{buttonClass('primary', 'md')} shrink-0" disabled={left === null} title={left === null ? 'Opens when the recording ends' : undefined} onclick={() => (asking = 'next')}>{paper.sections[section + 1]?.title ?? 'Hand in'}</button>

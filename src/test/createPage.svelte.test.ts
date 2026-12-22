@@ -182,6 +182,28 @@ describe('Create page — field front/back selection', () => {
 		expect(within(back).getByText('Pinyin')).toBeInTheDocument();
 	});
 
+	it('sets pinyin tone marks independently on the front and back', async () => {
+		const user = userEvent.setup();
+		render(Page);
+		await toStep(user, 'Card style');
+		const front = screen.getByRole('region', { name: 'Front of the card' });
+		const back = screen.getByRole('region', { name: 'Back of the card' });
+		expect(within(front).queryByRole('checkbox', { name: 'Tone marks' })).toBeNull();
+
+		await user.click(within(front).getByText('Front'));
+		await user.click(screen.getByRole('button', { name: 'Pinyin' }));
+		const frontTones = within(front).getByRole('checkbox', { name: 'Tone marks' });
+		const backTones = within(back).getByRole('checkbox', { name: 'Tone marks' });
+		expect(frontTones).toBeChecked();
+		expect(backTones).toBeChecked();
+
+		await user.click(frontTones);
+		expect(frontTones).not.toBeChecked();
+		expect(backTones).toBeChecked();
+		await user.click(within(front).getByRole('button', { name: 'Remove Pinyin from the front' }));
+		expect(within(front).queryByRole('checkbox', { name: 'Tone marks' })).toBeNull();
+	});
+
 	it('moves a field to the other side and reorders it from the keyboard', async () => {
 		const user = userEvent.setup();
 		render(Page);

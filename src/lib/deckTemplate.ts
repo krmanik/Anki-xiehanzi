@@ -29,6 +29,9 @@ export interface TabContent {
 		additional: string[];
 		// Fields the front also carries but starts without; its sidebar can show them.
 		frontOptional?: string[];
+		// Initial tone-mark visibility for each side; undefined keeps the marks.
+		frontToneMarks?: boolean;
+		backToneMarks?: boolean;
 		// Per-card-type visual overrides. Each card type styles its elements
 		// independently; the export scopes them via a `.ctN` wrapper class.
 		elementStyles: CardElementStyles;
@@ -1208,12 +1211,16 @@ for (var _hide of hideList) {
 			sidebarSections(fields, frontSel, 'front', writingFront || askWriting, frontOptional),
 			[
 				...frontDefaultOff,
+				...(tabContent[card].frontToneMarks === false ? ['text-tones'] : []),
 				...(frontOptional.includes('Examples') ? ['text-ex-pinyin', 'text-ex-translation'] : []),
 				// The outline is the answer to "write it".
 				...(askWriting ? ['text-writing', 'text-outline'] : [])
 			]
 		);
-		AFMT = seedSide(AFMT, sidebarSections(fields, backSel, 'back', writingBack), backDefaultOff);
+		AFMT = seedSide(AFMT, sidebarSections(fields, backSel, 'back', writingBack), [
+			...backDefaultOff,
+			...(tabContent[card].backToneMarks === false ? ['text-tones'] : [])
+		]);
 
 		// When Simplified and Traditional are identical, hide the redundant
 		// traditional display so the card shows a single hanzi (runtime check).
@@ -1238,14 +1245,21 @@ for (var _hide of hideList) {
     else dedupe();
 })();
 </script>`;
+		// Apply a toneless initial view on sides without the control bar too. A saved
+		// sidebar choice wins when the card is reviewed again.
+		const initialTones = (side: 'front' | 'back', visible: boolean | undefined) => {
+			if (visible !== false) return '';
+			const key = `${side === 'front' && frontOptional.length ? 'ask-' : side}text-tones`;
+			return `<script>ankiWhenReady(function(){if(Persistence.getItem(${JSON.stringify(key)})==null)setTones(false);});</script>\n`;
+		};
 		// anki-tts, only on a side that actually shows Examples. Its module runs
 		// once (module scripts don't re-execute on re-insertion), so it's safe to
 		// emit on every card of that shape; stopTts?.() re-runs each card, like the
 		// writing template's own guard, so a sentence playing when the reader
 		// advances doesn't bleed into the next card.
 		const ttsScript = `${CONSTANTS.ANKI_TTS_SCRIPT}\n<script>window.stopTts?.();</script>`;
-		QFMT = colorDefaultScript + QFMT + dedupeScript + (frontSel.includes('frontExamples') || frontOptional.includes('Examples') ? ttsScript : '');
-		AFMT = colorDefaultScript + AFMT + dedupeScript + (backSel.includes('backExamples') ? ttsScript : '');
+		QFMT = colorDefaultScript + QFMT + initialTones('front', tabContent[card].frontToneMarks) + dedupeScript + (frontSel.includes('frontExamples') || frontOptional.includes('Examples') ? ttsScript : '');
+		AFMT = colorDefaultScript + AFMT + initialTones('back', tabContent[card].backToneMarks) + dedupeScript + (backSel.includes('backExamples') ? ttsScript : '');
 
 		tmpls.push({ name: card, qfmt: QFMT, afmt: AFMT });
 

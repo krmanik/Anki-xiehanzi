@@ -23,14 +23,18 @@ const FIELDS = [
 	'Frequency'
 ];
 
-const card = (front: string[], back: string[]): TabContent => ({
-	'Card 1': { front, back, groups: [] } as never
+const card = (
+	front: string[],
+	back: string[],
+	options: Partial<TabContent[string]> = {}
+): TabContent => ({
+	'Card 1': { front, back, groups: [], ...options } as never
 });
 
-function build(front: string[], back: string[]) {
+function build(front: string[], back: string[], options: Partial<TabContent[string]> = {}) {
 	const { tmpls } = buildNoteTemplates({
 		fields: FIELDS,
-		tabContent: card(front, back),
+		tabContent: card(front, back, options),
 		includeAudio: false,
 		template: { font: 'default' } as never
 	});
@@ -199,6 +203,19 @@ describe('review sidebar — per-side preferences', () => {
 		mount(t.afmt);
 		expect(document.getElementById('text-zhuyin')).toBeNull();
 		expect((document.getElementById('char_zhuyin') as HTMLElement).style.display).toBe('none');
+	});
+
+	it('starts with toneless pinyin on the front and toned pinyin on the back', () => {
+		installPersistence();
+		const t = build(['frontPinyin'], ['backPinyin'], { frontToneMarks: false });
+		mount(t.qfmt.replaceAll('{{Pinyin}}', 'xué xí'));
+		expect(document.getElementById('char_pinyin')?.textContent).toBe('xue xi');
+		expect(document.body.classList.contains('no-tones')).toBe(true);
+
+		document.body.innerHTML = '';
+		mount(t.afmt.replaceAll('{{Pinyin}}', 'xué xí'));
+		expect(document.getElementById('char_pinyin')?.textContent).toBe('xué xí');
+		expect(document.body.classList.contains('no-tones')).toBe(false);
 	});
 });
 

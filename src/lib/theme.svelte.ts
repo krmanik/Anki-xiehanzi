@@ -1,4 +1,5 @@
 // Impure half of the theme: reads/writes storage and sets `data-theme` on <html>.
+import { paintBars } from './ui/browserBars';
 import { nextTheme, parsePref, resolveTheme, THEME_KEY, type Theme } from './theme';
 
 let theme = $state<Theme>('light');
@@ -10,6 +11,7 @@ function systemDark(): boolean {
 function apply(t: Theme) {
 	theme = t;
 	document.documentElement.dataset.theme = t;
+	paintBars();
 }
 
 export function initTheme() {

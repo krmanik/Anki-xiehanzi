@@ -44,6 +44,11 @@ browser and kept in IndexedDB (`xhz-reader`); nothing is uploaded.
 - The bars keep their space when they fade on a phone, so nothing moves.
 - The reader's theme is put on `<html>` while a book is open and taken off again on closing. Paper
   is the light theme plus `data-paper` (`app.css`).
+- The phone's status bar and toolbar take the page's colour through `$lib/ui/browserBars`
+  (`use:browserBars` on any full-screen room). Safari from iOS 26 ignores `theme-color` and looks
+  only at newly fixed elements, so a new theme makes new edge strips.
+- Storage reads give up after 8 s with a message: a stuck transaction in another tab would
+  otherwise leave the page waiting forever.
 - Words up to the chosen HSK level, marked by hand, or mastered in Learn count as known; the rest
   get pinyin and an underline.
 - Reading aloud uses the device's own Mandarin voice when it has a good one, else the site's voice.

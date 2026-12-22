@@ -36,9 +36,9 @@
 		try {
 			books = await listBooks();
 			for (const b of books) if (b.cover && !covers[b.id]) covers[b.id] = URL.createObjectURL(b.cover);
-		} catch {
+		} catch (e) {
 			books = [];
-			error = 'This browser does not let the site keep files (private window?). A book opens again only where storage is on.';
+			error = e instanceof BookError ? e.message : 'This browser does not let the site keep files (private window?). A book opens again only where storage is on.';
 		}
 	}
 	async function add(work: () => Promise<string>, name: string) {

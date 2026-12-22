@@ -53,13 +53,20 @@ function db(): Promise<IDBDatabase> {
 	return opening;
 }
 
-/** One transaction; resolves once it is written, with the request's result. */
+/**
+ * One transaction; resolves once it is written, with the request's result.
+ * It is told to finish by itself, so that a page the phone freezes cannot leave
+ * one open: that locks the shelf in every other tab. Seen once in iOS 26, where
+ * reading then waited forever, so a read gives up and says what to do.
+ */
 async function run<T>(stores: Store[], mode: IDBTransactionMode, work: (tx: IDBTransaction) => IDBRequest<T> | void): Promise<T | undefined> {
 	const tx = (await db()).transaction(stores, mode);
 	const req = work(tx);
+	tx.commit?.();
 	return new Promise((ok, no) => {
 		tx.oncomplete = () => ok(req ? req.result : undefined);
 		tx.onerror = tx.onabort = () => no(tx.error);
+		if (mode === 'readonly') setTimeout(no, 8000, new BookError('The shelf is busy in another tab. Close the other tabs of this site, then reload.'));
 	});
 }
 

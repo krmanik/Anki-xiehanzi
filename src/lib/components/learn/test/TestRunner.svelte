@@ -21,6 +21,7 @@
 	import { path } from '$lib/learn/store.svelte';
 	import { sfx } from '$lib/learn/sfx.svelte';
 	import { buttonClass, ICON_BUTTON, LEARN_CARD } from '$lib/ui/styles';
+	import { browserBars } from '$lib/ui/browserBars';
 	import { modalFocus } from '$lib/ui/modalFocus';
 	import TestPassage from './TestPassage.svelte';
 	import TestSpeak from './TestSpeak.svelte';
@@ -297,7 +298,7 @@
 
 <svelte:window onkeydown={onkey} />
 
-<div use:modalFocus class="xhz-learn fixed inset-0 z-50 flex flex-col bg-ground outline-none" role="dialog" aria-modal="true" aria-label="{paper.title}, {exam ? 'exam' : 'test'}">
+<div use:modalFocus use:browserBars={{ top: 'surface', bottom: stage === 'run' ? 'surface' : 'ground' }} class="xhz-learn fixed inset-0 z-50 flex flex-col bg-ground outline-none" role="dialog" aria-modal="true" aria-label="{paper.title}, {exam ? 'exam' : 'test'}">
 	<header class="flex items-center gap-3 border-b border-line bg-surface px-3 pt-[max(10px,env(safe-area-inset-top))] pb-2.5 sm:px-6">
 		<button type="button" class={ICON_BUTTON} aria-label="Close" onclick={close}><X class="size-5" /></button>
 		<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-label="Answered" aria-valuenow={Math.round(share * 100)} aria-valuemin={0} aria-valuemax={100}>

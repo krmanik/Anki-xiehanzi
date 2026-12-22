@@ -11,6 +11,7 @@
 	import { playExample } from '$lib/learn/exampleAudio';
 	import { isAnswer, spoken, type DrillQuestion } from '$lib/learn/grammar';
 	import { sfx } from '$lib/learn/sfx.svelte';
+	import { browserBars } from '$lib/ui/browserBars';
 	import { modalFocus } from '$lib/ui/modalFocus';
 	import { buttonClass, ICON_BUTTON, LEARN_CARD, LEARN_TILE } from '$lib/ui/styles';
 	import Cast from './Cast.svelte';
@@ -87,7 +88,7 @@
 
 <svelte:window {onkeydown} />
 
-<div use:modalFocus class="xhz-learn fixed inset-0 z-50 flex flex-col bg-ground outline-none" role="dialog" aria-modal="true" aria-label="Grammar practice">
+<div use:modalFocus use:browserBars={{ top: 'surface', bottom: 'ground' }} class="xhz-learn fixed inset-0 z-50 flex flex-col bg-ground outline-none" role="dialog" aria-modal="true" aria-label="Grammar practice">
 	<header class="flex items-center gap-3 border-b border-line bg-surface px-3 pt-[max(10px,env(safe-area-inset-top))] pb-2.5 sm:px-6">
 		<button type="button" class={ICON_BUTTON} aria-label="Close" onclick={onclose}><X class="size-5" /></button>
 		<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-label="Progress" aria-valuenow={i} aria-valuemin={0} aria-valuemax={questions.length}>

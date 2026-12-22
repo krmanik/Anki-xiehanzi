@@ -38,6 +38,7 @@
 	import { hush, say } from '$lib/reader/speech';
 	import { pageWords, readBlocks, wakeWords, wordInfo, type PageToken, type WordInfo } from '$lib/reader/words';
 	import { currentTheme } from '$lib/theme.svelte';
+	import { browserBars, paintBars } from '$lib/ui/browserBars';
 	import { buttonClass, ICON_BUTTON } from '$lib/ui/styles';
 	import ContentsPanel from './ContentsPanel.svelte';
 	import PageSlider from './PageSlider.svelte';
@@ -116,9 +117,11 @@
 		const root = document.documentElement;
 		root.dataset.theme = own === 'dark' ? 'dark' : 'light';
 		root.toggleAttribute('data-paper', own === 'paper');
+		paintBars();
 		return () => {
 			root.dataset.theme = site;
 			root.removeAttribute('data-paper');
+			paintBars();
 		};
 	});
 
@@ -312,12 +315,16 @@
 
 	let saver: ReturnType<typeof setTimeout> | undefined;
 	function keep(soon = false) {
+		if (!book || at < 0 || (soon && !saver)) return;
 		clearTimeout(saver);
-		if (!book || at < 0) return;
+		saver = undefined;
 		if (soon) return void saveBook(book).catch(() => {});
 		const end = now >= total - 1 && (doc || !!pos?.full);
 		if (total) book = { ...book, place: { s: at, ...(asPage || !view ? { b: 0 } : view.held()) }, read: end ? 1 : Math.max(0, now) / total };
-		saver = setTimeout(() => void saveBook(book!).catch(() => {}), 500);
+		saver = setTimeout(() => {
+			saver = undefined;
+			void saveBook(book!).catch(() => {});
+		}, 500);
 	}
 
 	// ─── words ──────────────────────────────────────────────────────────────
@@ -442,6 +449,7 @@
 <svelte:window {onkeydown} bind:innerWidth={screenW} bind:innerHeight={screenH} />
 
 <div
+	use:browserBars={{ top: 'surface', bottom: asPage ? 'ground' : 'surface' }}
 	class="xhz-learn fixed inset-0 z-[45] flex flex-col text-ink {asPage ? 'bg-ground' : 'bg-surface'}"
 	style="padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"
 	in:fade={{ duration: 120 }}

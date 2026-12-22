@@ -6,6 +6,8 @@
 		<link rel="icon" type="image/png" sizes="64x64" href="%sveltekit.assets%/img/brand/mark-64.png" />
 		<link rel="apple-touch-icon" href="%sveltekit.assets%/img/brand/icon-180.png" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<!-- The status bar on a phone: the page's own colour (`$lib/ui/browserBars`, --xhz-ground in app.css). -->
+		<meta name="theme-color" content="#f5f5f5" />
 		<meta
 			name="description"
 			content="Learn, read, write and practice Mandarin by drawing strokes in Anki"
@@ -22,6 +24,7 @@
 					t === 'dark' ||
 					(t !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
 				document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+				if (dark) document.querySelector('meta[name="theme-color"]').content = '#161616';
 			})();
 		</script>
 		%sveltekit.head%

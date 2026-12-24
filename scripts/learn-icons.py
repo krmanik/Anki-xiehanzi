@@ -110,8 +110,13 @@ if __name__ == '__main__':
     print(f'{len(picks)} topics, {len(set(picks.values()))} pictures, {missing} without')
     if '--pick' in sys.argv:
         sys.exit(0)
-    with open(os.path.join(TOPICS, 'icons.json'), 'w') as f:
-        json.dump(picks, f, indent=1, sort_keys=True)
+    # HSK 7-9 is grouped too (hsk7-9.txt), its pictures picked by hand; the
+    # website has no lessons for it, so they are kept here and not rendered.
+    path = os.path.join(TOPICS, 'icons.json')
+    with open(path) as f:
+        by_hand = {k: v for k, v in json.load(f).items() if k.startswith('7-9-')}
+    with open(path, 'w') as f:
+        json.dump({**by_hand, **picks}, f, indent=1, sort_keys=True)
         f.write('\n')
     render(set(picks.values()))
     size = sum(os.path.getsize(os.path.join(OUT, n)) for n in os.listdir(OUT))

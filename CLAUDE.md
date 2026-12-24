@@ -40,7 +40,7 @@ python3 scripts/build_scenes.py  # redraw the site's landscapes and level pictur
 npm run build:pdf-fonts  # regenerate static/fonts/*.ttf (needs python3 + fonttools)
 npm run shop:sync        # pull post links and prices into static/data/shop.json (public API)
 npm run dev          # vite dev server
-npm run build        # static build → build/ (adapter-static, SPA fallback 404.html)
+npm run build        # static build → build/ (adapter-static, SPA fallback 404.html), then scripts/build-redirects.mjs
 npm run preview      # serve the production build
 npm run check        # svelte-kit sync + svelte-check (typecheck)
 npm test             # vitest run (both projects)

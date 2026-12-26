@@ -3,6 +3,7 @@
 	import { base } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import Download from '@lucide/svelte/icons/download';
+	import Plus from '@lucide/svelte/icons/plus';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -34,10 +35,6 @@
 	});
 
 	let { data } = $props();
-	/** The hero's level: where "Start" goes. */
-	let level = $state('1');
-	const chosen = $derived(data.levels.find((l) => l.level === level)!);
-	const levelName = $derived(`HSK ${level.replace('-', '–')}`);
 
 	/**
 	 * One card per top bar menu, so the page is grouped the way the bar is and a page added to a
@@ -97,8 +94,9 @@
 	}
 </script>
 
-<!-- hero: a river morning behind the headline and the bar -->
-<section class="xhz-scene isolate [--mist:240px] sm:[--mist:300px] max-md:[--art:1000px] max-md:[--from:8%] -mt-[68px] pt-[68px] sm:-mt-[72px] sm:pt-[72px]" data-shape="river" data-fade="bottom">
+<!-- hero: a river morning behind the headline and the bar. From 768px it is placed so
+     that its pagoda, boats and birds never stand behind the text or the buttons. -->
+<section class="xhz-scene isolate [--mist:240px] sm:[--mist:300px] max-md:[--art:1000px] max-md:[--from:8%] md:max-lg:[--from:min(-217px,100vw_-_1040px)] lg:[--art:1750px]! -mt-[68px] pt-[68px] sm:-mt-[72px] sm:pt-[72px]" data-shape="river" data-fade="bottom">
 	<div class="{PAGE} grid gap-x-10 pt-10 pb-[430px] sm:pt-14 sm:pb-[460px] md:min-h-[790px] md:grid-cols-[1fr_auto] md:pb-0">
 		<div class="lg:pt-4">
 			<h1 class="m-0 text-[46px] leading-[1.02] font-bold tracking-[-0.045em] text-balance text-ink sm:text-[62px] lg:text-[72px]">
@@ -110,6 +108,12 @@
 			<p class="mt-6 mb-0 max-w-[36ch] text-[18px] font-medium text-ink/85 sm:text-[20px]">
 				Free HSK lessons, stories and Anki decks, with stroke order and native audio.
 			</p>
+			<!-- one row beside the card; on a narrow column Start takes the first row and the other two share the next -->
+			<div class="mt-7 flex flex-wrap gap-2.5 max-lg:max-w-[400px]">
+				<Button size="lg" href="{base}/learn" class="max-lg:w-full">Start learning<ArrowRight class="size-5" /></Button>
+				<Button size="lg" variant="secondary" href="{base}/create" class="max-lg:flex-1 max-lg:px-2!"><Plus class="size-[18px]" />Create a deck</Button>
+				<Button size="lg" variant="secondary" href="{base}/hsk#decks" class="max-lg:flex-1 max-lg:px-2!"><Download class="size-[18px]" />Free Anki deck</Button>
+			</div>
 		</div>
 		<div class="hidden pb-28 md:block lg:pr-6"><HeroStudyCard /></div>
 	</div>
@@ -117,26 +121,14 @@
 
 <section class="relative -mt-[300px] flow-root overflow-x-clip pb-[230px] sm:pb-[280px]" aria-labelledby="groups-h">
 	<div class="xhz-sky absolute inset-0" data-fade="both" aria-hidden="true"></div>
-	<!-- the way in: pick a level, then one button. It stands on the river bank. -->
+	<!-- the levels, on the river bank: each stop opens its level -->
 	<div class="{PAGE} relative mt-[70px] sm:mt-[118px]">
-		<div class="grid items-center gap-x-12 gap-y-6 rounded-3xl bg-surface p-5 shadow-raised sm:px-9 sm:py-7 lg:grid-cols-[1fr_300px]">
-			<div>
-				<p class="m-0 mb-3 flex items-baseline justify-between gap-4 text-[20px] font-bold tracking-[-0.02em] text-ink sm:text-[24px]">
-					Where do you start?
-					<a href="{base}/learn/tests/level" class="shrink-0 text-[15px] font-medium tracking-normal text-muted underline underline-offset-4 hover:text-ink">Find my level</a>
-				</p>
-				<LevelRoute levels={data.levels} bind:value={level} />
+		<div class="rounded-3xl bg-surface p-5 shadow-raised sm:px-9 sm:py-7">
+			<div class="mb-3 flex items-baseline justify-between gap-4">
+				<h2 class="m-0 text-[20px] font-bold tracking-[-0.02em] text-ink sm:text-[24px]">Where do you start?</h2>
+				<a href="{base}/learn/tests/level" class="shrink-0 text-[15px] font-medium text-muted underline underline-offset-4 hover:text-ink">Find my level</a>
 			</div>
-			<div class="lg:border-l lg:border-line lg:pl-9">
-				<p class="m-0 mb-4 leading-tight" aria-live="polite">
-					<b class="block text-[30px] font-bold tracking-[-0.04em] text-ink max-lg:inline max-lg:text-[20px]">{levelName}</b>
-					<span class="text-[16px] text-muted">{chosen.words.toLocaleString('en')} words{chosen.topics ? ` in ${chosen.topics} topics` : ''}</span>
-				</p>
-				<div class="flex flex-col gap-2.5 sm:max-lg:flex-row">
-					<Button size="lg" href="{base}{chosen.topics ? `/learn/${level}` : `/hsk/new/${level}`}" class="flex-1">{chosen.topics ? 'Start learning' : 'See the words'}<ArrowRight class="size-5" /></Button>
-					<Button size="lg" variant="secondary" href="{base}/hsk#decks" class="flex-1"><Download class="size-[18px]" />Free Anki deck</Button>
-				</div>
-			</div>
+			<LevelRoute levels={data.levels} />
 		</div>
 	</div>
 

@@ -50,5 +50,7 @@ photos of paintings, no cast characters in new work.
   the new page's start): scrolling to the top brought the tall landscape back on every click.
 - A bar that sticks under the nav is a floating card like the nav itself; a full-width band showed as a box against the landscape.
 - `Puff`: a cloud over a card's edge. Keep it off text and links.
-- `LevelRoute` (homepage): the level picker, stops on a river with a boat at the picked one. One colour
-  only; seven coloured buttons were tried and dropped.
+- `LevelRoute` (homepage): the levels as stops on a river, each a link to its level, with a boat that
+  sails to the one pointed at. One colour only; seven coloured buttons were tried and dropped.
+- The homepage's three buttons (Start learning, Create a deck, Free Anki deck) stand under the headline.
+  Nothing in the drawing may stand behind them: check the pagoda and the boats at every width.

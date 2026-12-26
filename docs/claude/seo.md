@@ -17,6 +17,15 @@ the HTML, and the site was hard to find. Now every page is written out in full b
 - `/sitemap.xml` is built from `PAGES` and the data files. GitHub Pages serves this site under a
   folder, so a robots.txt here would never be read: the sitemap is submitted in Search Console.
 
+## Addresses
+
+- The public address has no trailing slash. GitHub Pages answers 404 for `/create/` when only
+  `create.html` exists, and Google knew the old Docusaurus site by addresses like that (Search Console
+  reported them in December 2026). `scripts/build-redirects.mjs`, the last step of `npm run build`,
+  writes a redirect page at `<page>/index.html` for every page.
+- Removing or renaming a page: add its old address to `OLD` in that script. The build fails if a
+  target is not a page.
+
 ## Pages are rendered in Node
 
 - Nothing at the top of a script may touch `window`, `localStorage` or `document`; `onMount` and

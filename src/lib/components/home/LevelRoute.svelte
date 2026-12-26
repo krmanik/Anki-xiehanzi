@@ -1,15 +1,20 @@
 <!--
-  The homepage's level picker: the seven HSK levels as stops along a river, and a boat that
-  sails to the one picked. One colour only: the stops are plain, the picked one is filled.
+  The homepage's levels: the seven HSK levels as stops along a river, each a link to its level,
+  and a boat that sails to the one pointed at. One colour only: the stops are plain until then.
 -->
 <script lang="ts">
-	let { levels, value = $bindable() }: { levels: { level: string; words: number }[]; value: string } = $props();
+	import { base } from '$app/paths';
 
-	const at = $derived(levels.findIndex((l) => l.level === value));
+	let { levels }: { levels: { level: string; words: number; topics: number }[] } = $props();
+
+	/** The stop the boat is at. */
+	let at = $state(0);
 	const stop = (i: number) => `${((i + 0.5) / levels.length) * 100}%`;
+	/** HSK 7–9 has words but no lessons. */
+	const href = (l: { level: string; topics: number }) => `${base}${l.topics ? '/learn' : '/hsk/new'}/${l.level}`;
 </script>
 
-<div class="relative pt-11 sm:pt-14" role="group" aria-label="HSK level">
+<nav class="relative pt-11 sm:pt-14" aria-label="HSK levels">
 	<!-- the boat -->
 	<svg
 		viewBox="0 0 80 66"
@@ -25,7 +30,7 @@
 	</svg>
 	<div class="relative grid grid-cols-7">
 		<!-- the river between the stops -->
-		<svg viewBox="0 0 600 20" preserveAspectRatio="none" class="absolute top-[10px] left-[7%] h-5 w-[86%] sm:top-[18px]" aria-hidden="true">
+		<svg viewBox="0 0 600 20" preserveAspectRatio="none" class="absolute top-[10px] max-[359px]:top-[6px] left-[7%] h-5 w-[86%] sm:top-[18px]" aria-hidden="true">
 			<path
 				d="M0 10Q25 0 50 10T100 10T150 10T200 10T250 10T300 10T350 10T400 10T450 10T500 10T550 10T600 10"
 				fill="none"
@@ -34,22 +39,19 @@
 				class="stroke-[#8fd3f2] dark:stroke-[#3a6d94]"
 			/>
 		</svg>
-		{#each levels as l (l.level)}
-			{@const on = l.level === value}
-			<button
-				type="button"
-				aria-pressed={on}
-				onclick={() => (value = l.level)}
-				class="group relative flex cursor-pointer flex-col items-center gap-2 border-0 bg-transparent p-0 focus-visible:outline-none"
+		{#each levels as l, i (l.level)}
+			<a
+				href={href(l)}
+				onpointerenter={() => (at = i)}
+				onfocus={() => (at = i)}
+				class="group relative flex flex-col items-center gap-2 no-underline focus-visible:outline-none"
 			>
 				<span
-					class="grid size-10 place-items-center rounded-full text-[17px] font-bold tabular-nums ring-2 transition-colors group-focus-visible:outline-3 group-focus-visible:outline-offset-3 group-focus-visible:outline-accent sm:size-14 sm:text-[21px] {on
-						? 'bg-fill text-on-fill ring-fill'
-						: 'bg-surface text-ink ring-[#8fd3f2] group-hover:bg-[#e3f5fd] dark:ring-[#3a6d94] dark:group-hover:bg-[#1f3a52]'}"
+					class="grid size-10 place-items-center rounded-full bg-surface text-[17px] font-bold text-ink tabular-nums ring-2 ring-[#8fd3f2] transition-colors group-hover:bg-fill group-hover:text-on-fill group-hover:ring-fill group-focus-visible:outline-3 group-focus-visible:outline-offset-3 group-focus-visible:outline-accent max-[359px]:size-8 max-[359px]:text-[14px] sm:size-14 sm:text-[21px] dark:ring-[#3a6d94]"
 					><span class="sr-only">HSK&nbsp;</span>{l.level.replace('-', '–')}</span
 				>
-				<span class="text-[14px] tabular-nums max-sm:sr-only {on ? 'font-bold text-ink' : 'text-muted'}">{l.words.toLocaleString('en')}<span class="sr-only"> words</span></span>
-			</button>
+				<span class="text-[14px] whitespace-nowrap text-muted tabular-nums group-hover:text-ink max-sm:sr-only">{l.words.toLocaleString('en')}<span class="max-lg:sr-only">&nbsp;words</span></span>
+			</a>
 		{/each}
 	</div>
-</div>
+</nav>

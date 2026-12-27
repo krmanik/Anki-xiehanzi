@@ -27,6 +27,7 @@
 | --- | --- | --- | --- |
 | New HSK (2025), levels 1–9 | 10,896 | 78 MB | [Download](https://github.com/krmanik/Anki-xiehanzi/releases/latest/download/Anki-xiehanzi-New-HSK-2025.apkg) |
 | Old HSK (2012), levels 1–6 | 4,995 | 42 MB | [Download](https://github.com/krmanik/Anki-xiehanzi/releases/latest/download/Anki-xiehanzi-Old-HSK-2012.apkg) |
+| [Premium](#premium): New HSK (2025) with pictures and writing cards | 10,896 | 102 MB | [Patreon](https://www.patreon.com/krmani/posts/master-chinese-1-166350823) |
 
 In Anki, choose **File → Import**. Every level is its own subdeck. The decks work on Anki for desktop,
 [AnkiDroid](https://play.google.com/store/apps/details?id=com.ichi2.anki) and

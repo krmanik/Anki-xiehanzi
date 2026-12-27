@@ -486,20 +486,28 @@ const WRITER_ENGINE_JS =
     // blank 0px box until the fetch finishes, so the grid pops in white -> gray
     // late and shoves the layout. Sized to charWidth/charHeight so it matches the
     // writer's SVG exactly (no shrink) — the writer just draws strokes inside it.
+    // The finished characters in one centered row, and how large each may be: a word of
+    // three or more would not fit a phone at full size, and what a centered row loses on
+    // its left cannot be scrolled to. (An engine without "safe" keeps the plain center.)
+    function finishedRow(box) {
+        box.style.position = "unset";
+        box.style.display = "flex";
+        box.style.justifyContent = "center";
+        box.style.justifyContent = "safe center";
+        box.style.flexWrap = "nowrap";
+        box.style.overflow = "auto";
+        var room = box.clientWidth;
+        return room ? Math.max(36, Math.min(100, Math.floor(room / practiceChars().length) - 14)) : 100;
+    }
+
     function prefillGrid() {
         var onBack = !!document.getElementById("back");
         var box = document.getElementById(onBack ? "onfinish-character-target-div" : "character-target-div");
         if (!box) return;
         box.innerHTML = "";
-        if (onBack) {
-            // Match the finished layout (centered single row) so the placeholder
-            // doesn't flash left-aligned before doPractice centers it.
-            box.style.position = "unset";
-            box.style.display = "flex";
-            box.style.justifyContent = "center";
-            box.style.flexWrap = "nowrap";
-            box.style.overflow = "auto";
-        }
+        // Match the finished layout (centered single row) so the placeholder
+        // doesn't flash left-aligned before doPractice centers it.
+        var done = onBack ? finishedRow(box) : 0;
         var cells = practiceChars();
         for (var k = 0; k < cells.length; k++) {
             var cell = document.createElement(onBack ? 'span' : 'div');
@@ -507,8 +515,8 @@ const WRITER_ENGINE_JS =
             var svg = cell.children[0];
             svg.removeAttribute('id');
             svg.style.margin = onBack ? "6px" : "";
-            svg.style.width = (onBack ? 100 : charWidth) + "px";
-            svg.style.height = (onBack ? 100 : charHeight) + "px";
+            svg.style.width = (done || charWidth) + "px";
+            svg.style.height = (done || charHeight) + "px";
             box.appendChild(cell);
         }
         // doPractice() reveals ch_load_status on the front, and its inline
@@ -528,14 +536,7 @@ const WRITER_ENGINE_JS =
         drawGrid.style = "";
         var size = 40;
         if (finish) {
-            // All chars done: one centered row of full-size finished glyphs
-            // (single and multi char alike), scroll only if it overflows.
-            size = 100;
-            drawGrid.style.position = "unset";
-            drawGrid.style.display = "flex";
-            drawGrid.style.justifyContent = "center";
-            drawGrid.style.flexWrap = "nowrap";
-            drawGrid.style.overflow = "auto";
+            size = finishedRow(drawGrid);
         } else {
             // During writing: stack completed mini-chars in a column that hugs
             // the left edge of the centered grid. The grid is centered in the
@@ -549,6 +550,9 @@ const WRITER_ENGINE_JS =
             drawGrid.style.display = "flex";
             drawGrid.style.flexDirection = "column";
             drawGrid.style.alignItems = "flex-end";
+            // On a phone the room beside the grid is narrower than a mini-char, which
+            // then hung over the edge of the card: draw it as small as the room is.
+            size = Math.max(20, Math.min(size, drawGrid.offsetWidth - 6 || size));
         }
 
         var finished = practiceChars();

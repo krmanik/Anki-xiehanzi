@@ -1,1 +1,0 @@
-import{Ot as e}from"./C6Veu6Ir.js";e();

@@ -1,0 +1,1 @@
+import{A as e}from"./WQG-EPVE.js";var t=e(`primary`,`sm`),n=e(`secondary`,`sm`);e(`danger`,`sm`);export{n,t};

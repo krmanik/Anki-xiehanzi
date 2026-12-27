@@ -1,1 +1,0 @@
-import{It as e}from"./C6Veu6Ir.js";var t,n=e((()=>{t=globalThis||self}));export{n,t};

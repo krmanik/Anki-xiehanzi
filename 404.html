@@ -22,49 +22,74 @@
 				document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 				if (dark) document.querySelector('meta[name="theme-color"]').content = '#161616';
 			})();
+			// A language picked on an earlier visit (`src/lib/language.svelte.ts`):
+			// fetch its texts now, and hold the page for them, but not for long.
+			(function () {
+				var code = null;
+				try {
+					code = localStorage.getItem('xhz.lang');
+				} catch (e) {}
+				if (!code || code === 'en' || !/^[a-z]{2}(-Han[st])?$/.test(code)) return;
+				var file = document.createElement('link');
+				file.rel = 'preload';
+				file.as = 'fetch';
+				file.crossOrigin = 'anonymous';
+				file.href = '/Anki-xiehanzi/data/text/' + code + '.json';
+				document.head.appendChild(file);
+				var root = document.documentElement;
+				root.dataset.language = 'waiting';
+				setTimeout(function () {
+					delete root.dataset.language;
+				}, 1200);
+			})();
 		</script>
-		<link href="/Anki-xiehanzi/_app/immutable/entry/start.BMcV8bRK.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/CTwugJKS.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/C6Veu6Ir.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/entry/app.BjpXKUT-.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/entry/start.BM9kuOSc.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/DBX3P1Yt.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/6bJEpqGG.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/entry/app.DSZqS2_Y.js" rel="modulepreload">
 		<link href="/Anki-xiehanzi/_app/immutable/chunks/xihTtKlq.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/nodes/0.CxPSOcYx.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/CT01Kl-9.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/Bcaq7xwa.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/FZt7Y7YT.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/C7Vl0HZ7.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/Peyg7VUe.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/BpmEtCEw.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/BqK2qB9z.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/mO4_bTov.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/CY22O_NH.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/BX3jYJQ3.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/Bx-q0o0o.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/DiV7cwMg.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/B05Cq5pZ.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/IUUJEd75.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/CAzVSZL7.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/CvheZGH6.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/Bl68oT-j.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/CNIHKjyK.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/Yfxuh11e.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/nodes/0.cPP6MEep.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/DaSDX_L0.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/CdzfhIM_.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/CSK9eS7M.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/DDh5xyZh.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/BmQIdpMz.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/yw5iiYL6.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/B0wa_fcR.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/iYGGUw_r.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/PBNXLdOx.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/CRpKyCmU.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/J20vW0Lb.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/BDb6PjjJ.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/BlH_eYAM.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/BxAhilw5.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/DfNSg0cH.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/C71TCLFc.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/WQG-EPVE.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/D47jnbsw.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/CrWiVId5.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/yxl0d-fr.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/BaIwrwdx.js" rel="modulepreload">
 		<link href="/Anki-xiehanzi/_app/immutable/chunks/DIKBH1Lz.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/BnM_TUmv.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/DvTlfc_V.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/Cn7hEZZa.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/tlF7Ebyp.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/D5dcuyWV.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/Sk4Ky2wp.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/DvOWit6G.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/Bibsiip4.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/CXhoqKpI.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/e9D4aLQ4.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/kWjgcEQg.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/BgB0_PJ-.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/CtRLRHQG.js" rel="modulepreload">
 		<link href="/Anki-xiehanzi/_app/immutable/chunks/D8Vey3Qt.js" rel="modulepreload">
-		<link href="/Anki-xiehanzi/_app/immutable/chunks/C6OyXSsG.js" rel="modulepreload">
+		<link href="/Anki-xiehanzi/_app/immutable/chunks/CNfOgGij.js" rel="modulepreload">
 		
 		<link href="/Anki-xiehanzi/_app/immutable/assets/ShareButtons.ikjU0SfR.css" rel="stylesheet">
-		<link href="/Anki-xiehanzi/_app/immutable/assets/0.LH6Puxzx.css" rel="stylesheet">
+		<link href="/Anki-xiehanzi/_app/immutable/assets/0.D4s6-rmJ.css" rel="stylesheet">
 	</head>
 	<body data-sveltekit-preload-data="hover">
 		<div style="display: contents">
 			<script>
 				{
-					__sveltekit_12ffjna = {
+					__sveltekit_1iz1ewi = {
 						base: "/Anki-xiehanzi",
 						assets: "/Anki-xiehanzi"
 					};
@@ -72,8 +97,8 @@
 					const element = document.currentScript.parentElement;
 
 					Promise.all([
-						import("/Anki-xiehanzi/_app/immutable/entry/start.BMcV8bRK.js"),
-						import("/Anki-xiehanzi/_app/immutable/entry/app.BjpXKUT-.js")
+						import("/Anki-xiehanzi/_app/immutable/entry/start.BM9kuOSc.js"),
+						import("/Anki-xiehanzi/_app/immutable/entry/app.DSZqS2_Y.js")
 					]).then(([kit, app]) => {
 						kit.start(app, element);
 					});

@@ -1,0 +1,1 @@
+var e=`https://github.com/krmanik/Anki-xiehanzi`,t=`krmaniksystems@gmail.com`,n=`mailto:${t}`,r=`${e}/issues/new`;function i(e){let t=encodeURIComponent(`\r\n\r\n—\r\n${e}`);return{mail:`${n}?subject=Anki-xiehanzi&body=${t}`,issue:`${r}?body=${t}`}}export{i as a,t as i,r as n,e as r,n as t};

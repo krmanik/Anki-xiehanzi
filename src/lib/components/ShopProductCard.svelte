@@ -25,7 +25,10 @@
 	} from '$lib/shop';
 	import { Badge, buttonClass } from '$lib/ui';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import Check from '@lucide/svelte/icons/check';
 	import ShoppingBag from '@lucide/svelte/icons/shopping-bag';
+	import { ENGLISH, texts } from '$lib/language.svelte';
+	import { tr } from '$lib/tr';
 
 	let {
 		manifest,
@@ -53,13 +56,13 @@
 		type="button"
 		class="relative block aspect-[4/3] w-full cursor-pointer overflow-hidden border-0 bg-sunk p-0"
 		onclick={() => onDetails(product)}
-		aria-label="Details: {product.name}"
+		aria-label={tr('Details: {name}', { name: product.name })}
 		tabindex="-1"
 	>
 		{#if src && !failed}
 			<img
 				{src}
-				alt={product.imageAlt || product.name}
+				alt={product.imageAlt ? tr(product.imageAlt) : product.name}
 				loading="lazy"
 				onerror={() => (failed = true)}
 				class="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
@@ -70,13 +73,26 @@
 			</span>
 		{/if}
 		{#if product.badge}
-			<Badge strong class="absolute top-3 left-3 shadow-object">{product.badge}</Badge>
+			<Badge strong class="absolute top-3 start-3 shadow-object">{tr(product.badge)}</Badge>
 		{/if}
 	</button>
 
 	<div class="flex flex-1 flex-col p-5 sm:p-6">
 		<h3 class="m-0 text-[17px] leading-snug font-bold text-ink">{product.name}</h3>
-		<p class="mt-1.5 mb-0 text-[15px] leading-relaxed text-muted">{product.tagline}</p>
+		<p class="mt-1.5 mb-0 text-[15px] leading-relaxed text-muted">{tr(product.tagline)}</p>
+
+		{#if product.highlights.length}
+			<ul class="mt-4 mb-0 grid list-none gap-1.5 p-0">
+				{#each product.highlights.slice(0, 7) as line (line)}
+					<li class="flex gap-2 text-[14px] leading-snug text-ink">
+						<Check class="mt-px size-4 shrink-0 text-ok-ink" />{tr(line)}
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		{#if !product.languages && texts.language !== ENGLISH}
+			<p class="mt-3 mb-0 text-[14px] text-muted">{tr('The cards are in English.')}</p>
+		{/if}
 
 		<!-- Price sits above the buttons and takes the weight: it is the one
 		     number a shopper is looking for. -->
@@ -91,12 +107,12 @@
 
 		<div class="mt-auto flex flex-wrap items-center gap-2 pt-5">
 			<a class={buttonClass('premium', 'sm')} {href} target="_blank" rel="noopener noreferrer">
-				<ShoppingBag class="size-4" /> Buy on Patreon
+				<ShoppingBag class="size-4" /> {tr('Buy on Patreon')}
 			</a>
 		</div>
 		<div class="mt-2 flex flex-wrap items-center gap-x-3">
 			<button type="button" class={buttonClass('text', 'sm')} onclick={() => onDetails(product)}>
-				Details <ArrowRight class="size-4" />
+				{tr('Details')} <ArrowRight class="size-4" />
 			</button>
 		</div>
 	</div>

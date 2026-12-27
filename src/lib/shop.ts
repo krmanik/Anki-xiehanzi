@@ -15,6 +15,7 @@
 
 import { base } from '$app/paths';
 import type { Hue } from '$lib/ui/styles';
+import { tr } from './tr';
 
 export interface ShopPrice {
 	/** In `currency` units. 0 means "not priced yet" — see `formatPrice`. */
@@ -53,6 +54,10 @@ export interface ShopProduct {
 	description: string;
 	highlights: string[];
 	specs?: ShopSpec[];
+	/** Its details show the premium deck beside the free one. */
+	compare?: 'hsk';
+	/** The cards read in the languages of the site; without it a reader is told they are in English. */
+	languages?: boolean;
 	/** The free thing on this site that covers the same ground. */
 	freeAlternative?: { label: string; href: string };
 }
@@ -116,7 +121,7 @@ export function formatPrice(
 	price: ShopPrice | undefined,
 	currency = 'USD',
 ): string {
-	if (isUnpriced(price)) return 'See price on Patreon';
+	if (isUnpriced(price)) return tr('See price on Patreon');
 	const amount = price!.amount;
 	const code = price!.currency ?? currency;
 	const body = Number.isInteger(amount) ? String(amount) : amount.toFixed(2);

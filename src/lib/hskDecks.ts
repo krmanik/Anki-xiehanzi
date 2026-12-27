@@ -13,6 +13,7 @@
  */
 
 import { base } from '$app/paths';
+import { tr, trn } from './tr';
 
 export interface HskDeckEntry {
 	list: string;
@@ -33,7 +34,8 @@ export interface HskDeckManifest {
 	tag: string;
 	/** Release download URL the filenames hang off. */
 	baseUrl: string;
-	options: { audio: boolean; examples: boolean };
+	/** `languages`: the released file has them. Decks up to v2.5 are English only. */
+	options: { audio: boolean; examples: boolean; languages?: boolean };
 	decks: HskDeckEntry[];
 }
 
@@ -51,10 +53,9 @@ export function loadHskDecks(): Promise<HskDeckManifest | null> {
 	return manifestCache;
 }
 
-/** The prebuilt deck for one word list, if the manifest has one. */
+/** The prebuilt deck for one word list, if the manifest has it. */
 export function findDeck(manifest: HskDeckManifest | null, list: string): HskDeckEntry | null {
-	if (!manifest) return null;
-	return manifest.decks.find((d) => d.list === list) ?? null;
+	return manifest?.decks.find((d) => d.list === list) ?? null;
 }
 
 /** Direct download URL of a release asset. */
@@ -66,8 +67,8 @@ export function deckUrl(manifest: HskDeckManifest, deck: HskDeckEntry): string {
 export function formatBytes(bytes: number): string {
 	if (!bytes || bytes < 0) return '';
 	const mb = bytes / 1024 / 1024;
-	if (mb < 1) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-	return `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`;
+	if (mb < 1) return tr('{n} KB', { n: Math.max(1, Math.round(bytes / 1024)) });
+	return tr('{n} MB', { n: mb < 10 ? Math.round(mb * 10) / 10 : Math.round(mb) });
 }
 
 /**
@@ -86,10 +87,11 @@ export function roundWords(n: number): string {
  * every build, offline, because the deck carries the stroke data itself.
  */
 export function deckSummary(manifest: HskDeckManifest, deck: HskDeckEntry): string {
-	const parts = [`${roundWords(deck.words)} words`];
-	if (deck.levels > 0) parts.push(`${deck.levels} levels`);
-	if (manifest.options.audio && deck.audio > 0) parts.push('audio');
-	if (manifest.options.examples) parts.push('example sentences');
-	parts.push('stroke order');
+	const parts = [tr('{n} words^about', { n: roundWords(deck.words) })];
+	if (deck.levels > 0) parts.push(trn(deck.levels, '{n} level', '{n} levels'));
+	if (manifest.options.audio && deck.audio > 0) parts.push(tr('audio'));
+	if (manifest.options.examples) parts.push(tr('example sentences'));
+	parts.push(tr('stroke order'));
+	if (manifest.options.languages) parts.push(tr('19 languages'));
 	return parts.join(' · ');
 }

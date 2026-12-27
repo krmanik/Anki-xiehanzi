@@ -92,10 +92,10 @@ const SETS = {
  *
  * The answer side is the tile, not the question: a front is one glyph on white,
  * which sells nothing. Products with no deck to shoot — the cloze deck, the
- * printables — are absent on purpose and keep the generated tile.
+ * printables — are absent on purpose and keep the generated tile. The HSK deck's
+ * picture is made by `premium/shop-shots.mjs`.
  */
 const SHOP_TILES = {
-	'hsk-word-decks': 'premium-recognition-back',
 	'kangxi-radicals': 'radicals-recognize-back'
 };
 

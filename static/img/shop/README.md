@@ -3,10 +3,14 @@
 One image per product on `/shop`, named by the product's `image` field in
 `static/data/shop.json` (which is the product id plus `.jpg`).
 
-They are **card screenshots taken from Anki itself**, not mockups:
+`hsk-word-decks.jpg` and everything in `preview/` (the free deck beside the premium one,
+`DeckPreview.svelte`) come out of the finished decks with `premium/shop-shots.mjs`, which also
+makes the README's `docs/images/free-deck.webp` and `premium-deck.webp`. Run it again after the
+card's design has changed.
+
+The others are **card screenshots taken from Anki itself**, not mockups:
 
 ```bash
-node premium/run.mjs build.ts --levels 1 --audio   # then import into the open profile
 npm run build:radical-deck                          # then import dist-decks/…-Radicals.apkg
 npm run shoot:card-previews                         # needs Anki running + AnkiConnect
 ```
@@ -16,7 +20,6 @@ copies it here. Expected files:
 
 | file | shot |
 | --- | --- |
-| `hsk-word-decks.jpg` | `premium-recognition-back` |
 | `kangxi-radicals.jpg` | `radicals-recognize-back` |
 | `cloze-sentences.jpg` | no deck wired up yet — add a set to `SETS` |
 | `printables.jpg` | not a card; a photo or a PDF page render |

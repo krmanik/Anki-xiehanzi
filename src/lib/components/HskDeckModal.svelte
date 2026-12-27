@@ -14,30 +14,36 @@
 	import type { HskListMeta } from '$lib/hsk';
 	import { Button, DIALOG, ICON_BUTTON, SCRIM } from '$lib/ui';
 	import Bell from '@lucide/svelte/icons/bell';
-	import Check from '@lucide/svelte/icons/check';
 	import Download from '@lucide/svelte/icons/download';
-	import Minus from '@lucide/svelte/icons/minus';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import X from '@lucide/svelte/icons/x';
 	import Send from '@lucide/svelte/icons/send';
 	import { anki, ankiClient, checkAnki, probeAnki, ANKI_STATUS_TEXT } from '$lib/anki/ankiStatus.svelte';
 	import { sendPackage, SEND_STAGE_TEXT, type SendStage } from '$lib/anki/sendDeck';
 	import { deckQuery, layoutNote } from '$lib/anki/sendTarget';
+	import { hskDeckRows } from '$lib/deckCompare';
+	import DeckCompareTable from './DeckCompareTable.svelte';
+	import DeckPreview from './DeckPreview.svelte';
 	import SendToAnkiModal from './SendToAnkiModal.svelte';
 	import UpdateDesignModal from './UpdateDesignModal.svelte';
 	import AnkiSetupLink from './AnkiSetupLink.svelte';
 	import type { WantedModel } from '$lib/anki/designSync';
 	import Settings2 from '@lucide/svelte/icons/settings-2';
+	import { ENGLISH, languages } from '$lib/language.svelte';
+	import { msg, tr } from '$lib/tr';
 
 	let {
 		list,
 		manifest,
 		deck,
+		onmake,
 		onClose
 	}: {
 		list: HskListMeta;
 		manifest: HskDeckManifest;
 		deck: HskDeckEntry;
+		/** Builds the level the page is on in /create, where its meanings can be in the reader's language. */
+		onmake?: () => void;
 		onClose: () => void;
 	} = $props();
 
@@ -74,7 +80,7 @@
 	}
 	async function loadAnkiDecks(): Promise<{ decks: string[]; filtered: string[] }> {
 		const status = anki.status === 'ready' ? 'ready' : await checkAnki();
-		if (status !== 'ready') throw new Error(ANKI_STATUS_TEXT[status]);
+		if (status !== 'ready') throw new Error(tr(ANKI_STATUS_TEXT[status]));
 		const { sendableDecks } = await import('$lib/anki/sendDeck');
 		return sendableDecks(ankiClient());
 	}
@@ -84,13 +90,15 @@
 	 * each got its own) makes Anki's importer skip every word already on it —
 	 * say so before the send rather than report success after.
 	 */
+	/** The note type inside the release file, as the current code builds it. Lazy: /hsk does not carry the template builder. */
+	const deckModel = async () =>
+		(await import('$lib/hskDeckLayout')).hskDeckModel({ audio: manifest.options.audio, examples: manifest.options.examples });
 	async function checkLayout(): Promise<string | null> {
-		const [{ hskDeckModel }, { toInstalled }, { planAlign }] = await Promise.all([
-			import('$lib/hskDeckLayout'),
+		const [{ model }, { toInstalled }, { planAlign }] = await Promise.all([
+			deckModel(),
 			import('$lib/anki/designSync'),
 			import('$lib/anki/noteTypeAlign')
 		]);
-		const { model } = hskDeckModel({ audio: manifest.options.audio, examples: manifest.options.examples });
 		let raw: unknown[];
 		try {
 			raw = await ankiClient().call<unknown[]>('findModelsById', { modelIds: [Number(model.id)] });
@@ -108,7 +116,7 @@
 		const status = anki.status === 'ready' ? 'ready' : await checkAnki();
 		if (status !== 'ready') {
 			sendStage = 'error';
-			sendError = ANKI_STATUS_TEXT[status];
+			sendError = tr(ANKI_STATUS_TEXT[status]);
 			return;
 		}
 		try {
@@ -123,19 +131,19 @@
 			sendStage = 'error';
 			const err = e as { unreachable?: boolean; message?: string };
 			if (err.unreachable) anki.status = 'unreachable';
-			sendError = err.unreachable ? ANKI_STATUS_TEXT.unreachable : `Anki said: ${err.message ?? e}`;
+			sendError = err.unreachable ? tr(ANKI_STATUS_TEXT.unreachable) : tr('Anki said: {message}', { message: err.message ?? String(e) });
 		}
 	}
 	const sendText = $derived(
 		sendStage === 'error'
 			? sendError
 			: sendStage === 'connecting'
-				? ANKI_STATUS_TEXT.checking
+				? tr(ANKI_STATUS_TEXT.checking)
 				: sendStage === 'storing'
-					? `Anki is downloading the deck (${formatBytes(deck.bytes)})…`
+					? tr('Anki is downloading the deck ({size})…', { size: formatBytes(deck.bytes) })
 					: sendStage === 'idle'
 						? ''
-						: SEND_STAGE_TEXT[sendStage]
+						: tr(SEND_STAGE_TEXT[sendStage])
 	);
 
 	// Update card design: for a reader who already has the deck, push the
@@ -146,11 +154,7 @@
 		null
 	);
 	async function openDesign() {
-		const [{ hskDeckModel }, { DECK_IMG_MEDIA, deckDataMedia }] = await Promise.all([
-			import('$lib/hskDeckLayout'),
-			import('$lib/deckTemplate')
-		]);
-		const { model, usesWriter } = hskDeckModel({ audio: manifest.options.audio, examples: manifest.options.examples });
+		const [{ model, usesWriter }, { DECK_IMG_MEDIA, deckDataMedia }] = await Promise.all([deckModel(), import('$lib/deckTemplate')]);
 		design = {
 			wanted: model,
 			media: [
@@ -161,28 +165,18 @@
 		};
 	}
 
-	// The comparison. `free` is what the download button actually delivers.
-	const rows = $derived([
-		{ label: `Every ${list.name} word (${roundWords(deck.words)}), one file`, free: true },
-		{ label: 'Native pronunciation audio', free: true },
-		{ label: 'Example sentences, each with its own audio', free: true },
-		{ label: 'Full definitions, character breakdown, radical, HSK band, frequency', free: true },
-		{ label: 'Stroke-order practice grid', free: true },
-		{ label: 'Sidebar to show or hide any field, front and back', free: true },
-		{ label: 'Separate Recognition and Writing cards, reviewed independently', free: false },
-		{ label: 'Redesigned card layout', free: false },
-		{ label: 'Built-in dictionary: look up any word without leaving the card', free: false },
-		{ label: 'The whole example-sentence corpus, "Load more" as you review', free: false }
-	]);
+	const rows = $derived(
+		hskDeckRows(tr('Every {name} word ({n}), one file', { name: tr(list.name), n: roundWords(deck.words) }), !!manifest.options.languages)
+	);
 
 	const allSteps = [
 		{
-			title: 'Open it in Anki',
-			text: 'Double-click the .apkg file, or in Anki choose File → Import. Every level arrives as its own subdeck.'
+			title: msg('Open it in Anki'),
+			text: msg('Double-click the .apkg file, or in Anki choose File → Import. Every level arrives as its own subdeck.')
 		},
 		{
-			title: 'Put it on your phone',
-			text: 'Press Sync in Anki on your computer, then sync AnkiMobile or AnkiDroid. Or open the file on the phone itself.'
+			title: msg('Put it on your phone'),
+			text: msg('Press Sync in Anki on your computer, then sync AnkiMobile or AnkiDroid. Or open the file on the phone itself.')
 		}
 	];
 	// A sent deck is already imported: only the phone step is left.
@@ -207,20 +201,20 @@
 		<div class="flex items-start justify-between gap-4">
 			<div>
 				<h2 id="deck-modal-title" class="m-0 text-[26px] leading-[1.05] font-bold tracking-[-0.035em] sm:text-[30px]">
-					{step === 'done' ? (sent ? 'In Anki now' : 'Your download has started') : `${list.name} (${list.year})`}
+					{step === 'done' ? (sent ? tr('In Anki now') : tr('Your download has started')) : `${tr(list.name)} (${list.year})`}
 				</h2>
 				<p class="mt-1 mb-0 text-[15px] text-muted">
 					{step === 'done'
 						? sent
-							? 'Every level is its own subdeck. Anki has it open.'
+							? tr('Every level is its own subdeck. Anki has it open.')
 							: `${deck.file} · ${formatBytes(deck.bytes)}`
-						: 'The free deck downloads right here. Premium is a different deck, sold separately.'}
+						: tr('The free deck downloads right here. Premium is a different deck, sold separately.')}
 				</p>
 			</div>
 			<button
 				type="button"
 				onclick={onClose}
-				aria-label="Close"
+				aria-label={tr('Close')}
 				class={ICON_BUTTON}
 			>
 				<X class="size-5" />
@@ -229,6 +223,16 @@
 
 		{#if step === 'choose'}
 			<p class="mt-2 mb-0 text-sm text-muted">{deckSummary(manifest, deck)}</p>
+			{#if !manifest.options.languages && onmake && languages.picked !== ENGLISH}
+				<p class="mt-2 mb-0 text-sm text-muted">
+					{tr('This deck is in English.')}
+					<button
+						type="button"
+						class="cursor-pointer border-0 bg-transparent p-0 font-semibold text-ink underline-offset-4 hover:underline"
+						onclick={onmake}>{tr('Make this level in my language')}</button
+					>
+				</p>
+			{/if}
 
 			<!-- Premium is the filled button: the free download is right there
 			     either way, and a reader who never sees the paid edition never
@@ -249,13 +253,13 @@
 				     Anki has answered, since it saves the import step. -->
 				<div class="hidden gap-1.5 sm:flex {anki.status === 'ready' ? 'sm:order-first' : ''}">
 					<Button variant="secondary" onclick={pressSend} disabled={sending}>
-						<Send class="size-[18px]" />{sending ? 'Sending…' : 'Send to Anki'}
+						<Send class="size-[18px]" />{sending ? tr('Sending…') : tr('Send to Anki')}
 					</Button>
 					<button
 						type="button"
 						class="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-surface text-muted shadow-[0_0_0_1px_var(--xhz-line)] hover:bg-sunk hover:text-ink disabled:opacity-50"
-						aria-label="Send settings"
-						title="Where it goes, and send settings"
+						aria-label={tr('Send settings')}
+						title={tr('Where it goes, and send settings')}
 						onclick={() => (showSend = true)}
 						disabled={sending}
 					>
@@ -263,49 +267,23 @@
 					</button>
 				</div>
 				<Button href={deckUrl(manifest, deck)} onclick={() => (step = 'done')}>
-					<Download class="size-[18px]" />Download free deck
+					<Download class="size-[18px]" />{tr('Download free deck')}
 				</Button>
 				<Button variant="premium" {...premium.attrs}>
-					<Sparkles class="size-[18px]" />Get Premium
+					<Sparkles class="size-[18px]" />{tr('Get Premium')}
 				</Button>
 			</div>
-			<p class="mt-3 mb-0 hidden text-right text-sm sm:block">
+			<p class="mt-3 mb-0 hidden text-end text-sm sm:block">
 				<button
 					type="button"
 					class="cursor-pointer border-0 bg-transparent p-0 font-semibold text-ink underline-offset-4 hover:underline"
-					onclick={openDesign}>Already have it? Update its card design</button
+					onclick={openDesign}>{tr('Already have it? Update its card design')}</button
 				>
 			</p>
 			<!-- The buttons lead, so the free file is one click from opening the
-			     dialog; the comparison sits right under them as the premium pitch. -->
-			<div class="mt-5 overflow-hidden rounded-[20px] bg-sunk">
-				<table class="w-full border-collapse text-[15px]">
-					<thead>
-						<tr class="text-sm">
-							<th class="px-3.5 py-2.5 text-left font-semibold text-muted">What you get</th>
-							<th class="w-20 px-2 py-2.5 text-center font-semibold text-muted">Free</th>
-							<th class="w-24 bg-gold-soft px-2 py-2.5 text-center font-semibold text-gold-ink">Premium</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each rows as row (row.label)}
-							<tr>
-								<td class="px-3.5 py-2">{row.label}</td>
-								<td class="px-2 py-2 text-center">
-									{#if row.free}
-										<Check class="mx-auto size-[18px] text-ok-ink" aria-label="Included" />
-									{:else}
-										<Minus class="mx-auto size-[18px] text-muted" aria-label="Not included" />
-									{/if}
-								</td>
-								<td class="bg-gold-soft px-2 py-2 text-center">
-									<Check class="mx-auto size-[18px] text-ok-ink" aria-label="Included" />
-								</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
+			     dialog; the two decks and what each holds sit right under them. -->
+			<div class="mt-5"><DeckPreview /></div>
+			<div class="mt-5"><DeckCompareTable {rows} /></div>
 		{:else}
 			<ol class="mt-5 mb-0 grid list-none gap-3 p-0">
 				{#each steps as s, i (s.title)}
@@ -314,8 +292,8 @@
 							>{i + 1}</span
 						>
 						<div>
-							<h3 class="m-0 text-base font-semibold">{s.title}</h3>
-							<p class="mt-0.5 mb-0 text-[15px] text-muted">{s.text}</p>
+							<h3 class="m-0 text-base font-semibold">{tr(s.title)}</h3>
+							<p class="mt-0.5 mb-0 text-[15px] text-muted">{tr(s.text)}</p>
 						</div>
 					</li>
 				{/each}
@@ -324,30 +302,30 @@
 			<div class="mt-3 grid gap-3 sm:grid-cols-2">
 				<div class="rounded-[20px] bg-sunk p-4">
 					<h3 class="m-0 flex items-center gap-2 text-base font-semibold">
-						<Bell class="size-[18px] text-muted" />Hear about updates
+						<Bell class="size-[18px] text-muted" />{tr('Hear about updates')}
 					</h3>
 					<p class="mt-1 mb-2 text-[15px] text-muted">
-						Follow on Patreon for free and get an email when a new version of the deck is out.
+						{tr('Follow on Patreon for free and get an email when a new version of the deck is out.')}
 					</p>
 					<a
 						href={FOLLOW}
 						target="_blank"
 						rel="noopener noreferrer"
 						class="text-[15px] font-semibold text-ink underline-offset-4 hover:underline"
-						>Follow for free</a
+						>{tr('Follow for free')}</a
 					>
 				</div>
 				<div class="rounded-[20px] bg-gold-soft p-4">
 					<h3 class="m-0 flex items-center gap-2 text-base font-semibold">
-						<Sparkles class="size-[18px] text-gold-ink" />Want writing cards?
+						<Sparkles class="size-[18px] text-gold-ink" />{tr('Want writing cards?')}
 					</h3>
 					<p class="mt-1 mb-2 text-[15px] text-muted">
-						Premium gives each word a separate Writing card and a dictionary inside every card.
+						{tr('Premium gives each word a separate Writing card and a dictionary inside every card.')}
 					</p>
 					<a
 						{...premium.attrs}
 						class="text-[15px] font-semibold text-gold-ink underline-offset-4 hover:underline"
-						>Get Premium</a
+						>{tr('Get Premium')}</a
 					>
 				</div>
 			</div>
@@ -357,10 +335,10 @@
 					<span></span>
 				{:else}
 					<a href={deckUrl(manifest, deck)} class="text-sm font-semibold text-ink underline-offset-4 hover:underline"
-						>Download didn't start? Try again</a
+						>{tr("Download didn't start? Try again")}</a
 					>
 				{/if}
-				<Button variant="secondary" onclick={onClose}>Done</Button>
+				<Button variant="secondary" onclick={onClose}>{tr('Done')}</Button>
 			</div>
 		{/if}
 	</div>
@@ -370,7 +348,7 @@
 	<SendToAnkiModal
 		fixed
 		deckName={ankiDeck}
-		subtitle="{roundWords(deck.words)} words · Anki downloads {formatBytes(deck.bytes)}"
+		subtitle={`${tr('{n} words^about', { n: roundWords(deck.words) })} · ${tr('Anki downloads {size}', { size: formatBytes(deck.bytes) })}`}
 		loadDecks={loadAnkiDecks}
 		countNotes={countAnkiNotes}
 		checkTarget={checkLayout}

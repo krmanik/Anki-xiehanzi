@@ -9,7 +9,8 @@
  *
  *   hsk1.txt … hsk6.txt  a row per meaning its course teaches, 花 and 花#2
  *   hsk7-9.txt           the listed words no course teaches, and some characters
- *   characters.txt       characters of HSK 1–6 that are no word on their own
+ *   characters.txt       characters of HSK 1–6 that are no word on their own, or
+ *                        that a course teaches in one use only
  *   parts.txt            radicals; three of them (鬼 瓦 鹿) are HSK 7–9 words
  *
  * What the site adds is where each text belongs. 长 is "long" when it is read
@@ -17,7 +18,10 @@
  * with more than one text or reading keeps them apart: [levels, pinyin, text].
  * Any other word is its text alone. `src/lib/meanings.ts` reads both.
  *
- * NARROW marks the characters whose text is not what they mean by themselves.
+ * A character can be taught in one use only, which is not its meaning anywhere
+ * else: 白 as "in vain", 场 as a measure word. characters.txt has a row for each
+ * of those too, with what it means on its own. Its taught rows then end in a 1:
+ * right at their level, and shown nowhere else.
  */
 import { DatabaseSync } from 'node:sqlite';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -37,15 +41,6 @@ const outDir = join(root, 'static', 'data', 'meanings');
 const COLUMNS = ['es', 'fr', 'de', 'pt', 'ru', 'vi', 'th', 'id', 'ko', 'ja', 'it', 'nl', 'uk', 'tr', 'ar', 'hi', 'zh-Hans', 'zh-Hant'];
 const COURSES = ['1', '2', '3', '4', '5', '6'];
 const LEVELS = [...COURSES, '7-9'];
-
-/**
- * Taught in one use only, which is not the character's meaning anywhere else:
- * 白 as "in vain", 多 as the "how" of 多大, 成 as "one tenth", 场 as a measure
- * word. The text is right at its New HSK level and wrong in a dictionary or an
- * old list, so its rows end in a 1 and only that level shows them. Take a
- * character out when the sheets give its main meaning too.
- */
-const NARROW = new Set('白多开分号名起可间道节场座连气眼正架领成服净');
 
 function fail(msg) {
 	console.error(`build-meanings: ${msg}`);
@@ -146,7 +141,21 @@ for (const [word, cells] of rest) {
 	const levels = LEVELS.filter((l) => listed[l].has(word) && !words.get(word)?.some((r) => r.levels.includes(l)));
 	add(word, { levels, pinyin: levels.length ? listed[levels[0]].get(word) : characterReading(word), cells });
 }
-for (const [char, cells] of sheet('characters.txt')) if (!words.has(char)) add(char, { levels: [], pinyin: characterReading(char), cells });
+/** Characters with a meaning of their own beside the use a course teaches: that row, which also serves the levels that only list them. */
+const own = new Map();
+for (const [char, cells] of sheet('characters.txt')) {
+	const taughtAs = words.get(char);
+	if (!taughtAs) {
+		add(char, { levels: [], pinyin: characterReading(char), cells });
+		continue;
+	}
+	for (const r of taughtAs) r.narrow = true;
+	// 子 is a suffix there, zi without a tone; on its own it is zǐ.
+	const said = characterReading(char) || taughtAs[0].pinyin;
+	const row = { levels: [], pinyin: (said.endsWith('5') && readingsOf(char).find((p) => !p.endsWith('5'))) || said, cells };
+	own.set(char, row);
+	add(char, row);
+}
 
 const parts = sheet('parts.txt');
 const missing = [];
@@ -154,12 +163,13 @@ for (const level of LEVELS) {
 	for (const [word, pinyin] of listed[level]) {
 		const rows = words.get(word) ?? [];
 		if (rows.some((r) => r.levels.includes(level))) continue;
-		if (rows.length) {
+		if (own.has(word)) own.get(word).levels.push(level);
+		else if (rows.length) {
 			// 家 is in level 1 and again in level 3, with the same meaning: one text for both.
 			const same = rows.filter((r) => r.pinyin === pinyin);
 			for (const r of same.length ? same : rows) r.levels.push(level);
-			continue;
 		}
+		if (rows.length) continue;
 		const radical = app.prepare('SELECT meaning FROM radical WHERE char = ?').get(word)?.meaning;
 		const cells = parts.get(`${radical}^part`) ?? parts.get(radical);
 		if (cells) add(word, { levels: [level], pinyin, cells });
@@ -167,19 +177,18 @@ for (const level of LEVELS) {
 	}
 }
 if (missing.length) fail(`no meaning for ${missing.join(' ')}`);
-for (const c of NARROW) if (!words.get(c)?.every((r) => r.levels.length)) fail(`${c} is marked narrow and has no level that teaches it`);
 
 // ─── one file per language ──────────────────────────────────────────────
 
 mkdirSync(outDir, { recursive: true });
 const order = [...words.keys()];
-const split = new Map(order.map((w) => [w, NARROW.has(w) || words.get(w).length > 1 || readingsOf(w).length > 1]));
+const split = new Map(order.map((w) => [w, words.get(w).length > 1 || readingsOf(w).length > 1]));
 for (const code of offered) {
 	const col = COLUMNS.indexOf(code);
 	const table = {};
 	for (const word of order) {
 		const rows = words.get(word);
-		table[word] = split.get(word) ? rows.map((r) => [r.levels.join(','), r.pinyin, r.cells[col], ...(NARROW.has(word) ? [1] : [])]) : rows[0].cells[col];
+		table[word] = split.get(word) ? rows.map((r) => [r.levels.join(','), r.pinyin, r.cells[col], ...(r.narrow ? [1] : [])]) : rows[0].cells[col];
 	}
 	writeFileSync(join(outDir, `${code}.json`), JSON.stringify(table));
 }

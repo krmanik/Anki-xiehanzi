@@ -15,10 +15,11 @@ one browser setting, `xhz.lang`.
   reading is a plain string. Any other is rows of `[levels, pinyin, text]`: 长 is
   "long" as chang2 at level 2 and "to grow" as zhang3 at level 3. Pass what the
   page knows: `<Meaning word level pinyin english />`.
-- **Narrow characters.** The course teaches 白 as "in vain", 多 as the "how" of
-  多大, 场 as a measure word. Right at that level, wrong in a dictionary or an old
-  list. They are listed in `NARROW` in the script; their rows end in a `1`, and
-  without the level the page stays in English.
+- **Characters taught in one use only.** A course teaches 白 as "in vain" and 场
+  as a measure word: right at that level, wrong in a dictionary or an old list.
+  `characters.txt` in the app has a row for 45 of them with what they mean on
+  their own ("white"). Their taught rows end in a `1` and show at their level
+  only. Found another one? Add its row there; both products pick it up.
 - 128 words of the Old HSK have no text and stay in English.
 - `meanings.ts` is the pure half (tested in Node), `meanings.svelte.ts` the state.
   The words stay in the old language until the new file is here, so a page never

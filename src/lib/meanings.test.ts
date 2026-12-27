@@ -54,11 +54,15 @@ describe('meaningOf', () => {
 });
 
 describe('a character taught in one narrow use', () => {
-	it('shows it at that level and nowhere else: 白 is not "in vain" in the old HSK 2', () => {
-		expect(meaningOf(de, 'de', '白', { level: '5', pinyin: 'bai2' })).toMatch(/vergeblich|umsonst/);
-		expect(meaningOf(de, 'de', '白', { pinyin: 'bai2' })).toBe('');
-		expect(meaningOf(de, 'de', '多')).toBe('');
-		expect(readingMeaning(de, 'de', '白', 'bai2', true)).toBe('');
+	it('is that at its level and what it means on its own elsewhere: 白 is not "in vain" in the old HSK 2', () => {
+		expect(meaningOf(de, 'de', '白', { level: '5', pinyin: 'bai2' })).toBe('umsonst, vergeblich');
+		expect(meaningOf(de, 'de', '白', { pinyin: 'bai2' })).toBe('weiß');
+		expect(readingMeaning(de, 'de', '白', 'bai2', true)).toBe('weiß');
+		expect(readingMeaning(de, 'de', '子', 'zi3', true)).toMatch(/^Kind/);
+	});
+	it('is what it means on its own at a level that lists it and teaches nothing new', () => {
+		expect(meaningOf(de, 'de', '多', { level: '1', pinyin: 'duo1' })).toMatch(/^wie/);
+		expect(meaningOf(de, 'de', '多', { level: '2', pinyin: 'duo1' })).toMatch(/^viel/);
 	});
 });
 

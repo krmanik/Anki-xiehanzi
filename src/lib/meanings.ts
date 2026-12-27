@@ -47,7 +47,7 @@ export const parseLanguage = (raw: string | null | undefined): Language => LANGU
 /**
  * The New HSK levels a text is for ("3,4", or none), the reading it goes with,
  * the text, and a 1 when it is one narrow use that holds at those levels only:
- * 白 "in vain". Anywhere else such a word stays in English.
+ * 白 "in vain". Anywhere else its row without a 1 is the one to show.
  */
 export type MeaningRow = [levels: string, pinyin: string, text: string, narrow?: 1];
 /** One language's file. A word with a single text and a single reading is its text alone. */
@@ -84,8 +84,7 @@ export interface Where {
 
 /**
  * The text for a word where it stands in a list: of that level and reading if
- * there is one, else of the nearest thing to it. '' when the word has none,
- * or only a narrow one that belongs to another level.
+ * there is one, else of the nearest thing to it. '' when the word has none.
  */
 export function meaningOf(table: MeaningTable, code: string, word: string, where: Where = {}): string {
 	const hit = Object.hasOwn(table, word) ? table[word] : undefined;

@@ -1263,11 +1263,10 @@ for (var _hide of hideList) {
 		// A side without the control bar has no switch to start off, so its marks come
 		// off here.
 		const plainScript = `<script>ankiWhenReady(function(){if(!document.getElementById("text-tones"))setTones(false);});</script>\n`;
-		// anki-tts, only on a side that actually shows Examples. Its module runs
-		// once (module scripts don't re-execute on re-insertion), so it's safe to
-		// emit on every card of that shape; stopTts?.() re-runs each card, like the
-		// writing template's own guard, so a sentence playing when the reader
-		// advances doesn't bleed into the next card.
+		// anki-tts, only on a side that actually shows Examples. The loader adds the
+		// module once per page, so it's safe to emit on every card of that shape;
+		// stopTts?.() re-runs each card, like the writing template's own guard, so a
+		// sentence playing when the reader advances doesn't bleed into the next card.
 		const ttsScript = `${CONSTANTS.ANKI_TTS_SCRIPT}\n<script>window.stopTts?.();</script>`;
 		QFMT = colorDefaultScript + QFMT + (plainFront ? plainScript : '') + keepClassesScript + dedupeScript + (frontSel.includes('frontExamples') || frontOptional.includes('Examples') ? ttsScript : '');
 		AFMT = colorDefaultScript + AFMT + (plainBack ? plainScript : '') + keepClassesScript + dedupeScript + (backSel.includes('backExamples') ? ttsScript : '');

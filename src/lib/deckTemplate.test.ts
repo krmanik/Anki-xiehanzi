@@ -323,6 +323,28 @@ describe('buildNoteTemplates — per card type', () => {
 	});
 });
 
+describe('buildNoteTemplates — nothing on a card waits for the network', () => {
+	it('has no script tag that loads from a server', () => {
+		// One such tag delays DOMContentLoaded, which the tone colours wait for, and
+		// desktop Anki keeps the card invisible until it has loaded.
+		const tabContent: TabContent = {
+			'Card 1': makeCard(['frontSimplified', 'frontExamples'], [...allBack, 'backExamples'])
+		};
+		const { tmpls } = buildNoteTemplates({
+			fields: [...FIELDS, 'Examples'],
+			tabContent,
+			includeAudio: false,
+			template: tpl()
+		});
+		for (const side of [tmpls[0].qfmt, tmpls[0].afmt]) {
+			expect(side).toContain('anki_tts.js');
+			expect(side).not.toMatch(/<script[^>]*\ssrc="(https?:)?\/\//);
+			// Every card stops the last one's sentence.
+			expect(side).toContain('window.stopTts?.()');
+		}
+	});
+});
+
 describe('buildNoteTemplates — colorized hanzi source fix', () => {
 	it('injects a hidden Definitions colour source when the front shows hanzi but not Definitions', () => {
 		const tabContent: TabContent = { 'Card 1': makeCard(['frontSimplified'], allBack) };

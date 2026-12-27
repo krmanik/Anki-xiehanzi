@@ -196,9 +196,12 @@ const MEANING_CARD =
     <div class="meaning-content">{{Definitions}}</div>
 </div>`;
 
-// anki-tts (github.com/krmanik/anki-tts): the library's own documented usage
-// — a CDN `<script type="module">` tag — loaded once per collection (an ES
-// module doesn't re-run on later cards re-inserting the tag; see its Readme).
+// anki-tts (github.com/krmanik/anki-tts), a module on its CDN. Added to <head> from
+// a script, never written as a `<script src>` tag, with or without `async`: a module
+// tag holds back DOMContentLoaded, which the tone colours wait for, and desktop Anki
+// keeps a card invisible until every script tag with a src has loaded. A slow CDN did
+// both. One tag serves the whole review; a failed load takes it out, so the next card
+// tries again. (`xhz-tts` is taken: the designs in templates/ inline theirs under it.)
 // Exposes window.ttsPlay(text) and a floating Settings button (Edge/online vs
 // Piper/offline, locale, voice), and is only pulled in on a side that shows
 // Examples — sentence audio is the one thing this deck's own three-tier player
@@ -206,7 +209,17 @@ const MEANING_CARD =
 // line — see premium/template/persistence.ts) inlines a vendored build of the
 // same library instead, for reasons specific to that template.
 const ANKI_TTS_SCRIPT =
-`<script type="module" src="https://cdn.jsdelivr.net/gh/krmanik/anki-tts@latest/src/anki_tts.js"></script>`;
+`<script>
+(function () {
+    if (document.getElementById("xhz-sentence-voice")) return;
+    var s = document.createElement("script");
+    s.id = "xhz-sentence-voice";
+    s.type = "module";
+    s.src = "https://cdn.jsdelivr.net/gh/krmanik/anki-tts@latest/src/anki_tts.js";
+    s.onerror = function () { s.remove(); };
+    document.head.appendChild(s);
+})();
+</script>`;
 
 // Collapsible example-sentences card — same chrome as MEANING_CARD so it reuses
 // toggleMeaning/initMeaning. Used only when template.collapseExamples is on; the

@@ -23,7 +23,7 @@ import {
 	NEW_PER_DAY,
 	REVIEW_CAP
 } from './progress';
-import { checkAsk, hanziOptions, meaningOptions, pickWords, shuffle, toneAnswer, toneOptions } from './quiz';
+import { checkAsk, hanziOptions, meaningOptions, pickWords, sameMeaning, shuffle, toneAnswer, toneOptions } from './quiz';
 import { parseTopics, TOPIC_COUNTS, type LearnWord, type TopicsFile } from './types';
 import { emptyProgress, parseProgress } from './saved';
 import { cloze, exampleAudioPath } from './examples';
@@ -333,5 +333,16 @@ describe('topics.json', () => {
 	it('gives every topic a picture that exists', () => {
 		for (const c of file.chapters) for (const t of c.topics)
 			expect(existsSync(`static/img/learn/topics/${t.icon}.webp`), `${t.name}: ${t.icon}`).toBe(true);
+	});
+});
+
+describe('sameMeaning', () => {
+	const w = (m: string, en?: string) => ({ m, en });
+	it('goes by the English of a translated word', () => {
+		expect(sameMeaning(w('niño', 'children'), w('chico', 'child; children'))).toBe(true);
+	});
+	it('sees two English words that come out as one', () => {
+		expect(sameMeaning(w('esperar', 'to wait'), w('esperar (algo), desear', 'to hope'))).toBe(true);
+		expect(sameMeaning(w('perro', 'dog'), w('gato', 'cat'))).toBe(false);
 	});
 });

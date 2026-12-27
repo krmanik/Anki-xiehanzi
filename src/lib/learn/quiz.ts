@@ -4,6 +4,7 @@
  * in as `rng` so tests can fix it.
  */
 
+import { splitMeanings } from '$lib/meanings';
 import { toToneMarked } from '$lib/syllables';
 import type { LearnWord } from './types';
 
@@ -62,7 +63,7 @@ function withDistractors(
 
 export function meaningOptions(word: LearnWord, pool: LearnWord[], rng: Rng = Math.random): string[] {
 	// A distractor that shares a meaning word (孩子 "children" / 小朋友 "children") would be a second right answer.
-	const fair = pool.filter((w) => !glossOverlap(w.m, word.m));
+	const fair = pool.filter((w) => !sameMeaning(w, word));
 	return withDistractors(word.m, fair, (w) => w.m, (w) => w.level === word.level, rng);
 }
 
@@ -78,6 +79,25 @@ const glossWords = (m: string): string[] =>
 export function glossOverlap(a: string, b: string): boolean {
 	const set = new Set(glossWords(a));
 	return glossWords(b).some((x) => set.has(x));
+}
+
+/** "comer (algo), tomar" → comer, tomar: the ways a translated meaning puts it. */
+const wordings = (m: string): string[] =>
+	splitMeanings(m)
+		.flatMap((s) => s.replace(/[(（][^)）]*[)）]/g, '').split(/[,，、،]/))
+		.map((s) => s.trim().toLowerCase())
+		.filter(Boolean);
+
+/**
+ * Whether two words mean too much the same to stand beside each other. Told
+ * from the English, which is split into words; in the learner's language two
+ * different English glosses can still come out alike, so that is looked at too.
+ */
+export function sameMeaning(a: Pick<LearnWord, 'm' | 'en'>, b: Pick<LearnWord, 'm' | 'en'>): boolean {
+	if (glossOverlap(a.en ?? a.m, b.en ?? b.m)) return true;
+	if (a.en === undefined && b.en === undefined) return false;
+	const set = new Set(wordings(a.m));
+	return wordings(b.m).some((x) => set.has(x));
 }
 
 /**
@@ -158,7 +178,7 @@ export function pickWords(
 		// No two pairs that mean the same: a match round has one right partner per word.
 		const out: LearnWord[] = [];
 		const rest: LearnWord[] = [];
-		for (const w of shuffle(scope, rng)) (out.some((o) => glossOverlap(o.m, w.m)) ? rest : out).push(w);
+		for (const w of shuffle(scope, rng)) (out.some((o) => sameMeaning(o, w)) ? rest : out).push(w);
 		return [...out, ...rest].slice(0, n);
 	}
 	return shuffle(scope, rng).slice(0, n);

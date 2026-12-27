@@ -18,6 +18,7 @@
 	import { base } from '$app/paths';
 	import { clock, COUNTED, isHeard, isOpen, isRight, letter, optionsOf, partAt, questionAt, plain, questionsOf, rangeOf, scoreTest, wordsIn, type Answers, type TestMode, type TestPaper } from '$lib/learn/hskTest';
 	import { hskTests } from '$lib/learn/hskTestStore.svelte';
+	import Meaning from '$lib/components/Meaning.svelte';
 	import { path } from '$lib/learn/store.svelte';
 	import { sfx } from '$lib/learn/sfx.svelte';
 	import { buttonClass, ICON_BUTTON, LEARN_CARD } from '$lib/ui/styles';
@@ -413,7 +414,7 @@
 							{#if cur.q.accept && !right && cur.q.answer.length > 1}<button type="button" class="{buttonClass('secondary', 'sm')} mt-2 block" onclick={() => ((answers[cur.q.n] += COUNTED), keep())}>Mine means the same</button>{/if}
 							{#if gloss.length}
 								<ul class="mt-2 mb-0 grid gap-x-5 gap-y-1 p-0 text-[15px] text-ink sm:grid-cols-2">
-									{#each gloss as w (w.s)}<li class="flex min-w-0 items-baseline gap-2"><span class="font-zh text-[18px] font-semibold whitespace-nowrap" lang="zh-CN">{w.s}</span><span class="text-muted whitespace-nowrap">{w.y}</span><span class="truncate">{w.m}</span></li>{/each}
+									{#each gloss as w (w.s)}<li class="flex min-w-0 items-baseline gap-2"><span class="font-zh text-[18px] font-semibold whitespace-nowrap" lang="zh-CN">{w.s}</span><span class="text-muted whitespace-nowrap">{w.y}</span><span class="truncate"><Meaning word={w.s} level={w.level} pinyin={w.p} english={w.m} /></span></li>{/each}
 								</ul>
 							{/if}
 						</div>

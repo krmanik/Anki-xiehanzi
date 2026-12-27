@@ -14,6 +14,7 @@
 	import type { LearnWord } from '$lib/learn/types';
 	import { ICON_BUTTON, levelChip } from '$lib/ui/styles';
 	import Hanzi from './Hanzi.svelte';
+	import Meaning from '$lib/components/Meaning.svelte';
 	import WordDetail from './WordDetail.svelte';
 
 	let { words, showLevel = false }: { words: LearnWord[]; showLevel?: boolean } = $props();
@@ -50,7 +51,7 @@
 						<Hanzi s={w.s} p={w.p} class="text-[26px] leading-tight font-semibold" />
 						<span class="hidden text-[15px] text-ink @xl:block">{w.y}</span>
 						<span class="col-start-1 row-start-2 truncate text-[14px] text-muted @xl:col-start-auto @xl:row-start-auto @xl:text-[15px] @xl:text-ink/80"
-							><span class="@xl:hidden">{w.y}<span class="mx-1">·</span></span>{w.m}</span
+							><span class="@xl:hidden">{w.y}<span class="mx-1">·</span></span><Meaning word={w.s} level={w.level} pinyin={w.p} english={w.m} /></span
 						>
 						{#if showLevel}
 							<span class="hidden h-6 items-center rounded-full px-2.5 text-[12px] font-semibold @xl:inline-flex {levelChip(w.level, false)}">HSK {w.level}</span>

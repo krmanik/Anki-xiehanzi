@@ -7,8 +7,10 @@ export interface LearnWord {
 	y: string;
 	/** Numbered pinyin. */
 	p: string;
-	/** Short meaning. */
+	/** Short meaning, in the language the learner picked. */
 	m: string;
+	/** The same in English, when `m` is not. */
+	en?: string;
 	level: string;
 }
 

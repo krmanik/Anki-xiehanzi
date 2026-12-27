@@ -34,6 +34,8 @@
 	import { topicKey, type LearnWord } from '$lib/learn/types';
 	import { buttonClass, ICON_BUTTON, LEARN_CARD, levelChip } from '$lib/ui/styles';
 	import Hanzi from './Hanzi.svelte';
+	import Meaning from '$lib/components/Meaning.svelte';
+	import { meanings } from '$lib/meanings.svelte';
 	import { playExample } from '$lib/learn/exampleAudio';
 	import { cloze, type Example } from '$lib/learn/examples';
 	import { examples } from '$lib/learn/examples.svelte';
@@ -474,7 +476,7 @@
 						{/if}
 						<div class="transition-opacity duration-200 {revealed ? 'opacity-100' : 'opacity-0'}" aria-hidden={!revealed} inert={!revealed}>
 							<div class="text-2xl font-semibold text-ink">{word.y}{#if slowKey === `w:${word.s}`}<span class="ml-2 align-middle text-[12px] font-semibold text-ok-ink">slow</span>{/if}</div>
-							<div class="mb-3 text-[17px] text-muted">{word.m}</div>
+							<div class="mb-3 text-[17px] text-muted"><Meaning word={word.s} level={word.level} pinyin={word.p} english={word.m} /></div>
 							<WordChips {entry} onsay={(s, y) => void playHskWord(s, y)} />
 							<!-- laid out before the reveal too, so the centred card does not jump -->
 							{#if ex}{@render example(ex, true)}{/if}
@@ -508,7 +510,7 @@
 					<div class="{LEARN_CARD} p-5 text-center sm:p-8">
 						<div class="text-xs font-semibold tracking-[0.11em] text-muted uppercase">Write it, stroke by stroke</div>
 						<div class="mt-2 text-2xl font-semibold text-ink">{word.y}</div>
-						<div class="mb-4 text-[16px] text-muted">{word.m}</div>
+						<div class="mb-4 text-[16px] text-muted"><Meaning word={word.s} level={word.level} pinyin={word.p} english={word.m} /></div>
 						<WriteQuiz bind:this={writer} word={word.s} size={[...word.s].length > 2 ? 150 : 220} ondone={wrote} />
 						{#if unsure}
 							<p class="mt-4 mb-2 text-[14.5px] text-muted">Quite a few strokes missed. Did you know it?</p>
@@ -544,7 +546,7 @@
 														? 'cursor-pointer border-transparent bg-ok-soft text-ok-ink ring-2 ring-ok'
 														: optionIdle} {side === 'l' ? 'text-[24px]' : 'text-[14.5px] leading-snug font-semibold'}"
 										>
-											{#if side === 'l'}<Hanzi s={w.s} p={w.p} class="font-semibold" />{:else}{w.m}{/if}
+											{#if side === 'l'}<Hanzi s={w.s} p={w.p} class="font-semibold" />{:else}<span><Meaning word={w.s} level={w.level} pinyin={w.p} english={w.m} /></span>{/if}
 										</button>
 									{/each}
 								</div>
@@ -582,7 +584,7 @@
 								{/if}
 							{:else if ask === 'tones'}
 								<div class="font-zh text-[72px] leading-[1.1] font-bold text-ink sm:text-[84px]" lang="zh-CN">{word.s}</div>
-								<div class="text-[16px] text-muted">{word.m}</div>
+								<div class="text-[16px] text-muted"><Meaning word={word.s} level={word.level} pinyin={word.p} english={word.m} /></div>
 							{:else}
 								<Hanzi s={word.s} p={word.p} class="text-[72px] leading-[1.1] font-bold sm:text-[84px]" />
 							{/if}
@@ -603,7 +605,7 @@
 													: optionIdle} {ask === 'listen' || ask === 'cloze' ? 'justify-center text-[26px]' : ''}"
 								>
 									<kbd class="mr-3 hidden size-6 shrink-0 place-items-center rounded-md bg-sunk font-sans text-[11px] font-semibold text-muted sm:grid">{k + 1}</kbd>
-									{#if ask === 'listen' || ask === 'cloze'}<span class="font-zh" lang="zh-CN">{o}</span>{:else}{o}{/if}
+									{#if ask === 'listen' || ask === 'cloze'}<span class="font-zh" lang="zh-CN">{o}</span>{:else if ask === 'meaning'}<bdi lang={meanings.language.code}>{o}</bdi>{:else}{o}{/if}
 									{#if picked !== null && isAnswer && ask !== 'listen' && ask !== 'cloze'}<Volume2 class="ml-auto size-4 shrink-0" />{/if}
 								</button>
 							{/each}
@@ -631,7 +633,7 @@
 										<div class="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-ink">
 											<Hanzi s={word.s} p={word.p} class="text-[30px] leading-none font-semibold" />
 											<span class="text-[19px] font-semibold">{toneAnswer(word)}</span>
-											<span class="text-[17px] text-ink/80">{word.m}</span>
+											<span class="text-[17px] text-ink/80"><Meaning word={word.s} level={word.level} pinyin={word.p} english={word.m} /></span>
 										</div>
 									</div>
 								<button type="button" class="{buttonClass('primary', 'lg')} w-full shrink-0 sm:w-auto" onclick={advance}>

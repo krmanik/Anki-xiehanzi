@@ -18,6 +18,8 @@
 	import { buttonClass, LEARN_CARD, LEARN_TILE } from '$lib/ui/styles';
 	import LevelArt from '$lib/components/scene/LevelArt.svelte';
 	import Hanzi from '$lib/components/learn/Hanzi.svelte';
+	import Meaning from '$lib/components/Meaning.svelte';
+	import { meanings } from '$lib/meanings.svelte';
 
 	let steps = $state<LevelStep[]>([]);
 	let missed = $state<LearnWord[]>([]);
@@ -35,7 +37,10 @@
 		let word = queue.pop()!;
 		while (asked.has(word.s)) word = queue.pop()!;
 		asked.add(word.s);
-		return { word, level, options: meaningOptions(word, path.chapter(String(level))!.topics.flatMap((t) => t.words)) };
+		const pool = path.chapter(String(level))!.topics.flatMap((t) => t.words);
+		// The queues are as old as the test: the word as it is now, in the language of its options.
+		word = pool.find((w) => w.s === word.s) ?? word;
+		return { word, level, options: meaningOptions(word, pool) };
 	}
 	let q = $state.raw<Question>(draw());
 	const over = $derived(isOver(steps));
@@ -92,7 +97,7 @@
 		<div class="grid gap-2.5 sm:grid-cols-2" role="group" aria-label="What does it mean?">
 			{#each q.options as o, i (q.word.s + o)}
 				<button type="button" class="{LEARN_TILE} flex min-h-14 items-center gap-3 px-4 py-2.5 text-left text-[16px] font-medium" onclick={() => answer(o)}>
-					<span class="hidden text-[13px] font-bold text-muted sm:inline">{i + 1}</span><span class="line-clamp-2">{o}</span>
+					<span class="hidden text-[13px] font-bold text-muted sm:inline">{i + 1}</span><span class="line-clamp-2"><bdi lang={meanings.language.code}>{o}</bdi></span>
 				</button>
 			{/each}
 		</div>
@@ -134,7 +139,7 @@
 						<li>
 							<button type="button" onclick={() => playHskWord(w.s, w.p)} class="flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-0 py-1.5 text-left">
 								<Hanzi s={w.s} p={w.p} class="min-w-14 shrink-0 text-[22px] font-semibold" />
-								<span class="min-w-0 flex-1 truncate text-[14px] text-muted"><b class="font-semibold text-ink">{w.y}</b> · {w.m}</span>
+								<span class="min-w-0 flex-1 truncate text-[14px] text-muted"><b class="font-semibold text-ink">{w.y}</b> · <Meaning word={w.s} level={w.level} pinyin={w.p} english={w.m} /></span>
 								<Volume2 class="size-4 shrink-0 text-muted" />
 							</button>
 						</li>

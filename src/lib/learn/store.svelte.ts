@@ -5,6 +5,7 @@
  */
 
 import { base } from '$app/paths';
+import { meanings } from '$lib/meanings.svelte';
 import { dayKey } from './progress';
 import { emptyProgress, parseProgress, type SavedProgress } from './saved';
 import { rate, type CardState, type Rating } from './srs';
@@ -151,18 +152,30 @@ export function wordIndex(chapters: Chapter[]): Map<string, LearnWord & { topic:
 	return map;
 }
 
-/** The loaded path, shared by every /learn page. Raw state: the word lists never change. */
+/** The path with every word's meaning in the picked language, which is what the quizzes ask in. */
+function inLanguage(chapters: Chapter[]): Chapter[] {
+	if (!meanings.on) return chapters;
+	const told = (w: LearnWord): LearnWord => {
+		const own = meanings.of(w.s, { level: w.level, pinyin: w.p });
+		return own ? { ...w, m: own, en: w.m } : w;
+	};
+	return chapters.map((c) => ({ ...c, topics: c.topics.map((t) => ({ ...t, words: t.words.map(told) })) }));
+}
+
+/** The loaded path, shared by every /learn page. */
 class PathData {
-	chapters = $state.raw<Chapter[] | null>(null);
+	/** As the file has it, in English. Raw state: the word lists never change. */
+	#english = $state.raw<Chapter[] | null>(null);
+	chapters = $derived(this.#english && inLanguage(this.#english));
 	error = $state<string | null>(null);
-	#index = new Map<string, LearnWord & { topic: Topic }>();
+	#index = $derived(wordIndex(this.chapters ?? []));
 
 	async ensure() {
-		if (this.chapters) return;
+		if (this.#english) return;
 		try {
-			const chapters = await loadChapters();
-			this.#index = wordIndex(chapters);
-			this.chapters = chapters;
+			// Both, so a quiz does not start in English and go on in German.
+			const [chapters] = await Promise.all([loadChapters(), meanings.ready()]);
+			this.#english = chapters;
 			this.error = null;
 		} catch (e) {
 			this.error = e instanceof Error ? e.message : String(e);

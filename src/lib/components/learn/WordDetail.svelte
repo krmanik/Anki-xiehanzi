@@ -27,6 +27,8 @@
 	import type { LearnWord } from '$lib/learn/types';
 	import { measurePhrase, measureWord, senses } from '$lib/learn/wordInfo';
 	import { toneText } from '$lib/ui/styles';
+	import { splitMeanings } from '$lib/meanings';
+	import { meanings } from '$lib/meanings.svelte';
 	import StrokeDialog from './StrokeDialog.svelte';
 
 	let { word, entry }: { word: LearnWord; entry: HskEntry | undefined } = $props();
@@ -44,7 +46,9 @@
 
 	const tones = $derived(hanziTones(word.s, word.p));
 	const syl = $derived(word.y.split(/\s+/));
-	const meaning = $derived(senses(entry?.m ?? word.m));
+	const english = $derived(senses(entry?.m ?? word.en ?? word.m));
+	/** In the learner's language, with the English under it: the list entry says more. */
+	const own = $derived(splitMeanings(meanings.of(word.s, { level: word.level, pinyin: word.p })));
 	/** Other readings of the same hanzi, with what each means. */
 	const readings = $derived((entry?.r ?? []).filter((r) => r.p !== entry?.p).slice(0, 3));
 	const parts = $derived.by(() => {
@@ -54,7 +58,7 @@
 			.map((t, k) => {
 				const self = all.find((e) => e.s === t.ch);
 				const also = all.filter((e) => e.s !== word.s && e.s.length > 1 && e.s.includes(t.ch)).slice(0, 3);
-				return { ch: t.ch, tone: Number(t.tone) || 5, y: tones.length === syl.length ? syl[k] : '', m: self ? senses(self.m, 2).join(', ') : '', e: ety[t.ch], also };
+				return { ch: t.ch, tone: Number(t.tone) || 5, y: tones.length === syl.length ? syl[k] : '', m: meanings.of(t.ch, { pinyin: self?.p }) || (self ? senses(self.m, 2).join(', ') : ''), e: ety[t.ch], also };
 			})
 			.filter((x) => /\p{Script=Han}/u.test(x.ch) && !seen.has(x.ch) && seen.add(x.ch));
 	});
@@ -70,19 +74,20 @@
 	<section>
 		<h3 class={LABEL}>Meaning</h3>
 		<ol class="m-0 grid list-none gap-1.5 p-0">
-			{#each meaning as s, k (k)}
+			{#each own.length ? own : english as s, k (k)}
 				<li class="flex gap-2.5 text-[15.5px] leading-snug text-ink">
-					<span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-ok-soft text-[11px] font-bold text-ok-ink">{k + 1}</span>{s}
+					<span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-ok-soft text-[11px] font-bold text-ok-ink">{k + 1}</span>{#if own.length}<bdi lang={meanings.language.code}>{s}</bdi>{:else}{s}{/if}
 				</li>
 			{/each}
 		</ol>
+		{#if own.length}<p class="mt-2 mb-0 text-[14px] leading-snug text-muted">{english.join('; ')}</p>{/if}
 		{#if readings.length || trad}
 			<div class="mt-2.5 flex flex-wrap gap-1.5">
 				{#if trad}
 					<span class="inline-flex h-8 items-center gap-2 rounded-full bg-sunk px-3 text-[13px] text-muted">Traditional <b class="font-zh text-[16px] text-ink" lang="zh-TW">{trad}</b></span>
 				{/if}
 				{#each readings as r (r.p)}
-					<span class="inline-flex h-8 max-w-full items-center gap-2 truncate rounded-full bg-sunk px-3 text-[13px] text-muted">Also <b class="text-ink">{r.y}</b>{senses(r.d, 1)[0] ?? ''}</span>
+					<span class="inline-flex h-8 max-w-full items-center gap-2 truncate rounded-full bg-sunk px-3 text-[13px] text-muted">Also <b class="text-ink">{r.y}</b><bdi>{meanings.reading(word.s, r.p, false) || (senses(r.d, 1)[0] ?? '')}</bdi></span>
 				{/each}
 			</div>
 		{/if}
@@ -98,7 +103,7 @@
 						<div class="min-w-0 flex-1 pt-0.5">
 							<div class="flex flex-wrap items-baseline gap-x-2.5">
 								{#if x.y}<b class="text-[17px] {toneText(x.tone)}">{x.y}</b>{/if}
-								{#if x.m}<span class="text-[15px] text-ink">{x.m}</span>{/if}
+								{#if x.m}<bdi class="text-[15px] text-ink">{x.m}</bdi>{/if}
 								{#if x.e?.t && KIND[x.e.t]}<span class="rounded-full bg-sunk px-2 py-0.5 text-[11px] font-semibold text-muted">{KIND[x.e.t]}</span>{/if}
 							</div>
 							{#if x.e?.s || x.e?.p}
@@ -112,7 +117,7 @@
 								<div class="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
 									Also in
 									{#each x.also as a (a.s)}
-										<button type="button" class="cursor-pointer rounded-full border-0 bg-sunk px-2.5 py-0.5 font-zh text-[15px] text-ink hover:bg-line" title="{a.y} · {senses(a.m, 1)[0] ?? ''}" onclick={() => playHskWord(a.s, a.p)} lang="zh-CN">{a.s}</button>
+										<button type="button" class="cursor-pointer rounded-full border-0 bg-sunk px-2.5 py-0.5 font-zh text-[15px] text-ink hover:bg-line" title="{a.y} · {meanings.of(a.s, { pinyin: a.p }) || (senses(a.m, 1)[0] ?? '')}" onclick={() => playHskWord(a.s, a.p)} lang="zh-CN">{a.s}</button>
 									{/each}
 								</div>
 							{/if}

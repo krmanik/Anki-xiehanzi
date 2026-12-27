@@ -35,6 +35,7 @@
 	import { buttonClass, LEARN_CARD, LEARN_CARD_LINK, LEARN_TILE } from '$lib/ui/styles';
 	import { topicIconSrc } from '$lib/learn/art';
 	import Hanzi from '$lib/components/learn/Hanzi.svelte';
+	import Meaning from '$lib/components/Meaning.svelte';
 	import LearnSettings from '$lib/components/learn/LearnSettings.svelte';
 	import Settings from '@lucide/svelte/icons/settings-2';
 	import { ICON_BUTTON } from '$lib/ui/styles';
@@ -289,7 +290,7 @@
 							<li>
 								<button type="button" onclick={() => playHskWord(w!.s, w!.p)} class="group/w flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-0 py-1.5 text-left">
 									<Hanzi s={w!.s} p={w!.p} class="min-w-14 shrink-0 text-[22px] font-semibold" />
-									<span class="min-w-0 flex-1 truncate text-[14px] text-muted"><b class="font-semibold text-ink">{w!.y}</b> · {w!.m}</span>
+									<span class="min-w-0 flex-1 truncate text-[14px] text-muted"><b class="font-semibold text-ink">{w!.y}</b> · <Meaning word={w!.s} level={w!.level} pinyin={w!.p} english={w!.m} /></span>
 									<!-- strength 0–5: how well it is held, so the list says why it is here -->
 									<span class="flex shrink-0 items-end gap-[2px]" title="Missed {c.x} time{c.x === 1 ? '' : 's'} · strength {c.b} of {MAX_BOX}" aria-label="Strength {c.b} of {MAX_BOX}, missed {c.x} times">
 										{#each Array.from({ length: MAX_BOX }, (_, i) => i) as i (i)}<span class="w-[3px] rounded-full {i < c.b ? 'bg-ink/70' : 'bg-line'}" style="height:{6 + i * 2}px"></span>{/each}

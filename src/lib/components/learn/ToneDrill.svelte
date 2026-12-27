@@ -21,6 +21,7 @@
 	import { hearTones, type Heard } from '$lib/learn/toneModel';
 	import { buttonClass, ICON_BUTTON, LEARN_CARD, LEARN_TILE, learnChipClass } from '$lib/ui/styles';
 	import Hanzi from './Hanzi.svelte';
+	import Meaning from '$lib/components/Meaning.svelte';
 	import ToneShape from './ToneShape.svelte';
 
 	let { kind }: { kind: 'hear' | 'say' } = $props();
@@ -131,7 +132,7 @@
 			<div class={kind === 'hear' ? 'mt-5' : ''} role={kind === 'hear' ? 'status' : undefined}>
 				<Hanzi s={word.s} p={word.p} class="block text-[52px] leading-tight font-semibold sm:text-[64px]" />
 				<p class="mt-1 mb-0 text-[20px] font-semibold text-ink">{word.y}</p>
-				<p class="mt-0.5 mb-0 text-[15.5px] text-muted">{word.m}</p>
+				<p class="mt-0.5 mb-0 text-[15.5px] text-muted"><Meaning word={word.s} level={word.level} pinyin={word.p} english={word.m} /></p>
 			</div>
 		{/if}
 		{#if kind === 'say'}

@@ -6,6 +6,7 @@
 	import { playHskWord } from '$lib/hskAudio';
 	import type { LearnWord } from '$lib/learn/types';
 	import Hanzi from './Hanzi.svelte';
+	import Meaning from '$lib/components/Meaning.svelte';
 
 	let { word, onclose }: { word: LearnWord; onclose: () => void } = $props();
 	const chars = $derived([...word.s]);
@@ -24,7 +25,7 @@
 		<div class="pr-10">
 			<Hanzi s={word.s} p={word.p} class="text-[30px] leading-none font-bold" />
 			<div class="mt-2 text-lg font-semibold text-ink">{word.y}</div>
-			<div class="text-[15px] text-muted">{word.m}</div>
+			<div class="text-[15px] text-muted"><Meaning word={word.s} level={word.level} pinyin={word.p} english={word.m} /></div>
 		</div>
 		<div class="mt-5 flex flex-wrap justify-center gap-4">
 			{#each chars as ch, i (i)}

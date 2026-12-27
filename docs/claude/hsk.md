@@ -89,6 +89,9 @@ A separate, much lighter stack from the deck generator — it must never pull th
   both list decks claim the media name `_hanzi-writer-data.json`, and Anki keys
   media by name across the collection, so two different subsets would have the
   second import strip characters from the first.
+  Each deck holds eighteen more languages: `docs/claude/languages.md`. `--no-manifest` builds a
+  file that is not released yet without pointing the site at it; the manifest's `options.languages`
+  turns on the row about languages in the download popup.
   Output goes to `dist-decks/` (gitignored — upload as GitHub Release assets by
   hand); the only committed artefact is `static/data/hsk/decks.json`, one entry
   per list (`new`, `old`).
@@ -129,7 +132,9 @@ A separate, much lighter stack from the deck generator — it must never pull th
   what every deck holds, then three one-line cards for radicals · premium ·
   deck creator, then v2.3 and the folded 2021 decks. Rendered by both `/hsk`
   (canonical) and `/decks` (the older URL, kept alive). The download button
-  opens `HskDeckModal`: free-vs-premium table, then after the click a "what
+  opens `HskDeckModal`: the same word in both decks side by side (`DeckPreview`,
+  pictures in `static/img/shop/preview/`), the free-vs-premium table (`deckCompare.ts`,
+  `DeckCompareTable`; the shop's product dialog shows both too), then after the click a "what
   next" step (import, phone sync, follow on Patreon for update emails).
   `src/routes/hsk/[list]/[level]/+page.svelte` is the level page, built on
   `DataTable` (`$lib/ui`): filter, part-of-speech chips (capped by

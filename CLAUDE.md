@@ -24,8 +24,10 @@ HSK 2012 source for `npm run build:hsk`.
 
 ```bash
 npm run build:hsk    # regenerate static/data/hsk/*.json, then src/lib/dict/corrections.json, from cedict.db + the word lists
-npm run build:hsk-decks  # pre-build one .apkg per HSK word list into dist-decks/
+npm run build:hsk-decks  # pre-build one .apkg per HSK word list into dist-decks/ (-- --no-manifest before a release)
 npm run build:meanings  # regenerate static/data/meanings/ (18 languages) from ../ink_brush_chinese
+npm run build:meaning-lists  # the same meanings in HSK-3.0-words-list, a .txt per language, and per level (commit there)
+npm run build:text   # the site's and the cards' words in 18 languages: data/languages/*.txt → static/data/text/, cards/
 npm run build:dict   # regenerate static/data/dict/ (etymology + stroke names)
 npm run build:syllables  # regenerate static/data/audio/syllables/*.mp3 (needs the Qwen TTS server + ffmpeg + librosa)
 npm run build:tone-model  # train the tone trainer's 4 KB listener (ffmpeg + python3 with torch)
@@ -76,8 +78,10 @@ things are the way they are (most of it learned from a bug that shipped).
   sends against a headless stand-in, never the user's Anki.
 - **Dictionary + syllable audio** (`/dictionary`, `dict/`, `build:syllables`) →
   `docs/claude/dictionary.md`.
-- **Languages** (the flag in the header, `src/lib/meanings.ts`, `static/data/meanings/`) →
-  `docs/claude/languages.md`. The texts are corrected in `../ink_brush_chinese`, never here.
+- **Languages** (the flag in the header, `src/lib/tr.ts`, `data/languages/`, `src/lib/meanings.ts`) →
+  `docs/claude/languages.md`. **Every text on a page goes through `tr()` and needs a row in
+  `data/languages/`; use `ms-`/`start-`, not `ml-`/`left-`.** Word meanings are corrected in
+  `../ink_brush_chinese`, never here.
 - **Learn path + progress sync** (`/learn`, `src/lib/learn/`, `firestore.rules`) →
   `docs/claude/learn.md`. Learning needs no account; sync is optional and merges, never overwrites.
 - **Stories** (`/stories`, `src/lib/stories.ts`, `build-stories`) → `docs/claude/stories.md`.

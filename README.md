@@ -124,11 +124,11 @@ native speakers yet. Corrections are welcome.
 | A separate card to write each word by hand | | ✓ |
 | Words you could mix up, with what tells them apart | | ✓ |
 | A dictionary of 120,000 words inside the card, offline | | ✓ |
-| Topics for HSK 1 to 6, and the words the exam asks you to write by hand | | ✓ |
+| 502 topics, and the words the exam asks you to write by hand | | ✓ |
 
 It comes with or without pictures, by level or by topic.
 [See both decks side by side](https://krmanik.github.io/Anki-xiehanzi/shop?p=hsk-word-decks), or get it
-[on Patreon](https://www.patreon.com/krmani/posts/anki-xie-hanzi-3-166350823). It pays for the free decks.
+[on Patreon](https://www.patreon.com/krmani/posts/master-chinese-1-166350823). It pays for the free decks.
 
 ## Help out
 

@@ -13,6 +13,7 @@
 	import ShareModal from '$lib/components/ShareModal.svelte';
 	import AccountButton from '$lib/components/shell/AccountButton.svelte';
 	import HeaderLinks from '$lib/components/shell/HeaderLinks.svelte';
+	import LanguageButton from '$lib/components/shell/LanguageButton.svelte';
 	import { cloud } from '$lib/learn/cloud.svelte';
 	import Seo from '$lib/components/shell/Seo.svelte';
 	import Logo from '$lib/components/shell/Logo.svelte';
@@ -21,6 +22,7 @@
 	import SiteFooter from '$lib/components/shell/SiteFooter.svelte';
 	import { initSharePrefs, popupHidden } from '$lib/share.svelte';
 	import { initTheme } from '$lib/theme.svelte';
+	import { meanings } from '$lib/meanings.svelte';
 	import { isActive, moodOf, SHOP, stripBase, TOPBAR, withBase } from '$lib/nav';
 	import { ICON_BUTTON, SCRIM } from '$lib/ui/styles';
 
@@ -43,6 +45,7 @@
 		// export-success popup with "Do not show again".
 		initSharePrefs();
 		initTheme();
+		void meanings.ready();
 		// Reconnect a learner who signed in before (loads Firebase only for them).
 		void cloud.resume();
 	});
@@ -76,7 +79,7 @@
 
 	const iconButton = ICON_BUTTON;
 	const link =
-		'inline-flex h-10 items-center rounded-xl px-2.5 text-[15px] font-medium xl:px-3.5 no-underline transition-colors focus-visible:outline-3 focus-visible:outline-accent';
+		'inline-flex h-10 items-center rounded-xl px-2.5 whitespace-nowrap text-[15px] font-medium xl:px-3.5 no-underline transition-colors focus-visible:outline-3 focus-visible:outline-accent';
 </script>
 
 <Seo />
@@ -100,7 +103,7 @@
 	<div
 		class="flex h-14 items-center gap-0.5 rounded-[18px] bg-surface/85 pr-2 pl-3 shadow-object backdrop-blur-md sm:h-[60px] sm:rounded-[22px] sm:pl-[18px]"
 	>
-		<Logo />
+		<Logo narrow />
 		<nav aria-label="Main" class="ml-3 hidden items-center gap-0.5 min-[1120px]:flex xl:ml-8">
 			{#each TOPBAR as item (item.path)}
 				{@const on = isActive(current, item)}
@@ -127,6 +130,7 @@
 				>
 			</span>
 			<AccountButton linkClass={link} />
+			<LanguageButton buttonClass={iconButton} />
 			<HeaderLinks buttonClass={iconButton} {showThemeToggle} />
 			<button
 				bind:this={menuButton}

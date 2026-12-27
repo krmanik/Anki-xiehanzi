@@ -1,7 +1,14 @@
 <script lang="ts">
 	import { base } from '$app/paths';
 
-	let { onclick }: { onclick?: () => void } = $props();
+	let {
+		onclick,
+		narrow = false
+	}: {
+		onclick?: () => void;
+		/** In the header: the mark alone on the narrowest phones, so the buttons beside it fit. */
+		narrow?: boolean;
+	} = $props();
 </script>
 
 <a
@@ -17,5 +24,5 @@
 		height="34"
 		class="size-[34px] shrink-0 transition-transform duration-[400ms] ease-spring group-hover:scale-[1.08] group-hover:-rotate-6"
 	/>
-	<span class="whitespace-nowrap">Anki-xiehanzi</span>
+	<span class="whitespace-nowrap {narrow ? 'max-[359px]:sr-only' : ''}">Anki-xiehanzi</span>
 </a>

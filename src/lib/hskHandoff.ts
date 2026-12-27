@@ -22,6 +22,8 @@ export interface PendingOptions {
 	audio: boolean;
 	/** Example-sentence field, filled from hsk_sentences.db. */
 	examples: boolean;
+	/** Meanings in the site's language, whatever the last deck had. */
+	ownLanguage?: boolean;
 }
 
 export interface PendingWords {
@@ -49,6 +51,7 @@ function parsePending(raw: string | null): PendingWords | null {
 				examples: parsed.options?.examples === true
 			}
 		};
+		if (parsed.options?.ownLanguage === true) pending.options.ownLanguage = true;
 		if (parsed.then === 'export' || parsed.then === 'send') pending.then = parsed.then;
 		if (typeof parsed.deckName === 'string' && parsed.deckName.trim()) pending.deckName = parsed.deckName;
 		const settings = parseSettings(parsed.settings);

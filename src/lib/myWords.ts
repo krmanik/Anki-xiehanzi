@@ -16,6 +16,8 @@
  * mode and cleared site data just mean nothing persists.
  */
 import type { TabContent, TemplateOpts } from './deckTemplate';
+import { parseCardMeaning, type CardMeaning } from './cardMeaning';
+import { dateLocale, tr } from './tr';
 
 export const LISTS_KEY = 'xhz.mywords.lists';
 export const DRAFT_KEY = 'xhz.mywords.draft';
@@ -29,6 +31,8 @@ export interface DeckSettings {
 	tabContent: TabContent;
 	order: string[];
 	template: TemplateOpts;
+	/** The language of the meanings. Absent in a deck from before there was a choice: English. */
+	meaning?: CardMeaning;
 }
 
 export interface SavedDeck {
@@ -79,13 +83,16 @@ export function parseSettings(v: unknown): DeckSettings | undefined {
 		typeof s.template !== 'object'
 	)
 		return undefined;
-	return {
+	const settings: DeckSettings = {
 		includeAudio: s.includeAudio === true,
 		tabs: s.tabs.map(String),
 		tabContent,
 		order: s.order.map(String),
 		template: s.template
 	};
+	const meaning = parseCardMeaning(s.meaning);
+	if (meaning) settings.meaning = meaning;
+	return settings;
 }
 
 function parseDeck(v: unknown): SavedDeck | null {
@@ -146,9 +153,9 @@ export function parseBackup(text: string): { decks: SavedDeck[]; bag: string[] }
 	try {
 		o = JSON.parse(text);
 	} catch {
-		throw new Error('That file is not a My words backup (not JSON).');
+		throw new Error(tr('That file is not a My words backup (not JSON).'));
 	}
-	if (!o || o.kind !== 'my-words') throw new Error('That file is not a My words backup.');
+	if (!o || o.kind !== 'my-words') throw new Error(tr('That file is not a My words backup.'));
 	return { decks: parseDecks(o.decks), bag: strings(o.bag) ?? [] };
 }
 
@@ -162,7 +169,7 @@ export function savedDate(ms: number, now = new Date()): string {
 	const d = new Date(ms);
 	const opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
 	if (d.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
-	return d.toLocaleDateString('en-GB', opts);
+	return d.toLocaleDateString(dateLocale() ?? 'en-GB', opts);
 }
 
 /** The first few words, for a one-line preview. */

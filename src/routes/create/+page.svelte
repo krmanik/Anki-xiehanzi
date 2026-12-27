@@ -11,6 +11,7 @@
 	import StylePresets from '$lib/components/create/StylePresets.svelte';
 	import StepBar from '$lib/components/create/StepBar.svelte';
 	import TemplateTiles from '$lib/components/create/TemplateTiles.svelte';
+	import MeaningChoice from '$lib/components/create/MeaningChoice.svelte';
 	import { designCard, designIds } from '$lib/cardDesigns';
 	import { designsExist, designsLoaded, ensureDesigns, templateOf, type CardTemplate } from '$lib/templateLibrary';
 	import PresetConfirmModal from '$lib/components/PresetConfirmModal.svelte';
@@ -42,6 +43,9 @@
 	import ExportPreview from '$lib/components/ExportPreview.svelte';
 	import ExportSuccess from '$lib/components/ExportSuccess.svelte';
 	import { popupHidden } from '$lib/share.svelte';
+	import { cardLanguage, carriedMeaning, defaultCardMeaning, ENGLISH_CARDS, meaningLabel, type CardMeaning } from '$lib/cardMeaning';
+	import { plainDefinitions, plainMeaning, withOwn, type CardTexts } from '$lib/cardLanguage';
+	import { languageFile, languages } from '$lib/language.svelte';
 	import {
 		CARD_STYLE_LS_KEY,
 		CARD_TABS_LS_KEY,
@@ -67,6 +71,7 @@
 		type Word,
 		type ExampleSentence
 	} from '$lib/deck';
+	import { msg, tr, trn } from '$lib/tr';
 
 	let words = $state<Word[]>([]);
 	let deckName = $state(defaultDeckName(new Date()));
@@ -80,7 +85,7 @@
 	let template = $state<TemplateOpts>({ ...DEFAULT_TEMPLATE });
 	// Words → Card style → Export. Words come first: the card is easier to
 	// pick once you know what you are studying.
-	const STEPS = ['Words', 'Card style', 'Export'];
+	const STEPS = [msg('Words'), msg('Card style'), msg('Export')];
 	let step = $state(1);
 	let wordPage = $state(1);
 	let wordPageSize = $state(25);
@@ -91,6 +96,49 @@
 	let loadingSettingsPreview = $state(false);
 	let appearanceOpen = $state(false);
 	let hskWordsDict = $state<Set<string>>(new Set());
+
+	// ---- the language of the meanings ----
+	/** What was chosen for this deck; null follows the flag in the header. */
+	let chosenMeaning = $state<CardMeaning | null>(null);
+	const meaning = $derived(chosenMeaning ?? defaultCardMeaning(languages.picked));
+	let cardTexts = $state.raw<CardTexts | null>(null);
+	let textsFailed = $state(false);
+	async function loadCardTexts(code: string): Promise<CardTexts> {
+		if (cardTexts?.code === code) return cardTexts;
+		const [meanings, site] = await Promise.all([
+			languageFile<CardTexts['meanings']>('meanings', code),
+			languageFile<CardTexts['site']>('text', code)
+		]);
+		return { code, meanings, site };
+	}
+	$effect(() => {
+		const { language, show } = meaning;
+		textsFailed = false;
+		if (show === 'en') return;
+		loadCardTexts(language).then(
+			(texts) => {
+				if (meaning.language === language) cardTexts = texts;
+			},
+			() => {
+				if (meaning.language === language) textsFailed = true;
+			}
+		);
+	});
+	/** The words as the cards print them. */
+	const cardWords = $derived(withOwn(words, cardTexts, meaning));
+	const untranslated = $derived(cardWords === words ? 0 : cardWords.filter((w) => !w.own).length);
+	/** The same for a build, which must not go out in English because a file was still on its way. */
+	async function wordsToBuild(): Promise<Word[]> {
+		const choice = meaning;
+		if (choice.show === 'en') return words;
+		try {
+			return withOwn(words, await loadCardTexts(choice.language), choice);
+		} catch {
+			throw new Error(
+				tr('{language} did not load. Check the connection and pick it again.', { language: cardLanguage(choice)?.own ?? '' })
+			);
+		}
+	}
 
 	let activeTab = $state(0);
 	// The side the Front | Back columns are on; the preview shows the same one.
@@ -213,14 +261,19 @@
 		// reopened deck brings its own settings and overrides this.
 		const last = !leftover && !pendingImport?.settings ? lastSettings(loadDecks()) : undefined;
 		// The look (palette, font) is already restored above and newer.
-		if (last) applySettings({ ...last, template: $state.snapshot(template) });
+		if (last) {
+			applySettings({ ...last, template: $state.snapshot(template) });
+			// Reads the picked language at once; only its files are still on their way.
+			void languages.ready();
+			chosenMeaning = carriedMeaning(last.meaning, languages.picked) ?? null;
+		}
 
 		if (pendingImport) applyImport(pendingImport);
 		// Nothing handed over: pick up the words left here last time.
 		else if (leftover && words.length === 0) {
 			restoredDraft = true;
 			void wordInput?.importPending({
-				label: 'your unfinished list',
+				label: tr('your unfinished list'),
 				words: leftover.words,
 				options: { audio: false, examples: false },
 				deckName: leftover.deckName || undefined,
@@ -256,6 +309,7 @@
 		}
 		if (pending.options.audio) includeAudio = true;
 		if (pending.options.examples) showExamplesOnEveryCard();
+		if (pending.options.ownLanguage && meaning.show === 'en') chosenMeaning = null;
 	}
 	/** A saved deck or a draft: the card exactly as it was built. */
 	function applySettings(saved: DeckSettings) {
@@ -270,6 +324,8 @@
 		}
 		order = [...saved.order];
 		includeAudio = saved.includeAudio;
+		// A deck in Anki keeps its language; an unfinished list that never chose one follows the flag.
+		chosenMeaning = saved.meaning ?? (restoredDraft ? null : ENGLISH_CARDS);
 		activeTab = 0;
 	}
 	function onAddDone() {
@@ -299,8 +355,8 @@
 	let wordInput = $state<ReturnType<typeof WordSourceInput>>();
 	let restoredDraft = $state(false);
 	let savedToMyWords = $state(false);
-	const currentSettings = (): DeckSettings =>
-		$state.snapshot({ includeAudio, tabs, tabContent, order, template }) as DeckSettings;
+	const currentSettings = (choice: CardMeaning | null = chosenMeaning): DeckSettings =>
+		$state.snapshot({ includeAudio, tabs, tabContent, order, template, ...(choice && { meaning: choice }) }) as DeckSettings;
 
 	// Keep the words on this page in the draft; clear it when they are all removed.
 	let draftArmed = false;
@@ -322,7 +378,7 @@
 			words: words.map((w) => w.Simplified),
 			savedAt: Date.now(),
 			source: deckSource || undefined,
-			settings: currentSettings()
+			settings: currentSettings(meaning)
 		});
 		// Built and kept: nothing unfinished any more, until the next edit.
 		saveDraft(null);
@@ -364,7 +420,7 @@
 			() => {
 				if (wanted === tabContent) designsReady = true;
 			},
-			() => (designError = 'The card template could not be loaded. Check your connection and pick it again.')
+			() => (designError = tr('The card template could not be loaded. Check your connection and pick it again.'))
 		);
 	});
 	function useDesign(template: CardTemplate, cardIds: string[]) {
@@ -436,11 +492,11 @@
 			case FIELDS.ZHUYIN:
 				return w.Zhuyin;
 			case FIELDS.PART_OF_SPEECH:
-				return w.pos.map((p) => posDisplay(p)).join('; ');
+				return (w.own && !w.own.both ? w.own.pos : w.pos.map((p) => posDisplay(p))).join('; ');
 			case FIELDS.SIMPLE_MEANING:
-				return w.SimpleMeaning ?? '';
+				return plainMeaning(w);
 			case FIELDS.DEFINITIONS:
-				return w.Definitions ?? '';
+				return plainDefinitions(w);
 			case FIELDS.BREAKDOWN:
 				return w.breakdown.length > 1
 					? w.breakdown.map((c) => `${c.character}(${c.pinyin}: ${c.definition})`).join('; ')
@@ -466,6 +522,14 @@
 	}
 
 	async function exportCSV() {
+		buildError = '';
+		let list: Word[];
+		try {
+			list = await wordsToBuild();
+		} catch (e) {
+			buildError = (e as Error).message;
+			return;
+		}
 		const cols = fields.filter((f) => f !== FIELDS.AUDIO);
 		// Fetch example sentences (simplified + pinyin + translation) per word when
 		// the Examples column is included, matching the deck's example options.
@@ -485,7 +549,7 @@
 		}
 		const escape = (v: string) => `"${(v ?? '').replace(/"/g, '""')}"`;
 		const header = cols.map(escape).join(',');
-		const rows = words.map((w) =>
+		const rows = list.map((w) =>
 			cols.map((c) => escape(csvCell(w, c, exMap.get(w.Simplified) ?? []))).join(',')
 		);
 		const csv = [header, ...rows].join('\n');
@@ -502,9 +566,20 @@
 	let showSuccess = $state(false);
 	let exportedDeckName = $state('');
 	let progressbarValue = $state(0);
+	let buildError = $state('');
 	async function doGenerateDeck() {
 		if (isGenerating || words.length === 0) return;
 		isGenerating = true;
+		buildError = '';
+		let list: Word[];
+		try {
+			list = await wordsToBuild();
+		} catch (e) {
+			buildError = (e as Error).message;
+			isGenerating = false;
+			showPreview = false;
+			return;
+		}
 		try {
 			await ensureDesigns(tabContent);
 			// Fresh SQLite db per export — genanki runs CREATE TABLE without
@@ -512,7 +587,7 @@
 			// the second click.
 			const exportDb = await setupSql();
 			await generateDeck({
-				words,
+				words: list,
 				deckName,
 				// The deck's own note type, as Send gives it, so a downloaded deck
 				// and a sent one are the same deck in Anki.
@@ -563,7 +638,7 @@
 	/** Connect (prompts on a first visit), then Anki's own deck list. */
 	async function loadAnkiDecks(): Promise<{ decks: string[]; filtered: string[] }> {
 		const status = anki.status === 'ready' ? 'ready' : await checkAnki();
-		if (status !== 'ready') throw new Error(ANKI_STATUS_TEXT[status]);
+		if (status !== 'ready') throw new Error(tr(ANKI_STATUS_TEXT[status]));
 		return sendableDecks(ankiClient());
 	}
 	/** What the finished send did, shown in place of the progress line. */
@@ -576,7 +651,7 @@
 		const status = anki.status === 'ready' ? 'ready' : await checkAnki();
 		if (status !== 'ready') {
 			sendStage = 'error';
-			sendError = ANKI_STATUS_TEXT[status];
+			sendError = tr(ANKI_STATUS_TEXT[status]);
 			return;
 		}
 		isGenerating = true;
@@ -586,6 +661,7 @@
 		const total = words.length;
 		try {
 			await ensureDesigns(tabContent);
+			const list = await wordsToBuild();
 			const client = ankiClient();
 			// This deck's note type as Anki holds it, lined up with this design
 			// first — otherwise a send after a card-type change is skipped by
@@ -594,7 +670,7 @@
 			const aligned = await alignNoteType(client, model);
 			const holding = holdingDeckName();
 			const blob = await generateDeckBlob({
-				words,
+				words: list,
 				deckName: holding,
 				noteTypeDeck: target,
 				shapeModel: aligned?.shape,
@@ -631,7 +707,7 @@
 			sendStage = 'error';
 			const err = e as { unreachable?: boolean; message?: string };
 			if (err.unreachable) anki.status = 'unreachable';
-			sendError = err.unreachable ? ANKI_STATUS_TEXT.unreachable : `Anki said: ${err.message ?? e}`;
+			sendError = err.unreachable ? tr(ANKI_STATUS_TEXT.unreachable) : tr('Anki said: {message}', { message: err.message ?? String(e) });
 			progressbarValue = 0;
 		} finally {
 			isGenerating = false;
@@ -648,20 +724,20 @@
 </script>
 
 <div class={PAGE}>
-	<PageHeader title="Create a deck" subtitle="Your words, the same card design as the HSK decks." />
+	<PageHeader title={tr('Create a deck')} subtitle={tr('Your words, the same card design as the HSK decks.')} />
 
-	<CreateSteps bind:step steps={STEPS} done={(n) => (n === 1 ? words.length > 0 : n === 2 ? step === 3 : false)} />
+	<CreateSteps bind:step steps={STEPS.map((s) => tr(s))} done={(n) => (n === 1 ? words.length > 0 : n === 2 ? step === 3 : false)} />
 
 	<!-- 1 · Words. Kept mounted (hidden) so a running import or the
 	     hand-off from /hsk is not cut off by switching steps. -->
-	<section class={step === 1 ? '' : 'hidden'} aria-label="Words">
+	<section class={step === 1 ? '' : 'hidden'} aria-label={tr('Words')}>
 		<!-- Folds away once a batch lands, so the words get the screen; it stays
 		     mounted (hidden) so a running import keeps going. -->
 		<div class="{panel} mb-4 {showAdd ? '' : 'hidden'}">
 			<div class="mb-4 flex items-center justify-between gap-3">
-				<h2 class="{h2} mb-0">Add words</h2>
+				<h2 class="{h2} mb-0">{tr('Add words')}</h2>
 				{#if words.length && !addBusy}
-					<button type="button" class={buttonClass('text', 'sm')} onclick={() => (addOpen = false)}>Done</button>
+					<button type="button" class={buttonClass('text', 'sm')} onclick={() => (addOpen = false)}>{tr('Done')}</button>
 				{/if}
 			</div>
 			<WordSourceInput bind:this={wordInput} bind:words bind:busy={addBusy} {onimport} ondone={onAddDone} />
@@ -669,22 +745,22 @@
 		<WordReviewTable bind:words bind:page={wordPage} bind:pageSize={wordPageSize} {template} {hskWordsDict}>
 			{#snippet actions()}
 				{#if confirmClear}
-					<span class="self-center text-sm text-muted">Remove all {words.length.toLocaleString()} words?</span>
-					<button type="button" class={buttonClass('danger', 'sm')} onclick={startOver}>Clear all</button>
-					<button type="button" class={buttonClass('text', 'sm')} onclick={() => (confirmClear = false)}>Cancel</button>
+					<span class="self-center text-sm text-muted">{trn(words.length, 'Remove {n} word?', 'Remove all {n} words?')}</span>
+					<button type="button" class={buttonClass('danger', 'sm')} onclick={startOver}>{tr('Clear all')}</button>
+					<button type="button" class={buttonClass('text', 'sm')} onclick={() => (confirmClear = false)}>{tr('Cancel')}</button>
 				{:else if !addBusy}
 					<button type="button" class={buttonClass('danger', 'sm')} onclick={() => (confirmClear = true)}>
-						<RotateCcw class="size-4" />Start over
+						<RotateCcw class="size-4" />{tr('Start over')}
 					</button>
 				{/if}
 				{#if !showAdd && !confirmClear}
 					<button type="button" class={buttonClass('primary', 'sm')} onclick={() => (addOpen = true)}>
-						<Plus class="size-4" />Add words
+						<Plus class="size-4" />{tr('Add words')}
 					</button>
 				{/if}
 			{/snippet}
 		</WordReviewTable>
-		<StepBar next={{ label: 'Next: card style', short: 'Card style', onclick: () => (step = 2), disabled: words.length === 0 }}>
+		<StepBar next={{ label: tr('Next: card style'), short: tr('Card style'), onclick: () => (step = 2), disabled: words.length === 0 }}>
 			{#if words.length > 10}
 				<Pager bind:page={wordPage} bind:size={wordPageSize} total={words.length} />
 			{/if}
@@ -692,12 +768,12 @@
 	</section>
 
 	{#if step === 2}
-		<section class="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]" aria-label="Card style">
+		<section class="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]" aria-label={tr('Card style')}>
 			<div class="min-w-0">
 				<div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-sunk p-4">
 					<div class="min-w-0">
 						<p class="m-0 font-semibold text-ink">
-							{words.length.toLocaleString()} word{words.length === 1 ? '' : 's'}
+							{trn(words.length, '{n} word', '{n} words')}
 						</p>
 						{#if words.length}
 							<p class="m-0 mt-1 truncate font-zh text-lg text-muted">
@@ -709,12 +785,12 @@
 						{/if}
 					</div>
 					<button type="button" class={buttonClass('text', 'sm')} onclick={() => (step = 1)}
-						>{words.length ? 'Edit words' : 'Add words'}</button
+						>{words.length ? tr('Edit words') : tr('Add words')}</button
 					>
 				</div>
 
 				<div class={panel}>
-					<h2 class={h2}>How do you want to study them?</h2>
+					<h2 class={h2}>{tr('How do you want to study them?')}</h2>
 					<StylePresets selected={preset?.id ?? null} custom={!preset && !design} onpick={pickPreset} />
 					<TemplateTiles selected={designs} onpick={pickDesign} />
 					{#if designError}
@@ -724,7 +800,7 @@
 					{#if design}
 						{#if tabs.length > 1}
 							<div class="mt-5 flex flex-wrap items-center gap-2">
-								<span class="text-sm font-semibold text-muted">Preview</span>
+								<span class="text-sm font-semibold text-muted">{tr('Preview')}</span>
 								{#each tabs as t, i (t)}
 									<button
 										type="button"
@@ -736,20 +812,21 @@
 							</div>
 						{/if}
 					{:else}
-						<h3 class="mt-6 mb-3 text-[17px] font-semibold text-ink">On the card</h3>
+						<h3 class="mt-6 mb-3 text-[17px] font-semibold text-ink">{tr('On the card')}</h3>
 						<CardSides {tabs} bind:tabContent bind:activeTab bind:order bind:includeAudio bind:side={previewSide} />
 					{/if}
 
 					<div class="mt-5 divide-y divide-line border-t border-line">
+						<MeaningChoice value={meaning} onpick={(next) => (chosenMeaning = next)} missing={untranslated} failed={textsFailed} />
 						<Switch
 							bind:checked={includeAudio}
-							label="Audio"
-							hint="A recording for each word. Slower to build; best in Edge."
+							label={tr('Audio')}
+							hint={tr('A recording for each word. Slower to build; best in Edge.')}
 						/>
 						<Switch
 							bind:checked={() => !template.mono, (v) => (template.mono = !v)}
-							label="Tone colours"
-							hint="Colour hanzi and pinyin by tone"
+							label={tr('Tone colours')}
+							hint={tr('Colour hanzi and pinyin by tone')}
 						>
 							{#snippet extra()}
 								<span class="flex gap-1" aria-hidden="true">
@@ -764,7 +841,7 @@
 					{#if !design}
 					<details class="group mt-1 border-t border-line pt-3">
 						<summary class="cursor-pointer py-1 text-[15px] font-semibold text-ink">
-							Advanced: card types, look
+							{tr('Advanced: card types, look')}
 						</summary>
 						<div class="mt-3">
 							<AppearancePanel
@@ -795,7 +872,7 @@
 			<aside class="lg:sticky lg:top-20">
 				{#if tabContent[tabs[activeTab]] && designsReady}
 					<LivePreview
-						{words}
+						words={cardWords}
 						tabName={tabs[activeTab]}
 						{tabContent}
 						{fields}
@@ -812,14 +889,14 @@
 				{/if}
 			</aside>
 		</section>
-		<StepBar back={{ label: 'Words', onclick: () => (step = 1) }} next={{ label: 'Next: export', short: 'Export', onclick: () => (step = 3) }} />
+		<StepBar back={{ label: tr('Words'), onclick: () => (step = 1) }} next={{ label: tr('Next: export'), short: tr('Export'), onclick: () => (step = 3) }} />
 	{/if}
 
 	{#if step === 3}
-		<section class="max-w-2xl" aria-label="Export">
+		<section class="max-w-2xl" aria-label={tr('Export')}>
 			<div class={panel}>
 				<label class="block">
-					<span class="mb-1.5 block text-sm font-semibold text-ink">Deck name</span>
+					<span class="mb-1.5 block text-sm font-semibold text-ink">{tr('Deck name')}</span>
 					<input
 						class="block min-h-12 w-full rounded-card border-0 bg-sunk px-4 text-[15px] text-ink transition-[background-color,box-shadow] focus:bg-surface focus:ring-2 focus:ring-accent"
 						bind:value={deckName}
@@ -827,21 +904,22 @@
 				</label>
 
 				<div class="mt-4 flex flex-wrap gap-1.5">
-					<Badge tint="sky">{words.length.toLocaleString()} words</Badge>
-					<Badge>{design ? `${design.name}: ${tabs.join(' + ')}` : preset ? preset.name : `${tabs.length} card type${tabs.length === 1 ? '' : 's'}`}</Badge>
-					<Badge tint={includeAudio ? 'mint' : 'neutral'}>{includeAudio ? 'Audio' : 'No audio'}</Badge>
+					<Badge tint="sky">{trn(words.length, '{n} word', '{n} words')}</Badge>
+					<Badge>{design ? `${tr(design.name)}: ${tabs.join(' + ')}` : preset ? tr(preset.name) : trn(tabs.length, '{n} card type', '{n} card types')}</Badge>
+					<Badge tint={includeAudio ? 'mint' : 'neutral'}>{includeAudio ? tr('Audio') : tr('No audio')}</Badge>
+					<Badge>{meaningLabel(meaning)}</Badge>
 					{#if savedToMyWords}
-						<a href="{base}/words" class="ml-auto self-center text-[13.5px] font-semibold text-accent no-underline hover:underline"
-							>Saved in My words</a
+						<a href="{base}/words" class="ms-auto self-center text-[13.5px] font-semibold text-accent no-underline hover:underline"
+							>{tr('Saved in My words')}</a
 						>
 					{/if}
 				</div>
 
 				{#if words.length === 0}
 					<p class="mt-5 mb-0 rounded-card bg-warn-soft px-4 py-3 text-warn-ink">
-						No words yet.
+						{tr('No words yet.')}
 						<button type="button" class="border-0 bg-transparent p-0 font-semibold underline" onclick={() => (step = 1)}
-							>Add words</button
+							>{tr('Add words')}</button
 						>
 					</p>
 				{:else}
@@ -853,17 +931,17 @@
 							onclick={doGenerateDeck}
 							disabled={isGenerating}
 						>
-							<Download class="size-[18px]" />{isGenerating && !sending ? 'Building…' : 'Download .apkg'}
+							<Download class="size-[18px]" />{isGenerating && !sending ? tr('Building…') : tr('Download .apkg')}
 						</Button>
 						<div class="hidden gap-2 sm:flex {sendFirst ? 'sm:order-1' : 'sm:order-2'}">
 							<Button variant={sendFirst ? 'primary' : 'secondary'} class="flex-1" onclick={pressSend} disabled={isGenerating || sending}>
-								<Send class="size-[18px]" />{sending ? 'Sending…' : 'Send to Anki'}
+								<Send class="size-[18px]" />{sending ? tr('Sending…') : tr('Send to Anki')}
 							</Button>
 							<button
 								type="button"
 								class="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-surface text-muted shadow-[0_0_0_1px_var(--xhz-line)] hover:bg-sunk hover:text-ink disabled:opacity-50"
-								aria-label="Send settings"
-								title="Which deck, and send settings"
+								aria-label={tr('Send settings')}
+								title={tr('Which deck, and send settings')}
 								onclick={() => (showSend = true)}
 								disabled={isGenerating || sending}
 							>
@@ -871,6 +949,9 @@
 							</button>
 						</div>
 					</div>
+					{#if buildError}
+						<p class="mt-3 mb-0 rounded-card bg-warn-soft px-4 py-3 text-[14px] text-warn-ink" role="alert">{buildError}</p>
+					{/if}
 					{#if sendStage !== 'idle' && sendStage !== 'building'}
 						<p
 							class="mt-3 mb-0 rounded-card px-4 py-3 text-[14px] {sendStage === 'error'
@@ -883,10 +964,10 @@
 							{sendStage === 'error'
 								? sendError
 								: sendStage === 'connecting'
-									? ANKI_STATUS_TEXT.checking
+									? tr(ANKI_STATUS_TEXT.checking)
 									: sendStage === 'done'
-										? sendDone || `In Anki now: “${deckName}”.`
-										: SEND_STAGE_TEXT[sendStage]}
+										? sendDone || tr('In Anki now: “{deckName}”.', { deckName })
+										: tr(SEND_STAGE_TEXT[sendStage])}
 							{#if sendStage === 'error'}<AnkiSetupLink />{/if}
 						</p>
 					{/if}
@@ -895,12 +976,12 @@
 							<div class="mb-1 flex justify-between text-[13px] text-muted">
 								<span
 									>{sending && sendStage !== 'building'
-										? 'Sending…'
+										? tr('Sending…')
 										: isGenerating
 											? includeAudio
-												? 'Building, with audio…'
-												: 'Building…'
-											: 'Done'}</span
+												? tr('Building, with audio…')
+												: tr('Building…')
+											: tr('Done')}</span
 								>
 								<span>{progressbarValue.toFixed(0)}%</span>
 							</div>
@@ -911,20 +992,20 @@
 					{/if}
 					<div class="mt-3 flex flex-wrap gap-2">
 						<Button variant="secondary" size="sm" onclick={() => (showPreview = true)} disabled={isGenerating}>
-							<Eye class="size-4" />Preview every card
+							<Eye class="size-4" />{tr('Preview every card')}
 						</Button>
 						<Button variant="secondary" size="sm" onclick={exportCSV}>
 							<FileSpreadsheet class="size-4" />CSV
 						</Button>
 					</div>
 					<p class="mt-4 mb-0 text-[13.5px] text-muted">
-						Open the file in Anki, or on a phone tap it to import.
-						<span class="hidden sm:inline">Send to Anki needs Anki open with AnkiConnect.</span>
+						{tr('Open the file in Anki, or on a phone tap it to import.')}
+						<span class="hidden sm:inline">{tr('Send to Anki needs Anki open with AnkiConnect.')}</span>
 					</p>
 				{/if}
 			</div>
 		</section>
-		<StepBar back={{ label: 'Card style', onclick: () => (step = 2) }} />
+		<StepBar back={{ label: tr('Card style'), onclick: () => (step = 2) }} />
 	{/if}
 
 	{#if showCustomizer && tabContent[tabs[activeTab]]}
@@ -943,7 +1024,7 @@
 		<PresetConfirmModal
 			preset={confirmPreset}
 			activeTabName={tabs[activeTab]}
-			replaceLabel={tabs.length > 1 ? 'Replace all card types' : `Replace "${tabs[0]}"`}
+			replaceLabel={tabs.length > 1 ? tr('Replace all card types') : tr('Replace "{n}"', { n: tabs[0] })}
 			onreplace={() => {
 				usePreset(confirmPreset!);
 				confirmPreset = null;
@@ -960,7 +1041,7 @@
 		<PresetConfirmModal
 			preset={{ name: confirmDesign.template.name, description: confirmDesign.template.about }}
 			activeTabName={tabs[activeTab]}
-			replaceLabel="Replace"
+			replaceLabel={tr('Replace')}
 			onreplace={() => {
 				useDesign(confirmDesign!.template, confirmDesign!.cardIds);
 				confirmDesign = null;
@@ -971,7 +1052,7 @@
 
 	{#if showPreview && designsReady}
 		<ExportPreview
-			{words}
+			words={cardWords}
 			{tabs}
 			{tabContent}
 			{template}
@@ -987,7 +1068,7 @@
 
 	{#if showSettingsPreview}
 		<ExportPreview
-			words={settingsPreviewWords}
+			words={withOwn(settingsPreviewWords, cardTexts, meaning)}
 			{tabs}
 			{tabContent}
 			{template}
@@ -1003,7 +1084,7 @@
 	{#if showSend}
 		<SendToAnkiModal
 			{deckName}
-			subtitle="{words.length.toLocaleString()} word{words.length === 1 ? '' : 's'}"
+			subtitle={trn(words.length, '{n} word', '{n} words')}
 			loadDecks={loadAnkiDecks}
 			countNotes={countAnkiNotes}
 			checkTarget={checkAnkiTarget}

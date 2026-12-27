@@ -1,5 +1,5 @@
 // /create's hand-off next steps (`then`), its draft and its saved decks.
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 
@@ -151,6 +151,68 @@ describe('Create page — hand-off next steps', () => {
 		const exp = within(screen.getByRole('region', { name: 'Export' }));
 		expect(exp.getByText('2 words')).toBeInTheDocument();
 		expect(exp.getByText('1 card type')).toBeInTheDocument();
+	});
+});
+
+describe('Create page — language of the meanings', () => {
+	const files: Record<string, object> = {
+		'/data/meanings/fr.json': { 会: 'savoir (faire)' },
+		'/data/text/fr.json': { Noun: 'Nom' }
+	};
+	const serve = (ok: boolean) =>
+		vi.stubGlobal('fetch', async (url: string) => (ok && files[url] ? { ok, json: async () => files[url] } : { ok: false, status: 404 }));
+	const built = () => vi.mocked(deck.generateDeck).mock.calls[0][0].words;
+	const french = (show: string) => ({ ...settings, meaning: { language: 'fr', show } });
+	const download = async () => {
+		const user = userEvent.setup();
+		await screen.findByRole('region', { name: 'Export' });
+		await user.click(screen.getByRole('button', { name: /Download .apkg/ }));
+	};
+	afterEach(() => vi.unstubAllGlobals());
+
+	it('says so and builds nothing when the language does not load', async () => {
+		serve(false);
+		handOff({ then: 'export', deckName: 'Mine', settings: french('own') });
+		render(Page);
+		await download();
+		expect(await screen.findByRole('alert')).toHaveTextContent('Français did not load');
+		expect(deck.generateDeck).not.toHaveBeenCalled();
+		expect(savedDecks()).toHaveLength(0);
+	});
+
+	it('builds English until another language is chosen', async () => {
+		handOff({ then: 'export' });
+		render(Page);
+		await download();
+		await waitFor(() => expect(savedDecks()).toHaveLength(1));
+		expect(built().every((w) => !w.own)).toBe(true);
+	});
+
+	it('puts the chosen language on the words and keeps it with the deck', async () => {
+		serve(true);
+		const user = userEvent.setup();
+		handOff();
+		render(Page);
+		await screen.findByRole('heading', { name: '2 words' });
+		await user.click(screen.getByRole('button', { name: /Card style$/ }));
+		await user.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'fr');
+		expect(screen.getByRole('button', { name: 'Both' })).toHaveAttribute('aria-pressed', 'true');
+		await user.click(screen.getByRole('button', { name: 'Français' }));
+		expect(await screen.findByText(/1 word has no translation and stays in English/)).toBeInTheDocument();
+		await user.click(screen.getByRole('button', { name: /Export$/ }));
+		expect(screen.getByText('Français')).toBeInTheDocument();
+		await download();
+		await waitFor(() => expect(savedDecks()).toHaveLength(1));
+		expect(built().map((w) => w.own?.simple)).toEqual(['savoir (faire)', undefined]);
+		expect(savedDecks()[0].settings.meaning).toEqual({ language: 'fr', show: 'own' });
+	});
+
+	it('a deck from before there was a choice is reopened in English', async () => {
+		handOff({ then: 'export', deckName: 'Old deck', settings });
+		render(Page);
+		await download();
+		await waitFor(() => expect(savedDecks()).toHaveLength(1));
+		expect(savedDecks()[0].settings.meaning).toEqual({ language: 'en', show: 'en' });
 	});
 });
 

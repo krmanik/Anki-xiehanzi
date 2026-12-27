@@ -1,0 +1,574 @@
+# Made by scripts/build-text.mjs from Ink Brush Chinese's sheets: correct them there.
+# English|es|fr|de|pt|ru|vi|th|id|ko|ja|it|nl|uk|tr|ar|hi|zh-Hans|zh-Hant
+1st tone|primer tono|1er ton|1. Ton|1º tom|1-й тон|thanh 1|เสียง 1|nada ke-1|1성|第一声|primo tono|1e toon|1-й тон|1. ton|النغمة الأولى|पहली टोन|第一声|第一聲
+2nd tone|segundo tono|2e ton|2. Ton|2º tom|2-й тон|thanh 2|เสียง 2|nada ke-2|2성|第二声|secondo tono|2e toon|2-й тон|2. ton|النغمة الثانية|दूसरी टोन|第二声|第二聲
+3rd tone|tercer tono|3e ton|3. Ton|3º tom|3-й тон|thanh 3|เสียง 3|nada ke-3|3성|第三声|terzo tono|3e toon|3-й тон|3. ton|النغمة الثالثة|तीसरी टोन|第三声|第三聲
+4th tone|cuarto tono|4e ton|4. Ton|4º tom|4-й тон|thanh 4|เสียง 4|nada ke-4|4성|第四声|quarto tono|4e toon|4-й тон|4. ton|النغمة الرابعة|चौथी टोन|第四声|第四聲
+Adjective|Adjetivo|Adjectif|Adjektiv|Adjetivo|Прилагательное|Tính từ|คำคุณศัพท์|Adjektiva|형용사|形容詞|Aggettivo|Bijvoeglijk naamwoord|Прикметник|Sıfat|صفة|विशेषण|形容词|形容詞
+Adverb|Adverbio|Adverbe|Adverb|Advérbio|Наречие|Phó từ|คำวิเศษณ์|Adverbia|부사|副詞|Avverbio|Bijwoord|Прислівник|Zarf|ظرف|क्रियाविशेषण|副词|副詞
+Adverbial Adjective|Adjetivo adverbial|Adjectif adverbial|Adverbiales Adjektiv|Adjetivo adverbial|Прилагательное-наречие|Tính từ làm phó từ|คำคุณศัพท์ที่ใช้เป็นวิเศษณ์|Adjektiva adverbial|부사적 형용사|副形詞|Aggettivo avverbiale|Bijwoordelijk adjectief|Прикметник-прислівник|Zarf görevli sıfat|صفة ظرفية|क्रियाविशेषणात्मक विशेषण|副形词|副形詞
+Again|Otra vez|Encore|Nochmal|De novo|Ещё раз|Lại|อีกครั้ง|Lagi|다시|もう一度|Ancora|Opnieuw|Ще раз|Tekrar|مرة أخرى|फिर से|重来|重來
+All|Todo|Tout|Alle|Tudo|Все|Tất cả|ทั้งหมด|Semua|전체|すべて|Tutto|Alles|Усі|Tümü|الكل|सभी|全部|全部
+Also in|También en|Aussi dans|Auch in|Também em|Также в|Cũng có trong|มีอยู่ใน|Juga di|이 단어에도|この語にも|Anche in|Ook in|Також у|Şunlarda da var|أيضًا في|इनमें भी|也用在|也用在
+Amounts|Cantidades|Quantités|Mengen|Quantidades|Количества|Số lượng|จำนวน|Jumlah|양|量|Quantità|Hoeveelheden|Кількості|Miktarlar|الكميات|मात्राएँ|数量|數量
+Animals|Animales|Animaux|Tiere|Animais|Животные|Động vật|สัตว์|Hewan|동물|動物|Animali|Dieren|Тварини|Hayvanlar|الحيوانات|जानवर|动物|動物
+Appearance|Apariencia|Apparence|Aussehen|Aparência|Внешность|Ngoại hình|รูปลักษณ์ภายนอก|Penampilan|외모|外見|Aspetto|Uiterlijk|Зовнішність|Dış görünüş|المظهر|रूप-रंग|外貌|外貌
+Art and writing|Arte y escritura|Art et écriture|Kunst und Schreiben|Arte e escrita|Искусство и письмо|Nghệ thuật và viết lách|ศิลปะและการเขียน|Seni dan tulisan|예술과 글|芸術と文章|Arte e scrittura|Kunst en schrijven|Мистецтво й письмо|Sanat ve yazı|الفن والكتابة|कला और लेखन|艺术和写作|藝術和寫作
+Asking and answering|Preguntar y responder|Demander et répondre|Fragen und Antworten|Perguntar e responder|Спрашивать и отвечать|Hỏi và đáp|ถามและตอบ|Bertanya dan menjawab|묻고 답하기|聞く、答える|Chiedere e rispondere|Vragen en antwoorden|Запитувати й відповідати|Sorma ve yanıtlama|السؤال والجواب|पूछना और जवाब देना|提问和回答|提問和回答
+At home|En casa|À la maison|Zu Hause|Em casa|Дома|Ở nhà|ที่บ้าน|Di rumah|집에서|家で|A casa|Thuis|Удома|Evde|في البيت|घर पर|在家|在家
+At the doctor’s|En el médico|Chez le médecin|Beim Arzt|No médico|У врача|Ở phòng khám|ที่คลินิกหมอ|Di dokter|병원에서|お医者さんで|Dal medico|Bij de dokter|У лікаря|Doktorda|عند الطبيب|डॉक्टर के यहाँ|看病|看病
+At the office|En la oficina|Au bureau|Im Büro|No escritório|В офисе|Ở văn phòng|ที่สำนักงาน|Di kantor|사무실에서|オフィスで|In ufficio|Op kantoor|В офісі|Ofiste|في المكتب|दफ़्तर में|在办公室|在辦公室
+At the table|En la mesa|À table|Bei Tisch|À mesa|За столом|Bên bàn ăn|บนโต๊ะอาหาร|Di meja makan|식탁에서|食卓で|A tavola|Aan tafel|За столом|Sofrada|على المائدة|खाने की मेज़ पर|餐桌上|餐桌上
+At work|En el trabajo|Au travail|Bei der Arbeit|No trabalho|На работе|Ở chỗ làm|ที่ทำงาน|Di tempat kerja|직장에서|職場で|Al lavoro|Op het werk|На роботі|İşte|في العمل|काम पर|在单位|在單位
+Auto play|Reproducción automática|Lecture automatique|Automatisch abspielen|Reprodução automática|Автовоспроизведение|Tự động phát|เล่นอัตโนมัติ|Putar otomatis|자동 재생|自動再生|Riproduzione automatica|Automatisch afspelen|Автовідтворення|Otomatik oynat|تشغيل تلقائي|अपने आप चलाएँ|自动播放|自動播放
+Before and after|Antes y después|Avant et après|Vorher und nachher|Antes e depois|До и после|Trước và sau|ก่อนและหลัง|Sebelum dan sesudah|전과 후|前と後|Prima e dopo|Voor en na|До й після|Önce ve sonra|قبل وبعد|पहले और बाद|之前和之后|之前和之後
+Being|Ser|Être|Sein|Ser|Быть|Là|การเป็น|Menjadi|…이다|である|Essere|Zijn|Бути|Olmak|الكينونة|होना|是和成为|是和成為
+Body and health|Cuerpo y salud|Corps et santé|Körper und Gesundheit|Corpo e saúde|Тело и здоровье|Cơ thể và sức khỏe|ร่างกายและสุขภาพ|Tubuh dan kesehatan|몸과 건강|体と健康|Corpo e salute|Lichaam en gezondheid|Тіло та здоров'я|Vücut ve sağlık|الجسم والصحة|शरीर और स्वास्थ्य|身体和健康|身體和健康
+Books|Libros|Livres|Bücher|Livros|Книги|Sách|หนังสือ|Buku|책|本|Libri|Boeken|Книги|Kitaplar|الكتب|किताबें|书籍|書籍
+Both|Ambos|Les deux|Beide|Ambos|Оба|Cả hai|ทั้งสอง|Keduanya|둘 다|両方|Entrambi|Beide|Обидва|İkisi|كلاهما|दोनों|两者|兩者
+Built from|Se compone de|Composé de|Zusammengesetzt aus|Formada por|Состоит из|Cấu tạo từ|ประกอบจาก|Tersusun dari|구성 한자|組み立て|Composta da|Opgebouwd uit|Складається з|Şunlardan oluşur|تتكوّن من|इनसे बना है|由这些字组成|由這些字組成
+Business|Negocios|Affaires|Geschäfte|Negócios|Бизнес|Kinh doanh|ธุรกิจ|Bisnis|비즈니스|ビジネス|Affari|Zaken|Бізнес|Ticaret|الأعمال|व्यापार|生意|生意
+Can and must|Poder y deber|Pouvoir et devoir|Können und Müssen|Poder e dever|Можно и нужно|Có thể và phải|ได้และต้อง|Bisa dan harus|할 수 있다, 해야 한다|できる、しなければ|Potere e dovere|Kunnen en moeten|Можна й треба|Yapabilmek ve zorunda olmak|يمكن ويجب|कर सकना और करना पड़ना|能和必须|能和必須
+Cancel|Cancelar|Annuler|Abbrechen|Cancelar|Отмена|Hủy|ยกเลิก|Batal|취소|キャンセル|Annulla|Annuleren|Скасувати|Vazgeç|إلغاء|रद्द करें|取消|取消
+Cards|Tarjetas|Cartes|Karten|Cartões|Карточки|Thẻ|การ์ด|Kartu|카드|カード|Schede|Kaarten|Картки|Kartlar|البطاقات|कार्ड|卡片|卡片
+Cause and result|Causa y resultado|Cause et résultat|Ursache und Ergebnis|Causa e resultado|Причина и результат|Nguyên nhân và kết quả|เหตุและผล|Sebab dan akibat|원인과 결과|原因と結果|Causa e risultato|Oorzaak en gevolg|Причина й наслідок|Neden ve sonuç|السبب والنتيجة|कारण और परिणाम|原因和结果|原因和結果
+Change|Cambios|Changements|Veränderung|Mudança|Перемены|Đổi thay|ความเปลี่ยนแปลง|Perubahan|변화|変化|Cambiamento|Verandering|Зміни|Değişim|تغيّر|बदलाव|变化|變化
+Chapters|Capítulos|Chapitres|Kapitel|Capítulos|Главы|Các chương|บทเรียน|Bab|장|章|Capitoli|Hoofdstukken|Розділи|Bölümler|الفصول|अध्याय|章节|章節
+Character|Carácter|Caractère|Zeichen|Caractere|Иероглиф|Chữ|ตัวอักษร|Karakter|한자|漢字|Carattere|Karakter|Ієрогліф|Karakter|الحرف|चीनी अक्षर|汉字|漢字
+Characters|Caracteres|Caractères|Zeichen|Caracteres|Иероглифы|Chữ Hán|ตัวอักษร|Karakter|한자|漢字|Caratteri|Karakters|Ієрогліфи|Karakterler|الحروف|चीनी अक्षर|汉字|漢字
+Check|Comprobar|Vérifier|Prüfen|Verificar|Проверить|Kiểm tra|ตรวจ|Periksa|확인|答え合わせ|Controlla|Controleren|Перевірити|Kontrol et|تحقّق|जाँचें|检查|檢查
+Classifier|Clasificador|Classificateur|Zählwort|Classificador|Счётное слово|Lượng từ|ลักษณนาม|Kata penggolong|양사|量詞|Classificatore|Maatwoord|Лічильне слово|Ölçü sözcüğü|كلمة عدّ|गणना-शब्द|量词|量詞
+Clear|Borrar|Effacer|Löschen|Limpar|Очистить|Xóa|ล้าง|Hapus|지우기|クリア|Cancella|Wissen|Очистити|Temizle|مسح|हटाएँ|清除|清除
+Close|Cerrar|Fermer|Schließen|Fechar|Закрыть|Đóng|ปิด|Tutup|닫기|閉じる|Chiudi|Sluiten|Закрити|Kapat|إغلاق|बंद करें|关闭|關閉
+Clothes and colours|Ropa y colores|Vêtements et couleurs|Kleidung und Farben|Roupas e cores|Одежда и цвета|Quần áo và màu sắc|เสื้อผ้าและสี|Pakaian dan warna|옷과 색|服と色|Vestiti e colori|Kleding en kleuren|Одяг і кольори|Giysiler ve renkler|الملابس والألوان|कपड़े और रंग|衣服和颜色|衣服和顏色
+Clothes and looks|Ropa y aspecto|Vêtements et allure|Kleidung und Aussehen|Roupas e aparência|Одежда и внешний вид|Quần áo và vẻ ngoài|เสื้อผ้าและหน้าตา|Pakaian dan penampilan|옷과 겉모습|服と見た目|Vestiti e aspetto|Kleding en uiterlijk|Одяг і вигляд|Giysiler ve görünüş|الملابس والمظهر|कपड़े और रूप|衣着和外表|衣著和外表
+Colours and pictures|Colores e imágenes|Couleurs et images|Farben und Bilder|Cores e imagens|Цвета и картинки|Màu sắc và hình ảnh|สีและภาพ|Warna dan gambar|색과 그림|色と絵|Colori e immagini|Kleuren en plaatjes|Кольори й малюнки|Renkler ve resimler|الألوان والصور|रंग और चित्र|颜色和图画|顏色和圖畫
+Coming and going|Ir y venir|Aller et venir|Kommen und Gehen|Idas e vindas|Приходить и уходить|Đến và đi|ไปและมา|Datang dan pergi|오고 가기|行き来|Andare e venire|Komen en gaan|Приходити й іти|Gelmek ve gitmek|المجيء والذهاب|आना और जाना|来和去|來和去
+Common|Común|Courante|Häufig|Comum|Частый|Thông dụng|พบบ่อย|Umum|흔함|よく使う|Comune|Gewoon|Поширений|Yaygın|شائع|आम|常用|常用
+Common verbs|Verbos comunes|Verbes courants|Häufige Verben|Verbos comuns|Частые глаголы|Động từ thường gặp|คำกริยาที่ใช้บ่อย|Verba umum|자주 쓰는 동사|よく使う動詞|Verbi comuni|Veelgebruikte werkwoorden|Поширені дієслова|Sık kullanılan fiiller|أفعال شائعة|आम क्रियाएँ|常用动词|常用動詞
+Comparing|Comparar|Comparer|Vergleichen|Comparar|Сравнение|So sánh|การเปรียบเทียบ|Membandingkan|비교|比べる|Confrontare|Vergelijken|Порівняння|Karşılaştırma|المقارنة|तुलना|比较|比較
+Conjunction|Conjunción|Conjonction|Konjunktion|Conjunção|Союз|Liên từ|คำสันธาน|Konjungsi|접속사|接続詞|Congiunzione|Voegwoord|Сполучник|Bağlaç|أداة عطف|समुच्चयबोधक|连词|連詞
+Continue|Continuar|Continuer|Weiter|Continuar|Продолжить|Tiếp tục|ไปต่อ|Lanjutkan|계속|続ける|Continua|Verder|Продовжити|Devam|متابعة|जारी रखें|继续|繼續
+Conversation|Conversación|Conversation|Gespräch|Conversa|Беседа|Đối thoại|การสนทนา|Percakapan|대화|会話|Conversazione|Gesprek|Бесіда|Sohbet|المحادثة|वार्तालाप|谈话|談話
+Cooking and eating|Cocinar y comer|Cuisiner et manger|Kochen und Essen|Cozinhar e comer|Готовить и есть|Nấu ăn và ăn uống|ทำอาหารและกิน|Memasak dan makan|요리와 식사|料理と食事|Cucinare e mangiare|Koken en eten|Готувати та їсти|Pişirme ve yeme|الطبخ والأكل|पकाना और खाना|做饭和吃饭|做飯和吃飯
+Coordinating Conjunction|Conjunción coordinante|Conjonction de coordination|Nebenordnende Konjunktion|Conjunção coordenativa|Сочинительный союз|Liên từ đẳng lập|คำสันธานเชื่อมความเท่ากัน|Konjungsi koordinatif|등위 접속사|等位接続詞|Congiunzione coordinante|Nevenschikkend voegwoord|Сурядний сполучник|Sıralama bağlacı|أداة عطف تنسيقية|समानाधिकरण समुच्चयबोधक|并列连词|並列連詞
+Counting|Contar|Compter|Zählen|Contar|Счёт|Đếm|การนับ|Berhitung|세기|数える|Contare|Tellen|Лічба|Sayma|العدّ|गिनना|计数|計數
+Counting words|Palabras para contar|Mots pour compter|Wörter zum Zählen|Palavras para contar|Слова для счёта|Từ dùng để đếm|คำที่ใช้นับ|Kata untuk menghitung|세는 말|数える言葉|Parole per contare|Woorden om te tellen|Слова для лічби|Sayma sözcükleri|كلمات للعدّ|गिनने के शब्द|计数的词|計數的詞
+Crime|Delitos|Criminalité|Verbrechen|Crime|Преступность|Tội phạm|อาชญากรรม|Kejahatan|범죄|犯罪|Criminalità|Misdaad|Злочинність|Suç|الجريمة|अपराध|犯罪|犯罪
+Culture|Cultura|Culture|Kultur|Cultura|Культура|Văn hóa|วัฒนธรรม|Budaya|문화|文化|Cultura|Cultuur|Культура|Kültür|الثقافة|संस्कृति|文化|文化
+Daily life|Vida cotidiana|Vie quotidienne|Alltag|Vida diária|Повседневная жизнь|Đời sống hằng ngày|ชีวิตประจำวัน|Kehidupan sehari-hari|일상생활|日常生活|Vita quotidiana|Dagelijks leven|Щоденне життя|Günlük yaşam|الحياة اليومية|रोज़मर्रा का जीवन|日常生活|日常生活
+Dark|Oscuro|Sombre|Dunkel|Escuro|Тёмная|Tối|มืด|Gelap|어둡게|ダーク|Scuro|Donker|Темна|Koyu|داكن|गहरी|深色|深色
+Days and dates|Días y fechas|Jours et dates|Tage und Daten|Dias e datas|Дни и даты|Thứ và ngày tháng|วันและวันที่|Hari dan tanggal|요일과 날짜|曜日と日付|Giorni e date|Dagen en data|Дні й дати|Günler ve tarihler|الأيام والتواريخ|दिन और तारीख़ें|日子和日期|日子和日期
+Days and years|Días y años|Jours et années|Tage und Jahre|Dias e anos|Дни и годы|Ngày và năm|วันและปี|Hari dan tahun|날과 해|日と年|Giorni e anni|Dagen en jaren|Дні й роки|Günler ve yıllar|الأيام والسنوات|दिन और साल|日子和年份|日子和年份
+Describing|Describir|Décrire|Beschreiben|Descrever|Описание|Miêu tả|การบรรยาย|Menggambarkan|묘사|様子を言う|Descrivere|Beschrijven|Опис|Betimleme|الوصف|वर्णन|描述|描述
+Describing ideas|Describir ideas|Décrire des idées|Ideen beschreiben|Descrever ideias|Описание идей|Miêu tả ý tưởng|บรรยายความคิด|Menggambarkan gagasan|생각 묘사하기|考えを言い表す|Descrivere idee|Ideeën beschrijven|Опис ідей|Fikirleri betimleme|وصف الأفكار|विचारों का वर्णन|描述想法|描述想法
+Describing things|Describir cosas|Décrire les choses|Dinge beschreiben|Descrever coisas|Описание вещей|Miêu tả sự vật|บรรยายสิ่งต่าง ๆ|Menggambarkan benda|사물 묘사하기|ものを言い表す|Descrivere le cose|Dingen beschrijven|Опис речей|Şeyleri betimleme|وصف الأشياء|चीज़ों का वर्णन|描述事物|描述事物
+Dictation|Dictado|Dictée|Diktat|Ditado|Диктант|Chính tả|เขียนตามคำบอก|Dikte|받아쓰기|ディクテーション|Dettato|Dictee|Диктант|Dikte|الإملاء|श्रुतलेख|听写|聽寫
+Dictionary|Diccionario|Dictionnaire|Wörterbuch|Dicionário|Словарь|Từ điển|พจนานุกรม|Kamus|사전|辞書|Dizionario|Woordenboek|Словник|Sözlük|القاموس|शब्दकोश|词典|詞典
+Direction Word|Palabra de dirección|Mot de direction|Richtungswort|Palavra de direção|Слово направления|Phương vị từ|คำบอกทิศทาง|Kata arah|방위사|方位詞|Parola di direzione|Richtingswoord|Слово напрямку|Yön sözcüğü|كلمة اتجاه|दिशासूचक शब्द|方位词|方位詞
+Directions|Direcciones|Directions|Richtungen|Direções|Направления|Phương hướng|ทิศทาง|Arah|방향|方向|Direzioni|Richtingen|Напрямки|Yönler|الاتجاهات|दिशाएँ|方向|方向
+Distinction Word|Palabra distintiva|Mot distinctif|Unterscheidungswort|Palavra distintiva|Определительное слово|Khu biệt từ|คำจำแนก|Kata pembeda|구별사|区別詞|Parola distintiva|Onderscheidend woord|Означальне слово|Ayırt edici sözcük|كلمة تمييز|भेदसूचक शब्द|区别词|區別詞
+Doing|Hacer|Faire|Tun|Fazer|Делать|Làm|การทำ|Berbuat|하기|する|Fare|Doen|Робити|Yapma|الفعل|करना|做|做
+Doing and making|Hacer y crear|Faire et fabriquer|Tun und Machen|Fazer e criar|Делать и создавать|Làm và tạo ra|ทำและสร้าง|Melakukan dan membuat|하기와 만들기|する、作る|Fare e creare|Doen en maken|Робити й створювати|Yapma ve üretme|العمل والصنع|करना और बनाना|做和制作|做和製作
+Doing things|Acciones|Actions|Tätigkeiten|Ações|Действия|Hành động|การกระทำ|Kegiatan|행동|動作|Azioni|Dingen doen|Дії|Eylemler|الأفعال اليومية|काम|动作|動作
+Done|Listo|Terminé|Fertig|Pronto|Готово|Xong|เสร็จแล้ว|Selesai|완료|完了|Fatto|Klaar|Готово|Bitti|تم|पूरा हुआ|完成|完成
+Easy|Fácil|Facile|Leicht|Fácil|Легко|Dễ|ง่าย|Mudah|쉬움|簡単|Facile|Makkelijk|Легко|Kolay|سهل|आसान|简单|簡單
+English|Inglés|Anglais|Englisch|Inglês|Английский|Tiếng Anh|ภาษาอังกฤษ|Bahasa Inggris|영어|英語|Inglese|Engels|Англійська|İngilizce|الإنجليزية|अंग्रेज़ी|英文|英文
+Events|Acontecimientos|Événements|Ereignisse|Acontecimentos|События|Sự kiện|เหตุการณ์|Peristiwa|사건|出来事|Avvenimenti|Gebeurtenissen|Події|Olaylar|الأحداث|घटनाएँ|事件|事件
+Every {n} days earn a rest day.|Cada {n} días ganas uno de descanso.|Tous les {n} jours, vous gagnez un jour de repos.|Alle {n} Tage verdienst du dir einen Ruhetag.|A cada {n} dias você ganha um de descanso.|Каждые {n} дней дают день отдыха.|Cứ {n} ngày được một ngày nghỉ.|ทุก {n} วันได้วันพักหนึ่งวัน|Setiap {n} hari mendapat satu hari istirahat.|{n}일마다 쉬는 날이 하루 생겨요.|{n}日ごとに休みの日が1日もらえます。|Ogni {n} giorni guadagni un giorno di riposo.|Elke {n} dagen verdien je een rustdag.|Кожні {n} днів дають день відпочинку.|Her {n} günde bir dinlenme günü kazanırsın.|كل {n} أيام تكسبك يوم راحة.|हर {n} दिन पर एक दिन आराम मिलता है।|每学 {n} 天，就能得到一天休息。|每學 {n} 天，就能得到一天休息。
+Everyday things|Cosas cotidianas|Objets du quotidien|Alltägliche Dinge|Coisas do dia a dia|Повседневные вещи|Đồ dùng hằng ngày|ของใช้ประจำวัน|Barang sehari-hari|일상 물건|日用品|Oggetti quotidiani|Alledaagse dingen|Повсякденні речі|Günlük eşyalar|أشياء يومية|रोज़ की चीज़ें|日常用品|日常用品
+Evolution|Evolución|Évolution|Entwicklung|Evolução|Эволюция|Quá trình biến đổi|วิวัฒนาการ|Perkembangan|자형의 변천|字形の変遷|Evoluzione|Ontwikkeling|Еволюція|Gelişimi|التطور|विकास|字源演变|字源演變
+Examples|Ejemplos|Exemples|Beispiele|Exemplos|Примеры|Ví dụ|ตัวอย่าง|Contoh|예문|例文|Esempi|Voorbeelden|Приклади|Örnekler|أمثلة|उदाहरण|例句|例句
+Exams|Exámenes|Examens|Prüfungen|Provas|Экзамены|Thi cử|การสอบ|Ujian|시험|試験|Esami|Examens|Іспити|Sınavlar|الامتحانات|परीक्षाएँ|考试|考試
+Exclamation|Interjección|Interjection|Ausruf|Interjeição|Междометие|Thán từ|คำอุทาน|Kata seru|감탄사|感動詞|Esclamazione|Uitroep|Вигук|Ünlem|تعجّب|विस्मयादिबोधक|叹词|嘆詞
+Family|Familia|Famille|Familie|Família|Семья|Gia đình|ครอบครัว|Keluarga|가족|家族|Famiglia|Familie|Сім'я|Aile|العائلة|परिवार|家庭|家庭
+Family and children|Familia e hijos|Famille et enfants|Familie und Kinder|Família e filhos|Семья и дети|Gia đình và con cái|ครอบครัวและเด็ก|Keluarga dan anak|가족과 아이|家族と子ども|Famiglia e bambini|Familie en kinderen|Сім'я та діти|Aile ve çocuklar|العائلة والأطفال|परिवार और बच्चे|家庭和孩子|家庭和孩子
+Farming|Agricultura|Agriculture|Landwirtschaft|Agricultura|Сельское хозяйство|Nông nghiệp|การเกษตร|Pertanian|농사|農業|Agricoltura|Landbouw|Сільське господарство|Tarım|الزراعة|खेती|农业|農業
+Features|Características|Caractéristiques|Merkmale|Características|Особенности|Đặc điểm|ลักษณะเด่น|Ciri-ciri|특징|特徴|Caratteristiche|Kenmerken|Особливості|Özellikler|السمات|विशेषताएँ|特点|特點
+Feelings|Sentimientos|Sentiments|Gefühle|Sentimentos|Чувства|Cảm xúc|ความรู้สึก|Perasaan|감정|気持ち|Sentimenti|Gevoelens|Почуття|Duygular|المشاعر|भावनाएँ|情感|情感
+Feelings and thoughts|Sentimientos y pensamientos|Sentiments et pensées|Gefühle und Gedanken|Sentimentos e pensamentos|Чувства и мысли|Cảm xúc và suy nghĩ|ความรู้สึกและความคิด|Perasaan dan pikiran|감정과 생각|気持ちと考え|Sentimenti e pensieri|Gevoelens en gedachten|Почуття й думки|Duygular ve düşünceler|المشاعر والأفكار|भावनाएँ और विचार|感受和想法|感受和想法
+Festivals and customs|Fiestas y costumbres|Fêtes et coutumes|Feste und Bräuche|Festas e costumes|Праздники и обычаи|Lễ hội và phong tục|เทศกาลและประเพณี|Festival dan adat|명절과 풍습|祭りと習慣|Feste e usanze|Feesten en gebruiken|Свята та звичаї|Bayramlar ve gelenekler|الأعياد والعادات|त्योहार और रीति-रिवाज|节日和习俗|節日和習俗
+Filter|Filtrar|Filtrer|Filter|Filtrar|Фильтр|Lọc|ตัวกรอง|Filter|필터|絞り込み|Filtra|Filter|Фільтр|Filtrele|تصفية|फ़िल्टर|筛选|篩選
+Finding out|Averiguar|Se renseigner|Herausfinden|Descobrir|Узнавать|Tìm hiểu|การค้นหาคำตอบ|Mencari tahu|알아내기|調べる|Scoprire|Te weten komen|Дізнаватися|Bilgi edinme|الاستفسار|पता लगाना|了解情况|瞭解情況
+Fixed Expression|Expresión fija|Expression figée|Feste Wendung|Expressão fixa|Устойчивое выражение|Cụm từ cố định|สำนวนตายตัว|Ungkapan tetap|관용 표현|決まった表現|Espressione fissa|Vaste uitdrukking|Сталий вираз|Kalıplaşmış ifade|تعبير ثابت|स्थिर अभिव्यक्ति|固定短语|固定短語
+Flights and trains|Vuelos y trenes|Avions et trains|Flüge und Züge|Voos e trens|Самолёты и поезда|Máy bay và tàu hỏa|เที่ยวบินและรถไฟ|Penerbangan dan kereta|비행기와 기차|飛行機と電車|Voli e treni|Vluchten en treinen|Літаки й поїзди|Uçuşlar ve trenler|الطائرات والقطارات|उड़ानें और रेलगाड़ियाँ|飞机和火车|飛機和火車
+Food|Comida|Nourriture|Lebensmittel|Comida|Еда|Thức ăn|อาหาร|Makanan|음식|食べ物|Cibo|Eten|Їжа|Yiyecek|الطعام|खाना|食物|食物
+Food and drink|Comida y bebida|Manger et boire|Essen und Trinken|Comida e bebida|Еда и напитки|Đồ ăn và thức uống|อาหารและเครื่องดื่ม|Makanan dan minuman|음식과 음료|食べ物と飲み物|Cibo e bevande|Eten en drinken|Їжа та напої|Yiyecek ve içecek|الطعام والشراب|खाना-पीना|食物和饮料|食物和飲料
+Free time|Tiempo libre|Temps libre|Freizeit|Tempo livre|Свободное время|Thời gian rảnh|เวลาว่าง|Waktu luang|여가|自由時間|Tempo libero|Vrije tijd|Вільний час|Boş zaman|وقت الفراغ|ख़ाली समय|空闲时间|空閒時間
+Friends|Amigos|Amis|Freunde|Amigos|Друзья|Bạn bè|เพื่อน|Teman|친구|友達|Amici|Vrienden|Друзі|Arkadaşlar|الأصدقاء|दोस्त|朋友|朋友
+Fun and media|Ocio y medios|Loisirs et médias|Spaß und Medien|Lazer e mídia|Развлечения и медиа|Giải trí và truyền thông|ความบันเทิงและสื่อ|Hiburan dan media|오락과 미디어|娯楽とメディア|Svago e media|Plezier en media|Розваги та медіа|Eğlence ve medya|الترفيه والإعلام|मनोरंजन और मीडिया|娱乐和媒体|娛樂和媒體
+Getting along|Llevarse bien|Bien s'entendre|Miteinander auskommen|Conviver bem|Ладить с людьми|Hòa hợp|การเข้ากันได้|Hidup rukun|잘 지내기|人付き合い|Andare d'accordo|Met elkaar omgaan|Ладнати з людьми|Geçinmek|التعايش مع الآخرين|मेल-जोल|相处|相處
+Getting and losing|Conseguir y perder|Obtenir et perdre|Bekommen und verlieren|Ganhar e perder|Получать и терять|Được và mất|ได้และเสีย|Mendapat dan kehilangan|얻고 잃기|手に入れる、失う|Ottenere e perdere|Krijgen en verliezen|Отримувати й губити|Kazanma ve kaybetme|الكسب والفقدان|पाना और खोना|得到和失去|得到和失去
+Getting around|Moverse por ahí|Se déplacer|Unterwegs sein|Locomoção|Передвижение|Đi lại|การเดินทางไปมา|Bepergian|돌아다니기|移動する|Spostarsi|Van A naar B|Пересування|Bir yerden bir yere|التنقّل|आना-जाना|出门乘车|出門乘車
+Getting better|Mejorar|S'améliorer|Besser werden|Melhorar|Становиться лучше|Tốt lên|ดีขึ้น|Menjadi lebih baik|나아지기|良くなる|Migliorare|Beter worden|Ставати кращим|İyileşme|التحسّن|बेहतर होना|变得更好|變得更好
+Good|Bien|Bien|Gut|Bom|Хорошо|Tốt|ดี|Baik|좋음|良い|Bene|Goed|Добре|İyi|جيد|अच्छा|良好|良好
+Good afternoon|Buenas tardes|Bon après-midi|Guten Tag|Boa tarde|Добрый день|Chào buổi chiều|สวัสดีตอนบ่าย|Selamat sore|좋은 오후예요|こんにちは|Buon pomeriggio|Goedemiddag|Добрий день|İyi günler|طاب مساؤك|नमस्ते|下午好|下午好
+Good and bad|Bueno y malo|Bon et mauvais|Gut und schlecht|Bom e ruim|Хорошо и плохо|Tốt và xấu|ดีและไม่ดี|Baik dan buruk|좋고 나쁨|良い、悪い|Buono e cattivo|Goed en slecht|Добре й погано|İyi ve kötü|الجيد والسيئ|अच्छा और बुरा|好与坏|好與壞
+Good evening|Buenas noches|Bonsoir|Guten Abend|Boa noite|Добрый вечер|Chào buổi tối|สวัสดีตอนเย็น|Selamat malam|좋은 저녁이에요|こんばんは|Buonasera|Goedenavond|Добрий вечір|İyi akşamlar|مساء الخير|शुभ संध्या|晚上好|晚上好
+Good morning|Buenos días|Bonjour|Guten Morgen|Bom dia|Доброе утро|Chào buổi sáng|สวัสดีตอนเช้า|Selamat pagi|좋은 아침이에요|おはようございます|Buongiorno|Goedemorgen|Доброго ранку|Günaydın|صباح الخير|सुप्रभात|早上好|早上好
+Grammar|Gramática|Grammaire|Grammatik|Gramática|Грамматика|Ngữ pháp|ไวยากรณ์|Tata bahasa|문법|文法|Grammatica|Grammatica|Граматика|Dil bilgisi|القواعد|व्याकरण|语法|語法
+Grammar words|Palabras gramaticales|Mots grammaticaux|Grammatikwörter|Palavras gramaticais|Служебные слова|Từ ngữ pháp|คำไวยากรณ์|Kata tata bahasa|문법 단어|文法の言葉|Parole grammaticali|Grammaticawoorden|Службові слова|Dil bilgisi sözcükleri|كلمات القواعد|व्याकरण के शब्द|语法词|語法詞
+Great and good|Grande y bueno|Grand et bon|Groß und gut|Grande e bom|Великое и хорошее|Vĩ đại và tốt đẹp|ยิ่งใหญ่และดีงาม|Hebat dan baik|훌륭하고 좋은 것|偉大さと良さ|Grande e buono|Groots en goed|Велике й добре|Yüce ve iyi|العظيم والحسن|महान और अच्छा|伟大和美好|偉大和美好
+Greetings and introductions|Saludos y presentaciones|Salutations et présentations|Begrüßen und Vorstellen|Cumprimentos e apresentações|Приветствия и знакомство|Chào hỏi và giới thiệu|การทักทายและแนะนำตัว|Salam dan perkenalan|인사와 소개|あいさつと紹介|Saluti e presentazioni|Begroeten en voorstellen|Вітання та знайомство|Selamlaşma ve tanışma|التحيات والتعارف|अभिवादन और परिचय|问候和介绍|問候和介紹
+Grid|Cuadrícula|Grille|Raster|Grade|Сетка|Lưới|ตาราง|Kisi|격자|マス目|Griglia|Raster|Сітка|Izgara|الشبكة|ग्रिड|格线|格線
+Groups|Grupos|Groupes|Gruppen|Grupos|Группы|Nhóm|กลุ่ม|Kelompok|집단|集団|Gruppi|Groepen|Групи|Gruplar|المجموعات|समूह|群体|群體
+Hand actions|Acciones con las manos|Gestes de la main|Handbewegungen|Ações com as mãos|Действия руками|Động tác tay|การใช้มือ|Gerakan tangan|손동작|手の動作|Azioni con le mani|Handbewegingen|Дії руками|El hareketleri|حركات اليد|हाथों की क्रियाएँ|手的动作|手的動作
+Handling things|Manejar cosas|Manipuler les objets|Mit Dingen umgehen|Lidar com objetos|Обращение с вещами|Cầm nắm đồ vật|การหยิบจับสิ่งของ|Memegang benda|물건 다루기|ものを扱う|Maneggiare le cose|Omgaan met dingen|Поводження з речами|Eşyaları kullanma|التعامل مع الأشياء|चीज़ें संभालना|拿放东西|拿放東西
+Hanzi|Hanzi|Hanzi|Hanzi|Hanzi|Иероглифы|Chữ Hán|ตัวอักษร|Hanzi|한자|漢字|Hanzi|Hanzi|Ієрогліфи|Hanzi|الحروف|चीनी अक्षर|汉字|漢字
+Hard|Difícil|Difficile|Schwer|Difícil|Трудно|Khó|ยาก|Sulit|어려움|難しい|Difficile|Moeilijk|Важко|Zor|صعب|कठिन|困难|困難
+Having|Tener|Avoir|Haben|Ter|Иметь|Có|การมี|Memiliki|가지기|持つ、ある|Avere|Hebben|Мати|Sahip olma|الامتلاك|होना और रखना|拥有|擁有
+Health|Salud|Santé|Gesundheit|Saúde|Здоровье|Sức khỏe|สุขภาพ|Kesehatan|건강|健康|Salute|Gezondheid|Здоров'я|Sağlık|الصحة|स्वास्थ्य|健康|健康
+Heard: {tone}|Se oyó: {tone}|Entendu : {tone}|Gehört: {tone}|Ouvido: {tone}|Слышно: {tone}|Nghe được: {tone}|ได้ยิน: {tone}|Terdengar: {tone}|들린 소리: {tone}|聞こえた声調: {tone}|Sentito: {tone}|Gehoord: {tone}|Чути: {tone}|Duyulan: {tone}|سُمعت: {tone}|सुनाई दिया: {tone}|听到：{tone}|聽到：{tone}
+Heart and mind|Corazón y mente|Cœur et esprit|Herz und Verstand|Coração e mente|Сердце и разум|Tâm hồn và trí óc|ใจและความคิด|Hati dan pikiran|마음과 정신|心と頭|Cuore e mente|Hart en geest|Серце й розум|Kalp ve akıl|القلب والعقل|दिल और दिमाग़|内心|內心
+Helping|Ayudar|Aider|Helfen|Ajudar|Помощь|Giúp đỡ|การช่วยเหลือ|Membantu|돕기|助ける|Aiutare|Helpen|Допомога|Yardım etme|المساعدة|मदद करना|帮助|幫助
+History|Historia|Histoire|Geschichte|História|История|Lịch sử|ประวัติศาสตร์|Sejarah|역사|歴史|Storia|Geschiedenis|Історія|Tarih|التاريخ|इतिहास|历史|歷史
+Holidays|Fiestas|Jours de fête|Feiertage|Feriados|Праздники|Ngày lễ|วันหยุด|Hari libur|휴일|祝日|Feste|Feestdagen|Свята|Bayramlar ve tatiller|الأعياد والعطل|छुट्टियाँ और त्योहार|假日|假日
+Hopes and wishes|Esperanzas y deseos|Espoirs et souhaits|Hoffnungen und Wünsche|Esperanças e desejos|Надежды и желания|Hy vọng và mong ước|ความหวังและความปรารถนา|Harapan dan keinginan|희망과 소원|希望と願い|Speranze e desideri|Hoop en wensen|Надії й бажання|Umutlar ve dilekler|الآمال والأمنيات|आशाएँ और इच्छाएँ|希望和愿望|希望和願望
+Housework|Tareas del hogar|Tâches ménagères|Hausarbeit|Tarefas domésticas|Домашние дела|Việc nhà|งานบ้าน|Pekerjaan rumah tangga|집안일|家事|Faccende di casa|Huishouden|Хатня робота|Ev işleri|أعمال المنزل|घर के काम|家务|家務
+How long and how soon|Cuánto tiempo y cuándo|Combien de temps et dans combien de temps|Wie lange und wie bald|Quanto tempo e quando|Как долго и как скоро|Bao lâu và khi nào|นานแค่ไหนและเร็วแค่ไหน|Berapa lama dan seberapa segera|얼마 동안, 얼마나 빨리|どのくらいの間、いつごろ|Quanto a lungo e fra quanto|Hoelang en hoe snel|Як довго й як скоро|Ne kadar sürede, ne kadar çabuk|كم يدوم ومتى يحين|कितनी देर और कितनी जल्दी|多久和多快|多久和多快
+How many|Cuántos|Combien|Wie viele|Quantos|Сколько штук|Bao nhiêu cái|กี่อัน|Berapa banyak|몇 개|いくつ|Quanti|Hoeveel stuks|Скільки штук|Kaç tane|كم|कितने|几个|幾個
+How much|Cuánto|Combien|Wie viel|Quanto|Сколько|Bao nhiêu|เท่าไร|Seberapa banyak|얼마나|どのくらい|Quanto|Hoeveel|Скільки|Ne kadar|كم|कितना|多少|多少
+How often|Con qué frecuencia|À quelle fréquence|Wie oft|Com que frequência|Как часто|Thường xuyên đến mức nào|บ่อยแค่ไหน|Seberapa sering|얼마나 자주|どのくらいの頻度|Quanto spesso|Hoe vaak|Як часто|Ne sıklıkta|كم مرة|कितनी बार|多久一次|多久一次
+How often, how much|Con qué frecuencia y cuánto|Combien de fois, combien|Wie oft, wie viel|Com que frequência, quanto|Как часто, сколько|Bao lâu một lần, bao nhiêu|บ่อยแค่ไหน มากแค่ไหน|Seberapa sering, seberapa banyak|얼마나 자주, 얼마나 많이|どのくらいの頻度・量|Quanto spesso, quanto|Hoe vaak, hoeveel|Як часто, скільки|Ne sıklıkta, ne kadar|كم مرة وما المقدار|कितनी बार, कितना|频率和程度|頻率和程度
+How we look|Nuestro aspecto|Notre apparence|Wie wir aussehen|Nossa aparência|Как мы выглядим|Vẻ ngoài|หน้าตาของเรา|Penampilan kita|우리의 겉모습|見た目|Il nostro aspetto|Hoe we eruitzien|Який ми маємо вигляд|Görünüşümüz|كيف نبدو|हम कैसे दिखते हैं|人的样子|人的樣子
+How, this way, that way|Cómo, así, de ese modo|Comment, ainsi, de cette façon|Wie, so, auf diese Weise|Como, assim, desse jeito|Как, так, таким образом|Thế nào, thế này, thế kia|อย่างไร แบบนี้ แบบนั้น|Bagaimana, begini, begitu|어떻게, 이렇게, 저렇게|どう、こう、ああ|Come, così, in quel modo|Hoe, zo, op die manier|Як, так, у такий спосіб|Nasıl, böyle, öyle|كيف، هكذا، بتلك الطريقة|कैसे, ऐसे, वैसे|怎么、这样、那样|怎麼、這樣、那樣
+Ideas|Ideas|Idées|Ideen|Ideias|Идеи|Ý tưởng|แนวคิด|Gagasan|생각|アイデア|Idee|Ideeën|Ідеї|Fikirler|الأفكار|विचार|想法|想法
+Illness|Enfermedad|Maladie|Krankheit|Doença|Болезнь|Bệnh tật|ความเจ็บป่วย|Penyakit|병|病気|Malattia|Ziekte|Хвороба|Hastalık|المرض|बीमारी|疾病|疾病
+In a hurry|Con prisa|Pressé|In Eile|Com pressa|В спешке|Vội vàng|รีบร้อน|Terburu-buru|서두를 때|急いで|Di fretta|Haast|Поспіхом|Acele|على عجل|जल्दी में|匆忙|匆忙
+In town|En la ciudad|En ville|In der Stadt|Na cidade|В городе|Trong phố|ในเมือง|Di kota|시내에서|街で|In città|In de stad|У місті|Şehirde|في المدينة|शहर में|在城里|在城裡
+In use|En uso|En usage|Verwendung|Em uso|В словах|Cách dùng|การใช้|Pemakaian|쓰임|使われ方|Uso|In gebruik|У словах|Kullanım|الاستعمال|प्रयोग|用法|用法
+Industry|Industria|Industrie|Industrie|Indústria|Промышленность|Công nghiệp|อุตสาหกรรม|Industri|산업|産業|Industria|Industrie|Промисловість|Sanayi|الصناعة|उद्योग|工业|工業
+Jobs|Profesiones|Métiers|Berufe|Profissões|Профессии|Nghề nghiệp|อาชีพ|Pekerjaan|직업|職業|Mestieri|Beroepen|Професії|Meslekler|المهن|पेशे|职业|職業
+Joining ideas|Unir ideas|Relier les idées|Gedanken verbinden|Ligar ideias|Связь мыслей|Nối các ý|เชื่อมความคิด|Menghubungkan gagasan|생각 잇기|考えをつなぐ|Collegare le idee|Ideeën verbinden|Зв'язок думок|Fikirleri bağlama|ربط الأفكار|विचारों को जोड़ना|连接想法|連接想法
+Joining words|Palabras de unión|Mots de liaison|Bindewörter|Palavras de ligação|Слова-связки|Từ nối|คำเชื่อม|Kata penghubung|이어 주는 말|つなぎの言葉|Parole di collegamento|Voegwoorden|Слова-зв'язки|Bağlayan sözcükler|كلمات الربط|जोड़ने वाले शब्द|连接词语|連接詞語
+Kangxi radical form {form}|Forma del radical Kangxi: {form}|Forme de la clé Kangxi : {form}|Kangxi-Radikalform {form}|Forma do radical Kangxi: {form}|Форма ключа Канси: {form}|Dạng bộ thủ Khang Hy: {form}|รูปหมวดนำคังซี {form}|Bentuk radikal Kangxi: {form}|강희 부수 형태 {form}|康熙部首の形 {form}|Forma del radicale Kangxi: {form}|Vorm van het Kangxi-radicaal: {form}|Форма ключа Кансі: {form}|Kangxi radikal biçimi: {form}|شكل جذر كانغشي: {form}|कांगशी मूलांश रूप {form}|康熙部首字形 {form}|康熙部首字形 {form}
+Kangxi {n}|Kangxi {n}|Kangxi {n}|Kangxi {n}|Kangxi {n}|Канси {n}|Khang Hy {n}|คังซี {n}|Kangxi {n}|강희 {n}|康熙 {n}|Kangxi {n}|Kangxi {n}|Кансі {n}|Kangxi {n}|كانغشي {n}|कांगशी {n}|康熙 {n}|康熙 {n}
+Keeping clean|Aseo y limpieza|Propreté|Sauberkeit|Higiene e limpeza|Чистота|Giữ vệ sinh|การรักษาความสะอาด|Menjaga kebersihan|깨끗이 하기|清潔|Pulizia|Schoon blijven|Чистота|Temizlik|النظافة|साफ़-सफ़ाई|保持干净|保持乾淨
+Key points|Puntos clave|Points clés|Das Wichtigste|Pontos-chave|Главное|Điểm chính|ประเด็นสำคัญ|Poin utama|핵심|要点|Punti chiave|Kernpunten|Головне|Önemli noktalar|النقاط الرئيسية|मुख्य बातें|要点|要點
+Knowing and understanding|Saber y entender|Savoir et comprendre|Wissen und Verstehen|Saber e entender|Знать и понимать|Biết và hiểu|รู้และเข้าใจ|Tahu dan mengerti|알기와 이해하기|知る、分かる|Sapere e capire|Weten en begrijpen|Знати й розуміти|Bilme ve anlama|المعرفة والفهم|जानना और समझना|知道和理解|知道和理解
+Known|Sabida|Connu|Gekonnt|Dominada|Знаю|Đã biết|รู้แล้ว|Dikuasai|아는 단어|習得済み|Imparata|Gekend|Знаю|Biliyorum|معروفة|ज्ञात|已掌握|已掌握
+Law and government|Ley y gobierno|Loi et gouvernement|Recht und Regierung|Lei e governo|Закон и власть|Pháp luật và chính quyền|กฎหมายและรัฐบาล|Hukum dan pemerintahan|법과 정부|法律と政府|Legge e governo|Wet en overheid|Закон і влада|Hukuk ve yönetim|القانون والحكومة|क़ानून और सरकार|法律和政府|法律和政府
+Learning|Aprendizaje|Apprentissage|Lernen|Aprendizado|Обучение|Học tập|การเรียน|Belajar|학습|学習|Apprendimento|Leren|Навчання|Öğrenme|التعلّم|सीखना|学习|學習
+Leave|Salir|Quitter|Verlassen|Sair|Выйти|Rời đi|ออก|Keluar|나가기|やめる|Esci|Verlaten|Вийти|Çık|مغادرة|छोड़ें|退出|退出
+Linking words|Palabras de enlace|Mots de liaison|Verknüpfende Wörter|Palavras de conexão|Связующие слова|Từ liên kết|คำเชื่อมความ|Kata sambung|연결하는 말|接続の言葉|Parole di raccordo|Verbindingswoorden|Сполучні слова|Bağlantı sözcükleri|كلمات الوصل|संयोजक शब्द|关联词|關聯詞
+Listen|Escuchar|Écouter|Anhören|Ouvir|Слушать|Nghe|ฟัง|Dengarkan|듣기|聞く|Ascolta|Luisteren|Слухати|Dinle|استمع|सुनें|听|聽
+Listening|Escuchar|Écouter|Hören|Ouvir|Аудирование|Nghe|การฟัง|Menyimak|듣기|聞く|Ascoltare|Luisteren|Аудіювання|Dinleme|الاستماع|सुनना|听力|聽力
+Listening…|Escuchando…|À l'écoute…|Hört zu…|Ouvindo…|Слушаем…|Đang nghe…|กำลังฟัง…|Mendengarkan…|듣는 중…|聞いています…|In ascolto…|Luistert…|Слухаємо…|Dinleniyor…|جارٍ الاستماع…|सुन रहे हैं…|正在听…|正在聽…
+Little words|Palabritas|Petits mots|Kleine Wörter|Palavrinhas|Маленькие слова|Những từ nhỏ|คำเล็ก ๆ|Kata-kata kecil|작은 말|小さな言葉|Paroline|Kleine woordjes|Маленькі слова|Küçük sözcükler|كلمات صغيرة|छोटे शब्द|小词|小詞
+Living things|Seres vivos|Êtres vivants|Lebewesen|Seres vivos|Живые существа|Sinh vật|สิ่งมีชีวิต|Makhluk hidup|생물|生き物|Esseri viventi|Levende wezens|Живі істоти|Canlılar|الكائنات الحية|सजीव|生物|生物
+Looking for work|Buscar trabajo|Chercher du travail|Arbeitssuche|Procurar emprego|Поиск работы|Tìm việc|หางาน|Mencari kerja|일자리 찾기|仕事を探す|Cercare lavoro|Werk zoeken|Пошук роботи|İş arama|البحث عن عمل|काम की तलाश|求职|求職
+Love and marriage|Amor y matrimonio|Amour et mariage|Liebe und Ehe|Amor e casamento|Любовь и брак|Tình yêu và hôn nhân|ความรักและการแต่งงาน|Cinta dan pernikahan|사랑과 결혼|恋愛と結婚|Amore e matrimonio|Liefde en huwelijk|Кохання та шлюб|Aşk ve evlilik|الحب والزواج|प्यार और शादी|爱情和婚姻|愛情和婚姻
+Machines|Máquinas|Machines|Maschinen|Máquinas|Машины|Máy móc|เครื่องจักร|Mesin|기계|機械|Macchine|Machines|Машини|Makineler|الآلات|मशीनें|机器|機器
+Meals and drinks|Comidas y bebidas|Repas et boissons|Mahlzeiten und Getränke|Refeições e bebidas|Блюда и напитки|Bữa ăn và đồ uống|มื้ออาหารและเครื่องดื่ม|Hidangan dan minuman|식사와 음료|食事と飲み物|Pasti e bevande|Maaltijden en dranken|Страви й напої|Öğünler ve içecekler|الوجبات والمشروبات|भोजन और पेय|餐食和饮料|餐食和飲料
+Meaning|Significado|Sens|Bedeutung|Significado|Значение|Nghĩa|ความหมาย|Arti|뜻|意味|Significato|Betekenis|Значення|Anlam|المعنى|अर्थ|意思|意思
+Measure word|Clasificador|Classificateur|Zählwort|Classificador|Счётное слово|Lượng từ|ลักษณนาม|Kata penggolong|양사|量詞|Classificatore|Maatwoord|Лічильне слово|Ölçü sözcüğü|كلمة العدّ|गणना-शब्द|量词|量詞
+Measure words|Clasificadores|Classificateurs|Zählwörter|Classificadores|Счётные слова|Lượng từ|ลักษณนาม|Kata penggolong|양사|量詞|Classificatori|Maatwoorden|Лічильні слова|Ölçü sözcükleri|كلمات العدّ|गणना-शब्द|量词|量詞
+Measure words and amounts|Clasificadores y cantidades|Classificateurs et quantités|Zählwörter und Mengen|Classificadores e quantidades|Счётные слова и количества|Lượng từ và số lượng|ลักษณนามและปริมาณ|Kata penggolong dan jumlah|양사와 양|量詞と量|Classificatori e quantità|Maatwoorden en hoeveelheden|Лічильні слова та кількості|Ölçü sözcükleri ve miktarlar|كلمات العدّ والكميات|गणना-शब्द और मात्रा|量词和数量|量詞和數量
+Measures|Medidas|Mesures|Maße|Medidas|Меры|Đơn vị đo|หน่วยวัด|Ukuran|단위|単位|Misure|Maten|Міри|Ölçüler|المقاييس|माप|度量|度量
+Meeting and helping|Encontrarse y ayudar|Se rencontrer et s'aider|Treffen und Helfen|Encontrar e ajudar|Встречать и помогать|Gặp gỡ và giúp đỡ|การพบและช่วยเหลือ|Bertemu dan membantu|만나고 돕기|会う、助ける|Incontrarsi e aiutare|Ontmoeten en helpen|Зустрічати й допомагати|Buluşma ve yardım|اللقاء والمساعدة|मिलना और मदद करना|见面和帮忙|見面和幫忙
+Meeting people|Conocer gente|Rencontrer des gens|Leute treffen|Conhecer pessoas|Знакомства|Gặp gỡ mọi người|การพบปะผู้คน|Bertemu orang|사람 만나기|人に会う|Incontrare persone|Mensen ontmoeten|Знайомства|İnsanlarla tanışma|لقاء الناس|लोगों से मिलना|与人见面|與人見面
+Modal Particle|Partícula modal|Particule modale|Modalpartikel|Partícula modal|Модальная частица|Trợ từ ngữ khí|คำลงท้าย|Partikel modal|어기 조사|語気助詞|Particella modale|Modaal partikel|Модальна частка|Kip edatı|أداة صيغة|भावसूचक निपात|语气词|語氣詞
+Moderate|Frecuencia media|Moyenne|Mittel|Média|Средний|Vừa phải|พบปานกลาง|Sedang|보통|ふつう|Media|Gemiddeld|Середній|Orta|متوسط|मध्यम|一般|一般
+Money|Dinero|Argent|Geld|Dinheiro|Деньги|Tiền bạc|เงิน|Uang|돈|お金|Denaro|Geld|Гроші|Para|المال|पैसा|金钱|金錢
+Money and amounts|Dinero y cantidades|Argent et quantités|Geld und Mengen|Dinheiro e quantidades|Деньги и количества|Tiền và số lượng|เงินและจำนวน|Uang dan jumlah|돈과 양|お金と量|Denaro e quantità|Geld en hoeveelheden|Гроші та кількості|Para ve miktarlar|المال والكميات|पैसा और मात्रा|钱和数量|錢和數量
+Moods|Estados de ánimo|Humeurs|Stimmungen|Estados de ânimo|Настроения|Tâm trạng|อารมณ์|Suasana hati|기분|気分|Stati d'animo|Stemmingen|Настрої|Ruh hâlleri|الأمزجة|मनोदशा|心情|心情
+More|Más|Plus|Mehr|Mais|Ещё|Thêm|เพิ่มเติม|Lainnya|더 보기|もっと見る|Altro|Meer|Більше|Daha fazla|المزيد|और|更多|更多
+Morpheme|Morfema|Morphème|Morphem|Morfema|Морфема|Hình vị|หน่วยคำ|Morfem|형태소|形態素|Morfema|Morfeem|Морфема|Biçimbirim|وحدة صرفية|रूपिम|语素|語素
+Moving|Moverse|Bouger|Bewegung|Mover-se|Движение|Di chuyển|การเคลื่อนไหว|Bergerak|움직이기|動く|Muoversi|Bewegen|Рух|Hareket|الحركة|हिलना-डुलना|移动|移動
+My words|Mis palabras|Mes mots|Meine Wörter|Minhas palavras|Мои слова|Từ của tôi|คำของฉัน|Kataku|내 단어|マイ単語|Le mie parole|Mijn woorden|Мої слова|Kelimelerim|كلماتي|मेरे शब्द|我的词语|我的詞語
+Name|Nombre|Nom|Name|Nome|Имя|Tên|ชื่อ|Nama|이름|名前|Nome|Naam|Ім'я|Ad|الاسم|नाम|名字|名字
+Nature|La naturaleza|La nature|Natur|Natureza|Природа|Thiên nhiên|ธรรมชาติ|Alam|자연|自然|La natura|Natuur|Природа|Doğa|الطبيعة|प्रकृति|自然|自然
+Neutral tone|Tono neutro|Ton neutre|Neutraler Ton|Tom neutro|Нейтральный тон|Thanh nhẹ|เสียงเบา|Nada netral|경성|軽声|Tono neutro|Neutrale toon|Нейтральний тон|Nötr ton|النغمة المحايدة|हल्की टोन|轻声|輕聲
+New|Nueva|Nouveau|Neu|Nova|Новое|Mới|ใหม่|Baru|새 단어|未学習|Nuova|Nieuw|Нове|Yeni|جديدة|नया|新词|新詞
+News and media|Noticias y medios|Actualités et médias|Nachrichten und Medien|Notícias e mídia|Новости и СМИ|Tin tức và truyền thông|ข่าวและสื่อ|Berita dan media|뉴스와 미디어|ニュースとメディア|Notizie e media|Nieuws en media|Новини та ЗМІ|Haberler ve medya|الأخبار والإعلام|समाचार और मीडिया|新闻和媒体|新聞和媒體
+News and messages|Noticias y mensajes|Nouvelles et messages|Nachrichten und Botschaften|Notícias e mensagens|Новости и сообщения|Tin tức và tin nhắn|ข่าวและข้อความ|Berita dan pesan|뉴스와 메시지|ニュースとメッセージ|Notizie e messaggi|Nieuws en berichten|Новини та повідомлення|Haberler ve mesajlar|الأخبار والرسائل|समाचार और संदेश|新闻和消息|新聞和訊息
+Next|Siguiente|Suivant|Weiter|Próximo|Далее|Tiếp|ถัดไป|Lanjut|다음|次へ|Avanti|Volgende|Далі|Sonraki|التالي|आगे|下一个|下一個
+Nominal Adjective|Adjetivo nominal|Adjectif nominal|Nominales Adjektiv|Adjetivo nominal|Субстантивное прилагательное|Tính từ làm danh từ|คำคุณศัพท์ที่ใช้เป็นนาม|Adjektiva nominal|명사적 형용사|名形詞|Aggettivo nominale|Zelfstandig gebruikt adjectief|Субстантивований прикметник|İsim görevli sıfat|صفة اسمية|संज्ञात्मक विशेषण|名形词|名形詞
+Not heard|No se oyó|Pas entendu|Nicht gehört|Não ouvido|Не слышно|Không nghe thấy|ไม่ได้ยิน|Tidak terdengar|안 들렸어요|聞こえませんでした|Non sentito|Niet gehoord|Не чути|Duyulmadı|لم يُسمع|सुनाई नहीं दिया|没听到|沒聽到
+Not quite|No del todo|Pas tout à fait|Nicht ganz|Quase|Не совсем|Chưa đúng|ยังไม่ถูก|Belum tepat|아쉬워요|惜しい|Non proprio|Net niet|Не зовсім|Tam değil|ليس تمامًا|पूरी तरह नहीं|不太对|不太對
+Not sure|No lo sé|Je ne sais pas|Nicht sicher|Não sei|Не знаю|Không chắc|ไม่แน่ใจ|Tidak yakin|잘 모르겠어요|わからない|Non so|Weet ik niet|Не знаю|Emin değilim|لست متأكدًا|पता नहीं|不确定|不確定
+Noun|Sustantivo|Nom|Substantiv|Substantivo|Существительное|Danh từ|คำนาม|Nomina|명사|名詞|Sostantivo|Zelfstandig naamwoord|Іменник|İsim|اسم|संज्ञा|名词|名詞
+Number Morpheme|Morfema numeral|Morphème numéral|Zahlmorphem|Morfema numeral|Числовая морфема|Hình vị chỉ số|หน่วยคำบอกจำนวน|Morfem bilangan|수 형태소|数形態素|Morfema numerale|Getalsmorfeem|Числова морфема|Sayı biçimbirimi|وحدة صرفية عددية|संख्यासूचक रूपिम|数语素|數語素
+Numbers|Números|Nombres|Zahlen|Números|Числа|Số|ตัวเลข|Bilangan|숫자|数|Numeri|Getallen|Числа|Sayılar|الأعداد|संख्याएँ|数词|數詞
+Numbers and age|Números y edad|Nombres et âge|Zahlen und Alter|Números e idade|Числа и возраст|Số và tuổi|ตัวเลขและอายุ|Bilangan dan usia|숫자와 나이|数と年齢|Numeri ed età|Getallen en leeftijd|Числа та вік|Sayılar ve yaş|الأعداد والعمر|संख्याएँ और उम्र|数字和年龄|數字和年齡
+Numbers and measures|Números y medidas|Nombres et mesures|Zahlen und Maße|Números e medidas|Числа и меры|Số và đo lường|ตัวเลขและการวัด|Bilangan dan ukuran|숫자와 단위|数と単位|Numeri e misure|Getallen en maten|Числа та міри|Sayılar ve ölçüler|الأعداد والمقاييس|संख्याएँ और माप|数字和量度|數字和量度
+Numeral|Numeral|Numéral|Zahlwort|Numeral|Числительное|Số từ|คำบอกจำนวน|Numeralia|수사|数詞|Numerale|Telwoord|Числівник|Sayı sözcüğü|عدد|संख्यावाचक|数词|數詞
+Numeral-Classifier|Numeral con clasificador|Numéral-classificateur|Zahl mit Zählwort|Numeral com classificador|Числительное со счётным словом|Số lượng từ|คำบอกจำนวนและลักษณนาม|Numeralia dan penggolong|수량사|数量詞|Numerale con classificatore|Telwoord met maatwoord|Числівник із лічильним словом|Sayı ve ölçü sözcüğü|عدد مع كلمة عدّ|संख्या और गणना-शब्द|数量词|數量詞
+Off|No|Non|Aus|Desligado|Выкл.|Tắt|ปิด|Nonaktif|꺼짐|オフ|No|Uit|Вимк.|Kapalı|متوقف|बंद|关|關
+Online|En línea|En ligne|Im Netz|On-line|В сети|Trực tuyến|ออนไลน์|Daring|온라인|オンライン|In rete|Online|У мережі|Çevrim içi|على الشبكة|ऑनलाइन|网上|網上
+Onomatopoeia|Onomatopeya|Onomatopée|Lautmalerei|Onomatopeia|Звукоподражание|Từ tượng thanh|คำเลียนเสียง|Onomatope|의성어|擬音語|Onomatopea|Klanknabootsing|Звуконаслідування|Yansıma|محاكاة صوتية|ध्वनि-अनुकरण|拟声词|擬聲詞
+Opinions|Opiniones|Opinions|Meinungen|Opiniões|Мнения|Ý kiến|ความคิดเห็น|Pendapat|의견|意見|Opinioni|Meningen|Думки|Görüşler|الآراء|राय|看法|看法
+Organization Name|Nombre de organización|Nom d'organisation|Name einer Organisation|Nome de organização|Название организации|Tên tổ chức|ชื่อองค์กร|Nama organisasi|기관명|組織名|Nome di organizzazione|Naam van een organisatie|Назва організації|Kuruluş adı|اسم مؤسسة|संगठन का नाम|机构名|機構名
+Particle|Partícula|Particule|Partikel|Partícula|Частица|Trợ từ|คำช่วย|Partikel|조사|助詞|Particella|Partikel|Частка|Edat|أداة|निपात|助词|助詞
+Parts|Partes|Éléments|Teile|Partes|Части|Thành phần|ส่วนประกอบ|Bagian|부분|部分|Parti|Delen|Частини|Parçalar|الأجزاء|हिस्से|部件|部件
+Past and future|Pasado y futuro|Passé et futur|Vergangenheit und Zukunft|Passado e futuro|Прошлое и будущее|Quá khứ và tương lai|อดีตและอนาคต|Masa lalu dan masa depan|과거와 미래|過去と未来|Passato e futuro|Verleden en toekomst|Минуле й майбутнє|Geçmiş ve gelecek|الماضي والمستقبل|अतीत और भविष्य|过去和将来|過去和將來
+Pause|Pausa|Pause|Pause|Pausar|Пауза|Tạm dừng|หยุดชั่วคราว|Jeda|일시정지|一時停止|Pausa|Pauze|Пауза|Duraklat|إيقاف مؤقت|रोकें|暂停|暫停
+People|Personas|Personnes|Menschen|Pessoas|Люди|Con người|ผู้คน|Orang|사람|人|Persone|Mensen|Люди|İnsanlar|الناس|लोग|人物|人物
+People together|Las personas juntas|Les gens ensemble|Menschen miteinander|Pessoas juntas|Люди вместе|Con người bên nhau|ผู้คนอยู่ร่วมกัน|Kebersamaan|함께하는 사람들|人と人|Persone insieme|Mensen samen|Люди разом|İnsanlar bir arada|الناس معًا|लोग साथ-साथ|人与人|人與人
+Personal Name|Nombre de persona|Nom de personne|Personenname|Nome de pessoa|Имя человека|Tên người|ชื่อคน|Nama orang|인명|人名|Nome di persona|Persoonsnaam|Ім'я людини|Kişi adı|اسم شخص|व्यक्ति का नाम|人名|人名
+Personality|Personalidad|Personnalité|Persönlichkeit|Personalidade|Характер|Tính cách|บุคลิก|Kepribadian|성격|性格|Personalità|Persoonlijkheid|Вдача|Kişilik|الشخصية|व्यक्तित्व|性格|性格
+Phones and computers|Teléfonos y ordenadores|Téléphones et ordinateurs|Handys und Computer|Celulares e computadores|Телефоны и компьютеры|Điện thoại và máy tính|โทรศัพท์และคอมพิวเตอร์|Telepon dan komputer|전화와 컴퓨터|電話とパソコン|Telefoni e computer|Telefoons en computers|Телефони та комп'ютери|Telefonlar ve bilgisayarlar|الهواتف والحواسيب|फ़ोन और कंप्यूटर|手机和电脑|手機和電腦
+Phones, music and films|Teléfonos, música y cine|Téléphones, musique et films|Handys, Musik und Filme|Celulares, música e filmes|Телефоны, музыка и кино|Điện thoại, âm nhạc và phim|โทรศัพท์ เพลง และหนัง|Telepon, musik, dan film|전화, 음악, 영화|電話・音楽・映画|Telefoni, musica e film|Telefoons, muziek en films|Телефони, музика та кіно|Telefon, müzik ve filmler|الهواتف والموسيقى والأفلام|फ़ोन, संगीत और फ़िल्में|手机、音乐和电影|手機、音樂和電影
+Pinyin|Pinyin|Pinyin|Pinyin|Pinyin|Пиньинь|Pinyin|พินอิน|Pinyin|병음|ピンイン|Pinyin|Pinyin|Піньїнь|Pinyin|البينيين|पिनयिन|拼音|拼音
+Pinyin & tones|Pinyin y tonos|Pinyin et tons|Pinyin & Töne|Pinyin e tons|Пиньинь и тоны|Pinyin & thanh điệu|พินอินและวรรณยุกต์|Pinyin & nada|병음과 성조|ピンインと声調|Pinyin e toni|Pinyin & tonen|Піньїнь і тони|Pinyin ve tonlar|البينيين والنغمات|पिनयिन और टोन|拼音和声调|拼音和聲調
+Place Name|Nombre de lugar|Nom de lieu|Ortsname|Nome de lugar|Географическое название|Địa danh|ชื่อสถานที่|Nama tempat|지명|地名|Nome di luogo|Plaatsnaam|Географічна назва|Yer adı|اسم مكان|स्थान का नाम|地名|地名
+Place Word|Palabra de lugar|Mot de lieu|Ortswort|Palavra de lugar|Слово места|Từ chỉ nơi chốn|คำบอกสถานที่|Kata tempat|장소사|場所詞|Parola di luogo|Plaatswoord|Слово місця|Yer sözcüğü|كلمة مكان|स्थानसूचक शब्द|处所词|處所詞
+Places|Lugares|Lieux|Orte|Lugares|Места|Địa điểm|สถานที่|Tempat|장소|場所|Luoghi|Plaatsen|Місця|Yerler|الأماكن|जगहें|地点|地點
+Places and positions|Lugares y posiciones|Lieux et positions|Orte und Lage|Lugares e posições|Места и расположение|Địa điểm và vị trí|สถานที่และตำแหน่ง|Tempat dan posisi|장소와 위치|場所と位置|Luoghi e posizioni|Plaatsen en posities|Місця та розташування|Yerler ve konumlar|الأماكن والمواقع|जगहें और स्थितियाँ|地点和位置|地點和位置
+Places in town|Lugares de la ciudad|Lieux en ville|Orte in der Stadt|Lugares da cidade|Места в городе|Địa điểm trong phố|สถานที่ในเมือง|Tempat di kota|시내의 장소|街の中の場所|Luoghi in città|Plekken in de stad|Місця в місті|Şehirdeki yerler|أماكن في المدينة|शहर की जगहें|城里的地方|城裡的地方
+Plans|Planes|Projets|Pläne|Planos|Планы|Kế hoạch|แผนการ|Rencana|계획|これからの計画|Progetti|Plannen|Плани|Planlar|خطط|योजनाएँ|今后的计划|今後的計畫
+Play|Escuchar|Écouter|Anhören|Ouvir|Слушать|Nghe|ฟัง|Putar|듣기|再生|Ascolta|Afspelen|Слухати|Dinle|استمع|सुनें|播放|播放
+Politeness|Cortesía|Politesse|Höflichkeit|Cortesia|Вежливость|Lịch sự|ความสุภาพ|Kesopanan|예의|礼儀|Cortesia|Beleefdheid|Ввічливість|Nezaket|اللباقة|शिष्टाचार|礼貌|禮貌
+Position|Posición|Position|Lage|Posição|Положение|Vị trí|ตำแหน่ง|Posisi|위치|位置|Posizione|Positie|Положення|Konum|الموقع|स्थिति|位置|位置
+Post and phone|Correo y teléfono|Courrier et téléphone|Post und Telefon|Correio e telefone|Почта и телефон|Thư và điện thoại|ไปรษณีย์และโทรศัพท์|Pos dan telepon|우편과 전화|郵便と電話|Posta e telefono|Post en telefoon|Пошта й телефон|Posta ve telefon|البريد والهاتف|डाक और फ़ोन|邮件和电话|郵件和電話
+Practice|Práctica|Pratique|Üben|Prática|Практика|Luyện tập|ฝึกฝน|Latihan|연습|練習|Pratica|Oefenen|Практика|Alıştırma|التدريب|अभ्यास|练习|練習
+Practise|Practicar|S'entraîner|Üben|Praticar|Потренироваться|Luyện tập|ฝึก|Berlatih|연습하기|練習する|Esercitati|Oefenen|Потренуватися|Alıştırma yap|تدرّب|अभ्यास करें|练一练|練一練
+Practise them|Practícalas|S'entraîner|Sie üben|Pratique-as|Потренироваться|Luyện tập|ฝึกใช้|Berlatih|연습하기|練習する|Esercitati|Oefen ze|Потренуватися|Alıştırma yap|تدرّب عليها|उनका अभ्यास करें|练一练|練一練
+Preposition|Preposición|Préposition|Präposition|Preposição|Предлог|Giới từ|คำบุพบท|Preposisi|전치사|前置詞|Preposizione|Voorzetsel|Прийменник|İlgeç|حرف جر|पूर्वसर्ग|介词|介詞
+Problems|Problemas|Problèmes|Probleme|Problemas|Проблемы|Vấn đề|ปัญหา|Masalah|문제|問題|Problemi|Problemen|Проблеми|Sorunlar|المشكلات|समस्याएँ|问题|問題
+Profile|Perfil|Profil|Profil|Perfil|Профиль|Hồ sơ|โปรไฟล์|Profil|프로필|プロフィール|Profilo|Profiel|Профіль|Profil|ملفي|प्रोफ़ाइल|我的|我的
+Progress|Progreso|Progrès|Fortschritt|Progresso|Прогресс|Tiến độ|ความคืบหน้า|Kemajuan|진행 상황|進み具合|Progressi|Voortgang|Прогрес|İlerleme|التقدّم|प्रगति|进度|進度
+Pronoun|Pronombre|Pronom|Pronomen|Pronome|Местоимение|Đại từ|คำสรรพนาม|Pronomina|대명사|代名詞|Pronome|Voornaamwoord|Займенник|Zamir|ضمير|सर्वनाम|代词|代詞
+Pronoun Morpheme|Morfema pronominal|Morphème pronominal|Pronominalmorphem|Morfema pronominal|Местоименная морфема|Hình vị đại từ|หน่วยคำสรรพนาม|Morfem pronomina|대명사 형태소|代名詞形態素|Morfema pronominale|Voornaamwoordelijk morfeem|Займенникова морфема|Zamir biçimbirimi|وحدة صرفية ضميرية|सर्वनामिक रूपिम|代词语素|代詞語素
+Pronouns|Pronombres|Pronoms|Pronomen|Pronomes|Местоимения|Đại từ|คำสรรพนาม|Pronomina|대명사|代名詞|Pronomi|Voornaamwoorden|Займенники|Zamirler|الضمائر|सर्वनाम|代词|代詞
+Proper Noun|Nombre propio|Nom propre|Eigenname|Nome próprio|Имя собственное|Danh từ riêng|วิสามานยนาม|Nama diri|고유 명사|固有名詞|Nome proprio|Eigennaam|Власна назва|Özel isim|اسم علم|व्यक्तिवाचक संज्ञा|专有名词|專有名詞
+Put the words in order|Ordena las palabras|Mettez les mots dans l'ordre|Bring die Wörter in die richtige Reihenfolge|Coloque as palavras em ordem|Расставьте слова по порядку|Xếp từ theo thứ tự|เรียงคำให้ถูกลำดับ|Urutkan kata-katanya|단어를 순서대로 놓으세요|単語を正しい順に並べる|Metti in ordine le parole|Zet de woorden op volgorde|Розставте слова за порядком|Kelimeleri sıraya koy|رتّب الكلمات|शब्दों को क्रम से लगाएँ|把词语排好顺序|把詞語排好順序
+Qualities|Cualidades|Qualités|Eigenschaften|Qualidades|Качества|Phẩm chất|คุณสมบัติ|Sifat|성질|性質|Qualità|Eigenschappen|Якості|Nitelikler|الصفات|गुण|性质|性質
+Question words|Palabras interrogativas|Mots interrogatifs|Fragewörter|Palavras interrogativas|Вопросительные слова|Từ để hỏi|คำแสดงคำถาม|Kata tanya|묻는 말|疑問詞|Parole interrogative|Vraagwoorden|Питальні слова|Soru sözcükleri|أدوات الاستفهام|प्रश्नवाचक शब्द|疑问词|疑問詞
+Radical|Radical|Clé|Radikal|Radical|Ключ|Bộ thủ|หมวดนำ|Radikal|부수|部首|Radicale|Radicaal|Ключ|Radikal|الجذر|मूलांश|部首|部首
+Radicals|Radicales|Clés|Radikale|Radicais|Ключи|Bộ thủ|หมวดนำ|Radikal|부수|部首|Radicali|Radicalen|Ключі|Radikaller|الجذور|मूलांश|部首|部首
+Rare|Raro|Rare|Sehr selten|Raro|Редкий|Hiếm|หายาก|Langka|아주 드묾|めったに使わない|Raro|Zeldzaam|Рідкісний|Nadir|نادر|दुर्लभ|少见|少見
+Reading|Lectura|Lecture|Lesen|Leitura|Чтение|Đọc|การอ่าน|Membaca|읽기|読解|Lettura|Lezen|Читання|Okuma|القراءة|पढ़ना|阅读|閱讀
+Reading and writing|Leer y escribir|Lire et écrire|Lesen und Schreiben|Ler e escrever|Чтение и письмо|Đọc và viết|การอ่านและเขียน|Membaca dan menulis|읽기와 쓰기|読み書き|Leggere e scrivere|Lezen en schrijven|Читання й письмо|Okuma ve yazma|القراءة والكتابة|पढ़ना और लिखना|读和写|讀和寫
+Readings|Lecturas|Lectures|Lesungen|Leituras|Чтения|Cách đọc|คำอ่าน|Cara baca|읽는 법|読み方|Letture|Lezingen|Читання|Okunuşlar|القراءات|उच्चारण|读音|讀音
+Really and surely|De verdad y sin duda|Vraiment et sûrement|Wirklich und sicher|Realmente e com certeza|Правда и наверняка|Thật sự và chắc chắn|จริง ๆ และแน่นอน|Sungguh dan pasti|정말, 확실히|本当に、きっと|Davvero e di sicuro|Echt en zeker|Справді й напевно|Gerçekten ve kesinlikle|حقًا وبالتأكيد|सचमुच और ज़रूर|真的和一定|真的和一定
+Reasons and conditions|Razones y condiciones|Raisons et conditions|Gründe und Bedingungen|Razões e condições|Причины и условия|Lý do và điều kiện|เหตุผลและเงื่อนไข|Alasan dan syarat|이유와 조건|理由と条件|Ragioni e condizioni|Redenen en voorwaarden|Причини й умови|Nedenler ve koşullar|الأسباب والشروط|कारण और शर्तें|原因和条件|原因和條件
+Regional forms|Formas regionales|Formes régionales|Regionale Formen|Formas regionais|Региональные формы|Dạng theo vùng|รูปตามภูมิภาค|Bentuk regional|지역별 자형|地域による字形|Forme regionali|Regionale vormen|Регіональні форми|Bölgesel biçimler|الأشكال الإقليمية|क्षेत्रीय रूप|各地字形|各地字形
+Replay|Repetir|Revoir|Nochmal|Repetir|Повтор|Phát lại|เล่นซ้ำ|Putar ulang|다시 보기|もう一度|Rivedi|Opnieuw|Повтор|Tekrar oynat|إعادة العرض|फिर दिखाएँ|重播|重播
+Replay strokes|Repetir los trazos|Rejouer les traits|Striche wiederholen|Repetir os traços|Показать черты снова|Phát lại các nét|เล่นขีดอีกครั้ง|Putar ulang goresan|획 다시 보기|筆画をもう一度|Rivedi i tratti|Streken opnieuw afspelen|Показати риски знову|Çizgileri yeniden oynat|أعد عرض الضربات|स्ट्रोक फिर दिखाएँ|重播笔画|重播筆畫
+Reset|Restablecer|Réinitialiser|Zurücksetzen|Redefinir|Сбросить|Đặt lại|รีเซ็ต|Atur ulang|초기화|リセット|Ripristina|Herstellen|Скинути|Sıfırla|إعادة ضبط|रीसेट करें|重置|重置
+Review|Repaso|Révision|Wiederholen|Revisão|Повторение|Ôn tập|ทบทวน|Pengulangan|복습|復習|Ripasso|Herhalen|Повторення|Tekrar|المراجعة|दोहराई|复习|複習
+Rich and poor|Ricos y pobres|Riches et pauvres|Reich und arm|Ricos e pobres|Богатство и бедность|Giàu và nghèo|รวยและจน|Kaya dan miskin|부유함과 가난함|豊かさと貧しさ|Ricchi e poveri|Rijk en arm|Багатство й бідність|Zengin ve yoksul|الغنى والفقر|अमीर और ग़रीब|贫富|貧富
+Roads and cars|Carreteras y coches|Routes et voitures|Straßen und Autos|Estradas e carros|Дороги и машины|Đường sá và xe cộ|ถนนและรถ|Jalan dan mobil|도로와 자동차|道路と車|Strade e auto|Wegen en auto's|Дороги й автомобілі|Yollar ve arabalar|الطرق والسيارات|सड़कें और गाड़ियाँ|道路和汽车|道路和汽車
+Safety|Seguridad|Sécurité|Sicherheit|Segurança|Безопасность|An toàn|ความปลอดภัย|Keselamatan|안전|安全|Sicurezza|Veiligheid|Безпека|Güvenlik|السلامة|सुरक्षा|安全|安全
+Same and different|Igual y distinto|Pareil et différent|Gleich und verschieden|Igual e diferente|Одинаковое и разное|Giống và khác|เหมือนและต่าง|Sama dan berbeda|같고 다름|同じ、違う|Uguale e diverso|Gelijk en anders|Однакове й різне|Aynı ve farklı|المتشابه والمختلف|एक जैसा और अलग|相同和不同|相同和不同
+Save|Guardar|Enregistrer|Speichern|Salvar|Сохранить|Lưu|บันทึก|Simpan|저장|保存|Salva|Bewaren|Зберегти|Kaydet|حفظ|सहेजें|保存|儲存
+Saved|Guardada|Enregistré|Gemerkt|Salva|Сохранено|Đã lưu|บันทึกแล้ว|Tersimpan|저장됨|保存済み|Salvata|Bewaard|Збережено|Kaydedildi|محفوظة|सहेजा गया|已收藏|已收藏
+Say it|Dilo|Dites-le|Sprich es aus|Diga|Произнести|Nói thử|ลองพูด|Ucapkan|말해 보기|言ってみる|Dillo|Zeg het|Вимовити|Söyle|انطقها|बोलें|说一说|說一說
+School|Escuela|École|Schule|Escola|Школа|Trường học|โรงเรียน|Sekolah|학교|学校|Scuola|School|Школа|Okul|المدرسة|स्कूल|校园|校園
+School and study|Escuela y estudios|École et études|Schule und Lernen|Escola e estudos|Школа и учёба|Trường học và học tập|โรงเรียนและการเรียน|Sekolah dan belajar|학교와 공부|学校と勉強|Scuola e studio|School en studie|Школа й навчання|Okul ve öğrenim|المدرسة والدراسة|स्कूल और पढ़ाई|学校和学习|學校和學習
+Science|Ciencia|Sciences|Wissenschaft|Ciência|Наука|Khoa học|วิทยาศาสตร์|Sains|과학|科学|Scienza|Wetenschap|Наука|Bilim|العلوم|विज्ञान|科学|科學
+Search|Buscar|Rechercher|Suchen|Buscar|Поиск|Tìm kiếm|ค้นหา|Cari|검색|検索|Cerca|Zoeken|Пошук|Ara|بحث|खोजें|搜索|搜尋
+Search hanzi, pinyin or meaning|Buscar hanzi, pinyin o significado|Rechercher hanzi, pinyin ou sens|Hanzi, Pinyin oder Bedeutung suchen|Buscar hanzi, pinyin ou significado|Иероглиф, пиньинь или значение|Tìm chữ Hán, pinyin hoặc nghĩa|ค้นหาตัวอักษร พินอิน หรือความหมาย|Cari hanzi, pinyin, atau arti|한자, 병음, 뜻 검색|漢字・ピンイン・意味で検索|Cerca hanzi, pinyin o significato|Zoek hanzi, pinyin of betekenis|Ієрогліф, піньїнь або значення|Hanzi, pinyin veya anlam ara|ابحث بالحرف أو البينيين أو المعنى|चीनी अक्षर, पिनयिन या अर्थ खोजें|搜索汉字、拼音或意思|搜尋漢字、拼音或意思
+Seasons and weather|Estaciones y clima|Saisons et météo|Jahreszeiten und Wetter|Estações e clima|Времена года и погода|Mùa và thời tiết|ฤดูกาลและอากาศ|Musim dan cuaca|계절과 날씨|季節と天気|Stagioni e tempo|Seizoenen en weer|Пори року й погода|Mevsimler ve hava|الفصول والطقس|ऋतुएँ और मौसम|季节和天气|季節和天氣
+Seeing|Ver|Voir|Sehen|Ver|Видеть|Nhìn|การมอง|Melihat|보기|見る|Vedere|Zien|Бачити|Görme|الرؤية|देखना|看|看
+Seeing and hearing|Ver y oír|Voir et entendre|Sehen und Hören|Ver e ouvir|Видеть и слышать|Nhìn và nghe|การเห็นและได้ยิน|Melihat dan mendengar|보고 듣기|見る、聞く|Vedere e sentire|Zien en horen|Бачити й чути|Görme ve duyma|الرؤية والسمع|देखना और सुनना|看见和听见|看見和聽見
+Seeing, hearing and speaking|Ver, oír y hablar|Voir, entendre et parler|Sehen, hören und sprechen|Ver, ouvir e falar|Видеть, слышать, говорить|Nhìn, nghe và nói|มอง ฟัง และพูด|Melihat, mendengar, berbicara|보고 듣고 말하기|見る・聞く・話す|Vedere, sentire e parlare|Zien, horen en spreken|Бачити, чути й говорити|Görme, duyma ve konuşma|الرؤية والسمع والكلام|देखना, सुनना और बोलना|看、听、说|看、聽、說
+Sentences|Oraciones|Phrases|Sätze|Frases|Предложения|Câu|ประโยค|Kalimat|문장|文|Frasi|Zinnen|Речення|Cümleler|الجمل|वाक्य|句子|句子
+Shape|Forma|Forme|Form|Forma|Форма|Dáng|รูปร่าง|Bentuk|모양|形|Forma|Vorm|Форма|Şekil|الشكل|आकार|形状|形狀
+Shopping|De compras|Achats|Einkaufen|Compras|Покупки|Mua sắm|การซื้อของ|Belanja|쇼핑|買い物|Acquisti|Winkelen|Покупки|Alışveriş|التسوّق|ख़रीदारी|购物|購物
+Shopping and money|Compras y dinero|Achats et argent|Einkaufen und Geld|Compras e dinheiro|Покупки и деньги|Mua sắm và tiền bạc|การซื้อของและเงิน|Belanja dan uang|쇼핑과 돈|買い物とお金|Spesa e denaro|Winkelen en geld|Покупки та гроші|Alışveriş ve para|التسوّق والمال|ख़रीदारी और पैसा|购物和钱|購物和錢
+Show|Mostrar|Montrer|Zeigen|Mostrar|Показать|Hiện|แสดง|Tampilkan|보기|見る|Mostra|Tonen|Показати|Göster|عرض|दिखाएँ|显示|顯示
+Show me|Enséñamelo|Montrez-moi|Zeig es mir|Mostre para mim|Покажите|Cho tôi xem|ขอดูหน่อย|Tunjukkan|보여 주세요|見せて|Fammi vedere|Laat zien|Покажіть|Göster|أرني|मुझे दिखाएँ|给我看看|給我看看
+Shows and music|Espectáculos y música|Spectacles et musique|Shows und Musik|Espetáculos e música|Представления и музыка|Biểu diễn và âm nhạc|การแสดงและดนตรี|Pertunjukan dan musik|공연과 음악|ショーと音楽|Spettacoli e musica|Shows en muziek|Вистави й музика|Gösteriler ve müzik|العروض والموسيقى|कार्यक्रम और संगीत|演出和音乐|演出和音樂
+Simplified|Simplificado|Simplifié|Vereinfacht|Simplificado|Упрощённые|Giản thể|ตัวย่อ|Sederhana|간체|簡体字|Semplificato|Vereenvoudigd|Спрощені|Basitleştirilmiş|المبسّطة|सरलीकृत|简体|簡體
+Size|Tamaño|Taille|Größe|Tamanho|Размер|Kích thước|ขนาด|Ukuran|크기|大きさ|Dimensioni|Grootte|Розмір|Boyut|الحجم|आकार|大小|大小
+Size and shape|Tamaño y forma|Taille et forme|Größe und Form|Tamanho e forma|Размер и форма|Kích thước và hình dạng|ขนาดและรูปทรง|Ukuran dan bentuk|크기와 모양|大きさと形|Dimensioni e forma|Grootte en vorm|Розмір і форма|Boyut ve şekil|الحجم والشكل|आकार और आकृति|大小和形状|大小和形狀
+Skip|Saltar|Passer|Überspringen|Pular|Пропустить|Bỏ qua|ข้าม|Lewati|건너뛰기|スキップ|Salta|Overslaan|Пропустити|Atla|تخطٍّ|छोड़ें|跳过|跳過
+Slow|Lento|Lent|Langsam|Lento|Медленно|Chậm|ช้า|Lambat|느리게|遅い|Lenta|Langzaam|Повільно|Yavaş|بطيء|धीमा|慢|慢
+Small grammar words|Palabras gramaticales cortas|Petits mots de grammaire|Kleine Grammatikwörter|Palavrinhas gramaticais|Малые служебные слова|Hư từ|คำไวยากรณ์สั้น ๆ|Kata tugas|기능어|機能語|Paroline grammaticali|Kleine grammaticawoorden|Малі службові слова|Küçük dil bilgisi sözcükleri|كلمات نحوية صغيرة|व्याकरण के छोटे शब्द|语法小词|語法小詞
+Society|Sociedad|Société|Gesellschaft|Sociedade|Общество|Xã hội|สังคม|Masyarakat|사회|社会|Società|Samenleving|Суспільство|Toplum|المجتمع|समाज|社会|社會
+Sort|Ordenar|Trier|Sortieren|Ordenar|Порядок|Sắp xếp|เรียงลำดับ|Urutkan|정렬|並べ替え|Ordina|Sorteren|Порядок|Sırala|الترتيب|क्रम|排序|排序
+Sounds|Sonidos|Sons|Geräusche|Sons|Звуки|Âm thanh|เสียง|Bunyi|소리|音|Suoni|Geluiden|Звуки|Sesler|الأصوات|आवाज़ें|声音|聲音
+Space and nature|El espacio y la naturaleza|L'espace et la nature|Weltraum und Natur|Espaço e natureza|Космос и природа|Vũ trụ và thiên nhiên|อวกาศและธรรมชาติ|Antariksa dan alam|우주와 자연|宇宙と自然|Spazio e natura|Ruimte en natuur|Космос і природа|Uzay ve doğa|الفضاء والطبيعة|अंतरिक्ष और प्रकृति|太空和自然|太空和自然
+Sport|Deporte|Sport|Sport|Esporte|Спорт|Thể thao|กีฬา|Olahraga|스포츠|スポーツ|Sport|Sport|Спорт|Spor|الرياضة|खेल|体育|體育
+Start HSK {level}|Empezar HSK {level}|Commencer le HSK {level}|HSK {level} beginnen|Começar o HSK {level}|Начать HSK {level}|Bắt đầu HSK {level}|เริ่ม HSK {level}|Mulai HSK {level}|HSK {level} 시작하기|HSK {level} を始める|Inizia HSK {level}|Begin met HSK {level}|Почати HSK {level}|HSK {level} seviyesine başla|ابدأ HSK {level}|HSK {level} शुरू करें|开始学 HSK {level}|開始學 HSK {level}
+Start at HSK {level}|Empieza en HSK {level}|Commencez au HSK {level}|Beginne mit HSK {level}|Comece no HSK {level}|Начните с HSK {level}|Bắt đầu ở HSK {level}|เริ่มที่ HSK {level}|Mulai dari HSK {level}|HSK {level}부터 시작하세요|HSK {level} から始めましょう|Inizia da HSK {level}|Begin bij HSK {level}|Почніть з HSK {level}|HSK {level} ile başla|ابدأ من HSK {level}|HSK {level} से शुरू करें|从 HSK {level} 开始|從 HSK {level} 開始
+Start learning|Empezar a aprender|Commencer à apprendre|Lernen starten|Começar a aprender|Начать учиться|Bắt đầu học|เริ่มเรียน|Mulai belajar|배우기 시작|学習を始める|Inizia a imparare|Begin met leren|Почати вчитися|Öğrenmeye başla|ابدأ التعلّم|सीखना शुरू करें|开始学习|開始學習
+Start over|Empezar de cero|Tout recommencer|Von vorn anfangen|Recomeçar do zero|Начать заново|Bắt đầu lại|เริ่มใหม่ทั้งหมด|Mulai dari nol|처음부터 다시|最初からやり直す|Ricomincia da capo|Opnieuw beginnen|Почати заново|Sıfırdan başla|البدء من جديد|नए सिरे से शुरू करें|全部重来|全部重來
+Status Word|Palabra de estado|Mot d'état|Zustandswort|Palavra de estado|Слово состояния|Trạng thái từ|คำบอกสภาพ|Kata keadaan|상태사|状態詞|Parola di stato|Toestandswoord|Слово стану|Durum sözcüğü|كلمة حالة|अवस्थासूचक शब्द|状态词|狀態詞
+Staying healthy|Mantenerse sano|Rester en bonne santé|Gesund bleiben|Manter a saúde|Беречь здоровье|Giữ gìn sức khỏe|รักษาสุขภาพ|Menjaga kesehatan|건강 지키기|健康を保つ|Restare in salute|Gezond blijven|Берегти здоров'я|Sağlıklı kalma|الحفاظ على الصحة|स्वस्थ रहना|保持健康|保持健康
+Stop|Parar|Arrêter|Stopp|Parar|Стоп|Dừng|หยุด|Berhenti|멈추기|停止|Ferma|Stop|Стоп|Durdur|إيقاف|रोकें|停止|停止
+Stories|Historias|Histoires|Geschichten|Histórias|Истории|Truyện|เรื่องราว|Cerita|이야기|ストーリー|Storie|Verhalen|Історії|Hikâyeler|قصص|कहानियाँ|故事|故事
+Strengths|Puntos fuertes|Points forts|Stärken|Pontos fortes|Сильные стороны|Điểm mạnh|จุดแข็ง|Kelebihan|장점|長所|Punti di forza|Sterke punten|Сильні сторони|Güçlü yanlar|نقاط القوة|ख़ूबियाँ|长处|長處
+Stroke order|Orden de trazos|Ordre des traits|Strichfolge|Ordem dos traços|Порядок черт|Thứ tự nét|ลำดับขีด|Urutan goresan|획순|筆順|Ordine dei tratti|Streekvolgorde|Порядок рисок|Çizgi sırası|ترتيب الضربات|स्ट्रोक क्रम|笔顺|筆順
+Structure|Estructura|Structure|Aufbau|Estrutura|Строение|Cấu tạo|โครงสร้าง|Struktur|구조|構造|Struttura|Opbouw|Будова|Yapı|البنية|संरचना|结构|結構
+Studying|Estudiar|Étudier|Studieren|Estudar|Учёба|Học tập|การเรียน|Belajar|공부|勉強|Studiare|Studeren|Навчання|Ders çalışma|الدراسة|पढ़ाई|学业|學業
+Style|Estilo|Style|Stil|Estilo|Стиль|Kiểu|สไตล์|Gaya|스타일|スタイル|Stile|Stijl|Стиль|Stil|النمط|शैली|样式|樣式
+Success|Éxito|Réussite|Erfolg|Sucesso|Успех|Thành công|ความสำเร็จ|Kesuksesan|성공|成功|Successo|Succes|Успіх|Başarı|النجاح|सफलता|成功|成功
+Success and failure|Éxito y fracaso|Réussite et échec|Erfolg und Misserfolg|Sucesso e fracasso|Успех и неудача|Thành công và thất bại|ความสำเร็จและความล้มเหลว|Sukses dan gagal|성공과 실패|成功と失敗|Successo e fallimento|Succes en mislukking|Успіх і невдача|Başarı ve başarısızlık|النجاح والفشل|सफलता और असफलता|成功和失败|成功和失敗
+Suffix|Sufijo|Suffixe|Suffix|Sufixo|Суффикс|Hậu tố|ปัจจัย|Sufiks|접미사|接尾辞|Suffisso|Achtervoegsel|Суфікс|Sonek|لاحقة|प्रत्यय|后缀|字尾
+Taking action|Pasar a la acción|Passer à l'action|Handeln|Partir para a ação|Действовать|Hành động|การลงมือทำ|Bertindak|행동하기|行動する|Passare all'azione|In actie komen|Діяти|Harekete geçme|التحرّك|क़दम उठाना|采取行动|採取行動
+Taking and keeping|Tomar y guardar|Prendre et garder|Nehmen und Behalten|Pegar e guardar|Брать и хранить|Lấy và giữ|หยิบและเก็บ|Mengambil dan menyimpan|가져가고 보관하기|取る、保つ|Prendere e tenere|Nemen en houden|Брати й зберігати|Alma ve saklama|الأخذ والاحتفاظ|लेना और रखना|取和留|取和留
+Talking|Hablar|Parler|Reden|Conversar|Разговор|Trò chuyện|การพูดคุย|Berbicara|말하기|話す|Parlare|Praten|Розмова|Konuşma|الكلام|बातचीत|说话|說話
+Tap to hear it again|Toca para oírlo otra vez|Touchez pour réécouter|Tippe, um es noch einmal zu hören|Toque para ouvir de novo|Нажмите, чтобы услышать ещё раз|Chạm để nghe lại|แตะเพื่อฟังอีกครั้ง|Ketuk untuk mendengar lagi|눌러서 다시 듣기|タップしてもう一度聞く|Tocca per riascoltare|Tik om het nog eens te horen|Торкніться, щоб почути ще раз|Yeniden duymak için dokun|المس لتسمعها مرة أخرى|फिर सुनने के लिए टैप करें|点一下再听一遍|點一下再聽一遍
+Taste|Sabor|Goût|Geschmack|Sabor|Вкус|Mùi vị|รสชาติ|Rasa|맛|味|Gusto|Smaak|Смак|Tat|المذاق|स्वाद|味道|味道
+Technology|Tecnología|Technologie|Technik|Tecnologia|Технологии|Công nghệ|เทคโนโลยี|Teknologi|기술|技術|Tecnologia|Technologie|Технології|Teknoloji|التقنية|तकनीक|科技|科技
+Temporal Classifier|Clasificador temporal|Classificateur temporel|Zeitliches Zählwort|Classificador temporal|Счётное слово времени|Lượng từ thời gian|ลักษณนามของเวลา|Kata penggolong waktu|시량사|時量詞|Classificatore temporale|Maatwoord van tijd|Лічильне слово часу|Zaman ölçü sözcüğü|كلمة عدّ زمنية|समय का गणना-शब्द|时量词|時量詞
+Tests|Exámenes|Tests|Tests|Testes|Тесты|Kiểm tra|แบบทดสอบ|Ujian|시험|テスト|Test|Toetsen|Тести|Testler|الاختبارات|परीक्षाएँ|测试|測試
+The army|El ejército|L'armée|Das Militär|O exército|Армия|Quân đội|กองทัพ|Militer|군대|軍隊|L'esercito|Het leger|Армія|Ordu|الجيش|सेना|军队|軍隊
+The arts|Las artes|Les arts|Die Künste|As artes|Искусства|Nghệ thuật|ศิลปะแขนงต่าง ๆ|Kesenian|예술|芸術|Le arti|De kunsten|Мистецтва|Sanatlar|الفنون|कलाएँ|艺术|藝術
+The body|El cuerpo|Le corps|Der Körper|O corpo|Тело|Cơ thể|ร่างกาย|Tubuh|몸|体|Il corpo|Het lichaam|Тіло|Vücut|الجسم|शरीर|身体|身體
+The calendar|El calendario|Le calendrier|Der Kalender|O calendário|Календарь|Lịch|ปฏิทิน|Kalender|달력|カレンダー|Il calendario|De kalender|Календар|Takvim|التقويم|कैलेंडर|日历|日曆
+The city|La ciudad|La ville|Die Stadt|A cidade|Город|Thành phố|เมือง|Kota|도시|都市|La città|De stad|Місто|Şehir|المدينة|शहर|城市|城市
+The economy|La economía|L'économie|Die Wirtschaft|A economia|Экономика|Kinh tế|เศรษฐกิจ|Ekonomi|경제|経済|L'economia|De economie|Економіка|Ekonomi|الاقتصاد|अर्थव्यवस्था|经济|經濟
+The environment|El medio ambiente|L'environnement|Die Umwelt|O meio ambiente|Окружающая среда|Môi trường|สิ่งแวดล้อม|Lingkungan|환경|環境|L'ambiente|Het milieu|Довкілля|Çevre|البيئة|पर्यावरण|环境|環境
+The internet|Internet|Internet|Das Internet|A internet|Интернет|Internet|อินเทอร์เน็ต|Internet|인터넷|インターネット|Internet|Het internet|Інтернет|İnternet|الإنترنت|इंटरनेट|互联网|網際網路
+The law|La ley|La loi|Das Recht|A lei|Закон|Pháp luật|กฎหมาย|Hukum|법|法律|La legge|De wet|Закон|Hukuk|القانون|क़ानून|法律|法律
+The state|El Estado|L'État|Der Staat|O Estado|Государство|Nhà nước|รัฐ|Negara|국가|国家|Lo Stato|De staat|Держава|Devlet|الدولة|राज्य|国家|國家
+The wider world|El ancho mundo|Le vaste monde|Die weite Welt|O mundo lá fora|Большой мир|Thế giới rộng lớn|โลกกว้าง|Dunia luas|넓은 세상|広い世界|Il mondo là fuori|De wijde wereld|Широкий світ|Geniş dünya|العالم الواسع|बड़ी दुनिया|更大的世界|更大的世界
+Thin|Fino|Fin|Dünn|Fino|Тонкая|Mảnh|บาง|Tipis|가늘게|細い|Sottile|Dun|Тонкий|İnce|رفيع|पतला|细|細
+Things|Cosas|Objets|Dinge|Coisas|Вещи|Đồ vật|สิ่งของ|Benda|사물|もの|Cose|Dingen|Речі|Eşyalar|الأشياء|चीज़ें|物品|物品
+Things around us|Cosas a nuestro alrededor|Les objets autour de nous|Dinge um uns herum|Coisas ao nosso redor|Вещи вокруг нас|Đồ vật quanh ta|สิ่งของรอบตัว|Benda di sekitar kita|우리 주변의 물건|身の回りのもの|Le cose intorno a noi|Dingen om ons heen|Речі навколо нас|Çevremizdeki eşyalar|أشياء من حولنا|आस-पास की चीज़ें|身边的东西|身邊的東西
+Thinking|Pensar|Penser|Denken|Pensar|Размышления|Suy nghĩ|การคิด|Berpikir|생각하기|考える|Pensare|Denken|Міркування|Düşünme|التفكير|सोचना|思考|思考
+This and that|Esto y aquello|Ceci et cela|Dies und das|Isto e aquilo|Это и то|Cái này và cái kia|นี่และนั่น|Ini dan itu|이것과 저것|これとあれ|Questo e quello|Dit en dat|Це й те|Bu ve şu|هذا وذاك|यह और वह|这和那|這和那
+Time Morpheme|Morfema temporal|Morphème de temps|Zeitmorphem|Morfema temporal|Морфема времени|Hình vị chỉ thời gian|หน่วยคำบอกเวลา|Morfem waktu|시간 형태소|時間形態素|Morfema di tempo|Tijdsmorfeem|Морфема часу|Zaman biçimbirimi|وحدة صرفية زمنية|समयसूचक रूपिम|时间语素|時間語素
+Time Word|Palabra de tiempo|Mot de temps|Zeitbezeichnung|Palavra de tempo|Слово времени|Từ chỉ thời gian|คำบอกเวลา|Kata waktu|시간사|時間詞|Parola di tempo|Tijdwoord|Слово часу|Zaman sözcüğü|كلمة زمن|समयसूचक शब्द|时间词|時間詞
+Time of day|Momentos del día|Moments de la journée|Tageszeiten|Horas do dia|Время суток|Các buổi trong ngày|ช่วงเวลาของวัน|Waktu dalam sehari|하루의 시간대|一日の時間帯|Momenti della giornata|Tijd van de dag|Час доби|Günün saatleri|أوقات اليوم|दिन का समय|一天中的时段|一天中的時段
+Times of day and year|Momentos del día y del año|Moments du jour et de l'année|Tages- und Jahreszeiten|Períodos do dia e do ano|Время суток и года|Các thời điểm trong ngày và năm|ช่วงเวลาของวันและปี|Waktu dalam sehari dan setahun|하루의 시간대와 계절|一日の時間帯と季節|Momenti del giorno e dell'anno|Tijden van dag en jaar|Час доби й року|Günün ve yılın vakitleri|أوقات اليوم والسنة|दिन और साल के समय|时段和季节|時段和季節
+Today|Hoy|Aujourd'hui|Heute|Hoje|Сегодня|Hôm nay|วันนี้|Hari ini|오늘|今日|Oggi|Vandaag|Сьогодні|Bugün|اليوم|आज|今天|今天
+Tone|Tono|Ton|Ton|Tom|Тон|Thanh điệu|วรรณยุกต์|Nada|성조|声調|Tono|Toon|Тон|Ton|النغمة|टोन|声调|聲調
+Tone colours|Colores de los tonos|Couleurs des tons|Tonfarben|Cores dos tons|Цвета тонов|Màu theo thanh|สีวรรณยุกต์|Warna nada|성조 색|声調の色|Colori dei toni|Toonkleuren|Кольори тонів|Ton renkleri|ألوان النغمات|टोन के रंग|声调颜色|聲調顏色
+Tones|Tonos|Tons|Töne|Tons|Тоны|Thanh điệu|วรรณยุกต์|Nada|성조|声調|Toni|Tonen|Тони|Tonlar|النغمات|टोन|声调|聲調
+Town and country|Ciudad y campo|Ville et campagne|Stadt und Land|Cidade e campo|Город и деревня|Thành thị và nông thôn|เมืองและชนบท|Kota dan desa|도시와 시골|都会と田舎|Città e campagna|Stad en platteland|Місто й село|Şehir ve köy|المدينة والريف|शहर और गाँव|城市和乡村|城市和鄉村
+Traditional|Tradicional|Traditionnel|Traditionell|Tradicional|Традиционные|Phồn thể|ตัวเต็ม|Tradisional|번체|繁体字|Tradizionale|Traditioneel|Традиційні|Geleneksel|التقليدية|पारंपरिक|繁体|繁體
+Traffic|Tráfico|Circulation|Verkehr|Trânsito|Дорожное движение|Giao thông|การจราจร|Lalu lintas|교통|交通|Traffico|Verkeer|Дорожній рух|Trafik|حركة المرور|यातायात|交通|交通
+Translation|Traducción|Traduction|Übersetzung|Tradução|Перевод|Bản dịch|คำแปล|Terjemahan|번역|翻訳|Traduzione|Vertaling|Переклад|Çeviri|الترجمة|अनुवाद|翻译|翻譯
+Travel|Viajes|Voyages|Reisen|Viagens|Путешествия|Du lịch|ท่องเที่ยว|Perjalanan|여행|旅行|Viaggi|Reizen|Подорожі|Seyahat|السفر|यात्रा|旅行|旅行
+Travel and transport|Viajes y transporte|Voyages et transports|Reisen und Verkehr|Viagens e transporte|Поездки и транспорт|Du lịch và giao thông|การท่องเที่ยวและการขนส่ง|Perjalanan dan transportasi|여행과 교통|旅行と交通|Viaggi e trasporti|Reizen en vervoer|Подорожі й транспорт|Seyahat ve ulaşım|السفر والمواصلات|यात्रा और परिवहन|旅行和交通|旅行和交通
+Try again|Reintentar|Réessayer|Nochmal versuchen|Tentar de novo|Повторить|Thử lại|ลองอีกครั้ง|Coba lagi|다시 시도|もう一度|Riprova|Opnieuw|Спробувати ще|Tekrar dene|حاول مجددًا|फिर कोशिश करें|再试一次|再試一次
+Uncommon|Poco común|Peu courante|Selten|Pouco comum|Нечастый|Ít gặp|พบน้อย|Jarang|드묾|あまり使わない|Poco comune|Ongewoon|Непоширений|Az yaygın|غير شائع|कम आम|不太常用|不太常用
+Up and down|Subir y bajar|Monter et descendre|Auf und ab|Subir e descer|Вверх и вниз|Lên và xuống|ขึ้นและลง|Naik dan turun|오르내리기|上がる、下がる|Su e giù|Op en neer|Угору й униз|Yukarı ve aşağı|الصعود والنزول|ऊपर और नीचे|上和下|上和下
+Useful or not|Útil o no|Utile ou non|Nützlich oder nicht|Útil ou não|Полезно или нет|Có ích hay không|มีประโยชน์หรือไม่|Berguna atau tidak|쓸모가 있을까|役に立つかどうか|Utile o no|Nuttig of niet|Корисно чи ні|Yararlı mı, değil mi|نافع أم لا|उपयोगी या नहीं|有没有用|有沒有用
+Verb|Verbo|Verbe|Verb|Verbo|Глагол|Động từ|คำกริยา|Verba|동사|動詞|Verbo|Werkwoord|Дієслово|Fiil|فعل|क्रिया|动词|動詞
+Verbal Classifier|Clasificador verbal|Classificateur verbal|Verbales Zählwort|Classificador verbal|Глагольное счётное слово|Động lượng từ|ลักษณนามของกริยา|Kata penggolong verba|동량사|動量詞|Classificatore verbale|Werkwoordelijk maatwoord|Дієслівне лічильне слово|Eylem ölçü sözcüğü|كلمة عدّ للأفعال|क्रिया का गणना-शब्द|动量词|動量詞
+Verbal Noun|Sustantivo verbal|Nom verbal|Verbalsubstantiv|Substantivo verbal|Отглагольное существительное|Danh động từ|คำนามจากกริยา|Nomina verbal|동명사|動名詞|Sostantivo verbale|Werkwoordelijk naamwoord|Віддієслівний іменник|İsim-fiil|اسم فعلي|क्रियार्थक संज्ञा|名动词|名動詞
+Very and extremely|Muy y sumamente|Très et extrêmement|Sehr und äußerst|Muito e extremamente|Очень и крайне|Rất và cực kỳ|มากและอย่างยิ่ง|Sangat dan amat|매우와 극히|とても、極めて|Molto ed estremamente|Zeer en uiterst|Дуже й украй|Çok ve son derece|جدًا وللغاية|बहुत और बेहद|很和极其|很和極其
+Very common|Muy común|Très courante|Sehr häufig|Muito comum|Очень частый|Rất thông dụng|พบบ่อยมาก|Sangat umum|매우 흔함|とてもよく使う|Molto comune|Heel gewoon|Дуже поширений|Çok yaygın|شائع جدًّا|बहुत आम|非常常用|非常常用
+Ways of doing|Maneras de hacer|Façons de faire|Arten, etwas zu tun|Modos de fazer|Как что-то делают|Cách làm|วิธีทำ|Cara melakukan sesuatu|하는 방식|やり方|Modi di fare|Manieren van doen|Як щось роблять|Yapış biçimleri|طرق الفعل|करने के ढंग|做事的方式|做事的方式
+Ways of speaking|Maneras de hablar|Façons de parler|Sprechweisen|Modos de falar|Манера говорить|Cách nói|วิธีพูด|Cara berbicara|말하는 방식|話し方|Modi di parlare|Manieren van spreken|Манера говорити|Konuşma biçimleri|طرق الكلام|बोलने के ढंग|说话的方式|說話的方式
+Weather|El tiempo|Météo|Wetter|Clima|Погода|Thời tiết|อากาศ|Cuaca|날씨|天気|Il tempo|Het weer|Погода|Hava durumu|الطقس|मौसम|天气|天氣
+What does it mean?|¿Qué significa?|Qu'est-ce que ça veut dire ?|Was bedeutet es?|O que significa?|Что это значит?|Nghĩa là gì?|แปลว่าอะไร|Apa artinya?|무슨 뜻일까요?|どういう意味ですか？|Che cosa significa?|Wat betekent het?|Що це означає?|Ne demek?|ما معناها؟|इसका क्या अर्थ है?|是什么意思？|是什麼意思？
+What things are like|Cómo son las cosas|Comment sont les choses|Wie Dinge sind|Como as coisas são|Какими бывают вещи|Sự vật như thế nào|สิ่งต่าง ๆ เป็นอย่างไร|Seperti apa benda-benda itu|사물이 어떤지|もののようす|Come sono le cose|Hoe dingen zijn|Якими бувають речі|Şeyler nasıldır|كيف تكون الأشياء|चीज़ें कैसी हैं|东西什么样|東西什麼樣
+When|Cuándo|Quand|Wann|Quando|Когда|Khi nào|เมื่อไร|Kapan|언제|いつ|Quando|Wanneer|Коли|Ne zaman|متى|कब|什么时候|什麼時候
+When and how often|Cuándo y con qué frecuencia|Quand et à quelle fréquence|Wann und wie oft|Quando e com que frequência|Когда и как часто|Khi nào và bao lâu một lần|เมื่อไรและบ่อยแค่ไหน|Kapan dan seberapa sering|언제, 얼마나 자주|いつ、どのくらいの頻度|Quando e quanto spesso|Wanneer en hoe vaak|Коли й як часто|Ne zaman ve ne sıklıkta|متى وكم مرة|कब और कितनी बार|时间和频率|時間和頻率
+Where|Dónde|Où|Wo|Onde|Где|Ở đâu|ที่ไหน|Di mana|어디|どこ|Dove|Waar|Де|Nerede|أين|कहाँ|在哪里|在哪裡
+Where things are|Dónde están las cosas|Où sont les choses|Wo etwas ist|Onde ficam as coisas|Где что находится|Vị trí|ตำแหน่ง|Letak benda|위치|位置|Dove sono le cose|Waar iets is|Де що розташоване|Konum|أماكن الأشياء|चीज़ें कहाँ हैं|方位|方位
+Which level am I?|¿Qué nivel tengo?|Quel est mon niveau ?|Welches Niveau habe ich?|Qual é o meu nível?|Какой у меня уровень?|Tôi ở cấp nào?|ฉันอยู่ระดับไหน|Levelku berapa?|내 수준은 몇 급일까?|自分は何級？|Che livello ho?|Welk niveau heb ik?|Який у мене рівень?|Seviyem ne?|ما مستواي؟|मेरा स्तर क्या है?|我是几级？|我是幾級？
+Which word do you hear?|¿Qué palabra oyes?|Quel mot entendez-vous ?|Welches Wort hörst du?|Que palavra você ouve?|Какое слово звучит?|Bạn nghe thấy từ nào?|ได้ยินคำใด|Kata mana yang kamu dengar?|어떤 단어가 들려요?|どの単語が聞こえますか？|Quale parola senti?|Welk woord hoor je?|Яке слово ви чуєте?|Hangi kelimeyi duyuyorsun?|أي كلمة تسمع؟|कौन-सा शब्द सुनाई दे रहा है?|你听到的是哪个词？|你聽到的是哪個詞？
+With, for, about|Con, para, sobre|Avec, pour, sur|Mit, für, über|Com, para, sobre|С, для, о|Với, cho, về|กับ เพื่อ เกี่ยวกับ|Dengan, untuk, tentang|…와, …를 위해, …에 대해|と、ために、について|Con, per, su|Met, voor, over|З, для, про|İle, için, hakkında|مع، لأجل، عن|के साथ, के लिए, के बारे में|跟、为、关于|跟、為、關於
+With, from, than|Con, de, que|Avec, de, que|Mit, von, als|Com, de, que|С, от, чем|Với, từ, hơn|กับ จาก กว่า|Dengan, dari, daripada|…와, …에서, …보다|と、から、より|Con, da, di|Met, van, dan|З, від, ніж|İle, -den, -den daha|مع، من، أكثر من|के साथ, से, की तुलना में|和、从、比|和、從、比
+Wonderful|Maravilloso|Merveilleux|Wunderbar|Maravilhoso|Замечательно|Tuyệt vời|วิเศษ|Luar biasa|멋진 것|すばらしい|Meraviglioso|Prachtig|Чудово|Harika|رائع|शानदार|美妙|美妙
+Words|Palabras|Mots|Wörter|Palavras|Слова|Từ vựng|คำศัพท์|Kata|단어|単語|Parole|Woorden|Слова|Kelimeler|الكلمات|शब्द|词语|詞語
+Words and reading|Palabras y lectura|Mots et lecture|Wörter und Lesen|Palavras e leitura|Слова и чтение|Từ ngữ và đọc|คำและการอ่าน|Kata dan bacaan|단어와 읽기|言葉と読書|Parole e lettura|Woorden en lezen|Слова й читання|Sözcükler ve okuma|الكلمات والقراءة|शब्द और पढ़ना|词语和阅读|詞語和閱讀
+Work|El trabajo|Le travail|Arbeit|Trabalho|Работа|Công việc|งาน|Pekerjaan|일|仕事|Il lavoro|Werk|Робота|İş|العمل|काम|工作|工作
+Work and daily routine|Trabajo y rutina|Travail et quotidien|Arbeit und Alltag|Trabalho e rotina|Работа и распорядок дня|Công việc và sinh hoạt hằng ngày|งานและกิจวัตร|Kerja dan rutinitas|일과 하루 일과|仕事と毎日の習慣|Lavoro e routine|Werk en dagelijkse routine|Робота й розпорядок дня|İş ve günlük düzen|العمل والروتين اليومي|काम और दिनचर्या|工作和作息|工作和作息
+Write|Escribir|Écrire|Schreiben|Escrever|Письмо|Viết|เขียน|Menulis|쓰기|書く|Scrivi|Schrijven|Писати|Yaz|الكتابة|लिखें|写字|寫字
+Writing|Escritura|Écriture|Schreiben|Escrita|Письмо|Viết|การเขียน|Menulis|쓰기|書く|Scrittura|Schrijven|Письмо|Yazma|الكتابة|लेखन|书写|書寫
+Your voice|Tu voz|Votre voix|Deine Stimme|Sua voz|Ваш голос|Giọng của bạn|เสียงของคุณ|Suaramu|내 목소리|あなたの声|La tua voce|Jouw stem|Ваш голос|Senin sesin|صوتك|आपकी आवाज़|你的声音|你的聲音
+Zhuyin|Zhuyin|Zhuyin|Zhuyin|Zhuyin|Чжуинь|Chú âm|จู้อิน|Zhuyin|주음|注音|Zhuyin|Zhuyin|Чжуїнь|Zhuyin|جوين|झूयिन|注音|注音
+again^radical|otra vez|de nouveau|wieder|de novo|снова|lại|อีกครั้ง|lagi|다시|再び|di nuovo|opnieuw|знову|yeniden|مجدّدًا|फिर से|再次|再次
+and, yet^radical|y, sin embargo|et, pourtant|und, doch|e, porém|и, однако|và, nhưng|และ, แต่|dan, namun|그리고, 그러나|そして、しかし|e, eppure|en, toch|і, проте|ve, yine de|و، غير أنّ|और, फिर भी|而且，然而|而且，然而
+arrive^radical|llegar|arriver|ankommen|chegar|прибывать|đến|ถึง|tiba|이르다|至る|arrivare|aankomen|прибувати|varmak|يصل|पहुँचना|到达|到達
+arrow^radical|flecha|flèche|Pfeil|flecha|стрела|mũi tên|ลูกธนู|anak panah|화살|矢|freccia|pijl|стріла|ok|سهم|तीर|箭|箭
+axe^radical|hacha|hache|Axt|machado|топор|rìu|ขวาน|kapak|도끼|おの|ascia|bijl|сокира|balta|فأس|कुल्हाड़ी|斧头|斧頭
+bad, death^radical|malo, muerte|mauvais, mort|schlecht, Tod|mau, morte|плохой, смерть|xấu, chết|เลว, ความตาย|buruk, kematian|나쁘다, 죽음|悪い、死|cattivo, morte|slecht, dood|поганий, смерть|kötü, ölüm|سيّئ، موت|बुरा, मृत्यु|坏，死亡|壞，死亡
+bamboo^radical|bambú|bambou|Bambus|bambu|бамбук|tre|ไผ่|bambu|대나무|竹|bambù|bamboe|бамбук|bambu|خيزران|बाँस|竹子|竹子
+bean^radical|frijol|haricot|Bohne|feijão|боб|đậu|ถั่ว|kacang|콩|豆|fagiolo|boon|біб|fasulye|فول|सेम|豆子|豆子
+big^radical|grande|grand|groß|grande|большой|to|ใหญ่|besar|크다|大きい|grande|groot|великий|büyük|كبير|बड़ा|大|大
+bird^radical|pájaro|oiseau|Vogel|pássaro|птица|chim|นก|burung|새|鳥|uccello|vogel|птах|kuş|طائر|चिड़िया|鸟|鳥
+bitter^radical|amargo|amer|bitter|amargo|горький|đắng cay|ขม|pahit|쓰다|つらい|amaro|bitter|гіркий|acı|مرّ|कड़वा|辛苦|辛苦
+black^radical|negro|noir|schwarz|preto|чёрный|đen|ดำ|hitam|검다|黒い|nero|zwart|чорний|siyah|أسود|काला|黑色|黑色
+blood^radical|sangre|sang|Blut|sangue|кровь|máu|เลือด|darah|피|血|sangue|bloed|кров|kan|دم|ख़ून|血液|血液
+blue-green^radical|verde azulado|bleu-vert|blaugrün|verde-azulado|сине-зелёный|xanh|เขียวแกมน้ำเงิน|hijau kebiruan|푸르다|青い|verde-azzurro|blauwgroen|синьо-зелений|mavi-yeşil|أزرق مخضرّ|नीला-हरा|青色|青色
+boat^radical|barco|bateau|Boot|barco|лодка|thuyền|เรือ|perahu|배|舟|barca|boot|човен|tekne|قارب|नाव|船|船
+body^radical|cuerpo|corps|Körper|corpo|тело|thân thể|ร่างกาย|tubuh|몸|身|corpo|lichaam|тіло|vücut|جسم|शरीर|身体|身體
+bolt of cloth^radical|pieza de tela|pièce de tissu|Stoffballen|peça de tecido|рулон ткани|súc vải|ผ้าพับ|gulungan kain|필|布一反|pezza di stoffa|rol stof|сувій тканини|kumaş topu|ثوب قماش|कपड़े का थान|一匹布|一匹布
+bone^radical|hueso|os|Knochen|osso|кость|xương|กระดูก|tulang|뼈|骨|osso|bot|кістка|kemik|عظم|हड्डी|骨头|骨頭
+bow^radical|arco|arc|Bogen|arco|лук|cung|คันธนู|busur|활|弓|arco|boog|лук|yay|قوس|धनुष|弓|弓
+box^radical|caja|boîte|Kasten|caixa|ящик|hộp|กล่อง|kotak|상자|箱|scatola|doos|скринька|kutu|صندوق|डिब्बा|箱子|箱子
+branch^radical|rama|branche|Zweig|ramo|ветвь|cành|กิ่ง|cabang|가지|枝|ramo|tak|гілка|dal|غصن|शाखा|枝条|枝條
+bristle^radical|cerda|poil raide|Borste|cerda|щетина|lông cứng|ขนแข็ง|bulu kaku|터럭|剛毛、飾り|setola|borstelhaar|щетина|kıl|شعر خشن|कड़ा बाल|须毛|鬚毛
+cart^radical|carro|charrette|Wagen|carroça|повозка|xe|รถเข็น|kereta|수레|車|carro|kar|віз|araba|عربة|गाड़ी|车|車
+cave^radical|cueva|grotte|Höhle|caverna|пещера|hang|ถ้ำ|gua|굴|穴|grotta|grot|печера|mağara|كهف|गुफ़ा|洞穴|洞穴
+child^radical|niño|enfant|Kind|criança|ребёнок|trẻ con|เด็ก|anak|아이|子|bambino|kind|дитина|çocuk|طفل|बच्चा|孩子|孩子
+city^radical|ciudad|ville|Stadt|cidade|город|thành phố|เมือง|kota|도시|市|città|stad|місто|şehir|مدينة|नगर|城市|城市
+clan^radical|clan|clan|Sippe|clã|род|dòng tộc|ตระกูล|marga|씨족|一族|clan|clan|рід|klan|عشيرة|कुल|家族|家族
+claw^radical|garra|griffe|Klaue|garra|коготь|móng vuốt|กรงเล็บ|cakar|발톱|つめ|artiglio|klauw|кіготь|pençe|مخلب|पंजा|爪子|爪子
+cliff^radical|acantilado|falaise|Klippe|penhasco|утёс|vách đá|หน้าผา|tebing|벼랑|崖|rupe|klif|скеля|uçurum|جرف|खड़ी चट्टान|山崖|山崖
+cloth cover^radical|cubierta de tela|couverture de tissu|Tuchdecke|cobertura de pano|покрывало|khăn trùm|ผ้าคลุม|kain penutup|덮개|布の覆い|telo che copre|doek als deksel|покривало|örtü|غطاء قماش|कपड़े का आवरण|覆盖的布|覆蓋的布
+clothes^radical|ropa|vêtements|Kleidung|roupa|одежда|quần áo|เสื้อผ้า|pakaian|옷|衣服|vestiti|kleren|одяг|giysi|ثياب|कपड़े|衣服|衣服
+compare^radical|comparar|comparer|vergleichen|comparar|сравнивать|so sánh|เปรียบเทียบ|membandingkan|견주다|比べる|confrontare|vergelijken|порівнювати|karşılaştırmak|يقارن|तुलना करना|比较|比較
+contrary^radical|contrario|contraire|gegensätzlich|contrário|противоречащий|trái nhau|ตรงกันข้าม|berlawanan|어긋나다|そむく|contrario|tegengesteld|суперечний|ters, aykırı|معاكس|विपरीत|相背|相背
+corpse^radical|cadáver|cadavre|Leiche|cadáver|труп|xác|ศพ|mayat|주검|しかばね|cadavere|lijk|труп|ceset|جثّة|शव|尸体|屍體
+cover^radical|cubrir|couvrir|bedecken|cobrir|покрывать|che phủ|ปกคลุม|menutup|덮다|おおう|coprire|bedekken|покривати|örtmek|يغطّي|ढकना|覆盖|覆蓋
+cow^radical|vaca|vache|Rind|vaca|корова|bò|วัว|sapi|소|牛|mucca|koe|корова|inek|بقرة|गाय|牛|牛
+dark, mysterious^radical|oscuro, misterioso|sombre, mystérieux|dunkel, geheimnisvoll|escuro, misterioso|тёмный, таинственный|đen, huyền bí|มืด, ลึกลับ|gelap, misterius|검다, 오묘하다|暗い、神秘的な|scuro, misterioso|donker, mysterieus|темний, таємничий|karanlık, gizemli|مظلم، غامض|अँधेरा, रहस्यमय|黑色，玄妙|黑色，玄妙
+deer^radical|ciervo|cerf|Hirsch|veado|олень|con hươu|กวาง|rusa|사슴|鹿|cervo|hert|олень|geyik|أيّل|हिरण|鹿|鹿
+dipper^radical|cucharón|louche|Schöpfkelle|concha (de servir)|ковш|cái gáo|กระบวย|gayung|국자|ひしゃく|mestolo|scheplepel|ківш|kepçe|مغرفة|कलछी|长柄勺|長柄勺
+dish^radical|plato|plat|Schale|prato|блюдо|bát đĩa|จาน|piring|그릇|皿|piatto|schaal|миска|tabak|طبق|थाली|盘子|盤子
+distinguish^radical|distinguir|distinguer|unterscheiden|distinguir|различать|phân biệt|แยกแยะ|membedakan|분별하다|見分ける|distinguere|onderscheiden|розрізняти|ayırt etmek|يميّز|पहचानना|辨别|辨別
+divination^radical|adivinación|divination|Wahrsagung|adivinhação|гадание|bói toán|การทำนาย|ramalan|점치기|占い|divinazione|waarzeggerij|ворожіння|fal|عرافة|भविष्यकथन|占卜|占卜
+do not^radical|no (hagas)|ne fais pas|tu nicht|não (faça)|не надо|đừng|อย่า|jangan|…하지 마라|～するな|non (fare)|doe niet|не треба|yapma|لا تفعل|मत|不要|不要
+dog^radical|perro|chien|Hund|cachorro|собака|chó|สุนัข|anjing|개|犬|cane|hond|собака|köpek|كلب|कुत्ता|狗|狗
+door, household^radical|puerta, hogar|porte, foyer|Tür, Haushalt|porta, lar|дверь, двор (семья)|cửa, hộ|ประตู, ครัวเรือน|pintu, rumah tangga|문, 집|戸、家|porta, famiglia|deur, huishouden|двері, двір (родина)|kapı, hane|باب، أسرة|दरवाज़ा, घराना|门，人家|門，人家
+dot^radical|punto|point|Punkt|ponto|точка|chấm|จุด|titik|점|点|punto|punt|крапка|nokta|نقطة|बिंदु|点|點
+dotted cliff^radical|acantilado con punto|falaise à point|Klippe mit Punkt|penhasco com ponto|утёс с точкой|mái nhà bên vách|หน้าผามีจุด|tebing bertitik|바위 집|点のある崖|rupe col punto|klif met stip|скеля з крапкою|noktalı uçurum|جرف بنقطة|बिंदु वाली चट्टान|崖边的房屋|崖邊的房屋
+dragon^radical|dragón|dragon|Drache|dragão|дракон|rồng|มังกร|naga|용|竜|drago|draak|дракон|ejderha|تنّين|अज़दहा|龙|龍
+drum^radical|tambor|tambour|Trommel|tambor|барабан|trống|กลอง|genderang|북|太鼓|tamburo|trommel|барабан|davul|طبل|ढोल|鼓|鼓
+dry^radical|seco|desséché|trocken|seco|засуха|hạn hán|แห้งแล้ง|kering|가물다|日照り|secco|droog|посуха|kurak|جافّ|सूखा|干旱|乾旱
+ear^radical|oreja|oreille|Ohr|orelha|ухо|tai|หู|telinga|귀|耳|orecchio|oor|вухо|kulak|أذن|कान|耳朵|耳朵
+earth^radical|tierra|terre|Erde|terra|земля|đất|ดิน|tanah|흙|土|terra|aarde|земля|toprak|تراب|मिट्टी|土|土
+eat^radical|comer|manger|essen|comer|есть, кушать|ăn|กิน|makan|먹다|食べる|mangiare|eten|їсти|yemek|يأكل|खाना|吃|吃
+eight^radical|ocho|huit|acht|oito|восемь|tám|แปด|delapan|여덟|八|otto|acht|вісім|sekiz|ثمانية|आठ|八|八
+enclosure^radical|recinto|enclos|Umfriedung|cercado|ограда|vòng vây|กรอบล้อม|pagar keliling|에워싼 틀|囲い|recinto|omheining|огорожа|çevrelenmiş alan|سياج|घेरा|四面围住|四面圍住
+enter^radical|entrar|entrer|eintreten|entrar|входить|vào|เข้า|masuk|들다|入る|entrare|binnengaan|входити|girmek|يدخل|प्रवेश करना|进入|進入
+even, neat^radical|parejo, ordenado|égal, soigné|gleichmäßig, ordentlich|uniforme, arrumado|ровный, аккуратный|đều, ngay ngắn|เสมอ, เรียบร้อย|rata, rapi|가지런하다|整った|uniforme, ordinato|gelijk, netjes|рівний, охайний|denk, düzgün|متساوٍ، مرتّب|बराबर, सुघड़|整齐|整齊
+evening^radical|atardecer|soir|Abend|entardecer|вечер|chiều tối|เย็น|petang|저녁|夕方|sera|avond|вечір|akşam|مساء|शाम|傍晚|傍晚
+eye^radical|ojo|œil|Auge|olho|глаз|mắt|ตา|mata|눈|目|occhio|oog|око|göz|عين|आँख|眼睛|眼睛
+face^radical|cara|visage|Gesicht|rosto|лицо|khuôn mặt|ใบหน้า|wajah|얼굴|顔|faccia|gezicht|обличчя|yüz|وجه|चेहरा|脸|臉
+father^radical|padre|père|Vater|pai|отец|cha|พ่อ|ayah|아버지|父|padre|vader|батько|baba|أب|पिता|父亲|父親
+feather^radical|pluma|plume|Feder|pena|перо|lông vũ|ขนนก|bulu|깃|羽|piuma|veer|перо|tüy|ريشة|पंख|羽毛|羽毛
+field^radical|campo|champ|Feld|campo|поле|ruộng|นา|ladang|밭|田|campo|veld|поле|tarla|حقل|खेत|田地|田地
+fight^radical|pelear|se battre|kämpfen|lutar|драться|đánh nhau|ต่อสู้|berkelahi|싸우다|戦う|lottare|vechten|битися|dövüşmek|يتقاتل|लड़ना|争斗|爭鬥
+fire^radical|fuego|feu|Feuer|fogo|огонь|lửa|ไฟ|api|불|火|fuoco|vuur|вогонь|ateş|نار|आग|火|火
+fish^radical|pez|poisson|Fisch|peixe|рыба|cá|ปลา|ikan|물고기|魚|pesce|vis|риба|balık|سمكة|मछली|鱼|魚
+flute^radical|flauta|flûte|Flöte|flauta|флейта|cây sáo|ขลุ่ย|suling|피리|笛|flauto|fluit|флейта|flüt|ناي|बाँसुरी|古代的笛子|古代的笛子
+fly^radical|volar|voler (dans les airs)|fliegen|voar|летать|bay|บิน|terbang|날다|飛ぶ|volare|vliegen|літати|uçmak|يطير|उड़ना|飞|飛
+foot^radical|pie|pied|Fuß|pé|нога|chân|เท้า|kaki|발|足|piede|voet|нога|ayak|قدم|पैर|脚|腳
+footsteps^radical|pasos|pas|Schritte|passos|шаги|bước chân|ย่างก้าว|jejak langkah|걸음|足取り|passi|voetstappen|кроки|adımlar|خطوات|क़दम|双脚分开走|雙腳分開走
+fragrant^radical|fragante|parfumé|duftend|perfumado|ароматный|thơm|หอม|harum|향기롭다|香る|profumato|geurig|запашний|hoş kokulu|عطر|सुगंधित|芳香|芳香
+frog^radical|rana|grenouille|Frosch|sapo|лягушка|ếch|กบ|katak|맹꽁이|蛙|rana|kikker|жаба|kurbağa|ضفدع|मेंढक|蛙|蛙
+gate^radical|puerta|porte|Tor|portão|ворота|cổng|ประตู|gerbang|문|門|portone|poort|ворота|büyük kapı|بوّابة|फाटक|大门|大門
+ghost^radical|fantasma|fantôme|Gespenst|fantasma|призрак|ma|ผี|hantu|귀신|幽霊|fantasma|spook|привид|hayalet|شبح|भूत|鬼|鬼
+go slowly^radical|ir despacio|aller lentement|langsam gehen|ir devagar|идти медленно|đi chậm|เดินช้าๆ|berjalan pelan|천천히 걷다|ゆっくり行く|andare piano|langzaam gaan|йти повільно|yavaş gitmek|يسير ببطء|धीरे चलना|慢慢走|慢慢走
+go^radical|ir|aller|gehen|ir|ходить|đi|ไป|pergi|가다|行く|andare|gaan|ходити|gitmek|يذهب|जाना|走|走
+gold, metal^radical|oro, metal|or, métal|Gold, Metall|ouro, metal|золото, металл|vàng, kim loại|ทอง, โลหะ|emas, logam|금, 쇠|金、金属|oro, metallo|goud, metaal|золото, метал|altın, metal|ذهب، معدن|सोना, धातु|金，金属|金，金屬
+grain^radical|grano|céréale|Getreide|grão|злак|lúa|ธัญพืช|biji-bijian|벼|穀物|cereale|graan|злак|tahıl|حبوب|अनाज|谷物|穀物
+grass^radical|hierba|herbe|Gras|erva|трава|cỏ|หญ้า|rumput|풀|草|erba|gras|трава|ot|عشب|घास|草|草
+hair^radical|pelo|poil|Haar|pelo|волосы|lông|ขน|rambut|털|毛|pelo|haar|волосся|kıl|شعر|बाल|毛发|毛髮
+halberd^radical|alabarda|hallebarde|Hellebarde|alabarda|алебарда|cây kích|ง้าว|tombak kapak|창|ほこ|alabarda|hellebaard|алебарда|teber|مطرد|फरसा|戈|戈
+half tree trunk^radical|medio tronco|demi-tronc d'arbre|halber Baumstamm|meio tronco de árvore|половина ствола|nửa thân cây|ซีกลำต้น|setengah batang pohon|통나무 반쪽|木の左半分|mezzo tronco|halve boomstam|половина стовбура|yarım ağaç gövdesi|نصف جذع شجرة|आधा तना|半片木头|半片木頭
+hand^radical|mano|main|Hand|mão|рука|tay|มือ|tangan|손|手|mano|hand|рука|el|يد|हाथ|手|手
+head^radical|cabeza|tête|Kopf|cabeça|голова|đầu|หัว|kepala|머리|頭|testa|hoofd|голова|baş|رأس|सिर|头|頭
+heart^radical|corazón|cœur|Herz|coração|сердце|tim|หัวใจ|hati|마음|心|cuore|hart|серце|kalp|قلب|दिल|心|心
+hemp^radical|cáñamo|chanvre|Hanf|cânhamo|конопля|cây gai|ป่าน|rami|삼|麻|canapa|hennep|коноплі|kenevir|قنّب|सन|麻|麻
+hiding enclosure^radical|recinto para esconder|enclos pour cacher|verbergende Umhüllung|recinto que esconde|укрытие|chỗ che giấu|ที่กำบัง|tempat tersembunyi|감추는 울타리|隠し囲い|recinto che nasconde|verbergende omheining|укриття|saklama yeri|مخبأ مسيّج|छिपाने का घेरा|隐藏的围框|隱藏的圍框
+hook^radical|gancho|crochet|Haken|gancho|крюк|móc|ตะขอ|kait|갈고리|かぎ|gancio|haak|гачок|kanca|خطّاف|काँटा|钩子|鉤子
+horn^radical|cuerno|corne|Horn|chifre|рог|sừng|เขาสัตว์|tanduk|뿔|角|corno|hoorn|ріг|boynuz|قرن|सींग|牛羊的角|牛羊的角
+horse^radical|caballo|cheval|Pferd|cavalo|лошадь|ngựa|ม้า|kuda|말|馬|cavallo|paard|кінь|at|حصان|घोड़ा|马|馬
+ice^radical|hielo|glace|Eis|gelo|лёд|băng|น้ำแข็ง|es|얼음|氷|ghiaccio|ijs|лід|buz|جليد|बर्फ़|冰|冰
+inch^radical|pulgada|pouce|Zoll|polegada|дюйм|tấc|นิ้ว|inci|치|寸|pollice|duim|дюйм|inç|بوصة|इंच|寸|寸
+insect^radical|insecto|insecte|Insekt|inseto|насекомое|côn trùng|แมลง|serangga|벌레|虫|insetto|insect|комаха|böcek|حشرة|कीड़ा|虫子|蟲子
+jade^radical|jade|jade|Jade|jade|нефрит|ngọc|หยก|giok|옥|玉|giada|jade|нефрит|yeşim|يشم|हरिताश्म|玉|玉
+jar^radical|tarro|jarre|Krug|jarra|глиняный кувшин|vò|ไห|guci|항아리|つぼ|giara|kruik|глек|küp|جرّة|मटका|瓦罐|瓦罐
+knife^radical|cuchillo|couteau|Messer|faca|нож|dao|มีด|pisau|칼|刀|coltello|mes|ніж|bıçak|سكّين|चाकू|刀|刀
+lame^radical|cojo|boiteux|lahm|manco|хромой|què|ขาเป๋|pincang|절름발이|足の不自由な|zoppo|kreupel|кульгавий|topal|أعرج|लँगड़ा|跛脚|跛腳
+leather^radical|cuero|cuir|Leder|couro|кожа (материал)|da thuộc|หนังฟอก|kulit samak|가죽|革|cuoio|leer|шкіра (матеріал)|deri|جلد مدبوغ|चमड़ा|皮革|皮革
+lid^radical|tapa|couvercle|Deckel|tampa|крышка|nắp|ฝา|tutup|뚜껑|ふた|coperchio|deksel|кришка|kapak|غطاء|ढक्कन|盖子|蓋子
+life, grow^radical|vida, crecer|vie, croître|Leben, wachsen|vida, crescer|жизнь, расти|sống, lớn lên|ชีวิต, เติบโต|hidup, tumbuh|살다, 자라다|命、育つ|vita, crescere|leven, groeien|життя, рости|yaşam, büyümek|حياة، نموّ|जीवन, बढ़ना|生命，生长|生命，生長
+limit, stubborn^radical|límite, terco|limite, têtu|Grenze, stur|limite, teimoso|предел, упрямый|giới hạn, bướng|ขีดจำกัด, ดื้อ|batas, keras kepala|한계, 고집|限り、頑固|limite, testardo|grens, koppig|межа, упертий|sınır, inatçı|حدّ، عنيد|सीमा, ज़िद्दी|止，倔强|止，倔強
+line^radical|línea|ligne|Strich|linha|черта|nét sổ|เส้นตั้ง|garis|뚫을 곤 (세로획)|縦の線|linea|lijn|лінія|çizgi|خطّ|रेखा|竖线|豎線
+long hair^radical|cabello largo|cheveux longs|langes Haar|cabelo comprido|длинные волосы|tóc dài|ผมยาว|rambut panjang|긴 머리|長い髪|capelli lunghi|lang haar|довге волосся|uzun saç|شعر طويل|लंबे बाल|长发|長髮
+long stride^radical|zancada|grande enjambée|langer Schritt|passada longa|широкий шаг|bước dài|ก้าวยาว|langkah panjang|큰 보폭|大股で歩く|passo lungo|grote stap|широкий крок|uzun adım|خطوة واسعة|लंबा डग|大步走|大步走
+long^radical|largo|long|lang|longo|длинный|dài|ยาว|panjang|길다|長い|lungo|lang|довгий|uzun|طويل|लंबा|长|長
+meat^radical|carne|viande|Fleisch|carne|мясо|thịt|เนื้อสัตว์|daging|고기|肉|carne|vlees|м'ясо|et|لحم|मांस|肉|肉
+melon^radical|melón|melon|Melone|melão|дыня|dưa|แตง|melon|멜론|瓜|melone|meloen|диня|kavun|بطّيخ|ख़रबूज़ा|瓜|瓜
+millet^radical|mijo|millet|Hirse|painço|просо|kê|ข้าวฟ่าง|jewawut|기장|黍|miglio|gierst|просо|darı|دخن|बाजरा|黍子|黍子
+minister^radical|ministro (del rey)|ministre (du roi)|Minister (am Hof)|ministro (da corte)|сановник|bề tôi|เสนาบดี|menteri raja|신하|家臣|ministro (di corte)|minister (hof)|сановник|vezir|وزير|मंत्री|臣子|臣子
+moon^radical|luna|lune|Mond|lua|луна|mặt trăng|ดวงจันทร์|bulan|달|月|luna|maan|місяць|ay|قمر|चाँद|月亮|月亮
+mortar^radical|mortero|mortier|Mörser|almofariz|ступка|cối|ครก|lesung|절구|臼|mortaio|vijzel|ступка|havan|هاون|ओखली|石臼|石臼
+mound^radical|montículo|butte|Hügel|montículo|холм|gò|เนินดิน|gundukan|언덕|丘|collinetta|heuvel|пагорб|tepecik|رابية|टीला|土丘|土丘
+mountain^radical|montaña|montagne|Berg|montanha|гора|núi|ภูเขา|gunung|산|山|montagna|berg|гора|dağ|جبل|पहाड़|山|山
+mouth^radical|boca|bouche|Mund|boca|рот|miệng|ปาก|mulut|입|口|bocca|mond|рот|ağız|فم|मुँह|口|口
+needlework^radical|bordado|broderie|Stickerei|bordado|вышивка|thêu thùa|งานเย็บปัก|sulaman|바느질|刺繍|ricamo|borduurwerk|вишивка|nakış|تطريز|कढ़ाई|刺绣|刺繡
+net^radical|red|filet|Netz|rede|сеть|lưới|ตาข่าย|jaring|그물|網|rete|net|сітка|ağ|شبكة|जाल|网|網
+new word~new words|palabra nueva~palabras nuevas|nouveau mot~nouveaux mots|neues Wort~neue Wörter|palavra nova~palavras novas|новое слово~новых слова~новых слов|từ mới|คำใหม่|kata baru|새 단어|新しい単語|parola nuova~parole nuove|nieuw woord~nieuwe woorden|нове слово~нові слова~нових слів|yeni kelime~yeni kelime|كلمة جديدة~كلمتان جديدتان~كلمات جديدة~كلمة جديدة|नया शब्द~नए शब्द|新词|新詞
+nose^radical|nariz|nez|Nase|nariz|нос|mũi|จมูก|hidung|코|鼻|naso|neus|ніс|burun|أنف|नाक|鼻子|鼻子
+not^radical|no|ne pas|nicht|não|не|không|ไม่|tidak|아니다|～ない|non|niet|не|değil|ليس|नहीं|不是|不是
+old^radical|viejo|vieux|alt|velho|старый|cũ, già|เก่า|tua|오래되다|古い|vecchio|oud|старий|eski|قديم|पुराना|古老|古老
+one^radical|uno|un|eins|um|один|một|หนึ่ง|satu|하나|一|uno|een|один|bir|واحد|एक|一|一
+oneself^radical|uno mismo|soi-même|sich selbst|si mesmo|сам|bản thân|ตนเอง|diri sendiri|자기|自分|se stesso|zichzelf|себе|kendisi|الذات|स्वयं|自己|自己
+page^radical|página|page|Seite|página|страница|trang|หน้า|halaman|쪽|ページ|pagina|bladzijde|сторінка|sayfa|صفحة|पन्ना|页|頁
+pig^radical|cerdo|cochon|Schwein|porco|свинья|lợn|หมู|babi|돼지|豚|maiale|varken|свиня|domuz|خنزير|सूअर|猪|豬
+pike^radical|pica|pique|Stangenwaffe|pique|пика|cây thù (gậy)|หอกยาว|tombak panjang|긴 창|ほこ|picca|piek|піка|kargı|رمح طويل|भाला|长柄兵器|長柄兵器
+power^radical|fuerza|force|Kraft|força|сила|sức mạnh|พลัง|tenaga|힘|力|forza|kracht|сила|güç|قوّة|शक्ति|力量|力量
+private^radical|privado|privé|privat|privado|личный|riêng tư|ส่วนตัว|pribadi|사사롭다|私的な|privato|privé|особистий|özel|خاصّ|निजी|私人|私人
+rain^radical|lluvia|pluie|Regen|chuva|дождь|mưa|ฝน|hujan|비|雨|pioggia|regen|дощ|yağmur|مطر|बारिश|雨|雨
+rat^radical|rata|rat|Ratte|rato|крыса|con chuột|หนู|tikus|쥐|ねずみ|ratto|rat|щур|sıçan|جرذ|चूहा|老鼠|老鼠
+receptacle^radical|recipiente|réceptacle|Behältnis|receptáculo|вместилище|đồ đựng|ภาชนะ|wadah|그릇, 구덩이|くぼんだ入れ物|recipiente|houder|вмістище|kap|وعاء|पात्र|容器|容器
+red^radical|rojo|rouge|rot|vermelho|красный|đỏ|แดง|merah|붉다|赤い|rosso|rood|червоний|kırmızı|أحمر|लाल|红色|紅色
+rice^radical|arroz|riz|Reis|arroz|рис|gạo|ข้าว|beras|쌀|米|riso|rijst|рис|pirinç|أرز|चावल|大米|大米
+river^radical|río|rivière|Fluss|rio|река|sông|แม่น้ำ|sungai|강|川|fiume|rivier|річка|nehir|نهر|नदी|河|河
+roof^radical|techo|toit|Dach|telhado|крыша|mái nhà|หลังคา|atap|지붕|屋根|tetto|dak|дах|çatı|سقف|छत|屋顶|屋頂
+run^radical|correr|courir|rennen|correr|бежать|chạy|วิ่ง|berlari|달리다|走る|correre|rennen|бігти|koşmak|يركض|दौड़ना|跑|跑
+salty^radical|salado|salé|salzig|salgado|солёный|mặn|เค็ม|asin|짜다|塩辛い|salato|zout|солоний|tuzlu|مالح|नमकीन|咸|鹹
+say^radical|decir|dire|sagen|dizer|говорить|nói rằng|กล่าว|berkata|말하다|言う|dire|zeggen|казати|demek|يقول|कहना|说|說
+scholar^radical|erudito|lettré|Gelehrter|letrado|учёный|kẻ sĩ|บัณฑิต|cendekiawan|선비|士|letterato|geleerde|учений|bilgin|عالم|विद्वान|读书人|讀書人
+script^radical|escritura|écriture|Schrift|escrita|письмена|văn tự|ตัวหนังสือ|tulisan|글|文|scrittura|schrift|письмо|yazı|كتابة|लिपि|文字|文字
+second^radical|segundo|deuxième|zweiter|segundo|второй|thứ hai|ที่สอง|kedua|둘째|二番目|secondo|tweede|другий|ikinci|ثانٍ|दूसरा|第二|第二
+see^radical|ver|voir|sehen|ver|видеть|nhìn thấy|เห็น|melihat|보다|見る|vedere|zien|бачити|görmek|يرى|देखना|看见|看見
+self^radical|uno mismo|soi|selbst|si mesmo|сам|tự mình|ตัวเอง|diri|스스로|自ら|sé|zelf|сам|öz|نفس|ख़ुद|自身|自身
+sheep^radical|oveja|mouton|Schaf|ovelha|овца|cừu|แกะ|domba|양|羊|pecora|schaap|вівця|koyun|خروف|भेड़|羊|羊
+shell^radical|concha|coquillage|Muschel|concha|раковина|vỏ sò|เปลือกหอย|kerang|조개|貝|conchiglia|schelp|мушля|deniz kabuğu|صدفة|सीप|贝壳|貝殼
+short thread^radical|hilo corto|fil court|kurzer Faden|fio curto|короткая нить|sợi ngắn|ด้ายสั้น|benang pendek|짧은 실|短い糸|filo corto|kort draadje|коротка нитка|kısa iplik|خيط قصير|छोटा धागा|短丝|短絲
+short-tailed bird^radical|ave de cola corta|oiseau à queue courte|kurzschwänziger Vogel|ave de cauda curta|короткохвостая птица|chim đuôi ngắn|นกหางสั้น|burung berekor pendek|꽁지 짧은 새|尾の短い鳥|uccello a coda corta|vogel met korte staart|короткохвостий птах|kısa kuyruklu kuş|طائر قصير الذيل|छोटी पूँछ वाला पक्षी|短尾鸟|短尾鳥
+sickness^radical|enfermedad|maladie|Krankheit|doença|болезнь|bệnh|ความเจ็บป่วย|penyakit|병|病気|malattia|ziekte|хвороба|hastalık|مرض|बीमारी|疾病|疾病
+silk^radical|seda|soie|Seide|seda|шёлк|tơ|ไหม|sutra|실|糸|seta|zijde|шовк|ipek|حرير|रेशम|丝|絲
+skin^radical|piel|peau|Haut|pele|кожа|da|ผิวหนัง|kulit|살갗|皮|pelle|huid|шкіра|cilt|جلد|खाल|皮|皮
+slash^radical|dar un tajo|entailler|aufschlitzen|dar um talho|рассекать|rạch|ฟัน|menyayat|베다|切り裂く|squarciare|snijden|розтинати|yarmak|يشقّ|चीरना|划破|劃破
+slave^radical|esclavo|esclave|Sklave|escravo|раб|nô lệ|ทาส|budak|종|奴隷|schiavo|slaaf|раб|köle|عبد|दास|奴隶|奴隸
+slice^radical|rebanada|tranche|Scheibe|fatia|ломтик|lát|แผ่นบาง|irisan|조각|薄切り|fetta|plak|скибка|dilim|شريحة|टुकड़ा|薄片|薄片
+small^radical|pequeño|petit|klein|pequeno|маленький|nhỏ|เล็ก|kecil|작다|小さい|piccolo|klein|малий|küçük|صغير|छोटा|小|小
+snout^radical|hocico|groin|Schnauze|focinho|рыло|mõm|จมูกหมู|moncong|주둥이|豚の鼻|muso|snuit|рило|burun|خطم|थूथन|猪嘴|豬嘴
+sound^radical|sonido|son|Klang|som|звук|âm thanh|เสียง|bunyi|소리|音|suono|klank|звук|ses|صوت|ध्वनि|声音|聲音
+spear^radical|lanza larga|pique|Speer|lança|копьё|cái mâu|หอก|lembing|창|矛|picca|speer|спис|mızrak|رمح|बरछी|长矛|長矛
+speech^radical|habla|parole|Rede|fala|речь|lời nói|คำพูด|ucapan|말|言葉|parola|spraak|мова|söz|كلام|वाणी|言语|言語
+spirit, show^radical|espíritu, mostrar|esprit, montrer|Geist, zeigen|espírito, mostrar|дух, показывать|thần linh, chỉ ra|เทพ, แสดง|roh, menunjukkan|신, 보이다|神、示す|spirito, mostrare|geest, tonen|дух, показувати|ruh, göstermek|روح، يُظهر|देवता, दिखाना|神灵，显示|神靈，顯示
+spoon^radical|cuchara|cuillère|Löffel|colher|ложка|thìa|ช้อน|sendok|숟가락|さじ|cucchiaio|lepel|ложка|kaşık|ملعقة|चम्मच|勺子|勺子
+sprout^radical|brote|pousse|Spross|broto|росток|mầm|หน่อ|tunas|싹|芽|germoglio|spruit|паросток|filiz|برعم|अंकुर|草芽|草芽
+square, direction^radical|cuadrado, dirección|carré, direction|Quadrat, Richtung|quadrado, direção|квадрат, сторона|vuông, phương|สี่เหลี่ยมจัตุรัส, ทิศ|persegi, arah|네모, 방향|四角、方向|quadrato, direzione|vierkant, richting|квадрат, напрям|kare, yön|مربّع، اتّجاه|चौकोर, दिशा|方形，方向|方形，方向
+stand^radical|estar de pie|être debout|stehen|ficar de pé|стоять|đứng|ยืน|berdiri|서다|立つ|stare in piedi|staan|стояти|ayakta durmak|يقف|खड़ा होना|站立|站立
+steam^radical|vapor|vapeur|Dampf|vapor|пар|hơi nước|ไอน้ำ|uap|김|蒸気|vapore|stoom|пара|buhar|بخار|भाप|蒸汽|蒸汽
+step^radical|paso|pas|Schritt|passo|шаг|bước|ก้าว|langkah|걸음|歩み|passo|stap|крок|adım|خطوة|क़दम|脚步|腳步
+stone^radical|piedra|pierre|Stein|pedra|камень|đá|หิน|batu|돌|石|pietra|steen|камінь|taş|حجر|पत्थर|石头|石頭
+stop^radical|parar|arrêter|anhalten|parar|остановиться|dừng|หยุด|berhenti|멈추다|止まる|fermarsi|stoppen|зупинитися|durmak|يتوقّف|रुकना|停止|停止
+sun^radical|sol|soleil|Sonne|sol|солнце|mặt trời|ดวงอาทิตย์|matahari|해|日|sole|zon|сонце|güneş|شمس|सूरज|太阳|太陽
+sweet^radical|dulce|sucré|süß|doce|сладкий|ngọt|หวาน|manis|달다|甘い|dolce|zoet|солодкий|tatlı|حلو|मीठा|甜|甜
+table^radical|mesa|table|Tisch|mesa|стол|bàn|โต๊ะ|meja|탁자|机|tavolo|tafel|стіл|masa|طاولة|मेज़|桌子|桌子
+tall^radical|alto|haut|hoch|alto|высокий|cao|สูง|tinggi|높다|高い|alto|hoog|високий|yüksek|عالٍ|ऊँचा|高|高
+tanned leather^radical|cuero curtido|cuir tanné|gegerbtes Leder|couro curtido|выделанная кожа|da thuộc|หนังฟอก|kulit samak|무두질한 가죽|なめし革|cuoio conciato|gelooid leer|вичинена шкіра|tabaklanmış deri|جلد مدبوغ|पका हुआ चमड़ा|熟皮|熟皮
+tap^radical|golpecito|taper légèrement|leicht klopfen|bater de leve|постукивать|gõ nhẹ|เคาะเบาๆ|mengetuk|톡톡 두드리다|軽くたたく|dare un colpetto|tikken|постукувати|hafifçe vurmak|ينقر|थपथपाना|轻打|輕打
+ten^radical|diez|dix|zehn|dez|десять|mười|สิบ|sepuluh|열|十|dieci|tien|десять|on|عشرة|दस|十|十
+tiger^radical|tigre|tigre|Tiger|tigre|тигр|hổ|เสือ|harimau|호랑이|虎|tigre|tijger|тигр|kaplan|نمر|बाघ|老虎|老虎
+tile^radical|teja|tuile|Dachziegel|telha|черепица|ngói|กระเบื้อง|genting|기와|瓦|tegola|dakpan|черепиця|kiremit|قرميد|खपरा|瓦片|瓦片
+tongue^radical|lengua|langue|Zunge|língua|язык|lưỡi|ลิ้น|lidah|혀|舌|lingua|tong|язик|dil|لسان|जीभ|舌头|舌頭
+tooth^radical|diente|dent|Zahn|dente|зуб|răng|ฟัน|gigi|이|歯|dente|tand|зуб|diş|سنّ|दाँत|牙齿|牙齒
+tortoise^radical|tortuga|tortue|Schildkröte|tartaruga|черепаха|con rùa|เต่า|kura-kura|거북|亀|tartaruga|schildpad|черепаха|kaplumbağa|سلحفاة|कछुआ|乌龟|烏龜
+track^radical|huella|trace|Fährte|rastro|след|dấu chân thú|รอยเท้าสัตว์|jejak|짐승 발자국|獣の足跡|traccia|spoor|слід|iz|أثر|पशु के पदचिह्न|兽的足迹|獸的足跡
+tree^radical|árbol|arbre|Baum|árvore|дерево|cây|ต้นไม้|pohon|나무|木|albero|boom|дерево|ağaç|شجرة|पेड़|木|木
+tripod cauldron^radical|caldero de tres patas|chaudron tripode|Dreifußkessel|caldeirão de três pés|треножный котёл|cái đỉnh|กระถางสามขา|bejana berkaki tiga|세발솥|三本足の鼎|calderone a tre piedi|driepotige ketel|триногий казан|üç ayaklı kazan|مرجل ثلاثيّ الأرجل|तीन पैरों वाली देग|三足鼎|三足鼎
+turban, cloth^radical|turbante, tela|turban, tissu|Tuch, Turban|turbante, pano|платок, ткань|khăn, vải|ผ้าโพกหัว, ผ้า|kain, serban|수건, 천|布、頭巾|turbante, panno|doek, tulband|хустка, тканина|sarık, bez|عمامة، قماش|पगड़ी, कपड़ा|头巾，布|頭巾，布
+two^radical|dos|deux|zwei|dois|два|hai|สอง|dua|둘|二|due|twee|два|iki|اثنان|दो|二|二
+use^radical|usar|utiliser|benutzen|usar|использовать|dùng|ใช้|memakai|쓰다|用いる|usare|gebruiken|використовувати|kullanmak|يستخدم|इस्तेमाल करना|使用|使用
+valley^radical|valle|vallée|Tal|vale|долина|thung lũng|หุบเขา|lembah|골짜기|谷|valle|dal|долина|vadi|وادٍ|घाटी|山谷|山谷
+village^radical|pueblo|village|Dorf|aldeia|деревня|làng|หมู่บ้าน|desa|마을|村|villaggio|dorp|село|köy|قرية|गाँव|村庄|村莊
+walk^radical|caminar|marcher|gehen|andar|идти|đi bộ|เดิน|berjalan|걷다|歩く|camminare|lopen|йти|yürümek|يمشي|चलना|行走|行走
+water^radical|agua|eau|Wasser|água|вода|nước|น้ำ|air|물|水|acqua|water|вода|su|ماء|पानी|水|水
+wheat^radical|trigo|blé|Weizen|trigo|пшеница|lúa mì|ข้าวสาลี|gandum|밀|麦|grano|tarwe|пшениця|buğday|قمح|गेहूँ|麦子|麥子
+white^radical|blanco|blanc|weiß|branco|белый|trắng|ขาว|putih|희다|白い|bianco|wit|білий|beyaz|أبيض|सफ़ेद|白色|白色
+wind^radical|viento|vent|Wind|vento|ветер|gió|ลม|angin|바람|風|vento|wind|вітер|rüzgâr|ريح|हवा|风|風
+wine jug^radical|jarra de vino|jarre de vin|Weinkrug|jarro de vinho|кувшин вина|bình rượu|ไหเหล้า|kendi arak|술항아리|酒つぼ|brocca di vino|wijnkruik|глек вина|şarap testisi|جرّة خمر|मदिरा का घड़ा|酒坛|酒罈
+woman^radical|mujer|femme|Frau|mulher|женщина|phụ nữ|ผู้หญิง|perempuan|여자|女|donna|vrouw|жінка|kadın|امرأة|स्त्री|女人|女人
+work^radical|trabajo|travail|Arbeit|trabalho|работа|công việc|งาน|kerja|일|仕事|lavoro|werk|робота|iş|عمل|काम|工作|工作
+wrap^radical|envolver|envelopper|einwickeln|embrulhar|обёртывать|bao bọc|ห่อ|membungkus|싸다|包む|avvolgere|inpakken|загортати|sarmak|يلفّ|लपेटना|包裹|包裹
+yellow^radical|amarillo|jaune|gelb|amarelo|жёлтый|vàng|เหลือง|kuning|노랗다|黄色い|giallo|geel|жовтий|sarı|أصفر|पीला|黄色|黃色
+{n} character~{n} characters|{n} carácter~{n} caracteres|{n} caractère~{n} caractères|{n} Zeichen~{n} Zeichen|{n} caractere~{n} caracteres|{n} иероглиф~{n} иероглифа~{n} иероглифов|{n} chữ|{n} ตัวอักษร|{n} karakter|한자 {n}자|{n}字|{n} carattere~{n} caratteri|{n} karakter~{n} karakters|{n} ієрогліф~{n} ієрогліфи~{n} ієрогліфів|{n} karakter~{n} karakter|حرف واحد~حرفان~{n} حروف~{n} حرفًا|{n} चीनी अक्षर~{n} चीनी अक्षर|{n} 个汉字|{n} 個漢字
+{n} of {all}|{n} de {all}|{n} sur {all}|{n} von {all}|{n} de {all}|{n} из {all}|{n} trên {all}|{n} จาก {all}|{n} dari {all}|{all}개 중 {n}개|{n} / {all}|{n} di {all}|{n} van {all}|{n} з {all}|{n} / {all}|{n} من {all}|{all} में से {n}|{n} / {all}|{n} / {all}
+{n} pair~{n} pairs|{n} par~{n} pares|{n} paire~{n} paires|{n} Paar~{n} Paare|{n} par~{n} pares|{n} пара~{n} пары~{n} пар|{n} cặp|{n} คู่|{n} pasangan|{n}쌍|{n}組|{n} coppia~{n} coppie|{n} paar~{n} paren|{n} пара~{n} пари~{n} пар|{n} çift~{n} çift|زوج واحد~زوجان~{n} أزواج~{n} زوجًا|{n} जोड़ी~{n} जोड़ियाँ|{n} 组|{n} 組
+{n} point~{n} points|{n} punto~{n} puntos|{n} point~{n} points|{n} Punkt~{n} Punkte|{n} ponto~{n} pontos|{n} пункт~{n} пункта~{n} пунктов|{n} điểm|{n} ข้อ|{n} poin|{n}개 항목|{n} 項目|{n} punto~{n} punti|{n} punt~{n} punten|{n} пункт~{n} пункти~{n} пунктів|{n} konu~{n} konu|نقطة واحدة~نقطتان~{n} نقاط~{n} نقطة|{n} बिंदु~{n} बिंदु|{n} 个语法点|{n} 個語法點
+{n} question~{n} questions|{n} pregunta~{n} preguntas|{n} question~{n} questions|{n} Frage~{n} Fragen|{n} pergunta~{n} perguntas|{n} вопрос~{n} вопроса~{n} вопросов|{n} câu hỏi|{n} ข้อ|{n} soal|{n}문제|{n}問|{n} domanda~{n} domande|{n} vraag~{n} vragen|{n} запитання~{n} запитання~{n} запитань|{n} soru~{n} soru|سؤال واحد~سؤالان~{n} أسئلة~{n} سؤالًا|{n} सवाल~{n} सवाल|{n} 道题|{n} 道題
+{n} radical~{n} radicals|{n} radical~{n} radicales|{n} clé~{n} clés|{n} Radikal~{n} Radikale|{n} radical~{n} radicais|{n} ключ~{n} ключа~{n} ключей|{n} bộ thủ|{n} หมวดนำ|{n} radikal|부수 {n}개|部首 {n}個|{n} radicale~{n} radicali|{n} radicaal~{n} radicalen|{n} ключ~{n} ключі~{n} ключів|{n} radikal~{n} radikal|جذر واحد~جذران~{n} جذور~{n} جذرًا|{n} मूलांश~{n} मूलांश|{n} 个部首|{n} 個部首
+{n} stroke~{n} strokes|{n} trazo~{n} trazos|{n} trait~{n} traits|{n} Strich~{n} Striche|{n} traço~{n} traços|{n} черта~{n} черты~{n} черт|{n} nét|{n} ขีด|{n} goresan|{n}획|{n}画|{n} tratto~{n} tratti|{n} streek~{n} streken|{n} риска~{n} риски~{n} рисок|{n} çizgi~{n} çizgi|ضربة واحدة~ضربتان~{n} ضربات~{n} ضربة|{n} स्ट्रोक~{n} स्ट्रोक|{n} 画|{n} 畫
+{n} word~{n} words|{n} palabra~{n} palabras|{n} mot~{n} mots|{n} Wort~{n} Wörter|{n} palavra~{n} palavras|{n} слово~{n} слова~{n} слов|{n} từ|{n} คำ|{n} kata|단어 {n}개|{n}語|{n} parola~{n} parole|{n} woord~{n} woorden|{n} слово~{n} слова~{n} слів|{n} kelime~{n} kelime|كلمة واحدة~كلمتان~{n} كلمات~{n} كلمة|{n} शब्द~{n} शब्द|{n} 个词|{n} 個詞
+{n}-day streak~{n}-day streak|Racha de {n} día~Racha de {n} días|Série de {n} jour~Série de {n} jours|Serie: {n} Tag~Serie: {n} Tage|Sequência de {n} dia~Sequência de {n} dias|{n} день подряд~{n} дня подряд~{n} дней подряд|Chuỗi {n} ngày|ต่อเนื่อง {n} วัน|{n} hari beruntun|{n}일 연속|{n} 日連続|Serie di {n} giorno~Serie di {n} giorni|Reeks van {n} dag~Reeks van {n} dagen|{n} день поспіль~{n} дні поспіль~{n} днів поспіль|{n} günlük seri~{n} günlük seri|يوم واحد~يومان متتاليان~{n} أيام متتالية~{n} يومًا متتاليًا|लगातार {n} दिन~लगातार {n} दिन|连续 {n} 天|連續 {n} 天

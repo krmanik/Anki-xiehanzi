@@ -324,6 +324,14 @@ body::before {
 	h2 {
 		letter-spacing: -0.03em;
 	}
+	/* On a page read from the right (Arabic): Chinese, pinyin and what is still
+	   English run from the left, but stand at the side the page starts at. */
+	[dir='rtl'] :is([lang^='zh'], [lang='en']) {
+		direction: ltr;
+		unicode-bidi: isolate;
+		text-align: -webkit-match-parent;
+		text-align: match-parent;
+	}
 	/* One keyboard focus ring for every control that sets none of its own. */
 	:focus-visible {
 		outline: 3px solid var(--xhz-accent);
@@ -560,28 +568,28 @@ body::before {
 		content: '';
 		position: absolute;
 		top: 4px;
-		left: 4px;
+		inset-inline-start: 4px;
 		width: 24px;
 		height: 24px;
 		border-radius: 999px;
 		background: #fff;
 		box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
 		transition:
-			left 0.35s var(--ease-spring),
+			inset-inline-start 0.35s var(--ease-spring),
 			width 0.2s;
 	}
 	:checked + .xhz-switch {
 		background: var(--xhz-accent);
 	}
 	:checked + .xhz-switch::after {
-		left: 24px;
+		inset-inline-start: 24px;
 		background: var(--xhz-ground);
 	}
 	label:active > .xhz-switch::after {
 		width: 30px;
 	}
 	:checked + .xhz-switch:is(label:active > *)::after {
-		left: 18px;
+		inset-inline-start: 18px;
 	}
 	:focus-visible + .xhz-switch {
 		outline: 3px solid var(--xhz-accent);
@@ -686,4 +694,21 @@ body::before {
 	to {
 		opacity: 1;
 	}
+}
+
+/* Arabic joins its letters and Hindi hangs them from one line: spacing them out
+   takes the words apart, so no `tracking-*` for these two. */
+html:is(:lang(ar), :lang(hi)) :not([lang] *, [lang]) {
+	letter-spacing: 0;
+}
+
+/* Arrows that mean "on" and "back" turn round with the page. */
+[dir='rtl'] :is(.lucide-arrow-left, .lucide-arrow-right, .lucide-chevron-left, .lucide-chevron-right):not([dir='ltr'] *) {
+	scale: -1 1;
+}
+
+/* Until the picked language is in, so the page is not read in English first
+   (`app.html` sets it, and takes it off again if this takes long). */
+[data-language='waiting'] body {
+	opacity: 0;
 }

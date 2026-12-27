@@ -22,9 +22,12 @@
 	import SiteFooter from '$lib/components/shell/SiteFooter.svelte';
 	import { initSharePrefs, popupHidden } from '$lib/share.svelte';
 	import { initTheme } from '$lib/theme.svelte';
-	import { meanings } from '$lib/meanings.svelte';
+	import { languages, texts } from '$lib/language.svelte';
+	import { directionOf } from '$lib/meanings';
 	import { isActive, moodOf, SHOP, stripBase, TOPBAR, withBase } from '$lib/nav';
 	import { ICON_BUTTON, SCRIM } from '$lib/ui/styles';
+	import { squeezeToFit } from '$lib/ui/squeezeToFit';
+	import { tr } from '$lib/tr';
 
 	let { children } = $props();
 
@@ -45,12 +48,19 @@
 		// export-success popup with "Do not show again".
 		initSharePrefs();
 		initTheme();
-		void meanings.ready();
+		void languages.ready().then(() => delete document.documentElement.dataset.language);
 		// Reconnect a learner who signed in before (loads Firebase only for them).
 		void cloud.resume();
 	});
 
 	afterNavigate(() => (drawerOpen = false));
+
+	// The page says what it is written in, once it is: fonts, hyphens, screen
+	// readers and the side it is read from follow.
+	$effect(() => {
+		document.documentElement.lang = texts.language.code;
+		document.documentElement.dir = directionOf(texts.language.code);
+	});
 
 	// Lock the page behind the open drawer.
 	$effect(() => {
@@ -79,7 +89,7 @@
 
 	const iconButton = ICON_BUTTON;
 	const link =
-		'inline-flex h-10 items-center rounded-xl px-2.5 whitespace-nowrap text-[15px] font-medium xl:px-3.5 no-underline transition-colors focus-visible:outline-3 focus-visible:outline-accent';
+		'inline-flex h-10 items-center rounded-xl px-2.5 whitespace-nowrap text-[15px] font-medium xl:px-3.5 group-data-squeeze/bar:px-2! no-underline transition-colors focus-visible:outline-3 focus-visible:outline-accent';
 </script>
 
 <Seo />
@@ -100,11 +110,13 @@
 {/if}
 
 <header class="sticky top-3 z-40 mx-auto mt-3 max-w-[1180px] px-3 sm:px-7">
+	<!-- Long words: first the links move closer, then "Sign in" is a picture, then GitHub goes. -->
 	<div
-		class="flex h-14 items-center gap-0.5 rounded-[18px] bg-surface/85 pr-2 pl-3 shadow-object backdrop-blur-md sm:h-[60px] sm:rounded-[22px] sm:pl-[18px]"
+		{@attach squeezeToFit(3, texts.language, cloud.user)}
+		class="group/bar flex h-14 items-center gap-0.5 rounded-[18px] bg-surface/85 pe-2 ps-3 shadow-object backdrop-blur-md sm:h-[60px] sm:rounded-[22px] sm:ps-[18px]"
 	>
 		<Logo narrow />
-		<nav aria-label="Main" class="ml-3 hidden items-center gap-0.5 min-[1120px]:flex xl:ml-8">
+		<nav aria-label={tr('Main')} class="ms-3 hidden items-center gap-0.5 min-[1120px]:flex xl:ms-8 group-data-squeeze/bar:ms-2!">
 			{#each TOPBAR as item (item.path)}
 				{@const on = isActive(current, item)}
 				{#if item.children}
@@ -114,19 +126,19 @@
 						href={withBase(item.path, base)}
 						aria-current={on ? 'page' : undefined}
 						class="{link} {on ? 'bg-sunk font-semibold text-ink' : 'text-muted hover:bg-sunk hover:text-ink'}"
-						>{item.label}</a
+						>{tr(item.label)}</a
 					>
 				{/if}
 			{/each}
 		</nav>
-		<div class="ml-auto flex items-center gap-0.5">
+		<div class="ms-auto flex items-center gap-0.5">
 			<span class="hidden min-[1120px]:contents">
 				<a
 					href={withBase(SHOP.path, base)}
 					aria-current={isActive(current, SHOP) ? 'page' : undefined}
 					class="{link} gap-2 font-semibold text-ink hover:bg-sunk aria-[current=page]:bg-sunk"
 					><span class="size-2 rounded-full bg-gold shadow-[0_0_0_3px_var(--xhz-gold-soft)]" aria-hidden="true"
-					></span>{SHOP.label}</a
+					></span>{tr(SHOP.label)}</a
 				>
 			</span>
 			<AccountButton linkClass={link} />
@@ -136,7 +148,7 @@
 				bind:this={menuButton}
 				type="button"
 				class="{iconButton} min-[1120px]:hidden"
-				aria-label="Open menu"
+				aria-label={tr('Open menu')}
 				aria-expanded={drawerOpen}
 				aria-controls="site-drawer"
 				onclick={openDrawer}
@@ -158,7 +170,7 @@
 		<button
 			type="button"
 			class="absolute inset-0 border-0 {SCRIM}"
-			aria-label="Close menu"
+			aria-label={tr('Close menu')}
 			tabindex="-1"
 			onclick={closeDrawer}
 		></button>
@@ -167,13 +179,13 @@
 			id="site-drawer"
 			role="dialog"
 			aria-modal="true"
-			aria-label="Menu"
-			class="absolute inset-y-2 right-2 w-[min(320px,88vw)] overflow-y-auto rounded-tile bg-surface shadow-raised"
+			aria-label={tr('Menu')}
+			class="absolute inset-y-2 end-2 w-[min(320px,88vw)] overflow-y-auto rounded-tile bg-surface shadow-raised"
 		>
 			<button
 				type="button"
-				class="{iconButton} absolute top-4 right-3"
-				aria-label="Close menu"
+				class="{iconButton} absolute top-4 end-3"
+				aria-label={tr('Close menu')}
 				onclick={closeDrawer}
 			>
 				<X class="size-5" />

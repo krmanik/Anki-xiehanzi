@@ -41,6 +41,9 @@ export const LANGUAGES: readonly Language[] = [
 
 export const LANGUAGE_KEY = 'xhz.lang';
 
+/** Which side its lines start at. */
+export const directionOf = (code: string): 'ltr' | 'rtl' => (code === 'ar' ? 'rtl' : 'ltr');
+
 /** A stored choice; anything unknown is English. */
 export const parseLanguage = (raw: string | null | undefined): Language => LANGUAGES.find((l) => l.code === raw) ?? LANGUAGES[0];
 
@@ -70,8 +73,11 @@ export function splitMeanings(text: string): string[] {
 	return out.map((s) => s.trim()).filter(Boolean);
 }
 
-const together = (rows: MeaningRow[], code: string): string =>
-	rows.length === 1 ? rows[0][2] : [...new Set(rows.flatMap((r) => splitMeanings(r[2])))].join(joiner(code));
+/** Several texts as one, each meaning once. */
+export const joinMeanings = (texts: string[], code: string): string =>
+	texts.length === 1 ? texts[0] : [...new Set(texts.flatMap(splitMeanings))].join(joiner(code));
+
+const together = (rows: MeaningRow[], code: string): string => joinMeanings(rows.map((r) => r[2]), code);
 
 const sameReading = (a: string, b: string): boolean => a.replace(/0/g, '5') === b.replace(/0/g, '5');
 

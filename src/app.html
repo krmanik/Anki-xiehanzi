@@ -22,6 +22,26 @@
 				document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 				if (dark) document.querySelector('meta[name="theme-color"]').content = '#161616';
 			})();
+			// A language picked on an earlier visit (`src/lib/language.svelte.ts`):
+			// fetch its texts now, and hold the page for them, but not for long.
+			(function () {
+				var code = null;
+				try {
+					code = localStorage.getItem('xhz.lang');
+				} catch (e) {}
+				if (!code || code === 'en' || !/^[a-z]{2}(-Han[st])?$/.test(code)) return;
+				var file = document.createElement('link');
+				file.rel = 'preload';
+				file.as = 'fetch';
+				file.crossOrigin = 'anonymous';
+				file.href = '%sveltekit.assets%/data/text/' + code + '.json';
+				document.head.appendChild(file);
+				var root = document.documentElement;
+				root.dataset.language = 'waiting';
+				setTimeout(function () {
+					delete root.dataset.language;
+				}, 1200);
+			})();
 		</script>
 		%sveltekit.head%
 	</head>

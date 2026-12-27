@@ -32,6 +32,7 @@ import {
 	sortHits,
 	type SearchHit
 } from '$lib/dictionary';
+import { msg } from '../tr';
 
 let SQL: any = null;
 let cedictDb: any = null;
@@ -134,41 +135,41 @@ export function bctFallbackMeaningOf(word: string): string {
 /** Part-of-speech code -> human readable name (ICTCLAS-style tags used by cedict.db). */
 export function posDisplay(raw: string): string {
 	switch (raw.toLowerCase()) {
-		case 'mg': return 'Number Morpheme';
-		case 'rg': return 'Pronoun Morpheme';
-		case 'a': return 'Adjective';
-		case 'ad': return 'Adverbial Adjective';
-		case 'an': return 'Nominal Adjective';
-		case 'b': return 'Distinction Word';
-		case 'c': return 'Conjunction';
-		case 'cc': return 'Coordinating Conjunction';
-		case 'd': return 'Adverb';
-		case 'e': return 'Exclamation';
-		case 'f': return 'Direction Word';
-		case 'g': return 'Morpheme';
-		case 'k': return 'Suffix';
-		case 'l': return 'Fixed Expression';
-		case 'm': return 'Numeral';
-		case 'mq': return 'Numeral-Classifier';
-		case 'n': return 'Noun';
-		case 'nr': return 'Personal Name';
-		case 'ns': return 'Place Name';
-		case 'nt': return 'Organization Name';
-		case 'nz': return 'Proper Noun';
-		case 'o': return 'Onomatopoeia';
-		case 'p': return 'Preposition';
-		case 'q': return 'Classifier';
-		case 'qt': return 'Temporal Classifier';
-		case 'qv': return 'Verbal Classifier';
-		case 'r': return 'Pronoun';
-		case 's': return 'Place Word';
-		case 't': return 'Time Word';
-		case 'tg': return 'Time Morpheme';
-		case 'u': return 'Particle';
-		case 'v': return 'Verb';
-		case 'vn': return 'Verbal Noun';
-		case 'y': return 'Modal Particle';
-		case 'z': return 'Status Word';
+		case 'mg': return msg('Number Morpheme');
+		case 'rg': return msg('Pronoun Morpheme');
+		case 'a': return msg('Adjective');
+		case 'ad': return msg('Adverbial Adjective');
+		case 'an': return msg('Nominal Adjective');
+		case 'b': return msg('Distinction Word');
+		case 'c': return msg('Conjunction');
+		case 'cc': return msg('Coordinating Conjunction');
+		case 'd': return msg('Adverb');
+		case 'e': return msg('Exclamation');
+		case 'f': return msg('Direction Word');
+		case 'g': return msg('Morpheme');
+		case 'k': return msg('Suffix');
+		case 'l': return msg('Fixed Expression');
+		case 'm': return msg('Numeral');
+		case 'mq': return msg('Numeral-Classifier');
+		case 'n': return msg('Noun');
+		case 'nr': return msg('Personal Name');
+		case 'ns': return msg('Place Name');
+		case 'nt': return msg('Organization Name');
+		case 'nz': return msg('Proper Noun');
+		case 'o': return msg('Onomatopoeia');
+		case 'p': return msg('Preposition');
+		case 'q': return msg('Classifier');
+		case 'qt': return msg('Temporal Classifier');
+		case 'qv': return msg('Verbal Classifier');
+		case 'r': return msg('Pronoun');
+		case 's': return msg('Place Word');
+		case 't': return msg('Time Word');
+		case 'tg': return msg('Time Morpheme');
+		case 'u': return msg('Particle');
+		case 'v': return msg('Verb');
+		case 'vn': return msg('Verbal Noun');
+		case 'y': return msg('Modal Particle');
+		case 'z': return msg('Status Word');
 		default: return raw ? raw.toUpperCase() : '';
 	}
 }

@@ -8,9 +8,12 @@
  */
 
 import CONSTANTS from './dict/contants';
+import { cardLanguageMedia, LANGUAGE_CSS, languageJs } from './dict/cardLanguages';
+import { LANGUAGE_SLOT } from './dict/cardMenu';
 import { markNumberedPinyin } from './syllables';
 import { resolvePalette, STANDARD_TONES, TONE_KEYS, type TonePalette } from './tonePresets';
 import { buildDesignTemplates, designIds } from './cardDesigns';
+import { msg } from './tr';
 import { CARD_THEME_MAP, CARD_THEME_GROUP_MAP, mergeElementStyles, resolveTheme } from './cardThemes';
 
 const FIELDS = CONSTANTS.FIELDS;
@@ -544,7 +547,7 @@ export function formatDefinition(raw: string): string {
 
 	if (classifiers.length > 0) {
 		const chips = classifiers.map(({ chars, pin }) => measureWordChip(chars, pin)).join('');
-		html += `<div class="cl-row"><span class="cl-label">measure word</span>${chips}</div>`;
+		html += `<div class="cl-row"><span class="cl-label">${msg('measure word')}</span>${chips}</div>`;
 	}
 
 	return html;
@@ -619,35 +622,114 @@ export const FIELD_TOGGLE: Record<string, string> = {
 };
 
 // Field name → sidebar row label (the deck's review sidebar, not the create page).
+// `msg`: a deck with languages says them in the reader's (`dict/cardLanguages.ts`).
 export const TOGGLE_LABEL: Record<string, string> = {
-	Simplified: 'Simplified',
-	Traditional: 'Traditional',
-	Pinyin: 'Pinyin',
-	Zhuyin: 'Zhuyin',
-	PartOfSpeech: 'Part of speech',
-	SimpleMeaning: 'Common meaning',
-	Definitions: 'Definitions',
-	Breakdown: 'Breakdown',
-	Radical: 'Radical',
-	HskLevel: 'HSK level',
-	Frequency: 'Frequency',
-	Examples: 'Examples'
+	Simplified: msg('Simplified'),
+	Traditional: msg('Traditional'),
+	Pinyin: msg('Pinyin'),
+	Zhuyin: msg('Zhuyin'),
+	PartOfSpeech: msg('Part of speech'),
+	SimpleMeaning: msg('Common meaning'),
+	Definitions: msg('Definitions'),
+	Breakdown: msg('Breakdown'),
+	Radical: msg('Radical'),
+	HskLevel: msg('HSK level'),
+	Frequency: msg('Frequency'),
+	Examples: msg('Examples')
 };
 
-/** A row in the review sidebar, as the card template's `buildSections` reads it. */
+/** The gear in the control bar; the writing buttons go before it. */
+const TTS_BTN = '    <a class="btn tts-settings"';
+
+/** A row in a card's menu, as `buildSections` in `dict/cardMenu.ts` reads it. */
+export type MenuRow =
+	| ['owner', id: string, label: string]
+	| ['toggle', id: string, label: string]
+	| ['number', id: string, label: string, value: number, min: number, max: number, step: number]
+	| ['select', id: string, label: string, options: string[]]
+	| ['ask', names: string[]]
+	| ['languages'];
+
+/** Its icon is a name in the Material Icons font. */
+export type MenuSection = [title: string, rows: MenuRow[], icon: string];
+
+/** What the front can ask with. The card script knows them by these names (`ASK_MODES`). */
+const ASK_WITH = [msg('Hanzi'), msg('Meaning'), msg('Pinyin'), msg('Audio'), msg('Sentence')];
+
+/** The fields one side can show, in the deck's order. */
+const shownOn = (side: 'front' | 'back', fields: string[], sel: string[], optional: string[]): string[] =>
+	fields.filter((f) => FIELD_TOGGLE[f] && (sel.includes(`${side}${f}`) || optional.includes(f)));
+
+/**
+ * The menu of ONE side of a card: its language, what it asks with, the fields it
+ * shows, how they look, and the writing cell and example sentences when they are
+ * on it. Nothing about the other side: a front that listed the back's fields
+ * offered a page of switches for things it never shows.
+ */
+export function menuSections(
+	side: 'front' | 'back',
+	fields: string[],
+	sel: string[],
+	has: { writer?: boolean; optional?: string[]; languages?: boolean } = {}
+): MenuSection[] {
+	const optional = has.optional ?? [];
+	const shown = shownOn(side, fields, sel, optional);
+	const sections: MenuSection[] = [];
+	if (has.languages) sections.push([msg('Language'), [['languages']], 'language']);
+	if (optional.length) sections.push([msg('Ask with'), [['ask', ASK_WITH]], 'help']);
+	sections.push([
+		msg('On the card'),
+		shown.filter((f) => f !== 'Examples').map((f) => ['toggle', FIELD_TOGGLE[f], TOGGLE_LABEL[f]]),
+		'view_agenda'
+	]);
+
+	const looks: MenuRow[] = [];
+	if (shown.includes('Simplified') || shown.includes('Traditional'))
+		looks.push(['toggle', 'text-color-hanzi', msg('Color hanzi')]);
+	if (shown.includes('Pinyin'))
+		looks.push(['toggle', 'text-color-pinyin', msg('Color pinyin')], ['toggle', 'text-tones', msg('Tone marks')]);
+	looks.push(['number', 'text-size', msg('Text size'), 100, 80, 160, 5]);
+	sections.push([msg('Appearance'), looks, 'palette']);
+
+	if (has.writer)
+		sections.push([
+			msg('Writing'),
+			[
+				['owner', 'text-writing', msg('Show writing')],
+				['select', 'practice-select', msg('Practice'), ['简', '繁']],
+				['toggle', 'text-grid', msg('Grid')],
+				['toggle', 'text-outline', msg('Outline')],
+				['toggle', 'text-stroke-color', msg('Stroke tone color')],
+				['number', 'draw-size', msg('Grid size'), 320, 160, 600, 20],
+				['number', 'stroke-size', msg('Stroke width'), 64, 8, 120, 4],
+				['number', 'hint-miss', msg('Hint after misses'), 3, 1, 10, 1]
+			],
+			'gesture'
+		]);
+	if (shown.includes('Examples'))
+		sections.push([
+			msg('Example sentences'),
+			[
+				['owner', 'text-examples', msg('Example sentences')],
+				['toggle', 'text-ex-pinyin', msg('Pinyin')],
+				['toggle', 'text-ex-translation', msg('Translation')],
+				['toggle', 'text-ex-color-hanzi', msg('Color hanzi')],
+				['toggle', 'text-ex-color-pinyin', msg('Color pinyin')]
+			],
+			'format_quote'
+		]);
+	return sections;
+}
+
+/** A row in the premium decks' sidebar, as `SIDEBAR_JS` in `dict/contants.ts` reads it. */
 export type SidebarRow =
 	| ['toggle', string, string]
 	| ['number', string, string, number, number, number]
 	| ['select', string, string, string[]];
 
 /** `[section title ('' = untitled), rows]`. */
-/** The gear in the control bar; the writing buttons go before it. */
-const TTS_BTN = '    <a class="btn tts-settings"';
-
 export type SidebarSection = [string, SidebarRow[]];
 
-// The writing component's own controls. Rendered only in the sidebar of the side
-// the component was placed on — the other side has no writer to configure.
 const WRITING_ROWS: SidebarRow[] = [
 	['toggle', 'text-writing', 'Show writing'],
 	['select', 'practice-select', 'Practice', ['简', '繁']],
@@ -659,25 +741,14 @@ const WRITING_ROWS: SidebarRow[] = [
 	['number', 'hint-miss', 'Hint after misses', 3, 1, 10]
 ];
 
-/**
- * The review sidebar for ONE side of a card type: the display fields that side
- * shows (in the deck's field order), its colour switches, the writing controls
- * when the component sits on this side, and the example-sentence section.
- *
- * Rows are derived per side on purpose — a sidebar that also listed the other
- * side's fields is what made the front offer a page of switches for things it
- * never displays.
- */
+/** The sidebar of one side of a premium card. The free decks' is `menuSections`. */
 export function sidebarSections(
 	fields: string[],
 	sel: string[],
 	prefix: 'front' | 'back',
-	hasWriter: boolean,
-	optional: string[] = []
+	hasWriter: boolean
 ): SidebarSection[] {
-	const shown = fields.filter(
-		(f) => FIELD_TOGGLE[f] && (sel.includes(`${prefix}${f}`) || optional.includes(f))
-	);
+	const shown = shownOn(prefix, fields, sel, []);
 	const main: SidebarRow[] = shown
 		.filter((f) => f !== 'Examples')
 		.map((f) => ['toggle', FIELD_TOGGLE[f], TOGGLE_LABEL[f]]);
@@ -686,14 +757,7 @@ export function sidebarSections(
 	if (shown.includes('Pinyin'))
 		main.push(['toggle', 'text-color-pinyin', 'Color pinyin'], ['toggle', 'text-tones', 'Tone marks']);
 
-	// Every section is titled, so the sidebar reads as a short labelled list rather
-	// than one long run of switches.
 	const sections: SidebarSection[] = [];
-	if (optional.length)
-		sections.push([
-			'Front of the card',
-			[['select', 'ask-with', 'Ask with', ['Hanzi', 'Meaning', 'Pinyin', 'Audio', 'Sentence', 'Custom']]]
-		]);
 	if (main.length) sections.push(['Fields', main]);
 	if (hasWriter) sections.push(['Writing', WRITING_ROWS]);
 	if (shown.includes('Examples'))
@@ -859,8 +923,10 @@ export function buildNoteTemplates(opts: {
 	template: TemplateOpts;
 	/** Full layout order (incl. ControlButtons/Separator tokens) for flex order. */
 	order?: string[];
+	/** The card speaks the reader's language (`dict/cardLanguages.ts`): the HSK decks. */
+	languages?: boolean;
 }): BuildTemplatesResult {
-	const { tabContent, includeAudio, template } = opts;
+	const { tabContent, includeAudio, template, languages } = opts;
 	if (designIds(tabContent).length) return buildDesignTemplates(opts);
 
 	// The writing component's template hardcodes the sim/trad/pinyin/zhuyin divs and
@@ -1133,10 +1199,7 @@ for (var _hide of hideList) {
 				FIELDS.AUDIO
 			]);
 			const writerFor = (sel: string[], prefix: 'front' | 'back') => {
-				let tpl = CONSTANTS.DECK_HTML_WITH_HANZI_WRITER.replace(
-					'var frontBack = "front";',
-					`var frontBack = "${prefix}";`
-				);
+				let tpl = CONSTANTS.DECK_HTML_WITH_HANZI_WRITER(prefix);
 				if (!includeAudio) {
 					tpl = tpl.replace(`<div id='audio' style='display:none'>{{Audio}}</div>`, '');
 					tpl = tpl.replace(
@@ -1201,14 +1264,11 @@ for (var _hide of hideList) {
 					: writerFor(backSel, 'back');
 		}
 
-		// Each side gets its own sidebar, listing only what that side shows: the
-		// fields selected for it, its colour switches, and — on the side the writing
-		// component sits on — the writing controls. Nothing about the other side
-		// appears, so the front sidebar configures the front and the back's the back.
-		const seedSide = (t: string, sections: SidebarSection[], off: string[]) =>
+		const seedSide = (t: string, sections: MenuSection[], off: string[]) =>
 			t
-				.replace('var SIDEBAR_SECTIONS = [];', `var SIDEBAR_SECTIONS = ${JSON.stringify(sections)};`)
-				.replace('var defaultOff = [];', `var defaultOff = ${JSON.stringify(off)};`);
+				.replace('var SIDEBAR_SECTIONS = [];', () => `var SIDEBAR_SECTIONS = ${JSON.stringify(sections)};`)
+				.replace('var defaultOff = [];', () => `var defaultOff = ${JSON.stringify(off)};`)
+				.replace(LANGUAGE_SLOT, () => (languages ? languageJs() : LANGUAGE_SLOT));
 		// Tone marks off, on a side that prints pinyin. The flag outlives a Pinyin
 		// field taken off the side, where no switch could turn the marks back on.
 		const plainFront = tabContent[card].frontToneMarks === false && frontSel.includes('frontPinyin');
@@ -1223,7 +1283,7 @@ for (var _hide of hideList) {
 				'var optionalFields = [];',
 				`var optionalFields = ${JSON.stringify(frontOptional.map((f) => FIELD_TOGGLE[f]).filter(Boolean))};`
 			),
-			sidebarSections(fields, frontSel, 'front', writingFront || askWriting, frontOptional),
+			menuSections('front', fields, frontSel, { writer: writingFront || askWriting, optional: frontOptional, languages }),
 			[
 				...frontDefaultOff,
 				...(plainFront ? ['text-tones'] : []),
@@ -1232,18 +1292,13 @@ for (var _hide of hideList) {
 				...(askWriting ? ['text-writing', 'text-outline'] : [])
 			]
 		);
-		AFMT = seedSide(ownPrefs(AFMT, 'back', plainBack), sidebarSections(fields, backSel, 'back', writingBack), [
+		AFMT = seedSide(ownPrefs(AFMT, 'back', plainBack), menuSections('back', fields, backSel, { writer: writingBack, languages }), [
 			...backDefaultOff,
 			...(plainBack ? ['text-tones'] : [])
 		]);
 
-		// When Simplified and Traditional are identical, hide the redundant
-		// traditional display so the card shows a single hanzi (runtime check).
-		// It waits for the same DOMContentLoaded the sidebar's initSide waits
-		// for, and is registered after it: where the card is parsed as a fresh
-		// document (the /create preview frame, AnkiDroid) the sidebar runs late
-		// and sets char_trad back to display:block, so a check that ran at once
-		// lost and the card printed 的 〔的〕.
+		// One hanzi where Simplified and Traditional are the same, on a front without
+		// the control bar. Everywhere else the menu's script sees to it.
 		const dedupeScript = `
 <script>
 (function () {
@@ -1268,8 +1323,8 @@ for (var _hide of hideList) {
 		// stopTts?.() re-runs each card, like the writing template's own guard, so a
 		// sentence playing when the reader advances doesn't bleed into the next card.
 		const ttsScript = `${CONSTANTS.ANKI_TTS_SCRIPT}\n<script>window.stopTts?.();</script>`;
-		QFMT = colorDefaultScript + QFMT + (plainFront ? plainScript : '') + keepClassesScript + dedupeScript + (frontSel.includes('frontExamples') || frontOptional.includes('Examples') ? ttsScript : '');
-		AFMT = colorDefaultScript + AFMT + (plainBack ? plainScript : '') + keepClassesScript + dedupeScript + (backSel.includes('backExamples') ? ttsScript : '');
+		QFMT = colorDefaultScript + QFMT + (plainFront ? plainScript : '') + keepClassesScript + (frontControls || writingFront ? '' : dedupeScript) + (frontSel.includes('frontExamples') || frontOptional.includes('Examples') ? ttsScript : '');
+		AFMT = colorDefaultScript + AFMT + (plainBack ? plainScript : '') + keepClassesScript + (backSel.includes('backExamples') ? ttsScript : '');
 
 		tmpls.push({ name: card, qfmt: QFMT, afmt: AFMT });
 
@@ -1278,7 +1333,7 @@ for (var _hide of hideList) {
 		cardCss += buildCardCss(mergedES, ct, groups, bodyOrder);
 	}
 
-	const css = buildGlobalCss(template) + cardCss;
+	const css = (languages ? LANGUAGE_CSS : '') + buildGlobalCss(template) + cardCss;
 	return { flds, req, tmpls, css, usesWriter };
 }
 
@@ -1297,9 +1352,12 @@ export const DECK_MODELS = {
 	noAudio: { id: '1969669504', name: 'Basic - (Anki-xiehanzi) - No Audio' }
 } as const;
 
-/** Card chrome under `static/img/`: the icon font and the dictionary logos. */
+/** Card chrome under `static/img/`: the icon font, the head of the menu and the dictionary logos. */
 export const DECK_IMG_MEDIA = [
 	'_MaterialIcons-Regular.woff2',
+	'_xiehanzi-logo.png',
+	'_xiehanzi-art-day.svg',
+	'_xiehanzi-art-night.svg',
 	'_characterpop.svg',
 	'_hanzicraft.png',
 	'_pleco.png',
@@ -1312,10 +1370,12 @@ export const DECK_IMG_MEDIA = [
 /**
  * Scripts under `static/data/` the templates load. Persistence ships with
  * every deck; the writer engine only when a card uses the writing component
- * (its stroke data, `_hanzi-writer-data.json`, is built per deck in `deck.ts`).
+ * (its stroke data, `_hanzi-writer-data.json`, is built per deck in `deck.ts`);
+ * a deck with languages has two more files for each. `path` is the site's.
  */
-export function deckDataMedia(usesWriter: boolean): string[] {
-	return usesWriter ? ['_anki-persistence.js', '_hanzi-writer.min.js'] : ['_anki-persistence.js'];
+export function deckDataMedia(usesWriter: boolean, languages = false): { name: string; path: string }[] {
+	const scripts = usesWriter ? ['_anki-persistence.js', '_hanzi-writer.min.js'] : ['_anki-persistence.js'];
+	return [...scripts.map((name) => ({ name, path: name })), ...(languages ? cardLanguageMedia() : [])];
 }
 
 export interface DeckModelProps {
@@ -1398,7 +1458,7 @@ export function deckModelProps(opts: Parameters<typeof buildNoteTemplates>[0] & 
 			name: m.name,
 			id: m.id,
 			flds: opts.deckName !== undefined ? DECK_NOTE_FIELDS.map((name) => ({ name })) : built.flds,
-			css: built.ownCss ? built.css : CONSTANTS.DECK_CSS + built.css,
+			css: built.ownCss ? built.css : CONSTANTS.CARD_CSS + built.css,
 			req: built.req,
 			tmpls: built.tmpls
 		},

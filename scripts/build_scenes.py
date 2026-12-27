@@ -4,11 +4,15 @@
 
 `river` is the homepage's tall view, `strip` the long one above every other page, `shore` the
 same one over the footer. They are used as CSS backgrounds (src/app.css), so the skies stay transparent and
-come from the page. All shapes are our own.
+come from the page. `menu` is the head of the menu on an Anki card, a media file of every deck
+(static/img/_xiehanzi-art-*.svg). Anki keeps the first `_` file it gets under a name: a changed drawing
+needs a new name, in src/lib/dict/cardMenu.ts too. All shapes are our own.
 """
 import pathlib, random, re
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / 'src/lib/assets/scenes'
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / 'src/lib/assets/scenes'
+DECK = ROOT / 'static/img'
 R = random.Random(7)
 f=lambda v:('%.1f'%v).rstrip('0').rstrip('.')
 def P(*a): return ' '.join(x if isinstance(x,str) else f(x) for x in a)
@@ -152,6 +156,20 @@ def strip(shore=False):
         c=R.choice(['--s-gold','--s-cloud','--s-blossom']); o.append(f'<circle cx="{x}" cy="{386+R.randint(-6,12)}" r="3.6" fill="var({c})"/>')
     return 3200,H,''.join(o)
 
+def menu():
+    """The head of a card's menu, 720 by 340: the logo stands on the sky at the top left, the
+    button to close at the top right. The foot is open water, faded out by the card."""
+    o=[DEFS]; B=246
+    o+=[cloud(438,52,.44,.9,1),cloud(-40,140,.42,.7,2),birds(250,150,.46)]
+    o+=[karst(x,B,w,h,l,u('a')) for x,w,h,l in((40,150,88,4),(150,140,118,-4),(268,150,92,4),(396,170,148,-6),(700,170,150,6))]
+    o+=[f'<rect y="{B-30}" width="720" height="44" fill="var(--s-mist)" opacity=".5"/>']
+    o+=[karst(x,B+8,w,h,l,u('b'),'var(--s-mid-lit)') for x,w,h,l in((-6,120,70,4),(86,110,52,0),(330,140,92,-6),(452,130,70,4),(660,160,120,-4))]
+    o+=[f'<path d="M0 240H720V340H0Z" fill="{u("w")}"/>',ripple(44,276,70),ripple(250,268,58),ripple(150,304,84),ripple(360,310,76)]
+    o+=[boat(196,268,.44),boat(300,254,.24,-1)]
+    o+=[f'<path d="M720 214C650 204 560 212 500 232C450 248 410 252 372 268C450 290 590 300 720 304Z" fill="{u("d")}"/>']
+    o+=[pine(690,222,.52,-1),pavilion(590,222,.56,3),cherry(510,240,.42),ginkgo(464,252,.32),cherry(652,226,.36),bush(546,232,.3),bush(630,230,.3,1),bush(430,262,.26)]
+    return 720,340,''.join(o)
+
 DAY={'bam':'#6fbf86','bam-far':'#8ccf9a','bam-lit':'#c9ecc6','bam-leaf':'#7fcb92','sky1':'#93d5f7','sky2':'#e6f7fc','cloud':'#ffffff','sun':'#ffd45e','halo':'#fff3c9','bird':'#4f93bb','far':'#a3d6ee','haze':'#d9f0f8','mist':'#eefafd','mid':'#6fc3cb','haze2':'#bfe8e4','mid-lit':'#93d6d8','near':'#4fb59a','near2':'#8ed4a8','water':'#7fcdeb','water2':'#4fb4df','water-dim':'#5db3d6','ripple':'#dff5fd','hill':'#8fd27b','hill2':'#5fb868','front':'#6cc36a','front2':'#3f9f5c','front-lit':'#a4dd7d','trunk':'#7a4a35','pine':'#1f7a5a','pine-lit':'#3a9c6d','bush':'#2f9558','bush-lit':'#83cf62','shade':'#4aa55f','maple':'#ee7b45','maple-lit':'#f79a5c','gold2':'#f4b73f','gold2-lit':'#fbd06c','blossom':'#f394ae','blossom-lit':'#fbb8c8','roof':'#d4513d','roof-dim':'#a93a2d','red':'#cf4a38','tile':'#53687a','tile-dim':'#3d4f60','wall':'#fff6e3','wall-dim':'#f1dfbf','door':'#7c3427','window':'#8a4434','stone':'#e9e4d8','stone-dim':'#c9c1b0','gold':'#f6c344','sail':'#fff4dc'}
 NIGHT={'bam':'#2f6a50','bam-far':'#28594a','bam-lit':'#4a8a6c','bam-leaf':'#357458','sky1':'#0e1b36','sky2':'#2b4a6b','cloud':'#3b5a7d','sun':'#fbeec2','halo':'#2b456b','bird':'#7f9fc0','far':'#2c4c6e','haze':'#35597b','mist':'#3c6080','mid':'#234a5e','haze2':'#2f6070','mid-lit':'#2c586b','near':'#1f5a52','near2':'#2f7260','water':'#234f73','water2':'#1a3c5e','water-dim':'#173654','ripple':'#4b7da3','hill':'#2f6b4c','hill2':'#235640','front':'#265b41','front2':'#173d30','front-lit':'#357452','trunk':'#4a3029','pine':'#164838','pine-lit':'#216049','bush':'#1b513a','bush-lit':'#2f7549','shade':'#1c4a38','maple':'#a4532f','maple-lit':'#bf6a3d','gold2':'#a87a28','gold2-lit':'#c4943c','blossom':'#a85f7a','blossom-lit':'#c27b94','roof':'#96382c','roof-dim':'#6f2820','red':'#96382c','tile':'#22303f','tile-dim':'#182431','wall':'#d8c49c','wall-dim':'#b8a37c','door':'#4d2119','window':'#ffd66b','stone':'#8d8a82','stone-dim':'#6f6c65','gold':'#e8b63c','sail':'#d9ceb4'}
 SUNSET={**DAY,'cloud':'#fff1e2','sun':'#fff0b0','halo':'#ffd98f','bird':'#a5566c','far':'#f7b7a6','haze':'#ffe0c4','mist':'#ffeeda','mid':'#dd98a8','haze2':'#f9c9b2','mid-lit':'#e9adb6','near':'#8a5a8c','water':'#fbcbaa','water2':'#f3b9b4','water-dim':'#d99a9f','ripple':'#ffe7cb','hill':'#7fae7a','hill2':'#4f8a72','front':'#4d8f70','front2':'#2f6d62','front-lit':'#93b87a','bush':'#2f7a5c','bush-lit':'#7cad62','shade':'#3f7a64'}
@@ -202,6 +220,11 @@ if __name__=='__main__':
             p=OUT/f'{shape}-{mood}.svg'
             p.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{s}</svg>\n')
             print(p.name,round(p.stat().st_size/1024),'KB')
+    w,h,art=menu()
+    for mood in ('day','night'):
+        c=MOODS[mood]
+        s=re.sub(r'var\(--s-([a-z0-9-]+)\)',lambda m:c[m[1]],art)
+        (DECK/f'_xiehanzi-art-{mood}.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">{s}</svg>\n')
     for n in range(1,8):
         w,h,art=level(n)
         s=re.sub(r'var\(--s-([a-z0-9-]+)\)',lambda m:DAY[m[1]],art)

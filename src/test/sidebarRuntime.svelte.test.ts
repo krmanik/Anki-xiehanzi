@@ -5,9 +5,11 @@
  * it. These tests boot a real card template (fields stubbed) and assert the parts
  * that used to differ per side: the row set, and what the Front/Back switch does.
  */
+import { REPO, SUPPORT_EMAIL } from '$lib/contact';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { buildNoteTemplates, DEFAULT_TEMPLATE, type TabContent } from '$lib/deckTemplate';
 import { hskDeckModel } from '$lib/hskDeckLayout';
+import { installPersistence, mount, mountQuestion } from './cardPage';
 
 const FIELDS = [
 	'Simplified',
@@ -39,65 +41,6 @@ function build(front: string[], back: string[], options: Partial<TabContent[stri
 		template: { font: 'default' } as never
 	});
 	return tmpls[0];
-}
-
-/** In-memory anki-persistence stand-in, shared by both sides like Anki's is. */
-function installPersistence(store: Record<string, string> = {}) {
-	(window as never as Record<string, unknown>).Persistence = {
-		isAvailable: () => true,
-		getItem: (k: string) => (k in store ? store[k] : null),
-		setItem: (k: string, v: unknown) => {
-			store[k] = String(v);
-		}
-	};
-	return store;
-}
-
-/**
- * Mount a template into jsdom and run its inline scripts. The hanzi-writer script
- * (external src) never loads here, so writer drawing is skipped — the sidebar half
- * of the template, which is what we assert on, runs fully.
- */
-function mount(html: string, bodyClass = 'card') {
-	const filled = html.replace(/\{\{([^}]+)\}\}/g, (_m, name: string) =>
-		// The dictionary card ships the per-reading markup the scripts reach into.
-		name === 'Definitions'
-			? '<div class="reading"><span id="char-sim-id">在</span><span id="char-trad-id">在</span><span class="pinyin">zài</span><span class="zhuyin">ㄗㄞˋ</span></div>'
-			: '在'
-	);
-	// The real engine ships as bundled media; the sidebar only needs it to exist.
-	(window as never as Record<string, unknown>).HanziWriter = {
-		create: () => ({
-			quiz() {},
-			showOutline() {},
-			hideOutline() {},
-			showCharacter() {},
-			hideCharacter() {},
-			animateCharacter() {}
-		})
-	};
-	document.body.className = bodyClass;
-	document.body.innerHTML = filled;
-	for (const s of Array.from(document.body.querySelectorAll('script'))) {
-		if (s.src || !s.textContent) continue;
-		try {
-			// window.eval so the template's `var`/`function` land in the page scope,
-			// exactly like Anki running the card.
-			window.eval(s.textContent);
-		} catch {
-			/* writer bits need HanziWriter / bundled media; the sidebar half still ran */
-		}
-	}
-}
-
-/** A question as desktop Anki shows it: the body's class is set after the scripts, then the hooks run. */
-function mountQuestion(html: string, bodyClass?: string) {
-	const hooks: (() => void)[] = [];
-	(window as never as Record<string, unknown>).onUpdateHook = hooks;
-	mount(html, bodyClass);
-	document.body.className = 'card card1';
-	hooks.forEach((f) => f());
-	delete (window as never as Record<string, unknown>).onUpdateHook;
 }
 
 const rowLabels = () =>
@@ -169,7 +112,7 @@ describe('review sidebar — one side, one sidebar', () => {
 		);
 		mount(t.afmt);
 		expect(document.getElementById('practice-select')).toBeNull();
-		expect(rowLabels()).toEqual(['Simplified', 'Definitions', 'Color hanzi']);
+		expect(rowLabels()).toEqual(['Simplified', 'Definitions', 'Color hanzi', 'Text size']);
 	});
 });
 
@@ -305,10 +248,8 @@ describe('prebuilt HSK deck — every field can be switched on both sides', () =
 		el(id).checked = on;
 		(window as never as { setPrefs(e: Element): void }).setPrefs(el(id));
 	};
-	const ask = (how: string) => {
-		el('ask-with').value = how;
-		(window as never as { setPrefs(e: Element): void }).setPrefs(el('ask-with'));
-	};
+	const ask = (how: string) => (window as never as { askWith(how: string): void }).askWith(how);
+	const asking = () => document.querySelector('#ask-with [aria-pressed="true"]')?.getAttribute('data-ask');
 	const FIELD_ROWS = [
 		'Simplified', 'Traditional', 'Pinyin', 'Zhuyin', 'Part of speech', 'Common meaning',
 		'Definitions', 'Breakdown', 'Radical', 'HSK level', 'Frequency'
@@ -336,12 +277,13 @@ describe('prebuilt HSK deck — every field can be switched on both sides', () =
 			expect(shown(`char_${f}`), f).toBe(false);
 	});
 
-	it('asks with the meaning, and names a mix of its own "Custom"', () => {
+	it('asks with the meaning, and lights no choice for a mix of its own', () => {
 		mount(qfmt);
 		ask('Meaning');
 		expect([shown('char_sim'), shown('char_simple')]).toEqual([false, true]);
+		expect(asking()).toBe('Meaning');
 		flip('text-pinyin', true);
-		expect(el('ask-with').value).toBe('Custom');
+		expect(asking()).toBeUndefined();
 		ask('Hanzi');
 		expect([shown('char_sim'), shown('char_simple'), shown('char_pinyin')]).toEqual([true, false, false]);
 	});
@@ -355,7 +297,7 @@ describe('prebuilt HSK deck — every field can be switched on both sides', () =
 		flip('text-writing', false);
 		expect(document.body.classList.contains('no-writing')).toBe(true);
 		mount(qfmt);
-		expect(el('ask-with').value).toBe('Pinyin');
+		expect(asking()).toBe('Pinyin');
 		expect(shown('char_sim')).toBe(false);
 		flip('text-radical', true);
 		mount(afmt);
@@ -369,7 +311,7 @@ describe('prebuilt HSK deck — every field can be switched on both sides', () =
 		window.fetch = ((u: string) => (calls.push(u), new Promise(() => {}))) as never;
 		mount(qfmt);
 		expect(document.body.classList.contains('no-writing')).toBe(true);
-		expect(rowLabels()).toContain('Show writing');
+		expect(el('text-writing').getAttribute('aria-label')).toBe('Show writing');
 		expect(calls).toEqual([]);
 		flip('text-writing', true);
 		expect(document.body.classList.contains('no-writing')).toBe(false);
@@ -421,5 +363,137 @@ describe('prebuilt HSK deck — every field can be switched on both sides', () =
 		expect(el('char_pinyin').textContent).toContain('xue xi');
 		flip('text-tones', true);
 		expect(el('char_pinyin').textContent).toContain('xué xí');
+	});
+});
+
+describe('the foot of the menu', () => {
+	const [{ qfmt, afmt }] = hskDeckModel().model.tmpls;
+	const el = (id: string) => document.getElementById(id) as HTMLInputElement;
+	const page = window as never as Record<string, (...a: unknown[]) => void>;
+	const press = (id: string, on: boolean) => {
+		el(id).checked = on;
+		page.setPrefs(el(id));
+	};
+	let store: Record<string, string>;
+	beforeEach(() => {
+		store = installPersistence();
+	});
+
+	it('puts this side back as the deck came, and leaves the other side alone', () => {
+		mount(qfmt);
+		press('text-pinyin', true);
+		mount(afmt);
+		press('text-radical', false);
+		press('text-color-hanzi', false);
+		el('text-size').value = '130';
+		page.setPrefs(el('text-size'));
+		expect(document.documentElement.style.getPropertyValue('--text-size')).toBe('1.3');
+		page.resetMenu();
+		expect([el('text-radical').checked, el('text-color-hanzi').checked, el('text-size').value]).toEqual([true, true, '100']);
+		expect(document.documentElement.style.getPropertyValue('--text-size')).toBe('1');
+		expect(document.body.classList.contains('no-hanzi-color')).toBe(false);
+		mount(qfmt);
+		expect(el('text-pinyin').checked).toBe(true);
+	});
+
+	it('ends with the ways to tell us of a problem, the card in the draft', () => {
+		mount(qfmt);
+		const [mail, issue, project] = [...document.querySelectorAll<HTMLAnchorElement>('#menu-report a')];
+		expect(mail.textContent).toContain(SUPPORT_EMAIL);
+		expect(project.href).toBe(REPO);
+		// Pressed twice, it is still one draft.
+		for (const link of [mail, issue, mail]) page.report(link);
+		const word = document.getElementById('menu-report')!.dataset.word!;
+		expect(word).toMatch(/\p{Script=Han}/u);
+		const said = (href: string) => Object.fromEntries(new URL(href).searchParams);
+		expect(said(mail.href).subject).toBe(`Anki-xiehanzi · ${word}`);
+		expect(said(issue.href).title).toBe(word);
+		expect(said(mail.href).body).toMatch(new RegExp(`^\\r\\n\\r\\n—\\r\\n${word} .* · front · en\\r\\n`));
+		expect(mail.href.split('?')).toHaveLength(2);
+	});
+
+	it('hands out what was chosen as the line a computer keeps, and takes it back from there', () => {
+		mount(afmt);
+		press('text-radical', false);
+		mount(qfmt);
+		press('text-zhuyin', true);
+		page.showKeep();
+		const line = el('menu-keep-text').value;
+		expect(line).toBe('var KEEP = {"backtext-radical":"false","ask-text-zhuyin":"true"};');
+
+		// Anki was closed: nothing is stored, and the line is in the front's template.
+		store = installPersistence();
+		mount(qfmt.replace('var KEEP = {};', () => line));
+		expect(el('text-zhuyin').checked).toBe(true);
+		mount(afmt);
+		expect(el('text-radical').checked).toBe(false);
+		// A later choice wins over the line.
+		press('text-radical', true);
+		mount(qfmt.replace('var KEEP = {};', () => line));
+		mount(afmt);
+		expect(el('text-radical').checked).toBe(true);
+	});
+
+	it('works for as long as the page lasts when nothing can be stored', () => {
+		delete (window as never as Record<string, unknown>).Persistence;
+		mount(qfmt);
+		press('text-pinyin', true);
+		mount(qfmt);
+		expect(el('text-pinyin').checked).toBe(true);
+	});
+
+	it('folds a section whose own switch is off', () => {
+		mount(afmt);
+		const body = el('text-examples').closest('.menu-sec')!.querySelector<HTMLElement>('.menu-body')!;
+		expect(body.style.display).toBe('');
+		press('text-examples', false);
+		expect(body.style.display).toBe('none');
+	});
+
+	it('links to the source at the bottom of both sides', () => {
+		for (const side of [qfmt, afmt]) {
+			mount(side);
+			const last = document.querySelector('#sidebar')!.lastElementChild!.lastElementChild as HTMLAnchorElement;
+			expect(last.textContent?.trim()).toBe('View it on GitHub');
+			expect(last.href).toBe('https://github.com/krmanik/Anki-xiehanzi');
+		}
+	});
+});
+
+describe('sentence voice', () => {
+	const { qfmt, afmt } = hskDeckModel().model.tmpls[0];
+	const tags = () => document.querySelectorAll<HTMLScriptElement>('script[src*="anki_tts.js"]');
+
+	beforeEach(() => {
+		installPersistence();
+		tags().forEach((t) => t.remove());
+	});
+
+	it('is added to the page once, however many cards are shown', () => {
+		mount(qfmt);
+		expect(tags().length).toBe(1);
+		expect(tags()[0].type).toBe('module');
+		// Outside the card: Anki empties that for the next one.
+		expect(tags()[0].parentElement).toBe(document.head);
+		mount(afmt);
+		mount(qfmt);
+		expect(tags().length).toBe(1);
+	});
+
+	it('is tried again on the next card after a failed load', () => {
+		mount(qfmt);
+		tags()[0].dispatchEvent(new Event('error'));
+		expect(tags().length).toBe(0);
+		mount(afmt);
+		expect(tags().length).toBe(1);
+	});
+
+	it('stops the last card\'s sentence on every card', () => {
+		let stops = 0;
+		(window as never as Record<string, unknown>).stopTts = () => stops++;
+		mount(qfmt);
+		mount(afmt);
+		delete (window as never as Record<string, unknown>).stopTts;
+		expect(stops).toBe(2);
 	});
 });

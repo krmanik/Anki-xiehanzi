@@ -3,7 +3,7 @@
  * and the field order everything is drawn in.
  *
  * These decks are the app's own card design (`deckTemplate.ts` +
- * `CONSTANTS.DECK_CSS`), the same one `/create` exports and the same one the
+ * `CONSTANTS.CARD_CSS`), the same one `/create` exports and the same one the
  * released v2.x decks shipped: `char-card` hanzi, the `modal-footer1` control
  * bar, the sidebar of field switches. The premium line's panel design is a
  * separate product and is not used here.
@@ -110,6 +110,7 @@ export function hskDeckModel(opts: HskLayoutOpts = {}) {
 		order: itemOrder(opts),
 		tabContent: cardLayout(opts),
 		includeAudio: opts.audio ?? true,
-		template: DEFAULT_TEMPLATE
+		template: DEFAULT_TEMPLATE,
+		languages: true
 	});
 }

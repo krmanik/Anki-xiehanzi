@@ -201,15 +201,15 @@ describe('buildCardCss', () => {
 
 describe('deck CSS — separator + measure word', () => {
 	it('renders the hr with a visible (theme) border, not white-on-white', () => {
-		expect(CONSTANTS.DECK_CSS).toContain('border-bottom: 1px solid var(--surface4)');
-		expect(CONSTANTS.DECK_CSS).not.toContain('border-bottom: 1px solid rgba(255, 255, 255, 0.3)');
+		expect(CONSTANTS.CARD_CSS).toContain('border-bottom: 1px solid var(--surface4)');
+		expect(CONSTANTS.CARD_CSS).not.toContain('border-bottom: 1px solid rgba(255, 255, 255, 0.3)');
 	});
 
 	it('gives the measure-word row pill chips and no divider line', () => {
-		expect(CONSTANTS.DECK_CSS).toContain('.cl-row');
-		expect(CONSTANTS.DECK_CSS).not.toContain('border-top: 1px dashed');
-		expect(CONSTANTS.DECK_CSS).toContain('.cl-chip');
-		expect(CONSTANTS.DECK_CSS).toContain('border-radius: 999px');
+		expect(CONSTANTS.CARD_CSS).toContain('.cl-row');
+		expect(CONSTANTS.CARD_CSS).not.toContain('border-top: 1px dashed');
+		expect(CONSTANTS.CARD_CSS).toContain('.cl-chip');
+		expect(CONSTANTS.CARD_CSS).toContain('border-radius: 999px');
 	});
 
 	it('spaces the part-of-speech chips apart', () => {
@@ -306,20 +306,6 @@ describe('buildNoteTemplates — per card type', () => {
 		});
 		expect(tmpls[0].afmt).toContain('<div class="ct0 card-body">');
 		expect(tmpls[0].afmt).toContain('class="modal-footer1"');
-	});
-
-	it('hides a traditional form equal to the simplified only after the sidebar has run', () => {
-		// The sidebar's initSide waits for DOMContentLoaded and sets char_trad
-		// back to display:block; a dedupe that ran at once lost to it wherever
-		// the card is parsed as a fresh document (preview frame, AnkiDroid).
-		const tabContent: TabContent = { 'Card 1': makeCard(onlySimplifiedFront, allBack) };
-		const { tmpls } = buildNoteTemplates({ fields: FIELDS, tabContent, includeAudio: false, template: tpl() });
-		const afmt = tmpls[0].afmt;
-		const dedupe = afmt.lastIndexOf('function dedupe()');
-		expect(dedupe).toBeGreaterThan(-1);
-		expect(afmt.slice(dedupe)).toContain("addEventListener('DOMContentLoaded', dedupe, false)");
-		// Registered after the sidebar's listener, so it runs after it.
-		expect(afmt.indexOf('ankiWhenReady(initSide)')).toBeLessThan(dedupe);
 	});
 });
 
@@ -453,9 +439,9 @@ describe('buildNoteTemplates — colour defaults', () => {
 		const afmt = tmpls[0].afmt;
 		expect(afmt).toContain('HanziWriter'); // writer card path
 		expect(afmt).toContain('id="char_examples"');
-		expect(afmt).toContain('["Example sentences",[["toggle","text-examples","Examples"]');
+		expect(afmt).toContain('["Example sentences",[["owner","text-examples","Example sentences"]');
 		expect(afmt).toContain('["toggle","text-ex-color-hanzi","Color hanzi"]');
-		expect(afmt).toContain('"no-ex-hanzi-color", !isShow');
+		expect(afmt).toContain('"text-ex-color-hanzi": "no-ex-hanzi-color"');
 	});
 
 	it('seeds example colour body classes from the example options', () => {
@@ -865,12 +851,13 @@ describe('writer card hanzi coloring', () => {
 	it('reads the character list as plain text and tone-colors the big hanzi', () => {
 		// The stroke reader must take textContent (plain chars), not innerHTML, so
 		// colorChars() can safely tint the displayed hanzi without breaking drawing.
-		expect(CONSTANTS.DECK_HTML_WITH_HANZI_WRITER).toContain("getElementById('char_sim').textContent");
-		expect(CONSTANTS.DECK_HTML_WITH_HANZI_WRITER).not.toContain("getElementById('char_sim').innerHTML");
-		expect(CONSTANTS.DECK_HTML_WITH_HANZI_WRITER).toContain('function initWriterCard() { colorChars();');
+		const side = CONSTANTS.DECK_HTML_WITH_HANZI_WRITER('back');
+		expect(side).toContain("getElementById('char_sim').textContent");
+		expect(side).not.toContain("getElementById('char_sim').innerHTML");
+		expect(side).toMatch(/function initSide\(\) \{[^}]*colorChars\(\);/);
 	});
 
 	it('defines a tone-5 (neutral) hanzi color so no syllable falls back to black', () => {
-		expect(CONSTANTS.DECK_CSS).toContain('.char-tone5');
+		expect(CONSTANTS.CARD_CSS).toContain('.char-tone5');
 	});
 });

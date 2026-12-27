@@ -17,6 +17,7 @@
  *   --audio-cache DIR  where to keep the clips (default .cache/hsk-audio)
  *   --out DIR          output directory (default dist-decks/)
  *   --tag TAG          release tag the manifest points at
+ *   --no-manifest      leave the manifest alone, for a file that is not released yet
  *   --manifest-only    rewrite the manifest from the files already in --out
  *
  * A test build (`--limit` or `--levels`) leaves the manifest alone — it would
@@ -29,6 +30,9 @@
  * the dictionary computes (common meaning, full definitions, character
  * breakdown, radical, level, frequency, example sentences), plus the recording
  * and the stroke-practice grid.
+ *
+ * The English notes are the only ones there are. The card reads in eighteen more
+ * languages out of files packed beside the stroke data (`src/lib/dict/cardLanguages.ts`).
  *
  * The card is the **app's own design** (`deck.ts` → `deckTemplate.ts`), the same
  * one `/create` exports and the released v2.x decks shipped: the `char-card`
@@ -266,10 +270,59 @@ async function normalizeMedia(pkg) {
 	}
 }
 
+// ---------------------------------------------------------------------------
+// The date of each note
+//
+// Anki's importer keeps whichever of two copies of a note was changed last. With
+// the build's own time on every note, each release wrote over the corrections a
+// reader had made, for words that had not changed at all. So a note carries the
+// time its text last changed, out of `data/note-dates.txt`: a word a line, with a
+// digest of its fields and tags. A full build writes the new ones back; commit them.
+// ---------------------------------------------------------------------------
+
+const DATES = join(root, 'data', 'note-dates.txt');
+const now = Math.floor(Date.now() / 1000);
+const dates = new Map(
+	existsSync(DATES)
+		? readFileSync(DATES, 'utf8')
+				.split('\n')
+				.filter((l) => l && !l.startsWith('#'))
+				.map((l) => l.split('\t'))
+				.map(([word, digest, time]) => [word, { digest, time: Number(time) }])
+		: []
+);
+let redated = 0;
+
+const noteDigest = (fields, tags) => createHash('sha1').update(`${fields}\x1e${tags.trim()}`).digest('hex').slice(0, 10);
+
+function dateNotes(db) {
+	const [{ values }] = db.exec('select id, flds, tags from notes');
+	const set = db.prepare('update notes set mod = ? where id = ?');
+	db.run('begin');
+	for (const [id, fields, tags] of values) {
+		const word = fields.slice(0, fields.indexOf('\x1f'));
+		const digest = noteDigest(fields, tags);
+		if (dates.get(word)?.digest !== digest) {
+			dates.set(word, { digest, time: now });
+			redated++;
+		}
+		set.run([dates.get(word).time, id]);
+	}
+	db.run('commit');
+	set.free();
+}
+
+function keepDates() {
+	const rows = [...dates].sort(([a], [b]) => (a < b ? -1 : 1)).map(([word, d]) => `${word}\t${d.digest}\t${d.time}`);
+	writeFileSync(DATES, `# When each note's text last changed. Written by scripts/build-hsk-decks.mjs.\n${rows.join('\n')}\n`);
+	console.log(`${redated} notes have a new text → data/note-dates.txt`);
+}
+
 /** genanki's Package#writeToFile, minus the browser download. */
 async function writeApkg(pkg, db, path) {
 	db.run(APKG_SCHEMA);
 	pkg.write(db);
+	dateNotes(db);
 
 	const zip = new JSZip();
 	zip.file('collection.anki2', new Uint8Array(db.export()).buffer);
@@ -344,6 +397,7 @@ async function buildList(listId) {
 		// "is this an HSK word?" gate is not consulted.
 		hskWordsDict: new Set(),
 		getAudio: withAudio ? makeAudioResolver(LISTS[listId].audioDir) : undefined,
+		languages: true,
 		db,
 		// No browser to be polite for: the CDN serves ~28 clips/s at this depth,
 		// against ~4/s at the in-browser default.
@@ -399,7 +453,7 @@ function writeManifest(decks) {
 		generated: new Date().toISOString().slice(0, 10),
 		tag,
 		baseUrl: `${RELEASE_BASE}/${tag}`,
-		options: { audio: withAudio, examples: withExamples },
+		options: { audio: withAudio, examples: withExamples, languages: true },
 		decks: [...byList.values()].sort((a, b) => a.list.localeCompare(b.list))
 	};
 	writeFileSync(MANIFEST, JSON.stringify(manifest, null, '\t') + '\n');
@@ -455,6 +509,8 @@ await deck.loadDict();
 const started = Date.now();
 const built = [];
 for (const listId of targets) built.push(await buildList(listId));
-if (testBuild) console.log('\ntest build — manifest left alone');
+if (testBuild || args['no-manifest']) console.log('\nmanifest left alone');
 else writeManifest(built);
+// A test build has no sentences or no sound for its words: not the text a reader gets.
+if (!testBuild && withAudio && withExamples) keepDates();
 console.log(`done in ${Math.round((Date.now() - started) / 1000)}s`);

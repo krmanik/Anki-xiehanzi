@@ -12,6 +12,8 @@ import { frequencyBand, hskLevelLabel } from './dict/meta';
 import { colorizeSentenceHanzi, colorizePinyinString } from './tone';
 import { formatDefinition, DEFAULT_TEMPLATE, type TemplateOpts } from './deckTemplate';
 import { speechTokens, type ClipLength } from './syllables';
+import { directionOf, splitMeanings } from './meanings';
+import { msg } from './tr';
 
 export interface Word {
 	Simplified: string;
@@ -41,6 +43,24 @@ export interface Word {
 	listSyllable?: string;
 	/** The traditional form this note's id was first made from, where it has since been corrected. */
 	seedTraditional?: string;
+	/** Its meaning in another language, when the deck asks for one. Absent: the card is in English. */
+	own?: OwnMeaning;
+}
+
+/** What a word means in the language of the deck's cards (`cardLanguage.ts` fills it in). */
+export interface OwnMeaning {
+	/** BCP 47, for `lang` on the card. */
+	code: string;
+	/** English is printed under it. */
+	both: boolean;
+	/** The word's meaning in the reading its card leads with. Never empty. */
+	simple: string;
+	/** One per entry of `Word.readings`, '' where there is only English. */
+	readings: string[];
+	/** One per entry of `Word.breakdown`, '' likewise. */
+	characters: string[];
+	/** The names of `Word.pos`. */
+	pos: string[];
 }
 
 /**
@@ -50,7 +70,7 @@ export interface Word {
  * from the sentences already on the card).
  */
 export const EXAMPLE_TTS_BUTTON =
-	`<button type="button" class="example-tts-btn tappable" aria-label="Play sentence audio" ` +
+	`<button type="button" class="example-tts-btn tappable" aria-label="${msg('Play sentence audio')}" ` +
 	`onclick="window.ttsPlay&&window.ttsPlay(this.parentElement.querySelector('.example-sim,.example-trad').textContent)">` +
 	`<i class="material-icons">volume_up</i></button>`;
 
@@ -103,7 +123,7 @@ export function readingAudioButton(clips: string[] | null, recording: boolean): 
 		`var f=(this.getAttribute('data-clips')||'').split(' '),i=0;` +
 		`(function n(){var s=f[i++];if(!s)return;var a=new Audio(s);a.onended=n;var p=a.play();if(p&&p.catch)p.catch(function(){})})()`;
 	return (
-		`<button type="button" class="reading-say tappable" aria-label="Play this reading"` +
+		`<button type="button" class="reading-say tappable" aria-label="${msg('Play this reading')}"` +
 		(recording ? ' data-word="1"' : '') +
 		(clips ? ` data-clips="${clips.join(' ')}"` : '') +
 		` onclick="${play}"><i class="material-icons">volume_up</i></button>`
@@ -253,6 +273,28 @@ export function displayReadings(
 	};
 }
 
+// Inline, like everything about the second language: a rule in the card's CSS would
+// change the note type of every deck, English ones included.
+const UNDER = 'opacity:.72;font-size:.86em';
+
+/** `lang`, and the reading direction where it is not the page's own. */
+const inLanguage = (code: string, aligned = false): string =>
+	` lang="${code}"` + (directionOf(code) === 'rtl' ? ` dir="rtl"${aligned ? ' style="text-align:right"' : ''}` : '');
+
+/** One reading's `.meaning`: English, the deck's language, or that over English. */
+function definitionHtml(english: string, own: OwnMeaning | undefined, text: string | undefined): string {
+	const inEnglish = formatDefinition(english);
+	if (!own || !text) return `<div class="meaning">${inEnglish}</div>`;
+	const senses = splitMeanings(text);
+	const said =
+		senses.length > 1 ? senses.map((s, i) => `<span class="def-num">${i + 1}.</span> ${s}`).join('<br>') : text;
+	const first = `<div class="meaning"${inLanguage(own.code, true)}>${said}</div>`;
+	if (own.both) return `${first}\n    <div class="meaning" lang="en" style="${UNDER}">${inEnglish}</div>`;
+	// Measure words are Chinese: they stay whatever the language of the rest.
+	const measure = english.match(/\bCL:[^;)]+/g);
+	return measure ? `${first}\n    <div class="meaning">${formatDefinition(measure.join('; '))}</div>` : first;
+}
+
 /**
  * Build the HTML value of every display field for one word, exactly as the
  * exporter writes it into the note. Single source of truth so the preview can
@@ -271,11 +313,12 @@ export function buildNoteFields(
 	const Definitions = word.Definitions;
 	const common = commonReadingIndex(word.readings ?? [], word.listSyllable);
 	const exOpts = template.exampleOptions ?? DEFAULT_TEMPLATE.exampleOptions;
+	const own = word.own;
 
 	const posChips = word.pos
-		.map((c) => {
+		.map((c, i) => {
 			const dom = c === word.dominantPos ? ' pos-dominant' : '';
-			return `<span class="pos-chip${dom}">${posDisplay(c)}</span>`;
+			return `<span class="pos-chip${dom}">${own && !own.both ? own.pos[i] : posDisplay(c)}</span>`;
 		})
 		.join('');
 
@@ -288,9 +331,23 @@ export function buildNoteFields(
 		(norm(word.SimpleMeaning) === norm(Definitions) ||
 			norm(word.SimpleMeaning) === norm(word.commonMeaning));
 	const simpleText = dupSimple ? '' : word.SimpleMeaning || '';
-	const simpleMeaning = simpleText
-		? `<div class="info-card-title">Common Meaning</div><div class="simple-content">${simpleText}</div>`
-		: '';
+	const titled = (content: string) => `<div class="info-card-title">${msg('Common Meaning')}</div>${content}`;
+	let simpleMeaning = '';
+	if (!own) {
+		if (simpleText) simpleMeaning = titled(`<div class="simple-content">${simpleText}</div>`);
+	} else if (
+		// The same rule in the other language: it goes when the definitions beside it say no more.
+		opts.keepCommonMeaning ||
+		(own.both && simpleText) ||
+		norm(own.simple) !== norm(own.readings.join(' '))
+	) {
+		const text = word.SimpleMeaning || '';
+		simpleMeaning = titled(
+			own.both && text && norm(text) !== norm(own.simple)
+				? `<div class="simple-content"><div${inLanguage(own.code)}>${own.simple}</div><div lang="en" style="font-weight:400;${UNDER}">${text}</div></div>`
+				: `<div class="simple-content"${inLanguage(own.code)}>${own.simple}</div>`
+		);
+	}
 
 	// Definitions: one meaning-container per reading (always every reading), the
 	// common one first — see commonFirst().
@@ -298,6 +355,7 @@ export function buildNoteFields(
 	const zhu = commonFirst(Zhuyin.split(', '), common);
 	const def = commonFirst(Definitions.split(' │ '), common);
 	const syllableSp = commonFirst(word.Syllable.split(', '), common);
+	const ownDef = commonFirst(own?.readings ?? [], common);
 	// "Most common pinyin only" affects ONLY the standalone Pinyin/Zhuyin fields;
 	// with it off they list every reading, still common-first so the hero's first
 	// syllable is the one the hanzi is coloured by.
@@ -307,9 +365,7 @@ export function buildNoteFields(
 	const definition: string[] = [];
 	const sayReadings = !!opts.readingAudio && pin.length > 1;
 	for (let i = 0; i < pin.length; i++) {
-		const say = sayReadings
-			? readingAudioButton(readingClips(syllableSp[i] ?? '', opts.syllables), i === 0)
-			: '';
+		const speaker = sayReadings ? readingAudioButton(readingClips(syllableSp[i] ?? '', opts.syllables), i === 0) : '';
 		const sp = (syllableSp[i] ?? '').split(' ');
 		let simp = '';
 		let trad = '';
@@ -326,9 +382,9 @@ export function buildNoteFields(
         <span id="char-trad-id">${trad}</span>
         <span class="sep">〕</span>
     </div>
-    ${say ? `<div class="reading-line"><div class="pinyin">${pin[i]}</div>${say}</div>` : `<div class="pinyin">${pin[i]}</div>`}
+    ${speaker ? `<div class="reading-line"><div class="pinyin">${pin[i]}</div>${speaker}</div>` : `<div class="pinyin">${pin[i]}</div>`}
     <div class="zhuyin">${zhu[i]}</div>
-    <div class="meaning">${formatDefinition(def[i] ?? '')}</div>
+    ${definitionHtml(def[i] ?? '', own, ownDef[i])}
 </div>`);
 	}
 
@@ -336,13 +392,16 @@ export function buildNoteFields(
 	// titled card chrome lives in the value so the wrapper self-hides when empty.
 	const bd = word.breakdown.length > 1 ? word.breakdown : [];
 	const breakdownTiles = bd
-		.map(
-			(c) =>
-				`<div class="bd-item"><span class="bd-char">${c.character}</span><span class="bd-py">${c.pinyin}</span><span class="bd-def">${c.definition}</span></div>`
-		)
+		.map((c, i) => {
+			const text = own?.characters[i];
+			const said = text ? `<span class="bd-def"${inLanguage(own!.code)}>${text}</span>` : '';
+			const english =
+				said && !own!.both ? '' : `<span class="bd-def"${said ? ' lang="en" style="opacity:.72"' : ''}>${c.definition}</span>`;
+			return `<div class="bd-item"><span class="bd-char">${c.character}</span><span class="bd-py">${c.pinyin}</span>${said}${english}</div>`;
+		})
 		.join('');
 	const breakdownHtml = breakdownTiles
-		? `<div class="info-card-title">Character Breakdown</div><div class="breakdown-row">${breakdownTiles}</div>`
+		? `<div class="info-card-title">${msg('Character Breakdown')}</div><div class="breakdown-row">${breakdownTiles}</div>`
 		: '';
 
 	const seen = new Set<string>();
@@ -359,7 +418,7 @@ export function buildNoteFields(
 		})
 		.join('');
 	const radicalHtml = radicalChips
-		? `<div class="info-card-title">Radical</div><div class="radical-row">${radicalChips}</div>`
+		? `<div class="info-card-title">${msg('Radical')}</div><div class="radical-row">${radicalChips}</div>`
 		: '';
 
 	const examplesHtml = examples

@@ -4,6 +4,7 @@
  * Kept free of sql.js / $app/paths so they unit-test in the fast `node` project.
  * The data itself comes from cedict.db (`word_levels.level`, `cedict.rank`).
  */
+import { msg } from '../tr';
 
 /**
  * Frequency band label from a CEDICT word rank (1 = most common).
@@ -11,12 +12,12 @@
  */
 export function frequencyBand(rank: number | null | undefined): string | null {
 	if (rank == null || rank <= 0) return null;
-	if (rank <= 100) return 'Top 100';
-	if (rank <= 500) return 'Top 500';
-	if (rank <= 1000) return 'Top 1000';
-	if (rank <= 2000) return 'Top 2000';
-	if (rank <= 5000) return 'Top 5000';
-	if (rank <= 10000) return 'Top 10000';
+	if (rank <= 100) return msg('Top 100');
+	if (rank <= 500) return msg('Top 500');
+	if (rank <= 1000) return msg('Top 1000');
+	if (rank <= 2000) return msg('Top 2000');
+	if (rank <= 5000) return msg('Top 5000');
+	if (rank <= 10000) return msg('Top 10000');
 	return '10000+';
 }
 

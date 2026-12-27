@@ -2,7 +2,7 @@
 // preference. Reactive (runes) so the nav menu can show/hide its Share entry.
 
 export const SITE = 'https://krmanik.github.io/Anki-xiehanzi';
-export const REPO = 'https://github.com/krmanik/Anki-xiehanzi';
+export { REPO } from './contact';
 const SHARE_TEXT =
 	'Learn to read & write Chinese with Anki-xiehanzi — free hanzi writing decks for Anki.';
 

@@ -9,6 +9,7 @@
 
 import { base } from '$app/paths';
 import { toneOfPinyin } from '$lib/tone';
+import { msg, tr } from './tr';
 
 export interface RadicalExample {
 	/** the example character */
@@ -268,7 +269,7 @@ export function filterRadicals(radicals: Radical[], query: string): Radical[] {
 		if (r.kana.includes(q) || r.hangul.includes(q)) return true;
 		if (r.examples.some((e) => e.char === q)) return true;
 		const haystack = stripTones(
-			[r.pinyin, r.meaning, r.hanviet, r.romaji, r.romaja, r.colloquial?.english ?? ''].join(' ')
+			[r.pinyin, r.meaning, tr(`${r.meaning}^radical`), r.hanviet, r.romaji, r.romaja, r.colloquial?.english ?? ''].join(' ')
 		).replace(/\s+/g, '');
 		return haystack.includes(compact);
 	});
@@ -277,10 +278,10 @@ export function filterRadicals(radicals: Radical[], query: string): Radical[] {
 export type RadicalSort = 'number' | 'strokes' | 'frequency' | 'pinyin';
 
 export const RADICAL_SORTS: { value: RadicalSort; label: string }[] = [
-	{ value: 'number', label: 'Kangxi order' },
-	{ value: 'strokes', label: 'Stroke count' },
-	{ value: 'frequency', label: 'Most productive first' },
-	{ value: 'pinyin', label: 'Pinyin A–Z' }
+	{ value: 'number', label: msg('Kangxi order') },
+	{ value: 'strokes', label: msg('Stroke count') },
+	{ value: 'frequency', label: msg('Most productive first') },
+	{ value: 'pinyin', label: msg('Pinyin A–Z') }
 ];
 
 /** Sort a copy of `radicals`; Kangxi number is the tiebreak everywhere. */
@@ -315,11 +316,11 @@ export function radicalTone(pinyin: string): number {
  * to well over 500 (艹, 氵), so the bands are logarithmic rather than even.
  */
 export function productivityBand(frequency: number): string {
-	if (frequency >= 300) return 'Very common';
-	if (frequency >= 100) return 'Common';
-	if (frequency >= 30) return 'Moderate';
-	if (frequency >= 5) return 'Uncommon';
-	return 'Rare';
+	if (frequency >= 300) return msg('Very common');
+	if (frequency >= 100) return msg('Common');
+	if (frequency >= 30) return msg('Moderate');
+	if (frequency >= 5) return msg('Uncommon');
+	return msg('Rare');
 }
 
 /**
@@ -383,7 +384,7 @@ export function radicalOf(
 
 /** "月 · yuè · moon" — a one-line label for lists and page titles. */
 export function radicalLabel(r: Radical): string {
-	return [r.char, r.pinyin, r.meaning].filter(Boolean).join(' · ');
+	return [r.char, r.pinyin, tr(`${r.meaning}^radical`)].filter(Boolean).join(' · ');
 }
 
 /** Group radicals by stroke count, ascending, for the browse-by-strokes view. */

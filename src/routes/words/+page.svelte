@@ -85,7 +85,7 @@
 			wanted: model,
 			media: [
 				...DECK_IMG_MEDIA.map((name) => ({ name, url: `/img/${name}` })),
-				...deckDataMedia(usesWriter).map((name) => ({ name, url: `/data/${name}` }))
+				...deckDataMedia(usesWriter).map(({ name, path }) => ({ name, url: `/data/${path}` }))
 			],
 			strokes: usesWriter
 		};

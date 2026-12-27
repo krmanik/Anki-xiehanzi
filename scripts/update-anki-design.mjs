@@ -53,7 +53,7 @@ if (!apply) {
 
 const files = [
 	...DECK_IMG_MEDIA.map((name) => ({ name, path: join(staticDir, 'img', name) })),
-	...deckDataMedia(usesWriter).map((name) => ({ name, path: join(staticDir, 'data', name) }))
+	...deckDataMedia(usesWriter, true).map(({ name, path }) => ({ name, path: join(staticDir, 'data', path) }))
 ].map(({ name, path }) => ({ name, data: readFileSync(path).toString('base64') }));
 
 await applyDesign(client, plan, model, files);

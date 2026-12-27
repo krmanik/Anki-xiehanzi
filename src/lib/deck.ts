@@ -488,10 +488,7 @@ export function renderCardHtml(opts: {
 		.replace(/_xhz-syl-([a-z]+[1-5])\.mp3/g, `${data}audio/syllables/$1.mp3`)
 		.replace(/src="_/g, `src="${asset}_`);
 
-	const styles = (ownCss ? css : CONSTANTS.DECK_CSS + css).replaceAll(
-		'url(_MaterialIcons-Regular.woff2)',
-		`url(${asset}_MaterialIcons-Regular.woff2)`
-	);
+	const styles = (ownCss ? css : CONSTANTS.CARD_CSS + css).replaceAll('url(_', `url(${asset}_`);
 	return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>html,body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}${styles}</style></head>
 <body class="card">${PREVIEW_PERSISTENCE_SHIM}${body}</body></html>`;
@@ -637,6 +634,8 @@ export interface GenerateDeckOptions {
 	 * importer sees the same schema and updates instead of skipping.
 	 */
 	shapeModel?: (model: DeckModelProps) => DeckModelProps;
+	/** The card speaks the reader's language: its files go in too (`dict/cardLanguages.ts`). The HSK decks. */
+	languages?: boolean;
 	/** How many audio clips to fetch at once (default DEFAULT_AUDIO_CONCURRENCY). */
 	audioConcurrency?: number;
 	/**
@@ -682,7 +681,8 @@ export async function buildDeckPackage(opts: GenerateDeckOptions): Promise<any> 
 		tabContent,
 		includeAudio,
 		template,
-		deckName: opts.noteTypeDeck
+		deckName: opts.noteTypeDeck,
+		languages: opts.languages
 	});
 	const built = opts.shapeModel ? opts.shapeModel(spec.model) : spec.model;
 	const model = new Model(built);
@@ -761,7 +761,7 @@ export async function buildDeckPackage(opts: GenerateDeckOptions): Promise<any> 
 	// `deckDataMedia`). anki-tts (sentence audio) is loaded from its own CDN
 	// instead — see ANKI_TTS_SCRIPT in dict/contants.ts.
 	const mediaFiles = [...DECK_IMG_MEDIA];
-	const dataFiles = deckDataMedia(usesWriter);
+	const dataFiles = deckDataMedia(usesWriter, opts.languages);
 	if (usesWriter) {
 		try {
 			const dataJson = await buildHanziData(
@@ -899,7 +899,7 @@ export async function buildDeckPackage(opts: GenerateDeckOptions): Promise<any> 
 	try {
 		const items = await Promise.all([
 			...mediaFiles.map((f) => fetchFile(f).then((blob) => ({ blob, name: f }))),
-			...dataFiles.map((f) => fetchDataFile(f).then((blob) => ({ blob, name: f })))
+			...dataFiles.map(({ name, path }) => fetchDataFile(path).then((blob) => ({ blob, name })))
 		]);
 		items.forEach(({ blob, name }) => {
 			if (blob) {

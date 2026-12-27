@@ -370,6 +370,17 @@ export function radicalsByGlyph(radicals: Radical[]): Map<string, Radical> {
 	return out;
 }
 
+/**
+ * The radical of a character. 阝 stands for two: on the left it is 阜, mound (阳, 院),
+ * on the right 邑, city (都, 那), which is what `radicalsByGlyph` gives for it.
+ */
+export function radicalOf(
+	names: Map<string, Radical>,
+	{ radical, decomposition }: { radical: string; decomposition: string }
+): Radical | undefined {
+	return names.get(decomposition.startsWith('⿰阝') ? '阜' : radical);
+}
+
 /** "月 · yuè · moon" — a one-line label for lists and page titles. */
 export function radicalLabel(r: Radical): string {
 	return [r.char, r.pinyin, r.meaning].filter(Boolean).join(' · ');

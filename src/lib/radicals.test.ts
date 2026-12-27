@@ -7,6 +7,7 @@ import {
 	glyphUrl,
 	productivityBand,
 	radicalLabel,
+	radicalOf,
 	radicalsByGlyph,
 	radicalTone,
 	premiumExtras,
@@ -323,5 +324,14 @@ describe('radicalsByGlyph', () => {
 
 	it('resolves the alternate forms the character table uses', () => {
 		expect(radicalsByGlyph([walk, meat]).get('⺼')?.char).toBe('肉');
+	});
+
+	it('tells the two 阝 apart by the side they stand on', () => {
+		const names = radicalsByGlyph([
+			make({ number: 163, char: '邑', variants: ['阝'], meaning: 'city', pinyin: 'yì' }),
+			make({ number: 170, char: '阜', variants: ['阝'], meaning: 'mound', pinyin: 'fù' })
+		]);
+		expect(radicalOf(names, { radical: '阝', decomposition: '⿰阝日' })?.meaning).toBe('mound');
+		expect(radicalOf(names, { radical: '阝', decomposition: '⿰者阝' })?.meaning).toBe('city');
 	});
 });

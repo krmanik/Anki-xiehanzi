@@ -20,7 +20,7 @@ import {
 } from './corrections';
 import { rankSentences } from './sentences';
 import { cleanGloss } from './simpleMeaning';
-import { loadRadicals, radicalsByGlyph, type Radical } from '../radicals';
+import { loadRadicals, radicalOf, radicalsByGlyph, type Radical } from '../radicals';
 import {
 	commonness,
 	hasToneMarker,
@@ -477,7 +477,7 @@ export async function characterBreakdown(word: string): Promise<CharInfo[]> {
 		.catch(() => null);
 	const [infos, names] = await Promise.all([lookupCharacters(chars), radicalNames]);
 	return infos.map((info) => {
-		const r = names?.get(info.radical);
+		const r = names && radicalOf(names, info);
 		return r ? { ...info, radicalPinyin: r.pinyin, radicalMeaning: r.meaning } : info;
 	});
 }

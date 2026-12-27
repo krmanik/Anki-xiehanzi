@@ -6,6 +6,7 @@
 	import X from '@lucide/svelte/icons/x';
 	import ScoreRing from '$lib/components/learn/ScoreRing.svelte';
 	import { path } from '$lib/learn/store.svelte';
+	import Meaning from '$lib/components/Meaning.svelte';
 	import { prefs } from '$lib/reader/prefs.svelte';
 	import { wordInfo, type PageWord, type WordInfo } from '$lib/reader/words';
 	import { buttonClass, chipClass, ICON_BUTTON, levelChip, SEG } from '$lib/ui/styles';
@@ -80,7 +81,7 @@
 						{#if info.level}<span class="rounded-full px-1.5 text-[11px] font-semibold {levelChip(info.level === 7 ? '7-9' : String(info.level), false)}">HSK {info.level === 7 ? '7–9' : info.level}</span>{/if}
 						{#if n > 1}<span class="text-xs text-muted">×{n}</span>{/if}
 					</span>
-					<span class="mt-0.5 line-clamp-1 text-sm text-muted">{path.word(info.word)?.m || info.gloss}</span>
+					<span class="mt-0.5 line-clamp-1 text-sm text-muted"><Meaning word={info.word} english={path.word(info.word)?.m || info.gloss} /></span>
 				</button>
 				<button type="button" class="{ICON_BUTTON} size-11 sm:size-10 {known ? '!text-ok-ink' : ''}" aria-pressed={known} title={known ? 'Known' : 'I know it'} aria-label="I know {info.word}" disabled={known && !prefs.marked(info.word)} onclick={() => prefs.mark(info.word, !prefs.marked(info.word))}><Check class="size-[18px]" /></button>
 				<button type="button" class="{ICON_BUTTON} size-11 sm:size-10 {isSaved ? '!text-ok-ink' : ''}" aria-pressed={isSaved} title={isSaved ? 'Saved' : 'Save'} aria-label="Save {info.word}" onclick={() => onsave([info.word], !isSaved)}>

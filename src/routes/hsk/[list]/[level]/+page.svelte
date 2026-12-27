@@ -26,6 +26,8 @@
 	import { findDeck, formatBytes, loadHskDecks, type HskDeckManifest } from '$lib/hskDecks';
 	import { setPendingWords, type PendingThen } from '$lib/hskHandoff';
 	import { playHskWord } from '$lib/hskAudio';
+	import Meaning from '$lib/components/Meaning.svelte';
+	import { meanings } from '$lib/meanings.svelte';
 	import { Button, DataTable, ICON_BUTTON, ISLAND_GHOST, ISLAND_PRIMARY, PAGE, toneText } from '$lib/ui';
 	import BookOpen from '@lucide/svelte/icons/book-open';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
@@ -69,6 +71,9 @@
 
 	const sorted = $derived(sortEntries(entries, sort));
 	const byKey = $derived(new Map(entries.map((e) => [entryKey(e), e])));
+	/** Only the New HSK's levels say which meaning of a word they list. */
+	const place = (e: HskEntry) => ({ level: listId === 'new' ? level : undefined, pinyin: e.p });
+	const searchText = (e: HskEntry) => `${entrySearchText(e)} ${meanings.of(e.s, place(e))}`;
 	const pick = (keys: string[]) => keys.map((k) => byKey.get(k)).filter((e): e is HskEntry => !!e);
 
 	$effect(() => {
@@ -185,7 +190,7 @@
 				rows={sorted}
 				key={entryKey}
 				total={loading ? data.count : undefined}
-				text={entrySearchText}
+				text={searchText}
 				facets={(e) => e.o ?? []}
 				rowLabel={(e) => e.s}
 				maxFacets={6}
@@ -244,7 +249,7 @@
 								<BookOpen class="size-[18px]" />
 							</a>
 						</div>
-						<p class="m-0 line-clamp-2 min-w-0 text-[15px] text-muted sm:text-base sm:text-ink">{listMeaning(e.m)}</p>
+						<p class="m-0 line-clamp-2 min-w-0 text-[15px] text-muted sm:text-base sm:text-ink"><Meaning word={e.s} {...place(e)} english={listMeaning(e.m)} /></p>
 						<p class="m-0 hidden text-sm text-muted lg:block">{(e.o ?? []).slice(0, 2).join(' · ')}</p>
 					</div>
 				{/snippet}

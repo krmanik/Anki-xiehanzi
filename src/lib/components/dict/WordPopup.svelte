@@ -17,6 +17,7 @@
 	import { listReadingOf, lookup, type CedictEntry } from '$lib/dict/cedict';
 	import { leadReading, orderReadings, senses } from '$lib/dictionary';
 	import { listMeaning } from '$lib/hsk';
+	import { meanings } from '$lib/meanings.svelte';
 	import { hskLevel } from '$lib/reader/segment';
 	import { levelChip } from '$lib/ui/styles';
 	import { toneOfPinyin } from '$lib/tone';
@@ -198,14 +199,16 @@
 		</div>
 
 		<div class="mt-1.5 grid gap-2">
-			{#each readings as reading (reading.syllable)}
+			{#each readings as reading, k (reading.syllable)}
+				{@const own = meanings.reading(entry.simplified, reading.syllable, k === 0)}
 				<div>
 					<p class="font-medium">
 						{#each pinyinParts(reading.pinyinPlain) as p, i (i)}{i
 								? ' '
 								: ''}<span class={colorize ? `tone${p.tone}` : ''}>{p.syl}</span>{/each}
 					</p>
-					<ol class="mt-0.5 grid gap-0.5 text-ink">
+					{#if own}<p class="mt-0.5 text-[15px] font-medium text-ink"><bdi lang={meanings.language.code}>{own}</bdi></p>{/if}
+					<ol class="mt-0.5 grid gap-0.5 {own ? 'text-muted' : 'text-ink'}">
 						{#each senses(reading.definition) as sense, i (i)}
 							<li class="flex gap-1.5">
 								<span class="text-muted">{i + 1}.</span>
@@ -263,8 +266,8 @@
 								>{hitReadings[0].pinyinPlain}</span
 							>{/if}
 						<span class="min-w-0 flex-1 truncate text-xs text-muted"
-							>{senses(hitReadings[0]?.definition ?? '')[0] ||
-								(hit.entry.commonMeaning !== '#' ? hit.entry.commonMeaning : '')}</span
+							><bdi>{meanings.of(hit.ch) || senses(hitReadings[0]?.definition ?? '')[0] ||
+								(hit.entry.commonMeaning !== '#' ? hit.entry.commonMeaning : '')}</bdi></span
 						>
 					</button>
 				{:else}

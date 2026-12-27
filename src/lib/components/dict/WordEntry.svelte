@@ -34,6 +34,8 @@
 	import { prepareRecording, speak } from '$lib/dict/audio';
 	import { findHskEntry, listMeaning, rowMeaning, type HskEntry } from '$lib/hsk';
 	import { currentTheme } from '$lib/theme.svelte';
+	import Meaning from '$lib/components/Meaning.svelte';
+	import { meanings } from '$lib/meanings.svelte';
 	import { buttonClass } from '$lib/ui';
 	import { toneColor } from '$lib/ui/cssVar';
 	import { preloadSyllables } from '$lib/dict/syllableAudio';
@@ -247,7 +249,8 @@
 
 			<!-- Readings: one block per pronunciation, its senses under it -->
 			<div class="mt-5 grid gap-4">
-				{#each readings as reading (reading.syllable)}
+				{#each readings as reading, k (reading.syllable)}
+					{@const own = meanings.reading(entry.simplified, reading.syllable, k === 0)}
 					<div class="border-t border-line pt-3 first:border-0 first:pt-0">
 						<p class="flex flex-wrap items-baseline gap-3">
 							<!-- eslint-disable-next-line svelte/no-at-html-tags -->
@@ -272,7 +275,8 @@
 								<Volume2 size={14} />
 							</button>
 						</p>
-						<ol class="mt-1.5 grid gap-1 text-[15px] text-ink">
+						{#if own}<p class="mt-1 mb-0 text-[17px] font-medium text-ink"><bdi lang={meanings.language.code}>{own}</bdi></p>{/if}
+						<ol class="mt-1.5 grid gap-1 text-[15px] {own ? 'text-muted' : 'text-ink'}">
 							{#each senses(reading.definition).map(listMeaning).filter(Boolean) as sense, i (i)}
 								<li class="flex gap-2">
 									<span class="font-mono text-xs leading-6 text-muted/70">{i + 1}</span>
@@ -317,7 +321,7 @@
 									{openChar === glyph ? 'border-transparent bg-sunk' : 'border-line hover:border-accent'}"
 								>
 									<span class="text-xl leading-none" lang="zh-Hans">{glyph}</span>
-									<span class="min-w-0 flex-1 truncate text-xs text-muted">{info?.definition ?? ''}</span>
+									<span class="min-w-0 flex-1 truncate text-xs text-muted"><Meaning word={glyph} english={info?.definition ?? ''} /></span>
 									<ChevronDown
 										size={14}
 										class="shrink-0 text-muted/70 {openChar === glyph ? 'rotate-180' : ''}"
@@ -413,7 +417,7 @@
 							>
 								<span class="text-lg" lang="zh-Hans">{c.simplified}</span>
 								<span class="text-xs text-muted">{c.pinyin}</span>
-								<span class="min-w-0 flex-1 truncate text-xs text-muted">{c.meaning}</span>
+								<span class="min-w-0 flex-1 truncate text-xs text-muted"><Meaning word={c.simplified} english={c.meaning} /></span>
 							</button>
 						</li>
 					{/each}

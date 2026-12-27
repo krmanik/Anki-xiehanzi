@@ -35,6 +35,7 @@
 	import Volume2 from '@lucide/svelte/icons/volume-2';
 	import { toneColor } from '$lib/ui/cssVar';
 	import { currentTheme } from '$lib/theme.svelte';
+	import Meaning from '$lib/components/Meaning.svelte';
 
 	let {
 		char,
@@ -147,7 +148,7 @@
 			<div class="text-center">
 				<p class="text-lg font-semibold tone{tone}">{info?.pinyin || '—'}</p>
 				{#if info?.definition}
-					<p class="text-sm text-muted">{info.definition}</p>
+					<p class="text-sm text-muted"><Meaning word={char} english={info.definition} /></p>
 				{/if}
 				<button
 					type="button"
@@ -193,7 +194,7 @@
 								<span class="min-w-0">
 									<span class="block text-xs text-muted">{part.pinyin}</span>
 									<span class="block max-w-40 truncate text-xs text-ink"
-										>{part.definition}</span
+										><Meaning word={part.character} english={part.definition} /></span
 									>
 									{#if role}
 										<span
@@ -280,7 +281,7 @@
 							>
 								<span class="text-lg" lang="zh-Hans">{word.simplified}</span>
 								<span class="text-xs text-muted">{word.pinyin}</span>
-								<span class="min-w-0 flex-1 truncate text-xs text-muted">{word.meaning}</span>
+								<span class="min-w-0 flex-1 truncate text-xs text-muted"><Meaning word={word.simplified} english={word.meaning} /></span>
 							</button>
 						</li>
 					{/each}
@@ -302,7 +303,7 @@
 						>
 							<span class="text-2xl leading-none" lang="zh-Hans">{rel.character}</span>
 							<span class="text-xs text-muted">{rel.pinyin}</span>
-							<span class="max-w-24 truncate text-xs text-muted">{rel.definition}</span>
+							<span class="max-w-24 truncate text-xs text-muted"><Meaning word={rel.character} english={rel.definition} /></span>
 						</button>
 					{/each}
 				</div>

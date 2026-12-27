@@ -16,6 +16,7 @@
 	import { page } from '$app/state';
 	import { onMount, tick } from 'svelte';
 	import WordEntry from '$lib/components/dict/WordEntry.svelte';
+	import Meaning from '$lib/components/Meaning.svelte';
 	import { loadCedict, searchDictionary } from '$lib/dict/cedict';
 	import { autoPick, levelLabels, queryKind, selectOnSearch, type SearchHit } from '$lib/dictionary';
 	import { colorizeHanzi } from '$lib/tone';
@@ -307,7 +308,7 @@
 										</span>
 									{/each}
 								</span>
-								<span class="mt-0.5 line-clamp-2 block text-sm text-muted">{hit.meaning}</span>
+								<span class="mt-0.5 line-clamp-2 block text-sm text-muted"><Meaning word={hit.simplified} english={hit.meaning} /></span>
 							</button>
 							<button
 								type="button"
@@ -417,7 +418,7 @@
 									{daily.y}
 									<button type="button" onclick={() => playHskWord(daily.s, daily.p)} class="grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-sunk text-ink hover:bg-line" aria-label="Play {daily.s}"><Volume2 class="size-4" /></button>
 								</div>
-								<p class="mt-1 mb-4 text-[16px] text-muted">{daily.m}</p>
+								<p class="mt-1 mb-4 text-[16px] text-muted"><Meaning word={daily.s} level={daily.level} pinyin={daily.p} english={daily.m} /></p>
 								<div class="flex flex-wrap gap-2">
 									<button type="button" onclick={() => open(daily.s)} class={buttonClass('primary', 'sm')}>Open entry</button>
 									{#if learning(daily.s)}

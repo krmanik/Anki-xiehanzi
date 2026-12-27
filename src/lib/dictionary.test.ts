@@ -147,7 +147,7 @@ describe('decomposition', () => {
 	});
 
 	it('describes the structure in one line', () => {
-		expect(describeStructure('⿱八刀')).toBe('Written top to bottom: 八 + 刀.');
+		expect(describeStructure('⿱八刀')).toBe('top to bottom: 八 + 刀');
 		expect(describeStructure('一', '一')).toBe('');
 	});
 });

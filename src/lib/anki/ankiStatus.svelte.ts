@@ -5,6 +5,7 @@
  * permission request pops a dialog in Anki and must follow a click.
  */
 import { createAnkiConnect, type AnkiConnect, type AnkiStatus } from './ankiConnect';
+import { msg } from '../tr';
 
 export const anki = $state<{ status: AnkiStatus | 'idle' | 'checking'; version?: number; error?: string }>({
 	status: 'idle'
@@ -69,11 +70,11 @@ export function checkAnki(): Promise<AnkiStatus> {
 
 /** What to tell the reader for each state. One line each. */
 export const ANKI_STATUS_TEXT: Record<AnkiStatus | 'idle' | 'checking', string> = {
-	idle: 'Not checked',
-	checking: 'Looking for Anki… Allow it if your browser or Anki asks.',
-	unreachable: 'Anki not found. Open Anki with AnkiConnect, allow this site if your browser asks, then try again.',
-	denied: 'Anki said no. Allow this site in AnkiConnect, then try again.',
-	'needs-key': 'Your AnkiConnect uses an API key, which this site does not support yet.',
-	outdated: 'AnkiConnect is out of date. Update it in Tools → Add-ons.',
-	ready: 'Connected to Anki'
+	idle: msg('Not checked'),
+	checking: msg('Looking for Anki… Allow it if your browser or Anki asks.'),
+	unreachable: msg('Anki not found. Open Anki with AnkiConnect, allow this site if your browser asks, then try again.'),
+	denied: msg('Anki said no. Allow this site in AnkiConnect, then try again.'),
+	'needs-key': msg('Your AnkiConnect uses an API key, which this site does not support yet.'),
+	outdated: msg('AnkiConnect is out of date. Update it in Tools → Add-ons.'),
+	ready: msg('Connected to Anki')
 };

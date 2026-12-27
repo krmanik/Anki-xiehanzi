@@ -7,6 +7,7 @@
 	import { buttonClass, FIELD_INPUT, ICON_BUTTON } from '$lib/ui/styles';
 	import Panel from './Panel.svelte';
 	import PdfThumb from './PdfThumb.svelte';
+	import { tr } from '$lib/tr';
 
 	interface Props {
 		entries: TocEntry[];
@@ -41,10 +42,10 @@
 	});
 </script>
 
-<Panel label="Contents" side="left" {docked} {onclose}>
-	<header class="flex items-center justify-between py-2 pr-2 pl-5">
-		<h2 class="m-0 text-[19px] font-bold text-ink">{thumbs ? 'Pages' : 'Contents'}</h2>
-		<button type="button" class="{ICON_BUTTON} size-11 sm:size-10" aria-label="Close" onclick={onclose}><X class="size-5" /></button>
+<Panel label={tr('Contents')} side="left" {docked} {onclose}>
+	<header class="flex items-center justify-between py-2 pe-2 ps-5">
+		<h2 class="m-0 text-[19px] font-bold text-ink">{thumbs ? tr('Pages') : tr('Contents')}</h2>
+		<button type="button" class="{ICON_BUTTON} size-11 sm:size-10" aria-label={tr('Close')} onclick={onclose}><X class="size-5" /></button>
 	</header>
 	{#if doc}
 		<form
@@ -56,22 +57,22 @@
 				n = '';
 			}}
 		>
-			<label class="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-card bg-sunk px-4 text-muted">Page<input class="{FIELD_INPUT} !text-base" bind:value={n} inputmode="numeric" placeholder="1 – {count}" /></label>
-			<button class={buttonClass('primary')}>Go</button>
+			<label class="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-card bg-sunk px-4 text-muted">{tr('Page')}<input class="{FIELD_INPUT} !text-base" bind:value={n} inputmode="numeric" placeholder="1 – {count}" /></label>
+			<button class={buttonClass('primary')}>{tr('Go')}</button>
 		</form>
 	{/if}
 	<ol bind:this={list} class="m-0 flex-1 list-none overflow-y-auto overscroll-contain border-t border-line p-2.5 {thumbs ? 'grid grid-cols-2 content-start gap-x-4 gap-y-3 px-5 py-4' : ''}" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))" lang="zh-Hans">
 		{#if thumbs && doc}
 			{#each { length: count }, i (i)}
 				<li>
-					<button type="button" aria-label="Page {i + 1}" aria-current={i === at ? 'true' : undefined} onclick={() => onjump(i)} class="block w-full cursor-pointer rounded-lg border-0 bg-transparent p-1.5 text-center text-[13px] font-semibold tabular-nums transition-colors focus-visible:outline-3 focus-visible:outline-accent {i === at ? 'bg-ok-soft text-ok-ink ring-2 ring-ok' : 'text-muted hover:text-ink'}">
+					<button type="button" aria-label={tr('Page {n}', { n: i + 1 })} aria-current={i === at ? 'true' : undefined} onclick={() => onjump(i)} class="block w-full cursor-pointer rounded-lg border-0 bg-transparent p-1.5 text-center text-[13px] font-semibold tabular-nums transition-colors focus-visible:outline-3 focus-visible:outline-accent {i === at ? 'bg-ok-soft text-ok-ink ring-2 ring-ok' : 'text-muted hover:text-ink'}">
 						<PdfThumb {doc} index={i} /><span class="mt-1 block">{i + 1}</span>
 					</button>
 				</li>
 			{/each}
 		{:else}
 			{#each entries as c, i (i)}
-				<li><button type="button" aria-current={i === here ? 'true' : undefined} onclick={() => onjump(c.at)} class="w-full cursor-pointer rounded-xl border-0 px-3 py-2.5 text-left text-[15.5px] leading-snug transition-colors focus-visible:outline-3 focus-visible:-outline-offset-2 focus-visible:outline-accent {i === here ? 'bg-ok-soft font-semibold text-ok-ink' : 'bg-transparent text-ink hover:bg-sunk'}">{c.title}</button></li>
+				<li><button type="button" aria-current={i === here ? 'true' : undefined} onclick={() => onjump(c.at)} class="w-full cursor-pointer rounded-xl border-0 px-3 py-2.5 text-start text-[15.5px] leading-snug transition-colors focus-visible:outline-3 focus-visible:-outline-offset-2 focus-visible:outline-accent {i === here ? 'bg-ok-soft font-semibold text-ok-ink' : 'bg-transparent text-ink hover:bg-sunk'}">{c.title}</button></li>
 			{/each}
 		{/if}
 	</ol>

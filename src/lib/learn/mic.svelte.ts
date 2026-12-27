@@ -3,6 +3,7 @@
  * sound stays in this page's memory: never saved, never sent.
  */
 import { decodeAudio } from './decodeAudio';
+import { tr } from '../tr';
 
 export interface Take {
 	samples: Float32Array;
@@ -35,7 +36,7 @@ export class Mic {
 			this.#stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false } });
 		} catch {
 			this.state = 'idle';
-			this.error = 'No microphone. Allow it in the browser and try again.';
+			this.error = tr('No microphone. Allow it in the browser and try again.');
 			return null;
 		}
 		if (this.#gone) return (this.#release(), null);
@@ -57,7 +58,7 @@ export class Mic {
 			this.#urls.push(url);
 			return { samples, rate, url };
 		} catch {
-			this.error = 'Nothing was recorded. Try again.';
+			this.error = tr('Nothing was recorded. Try again.');
 			return null;
 		}
 	}

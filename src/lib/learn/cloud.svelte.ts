@@ -17,6 +17,7 @@ import { dayKey } from './progress';
 import { syncStep, syncWith, type SyncBackend } from './sync';
 export { safeNext } from './sync';
 import { pack, unpack } from './wire';
+import { dateLocale, tr } from '../tr';
 
 const FLAG = 'xhz-sync';
 /** Quiet time after the last answer before the account is updated (a session end pushes at once). */
@@ -46,20 +47,20 @@ async function loadSdk() {
 export function authMessage(e: unknown): string {
 	const code = (e as { code?: string }).code ?? '';
 	const known: Record<string, string> = {
-		'auth/invalid-credential': 'Wrong email or password.',
-		'auth/wrong-password': 'Wrong email or password.',
-		'auth/user-not-found': 'No account with that email. Create one?',
-		'auth/email-already-in-use': 'That email has an account. Sign in instead.',
-		'auth/weak-password': 'Use at least 6 characters.',
-		'auth/invalid-email': 'Check the email address.',
-		'auth/missing-password': 'Type a password.',
-		'auth/too-many-requests': 'Too many tries. Wait a minute.',
-		'auth/network-request-failed': 'No connection. Try again.',
-		'auth/operation-not-allowed': 'This sign-in is not turned on yet.',
-		'auth/popup-blocked': 'The browser blocked the sign-in window. Allow pop-ups.',
-		'auth/unauthorized-domain': 'Sign-in is not allowed on this site address yet.',
-		'permission-denied': 'The account refused this copy. Sign out and in again.',
-		unavailable: 'No connection. Will retry.'
+		'auth/invalid-credential': tr('Wrong email or password.'),
+		'auth/wrong-password': tr('Wrong email or password.'),
+		'auth/user-not-found': tr('No account with that email. Create one?'),
+		'auth/email-already-in-use': tr('That email has an account. Sign in instead.'),
+		'auth/weak-password': tr('Use at least 6 characters.'),
+		'auth/invalid-email': tr('Check the email address.'),
+		'auth/missing-password': tr('Type a password.'),
+		'auth/too-many-requests': tr('Too many tries. Wait a minute.'),
+		'auth/network-request-failed': tr('No connection. Try again.'),
+		'auth/operation-not-allowed': tr('This sign-in is not turned on yet.'),
+		'auth/popup-blocked': tr('The browser blocked the sign-in window. Allow pop-ups.'),
+		'auth/unauthorized-domain': tr('Sign-in is not allowed on this site address yet.'),
+		'permission-denied': tr('The account refused this copy. Sign out and in again.'),
+		unavailable: tr('No connection. Will retry.')
 	};
 	return known[code] ?? (e instanceof Error ? e.message : String(e));
 }
@@ -105,7 +106,7 @@ class Cloud {
 	}) {
 		const password = (u.providerData ?? []).some((p) => p.providerId === 'password');
 		const made = u.metadata?.creationTime ? Date.parse(u.metadata.creationTime) : NaN;
-		this.user = { name: u.displayName ?? u.email ?? 'You', email: u.email ?? '', photo: u.photoURL, password, since: Number.isNaN(made) ? null : made };
+		this.user = { name: u.displayName ?? u.email ?? tr('You'), email: u.email ?? '', photo: u.photoURL, password, since: Number.isNaN(made) ? null : made };
 	}
 
 	/** On page load: reconnect a learner who signed in before. */
@@ -147,9 +148,9 @@ class Cloud {
 	async resendConfirmation(): Promise<string> {
 		try {
 			const s = await this.#load();
-			if (!s.a.currentUser) return 'Sign in first.';
+			if (!s.a.currentUser) return tr('Sign in first.');
 			await s.auth.sendEmailVerification(s.a.currentUser, backHere());
-			return `Sent. Check ${s.a.currentUser.email} (and spam).`;
+			return tr('Sent. Check {email} (and spam).', { email: s.a.currentUser.email ?? '' });
 		} catch (e) {
 			return authMessage(e);
 		}
@@ -157,11 +158,11 @@ class Cloud {
 
 	/** Emails a reset link. Resolves to a line to show either way. */
 	async resetPassword(email: string): Promise<string> {
-		if (!email.trim()) return 'Type your email first.';
+		if (!email.trim()) return tr('Type your email first.');
 		try {
 			const s = await this.#load();
 			await s.auth.sendPasswordResetEmail(s.a, email.trim(), backHere());
-			return 'Check your inbox for a reset link.';
+			return tr('Check your inbox for a reset link.');
 		} catch (e) {
 			return authMessage(e);
 		}
@@ -170,7 +171,7 @@ class Cloud {
 	async #signInWith(go: (s: Sdk) => Promise<{ displayName: string | null; email: string | null; photoURL: string | null }>) {
 		if (!SYNC_READY) {
 			this.status = 'error';
-			this.error = 'Sync is not set up on this site yet.';
+			this.error = tr('Sync is not set up on this site yet.');
 			return;
 		}
 		this.status = 'connecting';
@@ -214,7 +215,7 @@ class Cloud {
 		try {
 			const s = await this.#load();
 			const u = s.a.currentUser;
-			if (!u) return 'Sign in first.';
+			if (!u) return tr('Sign in first.');
 			if (this.user?.password) await s.auth.reauthenticateWithCredential(u, s.auth.EmailAuthProvider.credential(u.email ?? '', password));
 			else await s.auth.reauthenticateWithPopup(u, new s.auth.GoogleAuthProvider());
 			await s.fs.deleteDoc(s.fs.doc(s.db, 'users', u.uid));
@@ -274,7 +275,7 @@ class Cloud {
 				if (!u.emailVerified) {
 					this.status = 'error';
 					this.unconfirmed = u.email ?? '';
-					this.error = `Confirm your email to sync. Open the link we sent to ${u.email}, then tap Sync now.`;
+					this.error = tr('Confirm your email to sync. Open the link we sent to {email}, then tap Sync now.', { email: u.email ?? '' });
 					return;
 				}
 			}
@@ -344,8 +345,8 @@ export const cloud = new Cloud();
 /** "just now", "5 min ago", "3 h ago", or a date. */
 export function syncedAgo(at: number, now = Date.now()): string {
 	const s = Math.max(0, Math.round((now - at) / 1000));
-	if (s < 45) return 'just now';
-	if (s < 3600) return `${Math.round(s / 60)} min ago`;
-	if (s < 86400) return `${Math.round(s / 3600)} h ago`;
-	return new Date(at).toLocaleDateString('en', { month: 'short', day: 'numeric' });
+	if (s < 45) return tr('just now');
+	if (s < 3600) return tr('{n} min ago', { n: Math.round(s / 60) });
+	if (s < 86400) return tr('{n} h ago', { n: Math.round(s / 3600) });
+	return new Date(at).toLocaleDateString(dateLocale() ?? 'en', { month: 'short', day: 'numeric' });
 }

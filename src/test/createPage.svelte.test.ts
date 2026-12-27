@@ -139,7 +139,7 @@ describe('Create page — style tiles', () => {
 		await user.click(tile(/^Tones/));
 		expect(screen.getByRole('button', { name: /^Tones/, pressed: true })).toBeInTheDocument();
 		const marks = (side: string) =>
-			within(screen.getByRole('region', { name: `${side} of the card` })).getByRole('checkbox', { name: 'Tone marks' });
+			within(screen.getByRole('region', { name: side })).getByRole('checkbox', { name: 'Tone marks' });
 		expect(marks('Front')).not.toBeChecked();
 		expect(marks('Back')).toBeChecked();
 		expect(screen.getByRole('switch', { name: /Audio/ })).toBeChecked();
@@ -151,7 +151,7 @@ describe('Create page — style tiles', () => {
 		const user = userEvent.setup();
 		render(Page);
 		await toStep(user, 'Card style');
-		const back = screen.getByRole('region', { name: 'Back of the card' });
+		const back = screen.getByRole('region', { name: 'Back' });
 		await user.click(within(back).getByRole('button', { name: 'Remove Pinyin from the back' }));
 		expect(screen.getByText(/Custom card/)).toBeInTheDocument();
 
@@ -179,8 +179,8 @@ describe('Create page — field front/back selection', () => {
 		const user = userEvent.setup();
 		render(Page);
 		await toStep(user, 'Card style');
-		const front = screen.getByRole('region', { name: 'Front of the card' });
-		const back = screen.getByRole('region', { name: 'Back of the card' });
+		const front = screen.getByRole('region', { name: 'Front' });
+		const back = screen.getByRole('region', { name: 'Back' });
 		// Standard: hanzi on the front, pinyin on the back only.
 		expect(within(front).getByText('Hanzi')).toBeInTheDocument();
 		expect(within(front).queryByText('Pinyin')).toBeNull();
@@ -201,8 +201,8 @@ describe('Create page — field front/back selection', () => {
 		const user = userEvent.setup();
 		render(Page);
 		await toStep(user, 'Card style');
-		const front = screen.getByRole('region', { name: 'Front of the card' });
-		const back = screen.getByRole('region', { name: 'Back of the card' });
+		const front = screen.getByRole('region', { name: 'Front' });
+		const back = screen.getByRole('region', { name: 'Back' });
 		expect(within(front).queryByRole('checkbox', { name: 'Tone marks' })).toBeNull();
 
 		await user.click(within(front).getByText('Front'));
@@ -226,8 +226,8 @@ describe('Create page — field front/back selection', () => {
 		const user = userEvent.setup();
 		render(Page);
 		await toStep(user, 'Card style');
-		const front = screen.getByRole('region', { name: 'Front of the card' });
-		const back = screen.getByRole('region', { name: 'Back of the card' });
+		const front = screen.getByRole('region', { name: 'Front' });
+		const back = screen.getByRole('region', { name: 'Back' });
 		const rows = () => within(back).getAllByRole('listitem').map((li) => li.textContent?.trim());
 
 		const pinyin = within(back).getByRole('listitem', { name: /^Pinyin/ });
@@ -277,7 +277,7 @@ describe('Create page — export preview', () => {
 		const dialog = screen.getByRole('dialog', { name: 'Export preview' });
 		expect(within(dialog).getByText('HSK level')).toBeInTheDocument();
 		expect(within(dialog).getByText('Frequency')).toBeInTheDocument();
-		expect(within(dialog).getByText('word 1 / 1')).toBeInTheDocument();
+		expect(within(dialog).getByText('Word 1 / 1')).toBeInTheDocument();
 		expect(within(dialog).getByLabelText('next word')).toBeDisabled();
 		await user.click(within(dialog).getByRole('button', { name: 'Back' }));
 		expect(screen.queryByRole('dialog', { name: 'Export preview' })).toBeNull();

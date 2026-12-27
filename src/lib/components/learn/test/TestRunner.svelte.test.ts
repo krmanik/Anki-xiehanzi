@@ -82,8 +82,8 @@ describe('exam mode', () => {
 		expect((await screen.findByRole('timer')).textContent).toContain('3:00');
 		expect(FakeAudio.last.paused).toBe(true);
 		await user.click(btn('Reading'));
-		expect(screen.getByText('20 not answered yet.')).toBeTruthy();
-		await user.click(btn('Go to reading'));
+		expect(screen.getByText('20 questions are not answered yet.')).toBeTruthy();
+		await user.click(btn('Go to: Reading'));
 		expect(screen.getByRole('timer').textContent).toMatch(/20:00|19:59/);
 		expect(screen.queryByRole('region', { name: 'Question 1' })).toBeNull();
 		await user.click(btn('Hand in'));

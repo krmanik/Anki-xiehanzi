@@ -25,7 +25,7 @@
 </script>
 
 <!-- lg:px-5 only — MarkdownLayout provides px-5 on mobile so we don't double it -->
-<div class="mx-auto flex max-w-5xl lg:px-5">
+<div class="mx-auto flex max-w-5xl lg:px-5" lang="en" dir="ltr">
 	<!-- sidebar: lg+ only -->
 	<aside class="hidden w-44 shrink-0 lg:block">
 		<div class="sticky top-20 pt-14">

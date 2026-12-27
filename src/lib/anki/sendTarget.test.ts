@@ -85,7 +85,7 @@ describe('deck names and filtered decks', () => {
 		expect(sentNote('L', 3, 0)).toBe('“L” already had all 3 words: updated in place.');
 		expect(sentNote('L', 5, 1)).toBe('1 word added to “L”; 4 words already there, updated in place.');
 		expect(sentNote('L', 2, undefined)).toBe('In Anki now: “L”.');
-		expect(sentNote('L', 2, 2, ['Writing'])).toBe('2 words added to “L”. Card type no longer in this design stays in Anki: Writing.');
+		expect(sentNote('L', 2, 2, ['Writing'])).toBe('2 words added to “L”. Card types no longer in this design stay in Anki: Writing.');
 	});
 });
 

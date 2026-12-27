@@ -14,6 +14,7 @@
 	import { forecast, hardestWords, memoryNow, monthSummary, strengthSpread } from '$lib/learn/stats';
 	import { path, progress } from '$lib/learn/store.svelte';
 	import { LEARN_CARD, SECTION_BUTTON } from '$lib/ui/styles';
+	import { dateLocale, msg, tr, trn } from '$lib/tr';
 
 	const now = Date.now();
 	const today = dayKey(new Date(now));
@@ -33,10 +34,10 @@
 	const spreadMax = $derived(Math.max(1, ...spread));
 	const weekMax = $derived(Math.max(1, ...week.map((x) => x.count)));
 	const dayName = (key: string, i: number) =>
-		i === 0 ? 'Today' : new Date(`${key}T12:00:00`).toLocaleDateString('en', { weekday: 'short' });
+		i === 0 ? tr('Today') : new Date(`${key}T12:00:00`).toLocaleDateString(dateLocale(), { weekday: 'short' });
 	/** Strength boxes, light to dark: one hue for one measure. */
 	const STRENGTH = ['bg-ok/25', 'bg-ok/40', 'bg-ok/60', 'bg-ok/80', 'bg-ok'];
-	const STRENGTH_NAME = ['New', 'Settling', 'Holding', 'Strong', 'Mastered'];
+	const STRENGTH_NAME = [msg('New'), msg('Settling'), msg('Holding'), msg('Strong'), msg('Mastered')];
 
 	const TILE = `${LEARN_CARD} flex flex-col gap-1 p-4 sm:p-5`;
 	const NUM = 'text-[30px] leading-none font-extrabold tracking-[-0.04em] text-ink tabular-nums sm:text-[36px]';
@@ -45,57 +46,57 @@
 </script>
 
 <header class="mb-5 flex flex-wrap items-end gap-x-4 gap-y-2">
-	<h1 class="m-0 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">Stats</h1>
+	<h1 class="m-0 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">{tr('Stats')}</h1>
 	{#if known}
-		{#if memory !== null}<p class="m-0 pb-1 text-[16px] text-muted">You would recall about {memory}% of your words right now.</p>{/if}
+		{#if memory !== null}<p class="m-0 pb-1 text-[16px] text-muted">{tr('You would recall about {memory}% of your words right now.', { memory })}</p>{/if}
 	{/if}
 </header>
 
 {#if !known}
-	<EmptyScene art="learn" zh="开始" pinyin="kāishǐ" title="No stats yet" text="They fill in as you learn words.">
-		<a href="{base}/learn" class={SECTION_BUTTON}>Start learning</a>
+	<EmptyScene art="learn" zh="开始" pinyin="kāishǐ" title={tr('No stats yet')} text={tr('They fill in as you learn words.')}>
+		<a href="{base}/learn" class={SECTION_BUTTON}>{tr('Start learning')}</a>
 	</EmptyScene>
 {:else}
 	<div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-		<div class={TILE}><span class={NUM}>{known.toLocaleString()}</span><span class={LBL}>words known · {mastered} mastered</span></div>
-		<div class={TILE} title="FSRS estimate: the chance you'd recall each word today, averaged">
-			<span class={NUM}>{memory ?? '–'}<span class="text-[20px] text-muted">%</span></span><span class={LBL}>memory right now</span>
+		<div class={TILE}><span class={NUM}>{known.toLocaleString()}</span><span class={LBL}>{tr('words known · {mastered} mastered', { mastered })}</span></div>
+		<div class={TILE} title={tr("FSRS estimate: the chance you'd recall each word today, averaged")}>
+			<span class={NUM}>{memory ?? '–'}<span class="text-[20px] text-muted">%</span></span><span class={LBL}>{tr('memory right now')}</span>
 		</div>
-		<div class={TILE}><span class={NUM}>{acc ?? '–'}<span class="text-[20px] text-muted">%</span></span><span class={LBL}>answers right</span></div>
+		<div class={TILE}><span class={NUM}>{acc ?? '–'}<span class="text-[20px] text-muted">%</span></span><span class={LBL}>{tr('answers right')}</span></div>
 		<div class={TILE}>
-			<span class={NUM}>{month.days}<span class="text-[20px] text-muted">/{month.sofar}</span></span><span class={LBL}>days this month · best run {best}</span>
+			<span class={NUM}>{month.days}<span class="text-[20px] text-muted">/{month.sofar}</span></span><span class={LBL}>{tr('days this month · best run {best}', { best })}</span>
 		</div>
 	</div>
 
 	<section class="{LEARN_CARD} mt-3 p-4 sm:p-5">
 		<div class="mb-3 flex items-baseline justify-between gap-3">
-			<h2 class={H2}>Your days</h2>
-			<span class="text-[13.5px] text-muted tabular-nums">{month.answers.toLocaleString()} answers this month</span>
+			<h2 class={H2}>{tr('Your days')}</h2>
+			<span class="text-[13.5px] text-muted tabular-nums">{tr('{answers} answers this month', { answers: month.answers })}</span>
 		</div>
 		<ActivityCalendar hist={d.hist} {today} weeks={26} />
 	</section>
 
 	<div class="mt-3 grid gap-3 md:grid-cols-2">
 		<section class="{LEARN_CARD} p-4 sm:p-5">
-			<h2 class={H2}>How strong your words are</h2>
-			<div class="mt-4 flex h-40 items-end gap-2" role="img" aria-label="Words by strength: {spread.map((n, k) => `${STRENGTH_NAME[k]} ${n}`).join(', ')}">
+			<h2 class={H2}>{tr('How strong your words are')}</h2>
+			<div class="mt-4 flex h-40 items-end gap-2" role="img" aria-label="{tr('Words by strength')}: {spread.map((n, k) => `${tr(STRENGTH_NAME[k])} ${n}`).join(', ')}">
 				{#each spread as n, k (k)}
-					<div class="group flex h-full flex-1 flex-col items-center justify-end gap-1" title="{STRENGTH_NAME[k]}: {n} words">
+					<div class="group flex h-full flex-1 flex-col items-center justify-end gap-1" title="{tr(STRENGTH_NAME[k])}: {trn(n, '{n} word', '{n} words')}">
 						<span class="text-[13px] font-semibold text-ink tabular-nums">{n}</span>
 						<div class="w-full max-w-12 rounded-t-[4px] transition-opacity group-hover:opacity-80 {STRENGTH[k]}" style="height:{Math.max(n ? 4 : 0, (n / spreadMax) * 100)}%"></div>
 					</div>
 				{/each}
 			</div>
 			<div class="mt-1.5 flex gap-2 border-t border-line pt-1.5">
-				{#each STRENGTH_NAME as name (name)}<span class="flex-1 text-center text-[12px] text-muted">{name}</span>{/each}
+				{#each STRENGTH_NAME as name (name)}<span class="flex-1 text-center text-[12px] text-muted">{tr(name)}</span>{/each}
 			</div>
 		</section>
 
 		<section class="{LEARN_CARD} p-4 sm:p-5">
-			<h2 class={H2}>Reviews coming up</h2>
-			<div class="mt-4 flex h-40 items-end gap-2" role="img" aria-label="Reviews due: {week.map((x, i) => `${dayName(x.key, i)} ${x.count}`).join(', ')}">
+			<h2 class={H2}>{tr('Reviews coming up')}</h2>
+			<div class="mt-4 flex h-40 items-end gap-2" role="img" aria-label="{tr('Reviews due')}: {week.map((x, i) => `${dayName(x.key, i)} ${x.count}`).join(', ')}">
 				{#each week as x, i (x.key)}
-					<div class="group flex h-full flex-1 flex-col items-center justify-end gap-1" title="{dayName(x.key, i)}: {x.count} reviews">
+					<div class="group flex h-full flex-1 flex-col items-center justify-end gap-1" title="{dayName(x.key, i)}: {trn(x.count, '{n} review', '{n} reviews')}">
 						<span class="text-[13px] font-semibold text-ink tabular-nums">{x.count || ''}</span>
 						<div class="w-full max-w-12 rounded-t-[4px] transition-opacity group-hover:opacity-80 {i === 0 ? 'bg-ink' : 'bg-ink/35'}" style="height:{Math.max(x.count ? 4 : 0, (x.count / weekMax) * 100)}%"></div>
 					</div>
@@ -110,8 +111,8 @@
 	{#if hard.length}
 		<section class="{LEARN_CARD} mt-3 p-2 sm:p-4">
 			<div class="flex items-center justify-between gap-3 px-2 pb-1">
-				<h2 class={H2}>Words that need you</h2>
-				<a href="{base}/learn/practice" class="text-[14px] font-semibold text-ok-ink">Practise them</a>
+				<h2 class={H2}>{tr('Words that need you')}</h2>
+				<a href="{base}/learn/practice" class="text-[14px] font-semibold text-ok-ink">{tr('Practise them')}</a>
 			</div>
 			<WordList words={hard} showLevel />
 		</section>

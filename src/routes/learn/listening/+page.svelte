@@ -26,12 +26,13 @@
 	import { LEVELS } from '$lib/learn/types';
 	import { buttonClass, FIELD, FIELD_INPUT, ICON_BUTTON, LEARN_CARD, LEARN_TILE, learnChipClass, SEG } from '$lib/ui/styles';
 	import PitchLines from '$lib/components/learn/PitchLines.svelte';
+	import { msg, tr } from '$lib/tr';
 
 	type Mode = 'listen' | 'dictation' | 'shadow';
 	const MODES: { id: Mode; name: string }[] = [
-		{ id: 'listen', name: 'Listen' },
-		{ id: 'dictation', name: 'Dictation' },
-		{ id: 'shadow', name: 'Shadowing' }
+		{ id: 'listen', name: msg('Listen') },
+		{ id: 'dictation', name: msg('Dictation') },
+		{ id: 'shadow', name: msg('Shadowing') }
 	];
 	const KEY = 'xhz-listening';
 	interface Saved {
@@ -213,30 +214,30 @@
 
 <svelte:window {onkeydown} />
 
-<h1 class="mt-0 mb-4 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">Listening</h1>
+<h1 class="mt-0 mb-4 text-[30px] font-bold tracking-[-0.035em] text-ink sm:text-[36px]">{tr('Listening')}</h1>
 <div class="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-	<div class={SEG} role="group" aria-label="Mode">
-		{#each MODES as m (m.id)}<button type="button" aria-pressed={m.id === mode} onclick={() => setMode(m.id)}>{m.name}</button>{/each}
+	<div class={SEG} role="group" aria-label={tr('Mode')}>
+		{#each MODES as m (m.id)}<button type="button" aria-pressed={m.id === mode} onclick={() => setMode(m.id)}>{tr(m.name)}</button>{/each}
 	</div>
-	<div class="flex flex-wrap gap-2" role="group" aria-label="Level">
+	<div class="flex flex-wrap gap-2" role="group" aria-label={tr('Level')}>
 		{#each LEVELS as l (l)}<button type="button" class={learnChipClass(l === level)} aria-pressed={l === level} onclick={() => ((auto = false), save({ level: l }))}>HSK {l}</button>{/each}
 	</div>
 </div>
 
 {#if failed}
-	<p class="rounded-card bg-err-soft p-4 text-err-ink" role="alert">The sentences could not load. <button type="button" class={buttonClass('text', 'sm')} onclick={() => load(level)}>Try again</button></p>
+	<p class="rounded-card bg-err-soft p-4 text-err-ink" role="alert">{tr('The sentences could not load.')} <button type="button" class={buttonClass('text', 'sm')} onclick={() => load(level)}>{tr('Try again')}</button></p>
 {:else if !cur}
 	<div class="h-72 animate-pulse rounded-card border border-line bg-surface" aria-busy="true"></div>
 {:else}
-	<section class="{LEARN_CARD} overflow-hidden" aria-label="Sentence">
+	<section class="{LEARN_CARD} overflow-hidden" aria-label={tr('Sentence')}>
 		<div class="xhz-tint px-5 pt-9 pb-7 sm:pt-12">
 		<div class="flex items-center justify-center gap-5">
-			<button type="button" class="{ICON_BUTTON} size-12 rounded-full bg-surface! text-ink! shadow-raised" aria-label="Previous sentence" onclick={() => go(-1)}><ArrowLeft class="size-5" /></button>
-			<button type="button" class="{buttonClass('primary', 'lg')} size-20 !px-0 shadow-raised" aria-label={playing ? 'Stop' : 'Play'} onclick={() => (playing || auto ? stopAuto() : play())}>{#if playing}<Pause class="size-6 fill-current" />{:else}<Play class="size-6 translate-x-0.5 fill-current" />{/if}</button>
-			<button type="button" class="{ICON_BUTTON} size-12 rounded-full bg-surface! text-ink! shadow-raised" aria-label="Next sentence" onclick={() => go(1)}><ArrowRight class="size-5" /></button>
+			<button type="button" class="{ICON_BUTTON} size-12 rounded-full bg-surface! text-ink! shadow-raised" aria-label={tr('Previous sentence')} onclick={() => go(-1)}><ArrowLeft class="size-5" /></button>
+			<button type="button" class="{buttonClass('primary', 'lg')} size-20 !px-0 shadow-raised" aria-label={playing ? tr('Stop') : tr('Play')} onclick={() => (playing || auto ? stopAuto() : play())}>{#if playing}<Pause class="size-6 fill-current" />{:else}<Play class="size-6 translate-x-0.5 fill-current" />{/if}</button>
+			<button type="button" class="{ICON_BUTTON} size-12 rounded-full bg-surface! text-ink! shadow-raised" aria-label={tr('Next sentence')} onclick={() => go(1)}><ArrowRight class="size-5" /></button>
 		</div>
 		<div class="mt-4 flex justify-center">
-			<button type="button" class={buttonClass('secondary', 'sm')} onclick={() => ((auto = false), play(0.7))}><Snail class="size-4" />Slow</button>
+			<button type="button" class={buttonClass('secondary', 'sm')} onclick={() => ((auto = false), play(0.7))}><Snail class="size-4" />{tr('Slow')}</button>
 		</div>
 		</div>
 
@@ -251,39 +252,39 @@
 		<div class="p-5 sm:p-8">
 			{#if mode === 'listen'}
 				<div class="grid min-h-28 place-items-center">
-					{#if shown}{@render text()}{:else}<button type="button" class={buttonClass('soft', 'lg')} onclick={() => (shown = true)}>Show text</button>{/if}
+					{#if shown}{@render text()}{:else}<button type="button" class={buttonClass('soft', 'lg')} onclick={() => (shown = true)}>{tr('Show text')}</button>{/if}
 				</div>
 				<div class="mt-5 flex justify-center">
-					<button type="button" class={buttonClass(auto ? 'primary' : 'secondary', 'md')} aria-pressed={auto} onclick={() => (auto ? stopAuto() : runAuto())}><Repeat class="size-4" />{auto ? 'Stop auto' : 'Auto play'}</button>
+					<button type="button" class={buttonClass(auto ? 'primary' : 'secondary', 'md')} aria-pressed={auto} onclick={() => (auto ? stopAuto() : runAuto())}><Repeat class="size-4" />{auto ? tr('Stop auto') : tr('Auto play')}</button>
 				</div>
 			{:else if mode === 'dictation'}
 				{#if checked && mark}
 					<div class="rounded-xl p-4 text-center {allRight ? 'bg-ok-soft' : 'bg-err-soft'}" role="status">
-						<b class={allRight ? 'text-ok-ink' : 'text-err-ink'}>{allRight ? 'All right' : `${mark.right} of ${mark.total}`}</b>
+						<b class={allRight ? 'text-ok-ink' : 'text-err-ink'}>{allRight ? tr('All right') : tr('{right} of {n}', { right: mark.right, n: mark.total })}</b>
 						<p class="mt-1 mb-0 font-zh text-[26px] font-semibold text-ink" lang="zh-CN">{#each mark.marks as m, i (i)}<span class={m.ok === false ? 'text-err-ink underline decoration-2 underline-offset-4' : ''}>{m.ch}</span>{/each}</p>
-						{#if !allRight}<p class="mt-1 mb-0 text-[17px] text-muted" lang="zh-CN">You wrote: {given}</p>{/if}
+						{#if !allRight}<p class="mt-1 mb-0 text-[17px] text-muted" lang="zh-CN">{tr('You wrote: {given}', { given })}</p>{/if}
 						<p class="mt-2 mb-0 text-[15.5px] text-muted">{cur[1]}</p>
 						<p class="mt-0.5 mb-0 text-[15.5px] text-muted">{cur[2]}</p>
 					</div>
 					<div class="mt-4 flex justify-center gap-2">
-						<button type="button" class={buttonClass('primary', 'lg')} onclick={() => go(1)}>Next<ArrowRight class="size-[18px]" /></button>
-						{#if !allRight}<button type="button" class={buttonClass('ghost', 'lg')} onclick={() => ((checked = false), (typed = ''), (line = []), play())}>Try again</button>{/if}
+						<button type="button" class={buttonClass('primary', 'lg')} onclick={() => go(1)}>{tr('Next')}<ArrowRight class="size-[18px]" /></button>
+						{#if !allRight}<button type="button" class={buttonClass('ghost', 'lg')} onclick={() => ((checked = false), (typed = ''), (line = []), play())}>{tr('Try again')}</button>{/if}
 					</div>
 				{:else}
 					{#if saved.keyboard}
-						<div class={FIELD}><input class="{FIELD_INPUT} py-3 !text-[20px]" lang="zh-CN" placeholder="Type what you hear" aria-label="What you hear" bind:value={typed} onkeydown={(e) => e.key === 'Enter' && !e.isComposing && check()} /></div>
+						<div class={FIELD}><input class="{FIELD_INPUT} py-3 !text-[20px]" lang="zh-CN" placeholder={tr('Type what you hear')} aria-label={tr('What you hear')} bind:value={typed} onkeydown={(e) => e.key === 'Enter' && !e.isComposing && check()} /></div>
 					{:else}
 						<div class="mb-4 flex min-h-14 items-center gap-1 border-b-2 border-line pb-2">
-							<div class="min-w-0 flex-1 font-zh text-[27px] font-semibold text-ink" lang="zh-CN" aria-label="Your sentence">{given}</div>
-							{#if line.length}<button type="button" class={ICON_BUTTON} aria-label="Delete the last character" onclick={() => (line = line.slice(0, -1))}><Delete class="size-5" /></button>{/if}
+							<div class="min-w-0 flex-1 font-zh text-[27px] font-semibold text-ink" lang="zh-CN" aria-label={tr('Your sentence')}>{given}</div>
+							{#if line.length}<button type="button" class={ICON_BUTTON} aria-label={tr('Delete the last character')} onclick={() => (line = line.slice(0, -1))}><Delete class="size-5" /></button>{/if}
 						</div>
-						<div class="flex flex-wrap justify-center gap-2" role="group" aria-label="Characters">
+						<div class="flex flex-wrap justify-center gap-2" role="group" aria-label={tr('Characters')}>
 							{#each tiles as t, k (k)}<button type="button" class="{LEARN_TILE} grid size-12 place-items-center font-zh text-[23px] {line.includes(k) ? 'invisible' : ''}" onclick={() => (line = [...line, k])}><span lang="zh-CN">{t}</span></button>{/each}
 						</div>
 					{/if}
 					<div class="mt-5 flex flex-wrap items-center gap-2">
-						<button type="button" class={buttonClass('primary', 'lg')} disabled={!given} onclick={check}>Check</button>
-						<button type="button" class={buttonClass('ghost', 'lg')} onclick={() => save({ keyboard: !saved.keyboard })}>{saved.keyboard ? 'Use tiles' : 'Use keyboard'}</button>
+						<button type="button" class={buttonClass('primary', 'lg')} disabled={!given} onclick={check}>{tr('Check')}</button>
+						<button type="button" class={buttonClass('ghost', 'lg')} onclick={() => save({ keyboard: !saved.keyboard })}>{saved.keyboard ? tr('Use tiles') : tr('Use keyboard')}</button>
 					</div>
 				{/if}
 			{:else}
@@ -291,15 +292,15 @@
 				{#if take && model}
 					<div class="mt-5 rounded-xl bg-sunk p-4">
 						<PitchLines {model} mine={take} />
-						<div class="mt-2 flex justify-center gap-5 text-[13px] font-semibold text-muted"><span class="flex items-center gap-1.5"><span class="h-1.5 w-5 rounded-full bg-muted/45"></span>Recording</span><span class="flex items-center gap-1.5"><span class="h-1.5 w-5 rounded-full bg-ok"></span>You</span></div>
+						<div class="mt-2 flex justify-center gap-5 text-[13px] font-semibold text-muted"><span class="flex items-center gap-1.5"><span class="h-1.5 w-5 rounded-full bg-muted/45"></span>{tr('Recording')}</span><span class="flex items-center gap-1.5"><span class="h-1.5 w-5 rounded-full bg-ok"></span>{tr('You')}</span></div>
 					</div>
 				{/if}
 				{#if mic.error}<p class="mt-4 mb-0 text-center text-[15px] text-err-ink" role="alert">{mic.error}</p>{/if}
 				<div class="mt-5 flex flex-wrap justify-center gap-2">
-					<button type="button" class={buttonClass('primary', 'lg')} disabled={mic.state === 'opening'} onclick={shadow}>{#if mic.state === 'recording'}<Square class="size-4 fill-current" />Stop{:else}<Mic class="size-5" />{take ? 'Again' : 'Say it'}{/if}</button>
+					<button type="button" class={buttonClass('primary', 'lg')} disabled={mic.state === 'opening'} onclick={shadow}>{#if mic.state === 'recording'}<Square class="size-4 fill-current" />{tr('Stop')}{:else}<Mic class="size-5" />{take ? tr('Again') : tr('Say it')}{/if}</button>
 					{#if take && mic.state === 'idle'}
-						<button type="button" class={buttonClass('secondary', 'lg')} onclick={playMine}>Your voice</button>
-						<button type="button" class={buttonClass('secondary', 'lg')} onclick={both}>Both</button>
+						<button type="button" class={buttonClass('secondary', 'lg')} onclick={playMine}>{tr('Your voice')}</button>
+						<button type="button" class={buttonClass('secondary', 'lg')} onclick={both}>{tr('Both')}</button>
 					{/if}
 				</div>
 			{/if}

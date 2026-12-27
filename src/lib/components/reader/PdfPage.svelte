@@ -3,6 +3,7 @@
 	import type { PdfDoc } from '$lib/reader/pdf';
 	import { pdfHit, type PdfLine } from '$lib/reader/pdfText';
 	import { wordAt } from '$lib/reader/words';
+	import { tr } from '$lib/tr';
 
 	interface Props {
 		doc: PdfDoc;
@@ -89,6 +90,6 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div bind:this={box} onclick={tap} class="relative size-full cursor-pointer touch-manipulation overflow-hidden bg-white [-webkit-tap-highlight-color:transparent] shadow-object [[data-paper]_&]:bg-surface">
-	<canvas bind:this={canvas} class="block size-full transition-opacity duration-200 dark:brightness-90 [[data-paper]_&]:mix-blend-multiply {drawn ? '' : 'opacity-0'}" aria-label="Page {index + 1}"></canvas>
+	<canvas bind:this={canvas} class="block size-full transition-opacity duration-200 dark:brightness-90 [[data-paper]_&]:mix-blend-multiply {drawn ? '' : 'opacity-0'}" aria-label={tr('Page {n}', { n: index + 1 })}></canvas>
 	{#if mark && popped}<span class="pointer-events-none absolute rounded-[3px] bg-[#2f9e64]/25 ring-2 ring-[#2f9e64]/50" style="left:{mark.x * scale - 1}px;top:{mark.y * scale}px;width:{mark.w * scale + 2}px;height:{mark.h * scale}px"></span>{/if}
 </div>

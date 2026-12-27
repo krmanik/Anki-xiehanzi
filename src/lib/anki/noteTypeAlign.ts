@@ -28,6 +28,7 @@
  */
 import type { AnkiConnect } from './ankiConnect';
 import { toInstalled, type CardTemplate, type InstalledModel } from './designSync';
+import { tr } from '$lib/tr';
 
 export interface PackageModel {
 	id: string | number;
@@ -88,7 +89,7 @@ export function planAlign(installed: InstalledModel, wanted: PackageModel): Alig
 export function alignBlocker(plan: AlignPlan): string | null {
 	if (!plan.unknownFields.length) return null;
 	const list = plan.unknownFields.map((f) => `“${f}”`).join(', ');
-	return `This deck's note type in Anki (“${plan.modelName}”) has fields this site does not fill: ${list}. Sending would empty them. Remove them in Anki (Tools → Manage Note Types → Fields), or send under another deck name.`;
+	return tr("This deck's note type in Anki (“{type}”) has fields this site does not fill: {fields}. Sending would empty them. Remove them in Anki (Tools → Manage Note Types → Fields), or send under another deck name.", { type: plan.modelName, fields: list });
 }
 
 /**

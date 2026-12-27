@@ -1,6 +1,7 @@
 <!-- A typed answer, or a sentence or essay with its character count. -->
 <script lang="ts">
 	import { COUNTED, type TestQuestion } from '$lib/learn/hskTest';
+	import { tr } from '$lib/tr';
 
 	interface Props {
 		q: TestQuestion;
@@ -15,8 +16,8 @@
 </script>
 
 {#if q.write !== undefined}
-	<textarea lang="zh-CN" aria-label="Answer {q.n}" rows={q.write > 30 ? 8 : 2} class="{box} block leading-relaxed" {disabled} value={text} oninput={(e) => onchange(e.currentTarget.value)}></textarea>
-	{#if q.write}<div class="mt-1 text-right text-[13px] tabular-nums {count >= q.write ? 'text-ok-ink' : 'text-muted'}">{count}/{q.write}</div>{/if}
+	<textarea lang="zh-CN" aria-label={tr('Answer {n}', { n: q.n })} rows={q.write > 30 ? 8 : 2} class="{box} block leading-relaxed" {disabled} value={text} oninput={(e) => onchange(e.currentTarget.value)}></textarea>
+	{#if q.write}<div class="mt-1 text-end text-[13px] tabular-nums {count >= q.write ? 'text-ok-ink' : 'text-muted'}">{count}/{q.write}</div>{/if}
 {:else}
-	<input lang="zh-CN" aria-label="Answer {q.n}" autocomplete="off" autocapitalize="off" spellcheck="false" class="{box} {q.answer.length > 2 ? '' : 'max-w-[120px]'}" {disabled} value={text} oninput={(e) => onchange(e.currentTarget.value)} />
+	<input lang="zh-CN" aria-label={tr('Answer {n}', { n: q.n })} autocomplete="off" autocapitalize="off" spellcheck="false" class="{box} {q.answer.length > 2 ? '' : 'max-w-[120px]'}" {disabled} value={text} oninput={(e) => onchange(e.currentTarget.value)} />
 {/if}

@@ -6,6 +6,7 @@
  * decks' anki-tts does, puts a second or more of silence after every full stop.
  */
 import { clauses, toWav, trimSilence } from './speechAudio';
+import { tr } from '../tr';
 
 const VOICE = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/zh/zh_CN/huayan/medium/zh_CN-huayan-medium.onnx';
 const PHONEMIZER = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/';
@@ -124,7 +125,7 @@ async function load(signal: AbortSignal): Promise<Engine> {
 		phonemeIds(text) {
 			lines = [];
 			const args = ['--espeak_data', '/espeak-ng-data', '--language', config.espeak.voice, '--input', JSON.stringify([{ text }])];
-			if (phonemizer.callMain(args)) throw new Error('The text could not be read');
+			if (phonemizer.callMain(args)) throw new Error(tr('The text could not be read'));
 			return lines.flatMap((l) => (JSON.parse(l) as { phoneme_ids: number[] }).phoneme_ids);
 		}
 	};

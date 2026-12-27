@@ -4,6 +4,7 @@
  * GitHub Pages base, and `withBase` adds it at render time.
  */
 import type { Hue } from './ui/styles';
+import { msg } from './tr';
 
 export type NavIcon =
 	| 'home'
@@ -45,19 +46,19 @@ export interface NavGroup {
 	items: NavItem[];
 }
 
-export const HOME: NavItem = { label: 'Home', path: '/', icon: 'home', hue: 'rose' };
-export const DICTIONARY: NavItem = { label: 'Dictionary', path: '/dictionary', icon: 'book', hue: 'mint' };
-export const SHOP: NavItem = { label: 'Premium', path: '/shop', icon: 'star', hue: 'lavender' };
+export const HOME: NavItem = { label: msg('Home'), path: '/', icon: 'home', hue: 'rose' };
+export const DICTIONARY: NavItem = { label: msg('Dictionary'), path: '/dictionary', icon: 'book', hue: 'mint' };
+export const SHOP: NavItem = { label: msg('Premium'), path: '/shop', icon: 'star', hue: 'lavender' };
 
 /** The tools, kept as their own list: their pages live under /tools. */
 export const TOOLS: NavItem[] = [
-	{ label: 'Reader', path: '/tools/reader', icon: 'reader', hue: 'sky', blurb: 'Open a book, tap any word' },
-	{ label: 'HSK coverage', path: '/tools/coverage', icon: 'gauge', hue: 'mint', blurb: 'How much of a text you know' },
-	{ label: 'Worksheets', path: '/tools/worksheets', icon: 'pencil', hue: 'apricot', blurb: 'Stroke practice to print' },
-	{ label: 'Flashcards', path: '/tools/flashcards', icon: 'cards', hue: 'rose', blurb: 'Two-sided cards to print' }
+	{ label: msg('Reader'), path: '/tools/reader', icon: 'reader', hue: 'sky', blurb: msg('Open a book, tap any word') },
+	{ label: msg('HSK coverage'), path: '/tools/coverage', icon: 'gauge', hue: 'mint', blurb: msg('How much of a text you know') },
+	{ label: msg('Worksheets'), path: '/tools/worksheets', icon: 'pencil', hue: 'apricot', blurb: msg('Stroke practice to print') },
+	{ label: msg('Flashcards'), path: '/tools/flashcards', icon: 'cards', hue: 'rose', blurb: msg('Two-sided cards to print') }
 ];
 
-export const STORIES: NavItem = { label: 'Stories', path: '/stories', icon: 'library', hue: 'apricot', blurb: 'Written and read by people' };
+export const STORIES: NavItem = { label: msg('Stories'), path: '/stories', icon: 'library', hue: 'apricot', blurb: msg('Written and read by people') };
 
 /**
  * The top bar's menus, one per thing to do. A new page joins the menu of its
@@ -67,63 +68,63 @@ export const STORIES: NavItem = { label: 'Stories', path: '/stories', icon: 'lib
  * `path` is only the menu's id; a menu lights when one of its pages is open.
  */
 export const LEARN_MENU: NavItem = {
-	label: 'Learn',
+	label: msg('Learn'),
 	path: '/learn',
 	icon: 'route',
 	hue: 'mint',
 	children: [
-		{ label: 'Learning path', path: '/learn', icon: 'route', hue: 'mint', blurb: 'Words, topic by topic' },
-		{ label: 'Word drills', path: '/learn/practice', icon: 'target', hue: 'rose', blurb: 'Meaning, tones, writing' },
-		{ label: 'Pinyin & tones', path: '/learn/sounds', icon: 'mic', hue: 'apricot', blurb: 'Hear them, say them' },
-		{ label: 'Grammar', path: '/learn/grammar', icon: 'blocks', hue: 'mint', blurb: 'Order words, fill gaps' },
-		{ label: 'Studied words', path: '/learn/studied', icon: 'check', hue: 'sky', blurb: 'Every word you have learned' },
-		{ label: 'Stats', path: '/learn/stats', icon: 'chart', hue: 'apricot', blurb: 'Streak, reviews, weak words' }
+		{ label: msg('Learning path'), path: '/learn', icon: 'route', hue: 'mint', blurb: msg('Words, topic by topic') },
+		{ label: msg('Word drills'), path: '/learn/practice', icon: 'target', hue: 'rose', blurb: msg('Meaning, tones, writing') },
+		{ label: msg('Pinyin & tones'), path: '/learn/sounds', icon: 'mic', hue: 'apricot', blurb: msg('Hear them, say them') },
+		{ label: msg('Grammar'), path: '/learn/grammar', icon: 'blocks', hue: 'mint', blurb: msg('Order words, fill gaps') },
+		{ label: msg('Studied words'), path: '/learn/studied', icon: 'check', hue: 'sky', blurb: msg('Every word you have learned') },
+		{ label: msg('Stats'), path: '/learn/stats', icon: 'chart', hue: 'apricot', blurb: msg('Streak, reviews, weak words') }
 	]
 };
 /** The pages about the learner's own path: they keep its sidebar, the rooms use the full width. */
 export const PATH_PAGES: readonly string[] = ['/learn', '/learn/studied', '/learn/stats'];
 
 export const READ_MENU: NavItem = {
-	label: 'Read & listen',
+	label: msg('Read & listen'),
 	path: '/stories',
 	icon: 'library',
 	hue: 'apricot',
-	children: [STORIES, TOOLS[0], { label: 'Listening', path: '/learn/listening', icon: 'headphones', hue: 'sky', blurb: 'Dictation and shadowing' }, TOOLS[1]]
+	children: [STORIES, TOOLS[0], { label: msg('Listening'), path: '/learn/listening', icon: 'headphones', hue: 'sky', blurb: msg('Dictation and shadowing') }, TOOLS[1]]
 };
 
 export const HSK_MENU: NavItem = {
-	label: 'HSK',
+	label: msg('HSK'),
 	path: '/learn/tests',
 	icon: 'pencil',
 	hue: 'apricot',
 	children: [
-		{ label: 'HSK tests', path: '/learn/tests', icon: 'pencil', hue: 'apricot', blurb: 'Full papers, HSK 1 to 9' },
-		{ label: 'Level test', path: '/learn/tests/level', icon: 'stairs', hue: 'mint', blurb: 'Find your level in 2 min' },
-		{ label: 'Word lists', path: '/hsk', icon: 'layers', hue: 'sky', blurb: 'Browse, print, download' }
+		{ label: msg('HSK tests'), path: '/learn/tests', icon: 'pencil', hue: 'apricot', blurb: msg('Full papers, HSK 1 to 9') },
+		{ label: msg('Level test'), path: '/learn/tests/level', icon: 'stairs', hue: 'mint', blurb: msg('Find your level in 2 min') },
+		{ label: msg('Word lists'), path: '/hsk', icon: 'layers', hue: 'sky', blurb: msg('Browse, print, download') }
 	]
 };
 
 export const ANKI_MENU: NavItem = {
-	label: 'Anki decks',
+	label: msg('Anki decks'),
 	path: '/decks',
 	icon: 'layers',
 	hue: 'sky',
 	children: [
 		// The same page as HSK → Word lists: `/decks` keeps this menu lit.
-		{ label: 'HSK decks', path: '/decks', icon: 'layers', hue: 'sky', blurb: 'Ready-made decks for every level' },
-		{ label: 'Radicals', path: '/radicals', icon: 'grid', hue: 'apricot', blurb: 'The 214 Kangxi radicals' },
-		{ label: 'Create a deck', path: '/create', icon: 'plus', hue: 'lavender', blurb: 'A deck from any word list' },
-		{ label: 'My words', path: '/words', icon: 'bookmark', hue: 'rose', blurb: 'Saved words, send to Anki' }
+		{ label: msg('HSK decks'), path: '/decks', icon: 'layers', hue: 'sky', blurb: msg('Ready-made decks for every level') },
+		{ label: msg('Radicals'), path: '/radicals', icon: 'grid', hue: 'apricot', blurb: msg('The 214 Kangxi radicals') },
+		{ label: msg('Create a deck'), path: '/create', icon: 'plus', hue: 'lavender', blurb: msg('A deck from any word list') },
+		{ label: msg('My words'), path: '/words', icon: 'bookmark', hue: 'rose', blurb: msg('Saved words, send to Anki') }
 	]
 };
 
 export const PRINT_MENU: NavItem = {
-	label: 'Print',
+	label: msg('Print'),
 	path: '/books',
 	icon: 'printer',
 	hue: 'apricot',
 	children: [
-		{ label: 'Books', path: '/books', icon: 'library', hue: 'apricot', blurb: 'Workbooks in paperback' },
+		{ label: msg('Books'), path: '/books', icon: 'library', hue: 'apricot', blurb: msg('Workbooks in paperback') },
 		TOOLS[2],
 		TOOLS[3]
 	]

@@ -6,6 +6,7 @@
  *   MDBG      — MDBG offers three published variants (Type 1/2/3).
  *   Custom    — user picks all five colors (persisted in localStorage).
  */
+import { msg } from './tr';
 
 export type ToneKey = '1' | '2' | '3' | '4' | '5';
 export type TonePalette = Record<ToneKey, string>;
@@ -28,7 +29,7 @@ export interface TonePresetDef {
 }
 
 export const TONE_PRESETS: TonePresetDef[] = [
-	{ id: 'standard', label: 'Standard', colors: { ...STANDARD_TONES } },
+	{ id: 'standard', label: msg('Standard'), colors: { ...STANDARD_TONES } },
 	{
 		// Pleco: red (1, flat), green (2, rising), blue (3, falling-rising),
 		// purple (4, falling), gray (5, neutral).

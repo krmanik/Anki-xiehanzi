@@ -36,6 +36,7 @@
  * `text/plain`, a CORS "simple" request with no preflight; the add-on parses
  * the body as JSON whatever the header says.
  */
+import { tr } from '../tr';
 
 export const ANKI_CONNECT_URL = 'http://127.0.0.1:8765';
 export const API_VERSION = 6;
@@ -102,7 +103,7 @@ export function requestBody(action: string, params: Record<string, unknown> | un
 /** A version-6 reply → its result, or throw its error. */
 export function unwrap<T>(action: string, reply: unknown): T {
 	if (!reply || typeof reply !== 'object' || !('result' in reply) || !('error' in reply)) {
-		throw new AnkiConnectError('AnkiConnect sent a reply in an unknown shape', action);
+		throw new AnkiConnectError(tr('AnkiConnect sent a reply in an unknown shape'), action);
 	}
 	const { result, error } = reply as { result: T; error: string | null };
 	if (error) throw new AnkiConnectError(error, action);
@@ -130,7 +131,7 @@ export function createAnkiConnect(opts: ClientOptions = {}): AnkiConnect {
 			res = await doFetch(url, { method: 'POST', body, signal: ctl.signal, targetAddressSpace: 'loopback' } as RequestInit);
 		} catch (e) {
 			throw new AnkiConnectError(
-				(e as Error)?.name === 'AbortError' ? 'Anki did not answer in time' : 'Could not reach Anki',
+				(e as Error)?.name === 'AbortError' ? tr('Anki did not answer in time') : tr('Could not reach Anki'),
 				action,
 				true
 			);
@@ -139,12 +140,12 @@ export function createAnkiConnect(opts: ClientOptions = {}): AnkiConnect {
 		}
 		// A 403 reaches script only when the origin is allowed by CORS some other
 		// way (e.g. `*`), but say what it means when it does.
-		if (res.status === 403) throw new AnkiConnectError('This site is not allowed in AnkiConnect', action);
+		if (res.status === 403) throw new AnkiConnectError(tr('This site is not allowed in AnkiConnect'), action);
 		if (!res.ok) throw new AnkiConnectError(`AnkiConnect replied ${res.status}`, action);
 		try {
 			return await res.json();
 		} catch {
-			throw new AnkiConnectError('AnkiConnect sent a reply that is not JSON', action);
+			throw new AnkiConnectError(tr('AnkiConnect sent a reply that is not JSON'), action);
 		}
 	}
 

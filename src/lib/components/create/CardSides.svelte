@@ -28,6 +28,7 @@
 		sideItems,
 		type Side
 	} from '$lib/cardSides';
+	import { msg, tr, trn } from '$lib/tr';
 
 	let {
 		tabs,
@@ -47,7 +48,7 @@
 
 	const tab = $derived(tabs[activeTab]);
 	const card = $derived(tabContent[tab]);
-	const NAMES: Record<Side, string> = { front: 'Front', back: 'Back' };
+	const NAMES: Record<Side, string> = { front: msg('Front'), back: msg('Back^side') };
 
 	function setCard(next: TabContent[string]) {
 		tabContent = { ...tabContent, [tab]: next };
@@ -127,12 +128,12 @@
 	}
 
 	const row =
-		'group flex min-h-11 touch-none select-none items-center gap-2 rounded-card pr-1 pl-1.5 text-[14.5px] outline-none focus-visible:ring-3 focus-visible:ring-accent';
+		'group flex min-h-11 touch-none select-none items-center gap-2 rounded-card pe-1 ps-1.5 text-[14.5px] outline-none focus-visible:ring-3 focus-visible:ring-accent';
 </script>
 
 {#if card}
 	{#if tabs.length > 1}
-		<div class="xhz-seg mb-3" role="group" aria-label="Card type">
+		<div class="xhz-seg mb-3" role="group" aria-label={tr('Card type')}>
 			{#each tabs as t, i (t)}
 				<button
 					type="button"
@@ -151,13 +152,13 @@
 			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 			<section
 				data-side={s}
-				aria-label="{NAMES[s]} of the card"
+				aria-label={tr(NAMES[s])}
 				class="rounded-panel p-2 transition-shadow {side === s ? 'bg-sunk shadow-[0_0_0_2px_var(--xhz-accent)]' : 'bg-sunk'}"
 				onclick={() => (side = s)}
 			>
 				<header class="flex items-baseline justify-between px-1.5 pt-0.5 pb-2">
-					<h3 class="m-0 text-[15px] font-semibold text-ink">{NAMES[s]}</h3>
-					<span class="text-[13px] text-muted">{items.length ? `${items.length} item${items.length === 1 ? '' : 's'}` : 'Empty'}</span>
+					<h3 class="m-0 text-[15px] font-semibold text-ink">{tr(NAMES[s])}</h3>
+					<span class="text-[13px] text-muted">{items.length ? trn(items.length, '{n} item', '{n} items') : tr('Empty')}</span>
 				</header>
 				<ul class="m-0 flex list-none flex-col gap-1.5 p-0">
 					{#each items as item, i (item)}
@@ -169,9 +170,7 @@
 						<li
 							data-chip="{s}:{item}"
 							tabindex="0"
-							aria-label="{itemLabel(item)}, {NAMES[s].toLowerCase()} {i + 1} of {items.length}{muted
-								? ', audio is off'
-								: ''}. Arrow keys move it, Delete removes it."
+							aria-label="{tr(itemLabel(item))}, {tr(NAMES[s])}, {tr('{n} of {all}', { n: i + 1, all: items.length })}. {muted ? tr('Audio is off.') : ''} {tr('Arrow keys move it, Delete removes it.')}"
 							class="{row} {chrome
 								? 'border border-dashed border-edge/50 text-muted'
 								: 'bg-surface text-ink shadow-object'} {drag?.item === item &&
@@ -191,12 +190,12 @@
 									: 'bg-sunk text-muted'}"
 								aria-hidden="true">{meta?.glyph ?? '·'}</span
 							>
-							<span class="min-w-0 flex-1 truncate {muted ? 'text-muted line-through' : ''}">{itemLabel(item)}</span>
+							<span class="min-w-0 flex-1 truncate {muted ? 'text-muted line-through' : ''}">{tr(itemLabel(item))}</span>
 							<button
 								type="button"
 								tabindex="-1"
 								class="grid size-8 shrink-0 place-items-center rounded-full text-muted opacity-60 transition group-hover:opacity-100 hover:bg-sunk hover:text-ink"
-								aria-label="Remove {itemLabel(item)} from the {NAMES[s].toLowerCase()}"
+								aria-label={s === 'front' ? tr('Remove {field} from the front', { field: tr(itemLabel(item)) }) : tr('Remove {field} from the back', { field: tr(itemLabel(item)) })}
 								onclick={(e) => {
 									e.stopPropagation();
 									remove(s, item);
@@ -213,13 +212,13 @@
 							checked={card[s === 'front' ? 'frontToneMarks' : 'backToneMarks'] !== false}
 							onchange={(e) => setToneMarks(s, e.currentTarget.checked)}
 						/>
-						Tone marks
-						<span class="ml-auto text-[13px]" aria-hidden="true">ā á ǎ à</span>
+						{tr('Tone marks')}
+						<span class="ms-auto text-[13px]" aria-hidden="true">ā á ǎ à</span>
 					</label>
 				{/if}
 				{#if !items.length}
 					<p class="m-0 rounded-card border border-dashed border-edge/50 px-3 py-4 text-center text-[13.5px] text-muted">
-						Add a field below
+						{tr('Add a field below')}
 					</p>
 				{/if}
 			</section>
@@ -227,19 +226,19 @@
 	</div>
 
 	<div class="mt-3">
-		<p class="m-0 mb-2 text-[13.5px] font-semibold text-muted">Add to the {NAMES[side].toLowerCase()}</p>
+		<p class="m-0 mb-2 text-[13.5px] font-semibold text-muted">{side === 'front' ? tr('Add to the front') : tr('Add to the back')}</p>
 		<div class="flex flex-wrap gap-1.5">
 			{#each addable(order, card, side) as item (item)}
 				<button
 					type="button"
 					class="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border-0 bg-sunk px-3 text-[13.5px] font-medium text-ink transition-[background-color,transform] duration-300 ease-spring hover:bg-line active:scale-95"
 					onclick={() => add(item)}
-					><Plus class="size-3.5" />{itemLabel(item)}</button
+					><Plus class="size-3.5" />{tr(itemLabel(item))}</button
 				>
 			{:else}
-				<span class="text-[13.5px] text-muted">Everything is on the {NAMES[side].toLowerCase()}.</span>
+				<span class="text-[13.5px] text-muted">{side === 'front' ? tr('Everything is on the front.') : tr('Everything is on the back.')}</span>
 			{/each}
 		</div>
-		<p class="m-0 mt-2.5 text-[13px] text-muted">Drag to reorder or move across. Order is shared by both sides.</p>
+		<p class="m-0 mt-2.5 text-[13px] text-muted">{tr('Drag to reorder or move across. Order is shared by both sides.')}</p>
 	</div>
 {/if}

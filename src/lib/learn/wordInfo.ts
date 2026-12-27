@@ -5,48 +5,49 @@
  */
 
 import { markNumberedPinyin } from '$lib/syllables';
+import { msg } from '../tr';
 
 /** A colour family, one per kind of word, so a chip is read by colour first. */
 export type PosFamily = 'noun' | 'verb' | 'adj' | 'adv' | 'mw' | 'num' | 'pron' | 'time' | 'func';
 
 const POS: Record<string, [string, PosFamily]> = {
-	Noun: ['Noun', 'noun'],
-	'Verbal Noun': ['Verb', 'verb'],
-	'Proper Noun': ['Name', 'noun'],
-	'Personal Name': ['Name', 'noun'],
-	'Place Name': ['Place', 'noun'],
-	'Place Word': ['Place', 'noun'],
-	名: ['Noun', 'noun'],
-	Verb: ['Verb', 'verb'],
-	动: ['Verb', 'verb'],
-	'动、名': ['Verb', 'verb'],
-	Adjective: ['Adjective', 'adj'],
-	'Nominal Adjective': ['Adjective', 'adj'],
-	'Adverbial Adjective': ['Adjective', 'adj'],
-	'Status Word': ['Adjective', 'adj'],
-	'Distinction Word': ['Adjective', 'adj'],
-	形: ['Adjective', 'adj'],
-	Adverb: ['Adverb', 'adv'],
-	副: ['Adverb', 'adv'],
-	Classifier: ['Measure word', 'mw'],
-	'Temporal Classifier': ['Measure word', 'mw'],
-	'Verbal Classifier': ['Measure word', 'mw'],
-	'Numeral-Classifier': ['Measure word', 'mw'],
-	Numeral: ['Number', 'num'],
-	Pronoun: ['Pronoun', 'pron'],
-	'Time Word': ['Time', 'time'],
-	'Time Morpheme': ['Time', 'time'],
-	'Direction Word': ['Direction', 'time'],
-	Particle: ['Particle', 'func'],
-	'Modal Particle': ['Particle', 'func'],
-	Preposition: ['Preposition', 'func'],
-	Conjunction: ['Conjunction', 'func'],
-	'Coordinating Conjunction': ['Conjunction', 'func'],
-	Exclamation: ['Exclamation', 'func'],
-	Onomatopoeia: ['Sound word', 'func'],
-	'Fixed Expression': ['Expression', 'func'],
-	Suffix: ['Suffix', 'func'],
-	Morpheme: ['Word part', 'func']
+	Noun: [msg('Noun'), 'noun'],
+	'Verbal Noun': [msg('Verb'), 'verb'],
+	'Proper Noun': [msg('Name'), 'noun'],
+	'Personal Name': [msg('Name'), 'noun'],
+	'Place Name': [msg('Place'), 'noun'],
+	'Place Word': [msg('Place'), 'noun'],
+	名: [msg('Noun'), 'noun'],
+	Verb: [msg('Verb'), 'verb'],
+	动: [msg('Verb'), 'verb'],
+	'动、名': [msg('Verb'), 'verb'],
+	Adjective: [msg('Adjective'), 'adj'],
+	'Nominal Adjective': [msg('Adjective'), 'adj'],
+	'Adverbial Adjective': [msg('Adjective'), 'adj'],
+	'Status Word': [msg('Adjective'), 'adj'],
+	'Distinction Word': [msg('Adjective'), 'adj'],
+	形: [msg('Adjective'), 'adj'],
+	Adverb: [msg('Adverb'), 'adv'],
+	副: [msg('Adverb'), 'adv'],
+	Classifier: [msg('Measure word'), 'mw'],
+	'Temporal Classifier': [msg('Measure word'), 'mw'],
+	'Verbal Classifier': [msg('Measure word'), 'mw'],
+	'Numeral-Classifier': [msg('Measure word'), 'mw'],
+	Numeral: [msg('Number'), 'num'],
+	Pronoun: [msg('Pronoun'), 'pron'],
+	'Time Word': [msg('Time'), 'time'],
+	'Time Morpheme': [msg('Time'), 'time'],
+	'Direction Word': [msg('Direction'), 'time'],
+	Particle: [msg('Particle'), 'func'],
+	'Modal Particle': [msg('Particle'), 'func'],
+	Preposition: [msg('Preposition'), 'func'],
+	Conjunction: [msg('Conjunction'), 'func'],
+	'Coordinating Conjunction': [msg('Conjunction'), 'func'],
+	Exclamation: [msg('Exclamation'), 'func'],
+	Onomatopoeia: [msg('Sound word'), 'func'],
+	'Fixed Expression': [msg('Expression'), 'func'],
+	Suffix: [msg('Suffix'), 'func'],
+	Morpheme: [msg('Word part'), 'func']
 };
 
 export interface Chip {
@@ -68,11 +69,11 @@ export function posChips(pos: string[] | undefined): Chip[] {
 export function frequencyChip(rank: number | undefined): string {
 	if (!rank) return '';
 	for (const [top, label] of [
-		[100, 'Top 100'],
-		[500, 'Top 500'],
-		[1000, 'Top 1k'],
-		[3000, 'Top 3k'],
-		[10000, 'Top 10k']
+		[100, msg('Top 100')],
+		[500, msg('Top 500')],
+		[1000, msg('Top 1k')],
+		[3000, msg('Top 3k')],
+		[10000, msg('Top 10k')]
 	] as const)
 		if (rank <= top) return label;
 	return '';

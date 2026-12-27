@@ -9,6 +9,7 @@ import { path, progress } from '$lib/learn/store.svelte';
 import { examples } from './examples.svelte';
 import { cloud } from './cloud.svelte';
 import { topicKey, type LearnWord, type Topic } from './types';
+import { tr, trn } from '../tr';
 
 export interface SessionSpec {
 	mode: Mode;
@@ -60,12 +61,12 @@ function poolFor(level: string): LearnWord[] {
 export function nextStep(mode: Mode, topic: Topic): NextStep | null {
 	const st = topicStats(topic.words, progress.data.cards);
 	const status = topicStatus(st, progress.data.checks[topicKey(topic)]);
-	if (mode !== 'learn' && mode !== 'check') return { label: 'Another round', run: () => practiseTopic(mode, topic) };
-	if (mode === 'check' && status !== 'done') return { label: 'Try the check again', run: () => practiseTopic('check', topic) };
-	if (st.fresh) return { label: `Learn ${Math.min(10, st.fresh)} more words`, run: () => practiseTopic('learn', topic) };
-	if (status !== 'done') return { label: 'Take the topic check', run: () => practiseTopic('check', topic) };
+	if (mode !== 'learn' && mode !== 'check') return { label: tr('Another round'), run: () => practiseTopic(mode, topic) };
+	if (mode === 'check' && status !== 'done') return { label: tr('Try the check again'), run: () => practiseTopic('check', topic) };
+	if (st.fresh) return { label: trn(Math.min(10, st.fresh), 'Learn {n} more word', 'Learn {n} more words'), run: () => practiseTopic('learn', topic) };
+	if (status !== 'done') return { label: tr('Take the topic check'), run: () => practiseTopic('check', topic) };
 	const next = path.topic(topic.level, topic.index + 1) ?? path.topic(String(Number(topic.level) + 1), 0);
-	return next ? { label: `Next: ${next.name}`, run: () => practiseTopic('learn', next) } : null;
+	return next ? { label: tr('Next: {name}', { name: tr(next.name) }), run: () => practiseTopic('learn', next) } : null;
 }
 
 /**
@@ -83,7 +84,7 @@ export function practiseToday(topic: Topic | undefined): boolean {
 		mode: 'learn',
 		words,
 		pool: poolFor(topic?.level ?? progress.data.current.level).concat(reviews),
-		label: 'Today',
+		label: tr('Today'),
 		then: () => (topic ? nextStep('learn', topic) : null)
 	});
 }
@@ -109,7 +110,7 @@ export function practiseTopic(mode: Mode, topic: Topic): boolean {
 				mode,
 				words: pickWords(mode, words, progress.data.cards),
 				pool: poolFor(topic.level),
-				label: `${MODE_LABEL[mode]} · ${topic.name}`,
+				label: `${tr(topic.name)} · ${tr(MODE_LABEL[mode])}`,
 				then: () => nextStep(mode, topic)
 			})
 		);
@@ -118,7 +119,7 @@ export function practiseTopic(mode: Mode, topic: Topic): boolean {
 		words: pickWords(mode, topic.words, progress.data.cards),
 		pool: poolFor(topic.level),
 		topic: mode === 'check' ? topic : undefined,
-		label: mode === 'check' ? `${topic.name} · check` : `${MODE_LABEL[mode]} · ${topic.name}`,
+		label: `${tr(topic.name)} · ${tr(MODE_LABEL[mode])}`,
 		then: () => nextStep(mode, topic)
 	});
 }
@@ -135,8 +136,8 @@ export function practiseScope(mode: Mode, scope: Exclude<Scope, 'topic'>): boole
 				mode,
 				words: pickWords(mode, ws, cards),
 				pool: poolFor(progress.data.current.level).concat(ws),
-				label: `${MODE_LABEL[mode]} · ${scope === 'due' ? 'due reviews' : scope === 'weak' ? 'weak words' : 'all studied words'}`,
-				then: () => ({ label: 'Another round', run: () => practiseScope(mode, scope) })
+				label: `${tr(MODE_LABEL[mode])} · ${scope === 'due' ? tr('due reviews') : scope === 'weak' ? tr('weak words') : tr('all studied words')}`,
+				then: () => ({ label: tr('Another round'), run: () => practiseScope(mode, scope) })
 			})
 		);
 	// Due reviews keep their order (oldest first); flashcards would otherwise start "new" words first.
@@ -145,7 +146,7 @@ export function practiseScope(mode: Mode, scope: Exclude<Scope, 'topic'>): boole
 		mode,
 		words: picked,
 		pool: poolFor(progress.data.current.level).concat(words),
-		label: `${MODE_LABEL[mode]} · ${scope === 'due' ? 'due reviews' : scope === 'weak' ? 'weak words' : 'all studied words'}`,
-		then: () => (scope === 'due' ? null : { label: 'Another round', run: () => practiseScope(mode, scope) })
+		label: `${tr(MODE_LABEL[mode])} · ${scope === 'due' ? tr('due reviews') : scope === 'weak' ? tr('weak words') : tr('all studied words')}`,
+		then: () => (scope === 'due' ? null : { label: tr('Another round'), run: () => practiseScope(mode, scope) })
 	});
 }

@@ -10,6 +10,7 @@
 import { base } from '$app/paths';
 import { toneDigits, toneOfPinyin } from '$lib/tone';
 import { markNumberedPinyin } from '$lib/syllables';
+import { msg } from './tr';
 
 export interface HskReading {
 	/** numbered pinyin, e.g. "hao3" */
@@ -149,10 +150,10 @@ export function filterEntries(entries: HskEntry[], query: string): HskEntry[] {
 export type SortMode = 'list' | 'frequency' | 'pinyin' | 'length';
 
 export const SORT_MODES: { value: SortMode; label: string }[] = [
-	{ value: 'list', label: 'Official order' },
-	{ value: 'frequency', label: 'Most common first' },
-	{ value: 'pinyin', label: 'Pinyin A–Z' },
-	{ value: 'length', label: 'Shortest first' }
+	{ value: 'list', label: msg('Official order') },
+	{ value: 'frequency', label: msg('Most common first') },
+	{ value: 'pinyin', label: msg('Pinyin A–Z') },
+	{ value: 'length', label: msg('Shortest first') }
 ];
 
 /** Sort a copy of `entries`; unranked words always sort last under 'frequency'. */
@@ -191,11 +192,11 @@ export function pinyinTones(marked: string, numbered: string): { text: string; t
 /** How common a word is, as a coarse band for the UI. */
 export function frequencyBand(rank: number | undefined): string {
 	if (!rank) return '';
-	if (rank <= 500) return 'Top 500';
-	if (rank <= 1500) return 'Top 1.5k';
-	if (rank <= 5000) return 'Top 5k';
-	if (rank <= 10000) return 'Top 10k';
-	return 'Rare';
+	if (rank <= 500) return msg('Top 500');
+	if (rank <= 1500) return msg('Top 1.5k');
+	if (rank <= 5000) return msg('Top 5k');
+	if (rank <= 10000) return msg('Top 10k');
+	return msg('Rare');
 }
 
 /** "個|个[ge4]" -> "个 (ge4)"; plain "位[wei4]" -> "位 (wei4)". */

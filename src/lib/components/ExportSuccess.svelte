@@ -7,6 +7,8 @@
 	import Star from '@lucide/svelte/icons/star';
 	import ShareButtons from '$lib/components/ShareButtons.svelte';
 	import { REPO, setPopupHidden } from '$lib/share.svelte';
+	import { tr } from '$lib/tr';
+	import T from '$lib/components/T.svelte';
 
 	let { deckName = 'deck', onClose }: { deckName?: string; onClose: () => void } = $props();
 
@@ -55,25 +57,27 @@
 		transition:scale={{ duration: 250, start: 0.9, easing: quintOut }}
 		role="dialog"
 		aria-modal="true"
-		aria-label="Deck exported"
+		aria-label={tr('Deck exported')}
 	>
 		<button
-			class="absolute top-4 right-4 grid size-10 cursor-pointer place-items-center rounded-xl border-0 bg-transparent text-muted transition hover:bg-sunk hover:text-ink"
+			class="absolute top-4 end-4 grid size-10 cursor-pointer place-items-center rounded-xl border-0 bg-transparent text-muted transition hover:bg-sunk hover:text-ink"
 			onclick={onClose}
-			aria-label="Close"
+			aria-label={tr('Close')}
 		>
 			<X size={20} />
 		</button>
 
 		<div class="mb-3 text-5xl" aria-hidden="true">🎉</div>
-		<h2 class="m-0 text-[28px] leading-[1.05] font-bold tracking-[-0.035em] text-ink">Hooray! Deck exported</h2>
+		<h2 class="m-0 text-[28px] leading-[1.05] font-bold tracking-[-0.035em] text-ink">{tr('Hooray! Deck exported')}</h2>
 		<p class="mt-1 text-sm text-muted">
-			<code class="rounded bg-sunk px-1.5 py-0.5">{deckName}.apkg</code> downloaded — import it into Anki.
+			<T k={'{file} downloaded. Import it into Anki.'}>
+				{#snippet file()}<code class="rounded bg-sunk px-1.5 py-0.5">{deckName}.apkg</code>{/snippet}
+			</T>
 		</p>
 
 		<div class="my-6 h-px bg-line"></div>
 
-		<p class="text-sm font-medium text-muted">Enjoying Anki-xiehanzi? Give it a star.</p>
+		<p class="text-sm font-medium text-muted">{tr('Enjoying Anki-xiehanzi? Give it a star.')}</p>
 		<a
 			href={REPO}
 			target="_blank"
@@ -81,19 +85,19 @@
 			class="mt-3 {buttonClass('primary', 'sm')}"
 		>
 			<Star size={16} class="fill-gold text-gold" />
-			Star on GitHub
+			{tr('Star on GitHub')}
 		</a>
 
 		<div class="my-6 h-px bg-line"></div>
 
-		<p class="mb-3 text-sm font-medium text-muted">Share Anki-xiehanzi project</p>
+		<p class="mb-3 text-sm font-medium text-muted">{tr('Share Anki-xiehanzi project')}</p>
 		<ShareButtons />
 
 		<button
 			class="mt-6 text-xs text-muted underline underline-offset-2 transition hover:text-ink"
 			onclick={dontShowAgain}
 		>
-			Do not show again
+			{tr('Do not show again')}
 		</button>
 	</div>
 </div>

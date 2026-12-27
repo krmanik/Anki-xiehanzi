@@ -38,6 +38,7 @@ import {
 } from '$lib/hskPdf';
 import { drawCardBorder, makeBreather } from './pdfGrid';
 import { drawStrokeGlyph, loadStrokePaths } from './strokePaths';
+import { msg, tr } from '../tr';
 
 /**
  * cedict's classifier field is occasionally a raw, uncleaned entry like
@@ -67,14 +68,14 @@ export interface FlashcardFieldDef {
 
 /** Canonical order — also the order fields are drawn in, top to bottom. */
 export const FLASHCARD_FIELDS: FlashcardFieldDef[] = [
-	{ id: 'hanzi-simplified', label: 'Hanzi (simplified)' },
-	{ id: 'hanzi-traditional', label: 'Hanzi (traditional)' },
-	{ id: 'pinyin', label: 'Pinyin' },
-	{ id: 'meaning', label: 'Meaning (short)' },
-	{ id: 'definitions', label: 'Definitions (full)' },
-	{ id: 'classifier', label: 'Measure word' },
-	{ id: 'level', label: 'HSK level' },
-	{ id: 'stroke-order', label: 'Stroke order' }
+	{ id: 'hanzi-simplified', label: msg('Hanzi (simplified)') },
+	{ id: 'hanzi-traditional', label: msg('Hanzi (traditional)') },
+	{ id: 'pinyin', label: msg('Pinyin') },
+	{ id: 'meaning', label: msg('Meaning (short)') },
+	{ id: 'definitions', label: msg('Definitions (full)') },
+	{ id: 'classifier', label: msg('Measure word') },
+	{ id: 'level', label: msg('HSK level') },
+	{ id: 'stroke-order', label: msg('Stroke order') }
 ];
 
 const BIG_GLYPH_FIELDS: FlashcardFieldId[] = ['hanzi-simplified', 'hanzi-traditional'];
@@ -391,7 +392,7 @@ export async function buildFlashcardPdf(
 	const back = opts.back ?? ['pinyin', 'meaning'];
 	const cardStyle = opts.cardStyle ?? 'bordered';
 	const steps = Math.max(2, Math.min(8, opts.strokeOrderSteps ?? 4));
-	if (!words.length) throw new Error('Add at least one word to print.');
+	if (!words.length) throw new Error(tr('Add at least one word to print.'));
 
 	const fontBytes = await loadPdfFonts();
 	const doc = await PDFDocument.create();

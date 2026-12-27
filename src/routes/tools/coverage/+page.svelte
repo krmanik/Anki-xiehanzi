@@ -16,6 +16,8 @@
 	import PickerModal from '$lib/components/PickerModal.svelte';
 	import WordEntry from '$lib/components/dict/WordEntry.svelte';
 	import WordPopup from '$lib/components/dict/WordPopup.svelte';
+	import { num, tr, trn } from '$lib/tr';
+	import T from '$lib/components/T.svelte';
 
 	let text = $state('');
 	let listId = $state<HskListId>('new');
@@ -78,7 +80,7 @@
 	function sendUnknown() {
 		if (!result?.unknown.length) return;
 		setPendingWords({
-			label: `Beyond ${listName} · ${result.unknown.length} word${result.unknown.length === 1 ? '' : 's'}`,
+			label: `${tr('Beyond {list}', { list: listName })} · ${trn(result.unknown.length, '{n} word', '{n} words')}`,
 			words: result.unknown,
 			options: { audio: true, examples: true },
 			then: 'export'
@@ -90,33 +92,33 @@
 </script>
 
 <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-	<PageHeader title="HSK coverage" subtitle="How much of a text sits inside each HSK level." />
+	<PageHeader title={tr('HSK coverage')} subtitle={tr('How much of a text sits inside each HSK level.')} />
 
 	<!-- one composer: the text, then its tools in a bar along the bottom -->
 	<div class="rounded-[20px] bg-surface shadow-raised ring-1 ring-line transition-shadow ring-inset focus-within:ring-2 focus-within:ring-accent">
 		<textarea
 			bind:value={text}
 			rows={6}
-			placeholder="粘贴一段中文… Paste any Chinese text: an article, a song, a chat."
+			placeholder={tr('粘贴一段中文… Paste any Chinese text: an article, a song, a chat.')}
 			lang="zh-Hans"
 			class="block w-full resize-y rounded-t-[20px] border-0 bg-transparent px-5 pt-4 pb-2 font-zh text-[18px] leading-relaxed text-ink outline-none placeholder:font-sans placeholder:text-[15px] placeholder:text-muted/70 focus:ring-0"
 		></textarea>
 		<div class="flex flex-wrap items-center gap-2 border-t border-line px-3 py-2.5">
 			{#if index}
-				<select bind:value={listId} aria-label="Word list" class="min-h-9 rounded-full border-0 bg-sunk py-1 pr-8 pl-3.5 text-[13.5px] font-semibold text-ink focus:ring-2 focus:ring-accent">
+				<select bind:value={listId} aria-label={tr('Word list')} class="min-h-9 rounded-full border-0 bg-sunk py-1 pe-8 ps-3.5 text-[13.5px] font-semibold text-ink focus:ring-2 focus:ring-accent">
 					{#each index.lists as list (list.id)}
-						<option value={list.id}>{list.name}</option>
+						<option value={list.id}>{tr(list.name)}</option>
 					{/each}
 				</select>
 			{/if}
 			{#if text}
-				<span class="text-[13px] text-muted tabular-nums">{[...text.replace(/\s/g, '')].length} characters</span>
-				<button type="button" onclick={() => (text = '')} class="cursor-pointer rounded-full border-0 bg-transparent px-2.5 py-1.5 text-[13px] font-semibold text-muted hover:bg-sunk hover:text-ink">Clear</button>
+				<span class="text-[13px] text-muted tabular-nums">{tr('{n} characters', { n: [...text.replace(/\s/g, '')].length })}</span>
+				<button type="button" onclick={() => (text = '')} class="cursor-pointer rounded-full border-0 bg-transparent px-2.5 py-1.5 text-[13px] font-semibold text-muted hover:bg-sunk hover:text-ink">{tr('Clear')}</button>
 			{:else}
-				<button type="button" onclick={loadSample} class="cursor-pointer rounded-full border-0 bg-sunk px-3.5 py-1.5 text-[13px] font-semibold text-accent hover:brightness-95">Try a sample</button>
+				<button type="button" onclick={loadSample} class="cursor-pointer rounded-full border-0 bg-sunk px-3.5 py-1.5 text-[13px] font-semibold text-accent hover:brightness-95">{tr('Try a sample')}</button>
 			{/if}
-			<button type="button" onclick={analyze} disabled={analyzing || !text.trim()} class="{btnPrimary} ml-auto">
-				{analyzing ? 'Analyzing…' : 'Analyze'}
+			<button type="button" onclick={analyze} disabled={analyzing || !text.trim()} class="{btnPrimary} ms-auto">
+				{analyzing ? tr('Analyzing…') : tr('Analyze')}
 			</button>
 		</div>
 	</div>
@@ -125,9 +127,12 @@
 	{#if result}
 		<div class="mt-6 rounded-[20px] bg-surface p-5 shadow-object sm:p-7">
 			<p class="mt-0 text-[15.5px] text-muted">
-				<strong>{knownCount}</strong> of <strong>{result.total}</strong> unique words are in
-				{listName}
-				({result.total ? Math.round((knownCount / result.total) * 100) : 0}%).
+				<T k={'{known} of {all} different words are in {list} ({n}%).'}>
+					{#snippet known()}<strong>{num(knownCount)}</strong>{/snippet}
+					{#snippet all()}<strong>{num(result!.total)}</strong>{/snippet}
+					{#snippet list()}{tr(listName)}{/snippet}
+					{#snippet n()}{result!.total ? Math.round((knownCount / result!.total) * 100) : 0}{/snippet}
+				</T>
 			</p>
 
 			<div class="mt-4 space-y-2">
@@ -139,7 +144,7 @@
 						<div class="h-3 flex-1 overflow-hidden rounded-full bg-sunk">
 							<div class="h-full rounded-full bg-fill" style="width:{row.percent}%"></div>
 						</div>
-						<span class="w-16 shrink-0 text-right text-xs text-muted">
+						<span class="w-16 shrink-0 text-end text-xs text-muted">
 							{row.count} · {Math.round(row.percent)}%
 						</span>
 					</div>
@@ -150,10 +155,10 @@
 				<div class="mt-8">
 					<div class="flex items-center justify-between gap-3">
 						<h2 class="text-[13px] text-muted font-semibold">
-							Beyond {listName} ({result.unknown.length})
+							{`${tr('Beyond {list}', { list: listName })} (${num(result.unknown.length)})`}
 						</h2>
 						<button type="button" onclick={sendUnknown} class={btnPrimary}>
-							Send to deck creator
+							{tr('Send to deck creator')}
 						</button>
 					</div>
 					<div class="mt-3 flex flex-wrap gap-2" lang="zh-Hans">

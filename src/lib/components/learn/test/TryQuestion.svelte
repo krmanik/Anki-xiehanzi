@@ -8,6 +8,7 @@
 	import LevelArt from '$lib/components/scene/LevelArt.svelte';
 	import { letter } from '$lib/learn/hskTest';
 	import { FOCUS, levelChip } from '$lib/ui/styles';
+	import { tr } from '$lib/tr';
 
 	interface Sample {
 		n: number;
@@ -51,19 +52,19 @@
 <div data-level={level} class="grid items-center gap-x-12 gap-y-6 rounded-2xl bg-surface p-4 shadow-[0_18px_34px_-16px_rgb(20_60_110/0.42)] sm:p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
 	<div>
 		<LevelArt {level} class="mb-5 h-[130px] rounded-xl sm:h-[170px]" />
-		<h3 class="m-0 text-[22px] leading-tight font-bold tracking-[-0.02em] text-balance text-(--section-ink) sm:text-[28px]">Can you answer this one?</h3>
-		<p class="mt-1 mb-0 text-[16px] text-muted">HSK {level.replace('-', '–')} listening, question {sample.n}</p>
+		<h3 class="m-0 text-[22px] leading-tight font-bold tracking-[-0.02em] text-balance text-(--section-ink) sm:text-[28px]">{tr('Can you answer this one?')}</h3>
+		<p class="mt-1 mb-0 text-[16px] text-muted">{tr('HSK {level} listening, question {n}', { level: level.replace('-', '–'), n: sample.n })}</p>
 		<div class="mt-4 flex items-center gap-4">
-			<button type="button" onclick={toggle} aria-label={playing ? 'Pause' : 'Play the question'} class="{FOCUS} grid size-14 shrink-0 cursor-pointer place-items-center rounded-full border-0 transition-transform hover:scale-105 {levelChip(level)}">
-				{#if playing}<Pause class="size-6 fill-current" />{:else}<Play class="ml-1 size-6 fill-current" />{/if}
+			<button type="button" onclick={toggle} aria-label={playing ? tr('Pause') : tr('Play the question')} class="{FOCUS} grid size-14 shrink-0 cursor-pointer place-items-center rounded-full border-0 transition-transform hover:scale-105 {levelChip(level)}">
+				{#if playing}<Pause class="size-6 fill-current" />{:else}<Play class="ms-1 size-6 fill-current" />{/if}
 			</button>
 			<div class="h-1.5 flex-1 overflow-hidden rounded-full bg-line"><div class="h-full rounded-full {levelChip(level)}" style:width="{(done / length) * 100}%"></div></div>
 			<span class="text-[15px] text-muted tabular-nums">{clock(length - done)}</span>
 		</div>
 		<p class="mt-4 mb-0 min-h-[3em] text-[17px] text-muted" aria-live="polite">
-			{#if failed}<span class="text-err-ink">The recording could not play. Check the connection.</span>
-			{:else if picked}<b class={picked === sample.answer ? 'text-ok-ink' : 'text-err-ink'}>{picked === sample.answer ? 'Right.' : `The answer is ${sample.answer}.`}</b> <span class="font-zh" lang="zh-Hans">{sample.script}</span>
-			{:else}Play it, then pick an answer.{/if}
+			{#if failed}<span class="text-err-ink">{tr('The recording could not play. Check the connection.')}</span>
+			{:else if picked}<b class={picked === sample.answer ? 'text-ok-ink' : 'text-err-ink'}>{picked === sample.answer ? tr('Right.') : tr('The answer is {answer}.', { answer: sample.answer })}</b> <span class="font-zh" lang="zh-Hans">{sample.script}</span>
+			{:else}{tr('Play it, then pick an answer.')}{/if}
 		</p>
 	</div>
 
@@ -79,7 +80,7 @@
 					aria-label="{l} {o.zh}"
 					aria-pressed={picked === l}
 					onclick={() => (picked = l)}
-					class="{FOCUS} cursor-pointer rounded-card border-0 text-left ring-inset transition-shadow {o.img ? 'bg-white p-2 text-[#1c1c1c] sm:p-4' : 'flex min-h-14 items-center gap-4 bg-surface px-5 text-ink'} {mark === 'right'
+					class="{FOCUS} cursor-pointer rounded-card border-0 text-start ring-inset transition-shadow {o.img ? 'bg-white p-2 text-[#1c1c1c] sm:p-4' : 'flex min-h-14 items-center gap-4 bg-surface px-5 text-ink'} {mark === 'right'
 						? 'ring-3 ring-ok'
 						: mark === 'wrong'
 							? 'ring-3 ring-err'

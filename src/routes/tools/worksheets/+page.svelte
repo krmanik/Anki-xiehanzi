@@ -13,6 +13,7 @@
 	import Eye from '@lucide/svelte/icons/eye';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import { renderPdfPreview } from '$lib/pdf/preview';
+	import { msg, tr, trn } from '$lib/tr';
 
 	type Template = 'practice' | 'study';
 	let template = $state<Template>('practice');
@@ -23,15 +24,15 @@
 
 	const fieldLabel = 'text-sm text-muted';
 	const fieldInput = 'mt-1 w-full min-h-10 rounded-card border-0 bg-sunk px-3 text-sm text-ink transition-[background-color,box-shadow] focus:bg-surface focus:ring-2 focus:ring-accent';
-	const fieldSelect = fieldInput + ' pr-9';
+	const fieldSelect = fieldInput + ' pe-9';
 	const colorInput = 'mt-1 h-9 w-full rounded-md border border-line';
 
 	const GRID_STYLE_OPTIONS: { id: NonNullable<PracticeSheetOptions['gridStyle']>; label: string }[] = [
-		{ id: 'blank', label: 'Blank' },
-		{ id: 'tian', label: 'Crosshair' },
-		{ id: 'dotted', label: 'Dotted cross' },
-		{ id: 'mi', label: 'Diagonal grid' },
-		{ id: 'hui', label: 'Nested box' }
+		{ id: 'blank', label: msg('Blank') },
+		{ id: 'tian', label: msg('Crosshair') },
+		{ id: 'dotted', label: msg('Dotted cross') },
+		{ id: 'mi', label: msg('Diagonal grid') },
+		{ id: 'hui', label: msg('Nested box') }
 	];
 
 	// ── Shared grid look — the practice grid AND the study page's practice
@@ -129,8 +130,8 @@
 	const TEMPLATES: TemplateDef[] = [
 		{
 			id: 'char-grid',
-			name: 'Character Grid',
-			description: 'One row per character, a plain guide-box grid.',
+			name: msg('Character Grid'),
+			description: msg('One row per character, a plain guide-box grid.'),
 			apply: () => {
 				template = 'practice';
 				layout = 'grid';
@@ -152,8 +153,8 @@
 		},
 		{
 			id: 'stroke-order',
-			name: 'Stroke Order Practice',
-			description: 'A cumulative stroke-order preview above every row.',
+			name: msg('Stroke Order Practice'),
+			description: msg('A cumulative stroke-order preview above every row.'),
 			apply: () => {
 				template = 'practice';
 				layout = 'grid';
@@ -175,8 +176,8 @@
 		},
 		{
 			id: 'big-bold',
-			name: 'Big & Bold',
-			description: 'Large boxes, one stroke revealed per box — good for young beginners.',
+			name: msg('Big & Bold'),
+			description: msg('Large boxes, one stroke revealed per box — good for young beginners.'),
 			apply: () => {
 				template = 'practice';
 				layout = 'grid';
@@ -198,8 +199,8 @@
 		},
 		{
 			id: 'char-meaning',
-			name: 'Character + Meaning',
-			description: 'Each row adds the character’s English meaning under its pinyin.',
+			name: msg('Character + Meaning'),
+			description: msg('Each row adds the character’s English meaning under its pinyin.'),
 			apply: () => {
 				template = 'practice';
 				layout = 'grid';
@@ -221,8 +222,8 @@
 		},
 		{
 			id: 'blank-drill',
-			name: 'Blank Drill',
-			description: 'No hints at all — just blank boxes, for testing recall.',
+			name: msg('Blank Drill'),
+			description: msg('No hints at all — just blank boxes, for testing recall.'),
 			apply: () => {
 				template = 'practice';
 				layout = 'grid';
@@ -241,8 +242,8 @@
 		},
 		{
 			id: 'sentence-copybook',
-			name: 'Sentence Copybook',
-			description: 'The whole line, copied out box by box, repeated down the page.',
+			name: msg('Sentence Copybook'),
+			description: msg('The whole line, copied out box by box, repeated down the page.'),
 			apply: () => {
 				template = 'practice';
 				layout = 'sentence';
@@ -259,8 +260,8 @@
 		},
 		{
 			id: 'word-practice',
-			name: 'Word Practice',
-			description: 'One row per word — a 2-3 character word gets a box for every character in it.',
+			name: msg('Word Practice'),
+			description: msg('One row per word — a 2-3 character word gets a box for every character in it.'),
 			apply: () => {
 				template = 'practice';
 				layout = 'grid';
@@ -282,8 +283,8 @@
 		},
 		{
 			id: 'full-page',
-			name: 'Full Page Practice',
-			description: 'One character (or word) fills the rest of the page with boxes.',
+			name: msg('Full Page Practice'),
+			description: msg('One character (or word) fills the rest of the page with boxes.'),
 			apply: () => {
 				template = 'practice';
 				layout = 'grid';
@@ -305,8 +306,8 @@
 		},
 		{
 			id: 'study-page',
-			name: 'Vocabulary Study Page',
-			description: 'One rich page per character: card, vocabulary, examples, stroke order, practice grid.',
+			name: msg('Vocabulary Study Page'),
+			description: msg('One rich page per character: card, vocabulary, examples, stroke order, practice grid.'),
 			apply: () => {
 				template = 'study';
 				gridStyle = 'mi';
@@ -435,15 +436,15 @@
 </script>
 
 <div class="mx-auto max-w-[1180px] px-4 pb-8 sm:px-7">
-	<PageHeader title="Worksheets" subtitle="Stroke practice and study pages, as a PDF." />
+	<PageHeader title={tr('Worksheets')} subtitle={tr('Stroke practice and study pages, as a PDF.')} />
 
 	<ToolWordInput bind:value={wordsText} />
 	{#if charCount}
-		<p class="mt-2 text-xs text-muted">{charCount} unique character{charCount === 1 ? '' : 's'}</p>
+		<p class="mt-2 text-xs text-muted">{trn(charCount, '{n} different character', '{n} different characters')}</p>
 	{/if}
 
 	<div class="mt-6">
-		<h2 class="mt-0 mb-3 text-[20px] font-bold tracking-[-0.02em] text-ink">Templates</h2>
+		<h2 class="mt-0 mb-3 text-[20px] font-bold tracking-[-0.02em] text-ink">{tr('Templates')}</h2>
 		<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
 			{#each TEMPLATES as t, i (t.id)}
 				{@const on = activeTemplate === t.id}
@@ -451,15 +452,15 @@
 					type="button"
 					aria-pressed={on}
 					onclick={() => pickTemplate(t)}
-					class="relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border-0 bg-surface p-0 text-left transition-[transform,box-shadow] duration-300 ease-spring hover:-translate-y-0.5 hover:shadow-raised focus-visible:outline-3 focus-visible:outline-accent {on
+					class="relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border-0 bg-surface p-0 text-start transition-[transform,box-shadow] duration-300 ease-spring hover:-translate-y-0.5 hover:shadow-raised focus-visible:outline-3 focus-visible:outline-accent {on
 						? 'shadow-raised ring-3 ring-accent'
 						: 'shadow-object'}"
 				>
 					<span class="block h-[96px] w-full sm:h-[112px]"><PaperArt id={t.id} n={i} /></span>
-					{#if on}<span class="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-fill text-on-fill shadow-raised"><Check class="size-4" strokeWidth={3} /></span>{/if}
+					{#if on}<span class="absolute top-2 end-2 grid size-7 place-items-center rounded-full bg-fill text-on-fill shadow-raised"><Check class="size-4" strokeWidth={3} /></span>{/if}
 					<span class="block px-3.5 pt-2.5 pb-3">
-						<span class="block text-[15px] font-bold text-ink">{t.name}</span>
-						<span class="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-muted">{t.description}</span>
+						<span class="block text-[15px] font-bold text-ink">{tr(t.name)}</span>
+						<span class="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-muted">{tr(t.description)}</span>
 					</span>
 				</button>
 			{/each}
@@ -467,7 +468,7 @@
 	</div>
 
 	{#snippet boxStylePicker()}
-		<p class="mt-4 mb-2 {fieldLabel}">Box style</p>
+		<p class="mt-4 mb-2 {fieldLabel}">{tr('Box style')}</p>
 		<div class="grid grid-cols-3 gap-2 sm:grid-cols-5">
 			{#each GRID_STYLE_OPTIONS as opt (opt.id)}
 				<button
@@ -495,7 +496,7 @@
 							<rect x="9" y="9" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.25" />
 						{/if}
 					</svg>
-					<span class="text-xs leading-tight text-muted">{opt.label}</span>
+					<span class="text-xs leading-tight text-muted">{tr(opt.label)}</span>
 				</button>
 			{/each}
 		</div>
@@ -505,67 +506,67 @@
 		<div class="min-w-0 space-y-5">
 			{#if template === 'study'}
 				<section class="rounded-panel bg-surface p-5 shadow-object">
-					<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">Character card content</h2>
+					<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">{tr('Character card content')}</h2>
 					<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
 						<label class="flex items-center gap-2 text-sm text-muted">
 							<input type="checkbox" class="xhz-check" bind:checked={showPinyin} />
-							Pinyin
+							{tr('Pinyin')}
 						</label>
 						<label class="flex items-center gap-2 text-sm text-muted">
 							<input type="checkbox" class="xhz-check" bind:checked={showDefinition} />
-							Definition
+							{tr('Definition')}
 						</label>
 						<label class="flex items-center gap-2 text-sm text-muted">
 							<input type="checkbox" class="xhz-check" bind:checked={showVocabulary} />
-							Vocabulary
+							{tr('Vocabulary')}
 						</label>
 						<label class="flex items-center gap-2 text-sm text-muted">
 							<input type="checkbox" class="xhz-check" bind:checked={showExamples} />
-							Example sentences
+							{tr('Example sentences')}
 						</label>
 					</div>
 					<div class="mt-3 grid grid-cols-2 gap-4 sm:w-1/2">
 						{#if showVocabulary}
 							<label class={fieldLabel}>
-								Vocabulary words
+								{tr('Vocabulary words')}
 								<input type="number" min="0" max="10" bind:value={vocabCount} class={fieldInput} />
 							</label>
 						{/if}
 						{#if showExamples}
 							<label class={fieldLabel}>
-								Example sentences
+								{tr('Example sentences')}
 								<input type="number" min="0" max="8" bind:value={exampleCount} class={fieldInput} />
 							</label>
 						{/if}
 					</div>
 					<label class="mt-3 block max-w-xs {fieldLabel}">
-						Text size <span class="font-normal text-muted">— pinyin, definitions, vocabulary, examples</span>
+						{tr('Text size')} <span class="font-normal text-muted">{tr('— pinyin, definitions, vocabulary, examples')}</span>
 						<select bind:value={textScale} class={fieldSelect}>
-							<option value={0.85}>Small</option>
-							<option value={1}>Medium</option>
-							<option value={1.25}>Large</option>
-							<option value={1.5}>Extra large</option>
+							<option value={0.85}>{tr('Small')}</option>
+							<option value={1}>{tr('Medium')}</option>
+							<option value={1.25}>{tr('Large')}</option>
+							<option value={1.5}>{tr('Extra large')}</option>
 						</select>
 					</label>
 				</section>
 
 				<section class="rounded-panel bg-surface p-5 shadow-object">
-					<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">Practice section</h2>
+					<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">{tr('Practice section')}</h2>
 					<label class="mb-3 flex items-center gap-2 text-sm text-muted">
 						<input type="checkbox" class="xhz-check" bind:checked={showStrokeOrder} />
-						Show stroke order row
+						{tr('Show stroke order row')}
 					</label>
 					<div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
 						<label class={fieldLabel}>
-							Boxes per row
+							{tr('Boxes per row')}
 							<input type="number" min="4" max="16" bind:value={boxesPerRow} class={fieldInput} />
 						</label>
 						<label class={fieldLabel}>
-							Traced boxes
+							{tr('Traced boxes')}
 							<input type="number" min="0" max="20" bind:value={studyTraceCount} class={fieldInput} />
 						</label>
 						<label class={fieldLabel}>
-							Guide color
+							{tr('Guide color')}
 							<input type="color" bind:value={gridColor} class={colorInput} />
 						</label>
 					</div>
@@ -573,32 +574,32 @@
 				</section>
 			{:else}
 				<section class="rounded-panel bg-surface p-5 shadow-object">
-					<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">Page & grid</h2>
+					<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">{tr('Page & grid')}</h2>
 					<div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
 						<label class={fieldLabel}>
-							Layout
+							{tr('Layout')}
 							<select bind:value={layout} class={fieldSelect}>
-								<option value="grid">Character grid</option>
-								<option value="sentence">Sentence copybook</option>
+								<option value="grid">{tr('Character grid')}</option>
+								<option value="sentence">{tr('Sentence copybook')}</option>
 							</select>
 						</label>
 						<label class={fieldLabel}>
-							Grid size
+							{tr('Grid size')}
 							<select bind:value={gridSize} class={fieldSelect}>
-								<option value="small">Small</option>
-								<option value="medium">Medium</option>
-								<option value="large">Large</option>
+								<option value="small">{tr('Small')}</option>
+								<option value="medium">{tr('Medium')}</option>
+								<option value="large">{tr('Large')}</option>
 							</select>
 						</label>
 						<label class={fieldLabel}>
-							Orientation
+							{tr('Orientation')}
 							<select bind:value={orientation} class={fieldSelect}>
-								<option value="portrait">A4 portrait</option>
-								<option value="landscape">A4 landscape</option>
+								<option value="portrait">{tr('A4 portrait')}</option>
+								<option value="landscape">{tr('A4 landscape')}</option>
 							</select>
 						</label>
 						<label class={fieldLabel}>
-							Guide color
+							{tr('Guide color')}
 							<input type="color" bind:value={gridColor} class={colorInput} />
 						</label>
 					</div>
@@ -606,24 +607,24 @@
 				</section>
 
 				<section class="rounded-panel bg-surface p-5 shadow-object">
-					<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">Pinyin</h2>
+					<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">{tr('Pinyin')}</h2>
 					<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
 						<label class={fieldLabel}>
-							Display
+							{tr('Display')}
 							<select bind:value={phonetics} class={fieldSelect}>
-								<option value="above">Above each row</option>
-								<option value="below">Below each row</option>
-								<option value="none">Hidden</option>
+								<option value="above">{tr('Above each row')}</option>
+								<option value="below">{tr('Below each row')}</option>
+								<option value="none">{tr('Hidden')}</option>
 							</select>
 						</label>
 						<label class="flex items-center gap-2 text-sm text-muted sm:mt-6">
 							<input type="checkbox" class="xhz-check" bind:checked={toneColors} />
-							Use tone colors
+							{tr('Use tone colors')}
 						</label>
 						{#if layout === 'grid'}
 							<label class="flex items-center gap-2 text-sm text-muted sm:mt-6">
 								<input type="checkbox" class="xhz-check" bind:checked={pinyinRuled} />
-								Ruled line under pinyin
+								{tr('Ruled line under pinyin')}
 							</label>
 						{/if}
 					</div>
@@ -632,63 +633,63 @@
 				{#if layout === 'sentence'}
 					<section class="rounded-panel bg-surface p-5 shadow-object">
 						<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">
-							Repeat <span class="font-normal normal-case text-muted">— how many times the line copies down the page</span>
+							{tr('Repeat')} <span class="font-normal normal-case text-muted">{tr('— how many times the line copies down the page')}</span>
 						</h2>
 						<label class="{fieldLabel} block max-w-[10rem]">
-							Lines
+							{tr('Lines')}
 							<input type="number" min="1" max="10" bind:value={repeatCount} class={fieldInput} />
 						</label>
 					</section>
 				{:else}
 					<section class="rounded-panel bg-surface p-5 shadow-object">
-						<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">Row content</h2>
+						<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">{tr('Row content')}</h2>
 						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 							<label class={fieldLabel}>
-								Group by
+								{tr('Group by')}
 								<select bind:value={unit} class={fieldSelect}>
-									<option value="char">Character — one row per character</option>
-									<option value="word">Word — one row per word, a box per character in it</option>
+									<option value="char">{tr('Character — one row per character')}</option>
+									<option value="word">{tr('Word — one row per word, a box per character in it')}</option>
 								</select>
 							</label>
 							<label class="flex items-center gap-2 text-sm text-muted sm:mt-6">
 								<input type="checkbox" class="xhz-check" bind:checked={showMeaning} />
-								Show English meaning under the pinyin
+								{tr('Show English meaning under the pinyin')}
 							</label>
 						</div>
 					</section>
 
 					<section class="rounded-panel bg-surface p-5 shadow-object">
-						<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">Stroke order</h2>
+						<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">{tr('Stroke order')}</h2>
 						<label class={fieldLabel}>
-							Mode
+							{tr('Mode')}
 							<select bind:value={strokeOrderMode} class="{fieldSelect} max-w-xs">
-								<option value="row">Preview row above the grid</option>
-								<option value="per-box">One stroke per box</option>
-								<option value="off">Off</option>
+								<option value="row">{tr('Preview row above the grid')}</option>
+								<option value="per-box">{tr('One stroke per box')}</option>
+								<option value="off">{tr('Off')}</option>
 							</select>
 						</label>
 					</section>
 
 					<section class="rounded-panel bg-surface p-5 shadow-object">
 						<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">
-							Hint boxes <span class="font-normal normal-case text-muted">— full guide glyph</span>
+							{tr('Hint boxes')} <span class="font-normal normal-case text-muted">{tr('— full guide glyph')}</span>
 						</h2>
 						<div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
 							<label class={fieldLabel}>
-								Repeat
+								{tr('Repeat')}
 								<input type="number" min="0" max="10" bind:value={hintCount} class={fieldInput} />
 							</label>
 							<label class={fieldLabel}>
-								Strength
+								{tr('Strength')}
 								<select bind:value={hintStrength} class={fieldSelect}>
-									<option value="solid">Solid</option>
-									<option value="light">Light</option>
-									<option value="ghost">Ghost</option>
+									<option value="solid">{tr('Solid')}</option>
+									<option value="light">{tr('Light')}</option>
+									<option value="ghost">{tr('Ghost')}</option>
 								</select>
 							</label>
 							<label class="flex items-center gap-2 text-sm text-muted sm:mt-6">
 								<input type="checkbox" class="xhz-check" bind:checked={useHintColor} />
-								Custom color
+								{tr('Custom color')}
 							</label>
 							{#if useHintColor}
 								<input type="color" bind:value={hintColor} class="{colorInput} sm:mt-6" />
@@ -698,24 +699,24 @@
 
 					<section class="rounded-panel bg-surface p-5 shadow-object">
 						<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">
-							Trace boxes <span class="font-normal normal-case text-muted">— faded, trace-over glyph</span>
+							{tr('Trace boxes')} <span class="font-normal normal-case text-muted">{tr('— faded, trace-over glyph')}</span>
 						</h2>
 						<div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
 							<label class={fieldLabel}>
-								Repeat
+								{tr('Repeat')}
 								<input type="number" min="0" max="20" bind:value={traceCount} class={fieldInput} />
 							</label>
 							<label class={fieldLabel}>
-								Style
+								{tr('Style')}
 								<select bind:value={traceStrength} class={fieldSelect}>
-									<option value="faded">Faded gray</option>
-									<option value="ghost">Ghost (very faint)</option>
-									<option value="color">Tinted color</option>
+									<option value="faded">{tr('Faded gray')}</option>
+									<option value="ghost">{tr('Ghost (very faint)')}</option>
+									<option value="color">{tr('Tinted color')}</option>
 								</select>
 							</label>
 							{#if traceStrength === 'color'}
 								<label class={fieldLabel}>
-									Color
+									{tr('Color')}
 									<input type="color" bind:value={traceColor} class={colorInput} />
 								</label>
 							{/if}
@@ -724,21 +725,21 @@
 
 					<section class="rounded-panel bg-surface p-5 shadow-object">
 						<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">
-							Blank boxes <span class="font-normal normal-case text-muted">— no guide at all, added after the hints/traces above</span>
+							{tr('Blank boxes')} <span class="font-normal normal-case text-muted">{tr('— no guide at all, added after the hints/traces above')}</span>
 						</h2>
 						<label class="{fieldLabel} block max-w-[10rem]">
-							Minimum
+							{tr('Minimum')}
 							<input type="number" min="0" max="20" bind:value={blankCount} class={fieldInput} />
 						</label>
 					</section>
 
 					<section class="rounded-panel bg-surface p-5 shadow-object">
 						<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">
-							How far to fill <span class="font-normal normal-case text-muted">— every row of boxes always reaches the page's right edge</span>
+							{tr('How far to fill')} <span class="font-normal normal-case text-muted">{tr("— every row of boxes always reaches the page's right edge")}</span>
 						</h2>
 						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 							<label class={fieldLabel}>
-								Rows per character{unit === 'word' ? '/word' : ''}
+								{unit === 'word' ? tr('Rows per word') : tr('Rows per character')}
 								<input
 									type="number"
 									min="1"
@@ -750,7 +751,7 @@
 							</label>
 							<label class="flex items-center gap-2 text-sm text-muted sm:mt-6">
 								<input type="checkbox" class="xhz-check" bind:checked={fillPage} />
-								Fill the whole page instead — one item per page
+								{tr('Fill the whole page instead — one item per page')}
 							</label>
 						</div>
 					</section>
@@ -765,7 +766,7 @@
 					class="{btnPrimary} inline-flex items-center gap-2"
 				>
 					<Download size={15} />
-					{building ? 'Generating…' : 'Generate PDF'}
+					{building ? tr('Generating…') : tr('Generate PDF')}
 				</button>
 				<button
 					type="button"
@@ -774,22 +775,21 @@
 					class="{btnSecondary} inline-flex items-center gap-2"
 				>
 					<ExternalLink size={15} />
-					{openingFull ? 'Opening…' : 'Open full PDF in a new tab'}
+					{openingFull ? tr('Opening…') : tr('Open full PDF in a new tab')}
 				</button>
 			</div>
 
 			{#if error}<p class="text-sm text-err-ink">{error}</p>{/if}
 			{#if unsupported.length}
 				<p class="text-sm text-warn-ink">
-					{unsupported.length} character{unsupported.length === 1 ? '' : 's'} skipped — no stroke
-					data available: <span lang="zh-Hans">{unsupported.join(' ')}</span>
+					{tr('No stroke data, left out:')} <span lang="zh-Hans">{unsupported.join(' ')}</span>
 				</p>
 			{/if}
 		</div>
 
 		<aside class="lg:sticky lg:top-20 lg:self-start">
 			<div class="mb-2 flex items-center gap-1.5 text-[13px] text-muted font-semibold">
-				<Eye size={13} /> Preview
+				<Eye size={13} /> {tr('Preview')}
 			</div>
 			<div
 				class="relative overflow-hidden rounded-card bg-surface shadow-object bg-sunk"
@@ -804,16 +804,16 @@
 				{#if !previewReady}
 					<div class="absolute inset-0 flex items-center justify-center p-4 text-center text-sm">
 						{#if previewLoading}
-							<span class="text-muted">Rendering…</span>
+							<span class="text-muted">{tr('Rendering…')}</span>
 						{:else if previewError}
 							<span class="text-err-ink">{previewError}</span>
 						{:else}
-							<span class="text-muted">Type a word or character to see a preview.</span>
+							<span class="text-muted">{tr('Type a word or character to see a preview.')}</span>
 						{/if}
 					</div>
 				{/if}
 			</div>
-			<p class="mt-2 text-xs text-muted">Live preview of the real file — page 1, at full size.</p>
+			<p class="mt-2 text-xs text-muted">{tr('Live preview of the real file — page 1, at full size.')}</p>
 		</aside>
 	</div>
 </div>

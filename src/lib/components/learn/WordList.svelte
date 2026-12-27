@@ -16,6 +16,7 @@
 	import Hanzi from './Hanzi.svelte';
 	import Meaning from '$lib/components/Meaning.svelte';
 	import WordDetail from './WordDetail.svelte';
+	import { tr } from '$lib/tr';
 
 	let { words, showLevel = false }: { words: LearnWord[]; showLevel?: boolean } = $props();
 	let open = $state<string | null>(null);
@@ -41,10 +42,10 @@
 			{@const isOpen = open === w.s}
 			<li class="rounded-2xl transition-colors {isOpen ? 'bg-sunk/60' : 'hover:bg-sunk/40'}">
 				<div class="flex items-center gap-2 px-2 py-1.5">
-					<button type="button" class={ICON_BUTTON} aria-label="Play {w.s}" onclick={() => playHskWord(w.s, w.p)}><Volume2 class="size-[18px]" /></button>
+					<button type="button" class={ICON_BUTTON} aria-label={tr('Play {s}', { s: w.s })} onclick={() => playHskWord(w.s, w.p)}><Volume2 class="size-[18px]" /></button>
 					<button
 						type="button"
-						class="grid min-w-0 flex-1 cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-xl border-0 bg-transparent p-1 text-left @xl:grid-cols-[96px_128px_minmax(0,1fr)_auto_84px_24px]"
+						class="grid min-w-0 flex-1 cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-xl border-0 bg-transparent p-1 text-start @xl:grid-cols-[96px_128px_minmax(0,1fr)_auto_84px_24px]"
 						aria-expanded={isOpen}
 						onclick={() => toggle(w)}
 					>
@@ -56,7 +57,7 @@
 						{#if showLevel}
 							<span class="hidden h-6 items-center rounded-full px-2.5 text-[12px] font-semibold @xl:inline-flex {levelChip(w.level, false)}">HSK {w.level}</span>
 						{:else}<span class="hidden @xl:block"></span>{/if}
-						<span class="hidden gap-[3px] @xl:flex" title="Strength {box} of {MAX_BOX}" aria-label="Strength {box} of {MAX_BOX}">
+						<span class="hidden gap-[3px] @xl:flex" title={tr('Strength {box} of {MAX_BOX}', { box, MAX_BOX })} aria-label={tr('Strength {box} of {MAX_BOX}', { box, MAX_BOX })}>
 							{#each { length: MAX_BOX } as _, k (k)}
 								<i class="h-1.5 w-3.5 rounded-full {box > k ? (box >= MASTERED_BOX ? 'bg-ok' : 'bg-ink/70') : 'bg-line'}"></i>
 							{/each}

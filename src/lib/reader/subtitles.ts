@@ -1,5 +1,6 @@
 /** Subtitle files (.srt, .vtt, .ass) as timed lines. Pure. */
 import { BookError, paginate, type Block, type OpenedBook } from './book';
+import { tr } from '../tr';
 
 export interface Cue {
 	/** Seconds. */
@@ -70,7 +71,7 @@ export function clock(s: number): string {
 
 export function parseSubtitles(raw: string, name: string): OpenedBook {
 	const cues = parseCues(raw);
-	if (!cues.length) throw new BookError('No subtitle lines found in this file.');
+	if (!cues.length) throw new BookError(tr('No subtitle lines found in this file.'));
 	const blocks: Block[] = [];
 	for (const c of cues) {
 		const last = blocks.at(-1);

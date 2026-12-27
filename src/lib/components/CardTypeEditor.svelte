@@ -11,6 +11,7 @@
 	import { CARD_PRESETS, presetToCard, presetNeedsAudio, type CardPreset } from '$lib/cardPresets';
 	import { newCard, fieldLabels, WRITING } from '$lib/cardEditorModel';
 	import type { TabContent } from '$lib/deck';
+	import { tr } from '$lib/tr';
 
 	let {
 		tabs = $bindable(),
@@ -168,16 +169,16 @@
 </script>
 
 <div class="mt-6 flex items-center gap-3">
-	<h3 class="m-0 text-lg font-semibold text-ink">Card types</h3>
+	<h3 class="m-0 text-lg font-semibold text-ink">{tr('Card types')}</h3>
 	<button
 		onclick={onshowcustomizer}
-		class="ml-auto flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm text-muted transition hover:border-accent hover:text-ink"
+		class="ms-auto flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm text-muted transition hover:border-accent hover:text-ink"
 	>
 		<Settings2 size={14} />
-		Advanced customisation
+		{tr('Advanced customisation')}
 	</button>
 </div>
-<p class="mb-2 text-sm text-muted">Each card type is one card per word in Anki. Pick its fields under "On the card".</p>
+<p class="mb-2 text-sm text-muted">{tr('Each card type is one card per word in Anki. Pick its fields under "On the card".')}</p>
 
 <div class="mb-4 flex items-center gap-3 rounded-panel bg-sunk p-3">
 	<button
@@ -186,15 +187,15 @@
 		class="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink transition hover:border-accent hover:shadow-object"
 	>
 		<Plus size={15} />
-		Add a ready-made card type
+		{tr('Add a ready-made card type')}
 	</button>
-	<span class="text-xs text-muted">Beginner, Writing, HSK Exam &amp; more</span>
+	<span class="text-xs text-muted">{tr('Beginner, Writing, HSK Exam & more')}</span>
 </div>
 
 {#if showPresetPicker}
 	<PickerModal
-		title="Add a card type"
-		subtitle="Pick a ready-made layout — adjust the fields after."
+		title={tr('Add a card type')}
+		subtitle={tr('Pick a ready-made layout — adjust the fields after.')}
 		onclose={() => (showPresetPicker = false)}
 	>
 		<div class="grid gap-2 sm:grid-cols-2">
@@ -205,10 +206,10 @@
 						addPreset(preset);
 						showPresetPicker = false;
 					}}
-					class="rounded-lg border border-line bg-surface px-3 py-2 text-left transition hover:border-accent hover:shadow-object"
+					class="rounded-lg border border-line bg-surface px-3 py-2 text-start transition hover:border-accent hover:shadow-object"
 				>
-					<span class="block text-sm font-semibold text-ink">{preset.name}</span>
-					<span class="block text-[13px] leading-snug text-muted">{preset.description}</span>
+					<span class="block text-sm font-semibold text-ink">{tr(preset.name)}</span>
+					<span class="block text-[13px] leading-snug text-muted">{tr(preset.description)}</span>
 				</button>
 			{/each}
 		</div>
@@ -231,14 +232,14 @@
 					tabindex="0">{tab}</span
 				>
 				{#if tabs.length > 1}
-					<button onclick={() => handleCloseTab(index)} aria-label="close tab">
+					<button onclick={() => handleCloseTab(index)} aria-label={tr('close tab')}>
 						<CircleX size={15} />
 					</button>
 				{/if}
 			</li>
 		{/each}
 		<li class="text-lg text-muted">
-			<button class="cursor-pointer px-3 py-2" onclick={handleAddTab} aria-label="add card type">+</button>
+			<button class="cursor-pointer px-3 py-2" onclick={handleAddTab} aria-label={tr('add card type')}>+</button>
 		</li>
 	</ul>
 

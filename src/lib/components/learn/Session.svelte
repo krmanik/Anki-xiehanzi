@@ -40,6 +40,7 @@
 	import { cloze, type Example } from '$lib/learn/examples';
 	import { examples } from '$lib/learn/examples.svelte';
 	import WriteQuiz from './WriteQuiz.svelte';
+	import { msg, tr } from '$lib/tr';
 
 	let { spec }: { spec: SessionSpec } = $props();
 
@@ -332,15 +333,15 @@
 	);
 	const progressShare = $derived(finished ? 1 : mode === 'match' ? matched.length / words.length : results.length / words.length);
 	const RATINGS: { r: Rating; label: string; cls: string }[] = [
-		{ r: 'again', label: 'Again', cls: 'bg-err-soft text-err-ink ring-err/25 hover:ring-err/60' },
-		{ r: 'hard', label: 'Hard', cls: 'bg-warn-soft text-warn-ink ring-warn/25 hover:ring-warn/60' },
-		{ r: 'good', label: 'Good', cls: 'bg-ok-soft text-ok-ink ring-ok/25 hover:ring-ok/60' },
-		{ r: 'easy', label: 'Easy', cls: 'bg-sky-100 text-sky-800 ring-sky-400/30 hover:ring-sky-500/60 dark:bg-sky-400/15 dark:text-sky-200' }
+		{ r: 'again', label: msg('Again'), cls: 'bg-err-soft text-err-ink ring-err/25 hover:ring-err/60' },
+		{ r: 'hard', label: msg('Hard'), cls: 'bg-warn-soft text-warn-ink ring-warn/25 hover:ring-warn/60' },
+		{ r: 'good', label: msg('Good'), cls: 'bg-ok-soft text-ok-ink ring-ok/25 hover:ring-ok/60' },
+		{ r: 'easy', label: msg('Easy'), cls: 'bg-sky-100 text-sky-800 ring-sky-400/30 hover:ring-sky-500/60 dark:bg-sky-400/15 dark:text-sky-200' }
 	];
 
 	/** Answer tiles: white on a hairline, lift on hover, squish on press; right and wrong get a ring. */
 	const optionBase =
-		'relative flex min-h-14 w-full items-center rounded-xl border px-4 py-3 text-left text-[16px] font-semibold transition-[transform,box-shadow,opacity] duration-300 ease-spring disabled:cursor-default';
+		'relative flex min-h-14 w-full items-center rounded-xl border px-4 py-3 text-start text-[16px] font-semibold transition-[transform,box-shadow,opacity] duration-300 ease-spring disabled:cursor-default';
 	const optionIdle =
 		'cursor-pointer border-line bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.05)] hover:-translate-y-0.5 hover:shadow-raised active:scale-[0.96] active:duration-75';
 	const optionOk = 'border-transparent bg-ok-soft text-ok-ink ring-2 ring-ok';
@@ -355,7 +356,7 @@
 			type="button"
 			onclick={() => sayExample(e, tapRate(key))}
 			class="min-w-0 flex-1 cursor-pointer rounded-xl border-0 bg-transparent px-3 py-2 text-center transition-colors hover:bg-sunk/70"
-			aria-label="Play the sentence; tap again to hear it slowly"
+			aria-label={tr('Play the sentence; tap again to hear it slowly')}
 		>
 			<span class="block font-zh leading-snug text-ink {small ? 'text-[21px]' : 'text-[28px] font-semibold sm:text-[32px]'}" lang="zh-CN">
 				{#if parts}{parts.before}<b class="text-ok-ink">{word.s}</b>{parts.after}{:else}{e[0]}{/if}
@@ -364,10 +365,10 @@
 			<span class="block text-[14.5px] text-ink/80">{e[2]}</span>
 		</button>
 		<div class="flex flex-col justify-center gap-1">
-			<button type="button" class="{ICON_BUTTON} size-9" title="Play" aria-label="Play the sentence" onclick={() => sayExample(e)}>
+			<button type="button" class="{ICON_BUTTON} size-9" title={tr('Play')} aria-label={tr('Play the sentence')} onclick={() => sayExample(e)}>
 				<Volume2 class="size-[18px]" />
 			</button>
-			<button type="button" class="{ICON_BUTTON} size-9 {slowKey === key ? 'bg-ok-soft text-ok-ink' : ''}" title="Play slowly" aria-label="Play the sentence slowly" onclick={() => sayExample(e, SLOW)}>
+			<button type="button" class="{ICON_BUTTON} size-9 {slowKey === key ? 'bg-ok-soft text-ok-ink' : ''}" title={tr('Play slowly')} aria-label={tr('Play the sentence slowly')} onclick={() => sayExample(e, SLOW)}>
 				<Snail class="size-[18px]" />
 			</button>
 		</div>
@@ -376,18 +377,18 @@
 
 <svelte:window onkeydown={onkey} />
 
-<div use:modalFocus class="xhz-learn fixed inset-0 z-50 flex flex-col bg-ground outline-none" role="dialog" aria-modal="true" aria-label="{MODE_LABEL[mode]} practice">
+<div use:modalFocus class="xhz-learn fixed inset-0 z-50 flex flex-col bg-ground outline-none" role="dialog" aria-modal="true" aria-label={tr(MODE_LABEL[mode])}>
 	<div class="flex items-center gap-3 px-3 pt-[max(12px,env(safe-area-inset-top))] pb-2 sm:gap-5 sm:px-7 sm:pt-5">
-		<button type="button" class={ICON_BUTTON} aria-label="Close practice" onclick={endSession}><X class="size-5" /></button>
+		<button type="button" class={ICON_BUTTON} aria-label={tr('Close practice')} onclick={endSession}><X class="size-5" /></button>
 		<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={Math.round(progressShare * 100)} aria-valuemin={0} aria-valuemax={100}>
 			<div class="h-full rounded-full transition-[width,background-color] duration-500 ease-spring {perfect ? 'bg-warn' : 'bg-ok'}" style="width:{progressShare * 100}%"></div>
 		</div>
 		{#if mode === 'learn' && undos.length}
-			<button type="button" class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-sunk px-3 text-[13px] font-semibold text-ink transition-colors hover:bg-line" title="Undo the last rating (Z)" onclick={undo}>
-				<Undo2 class="size-4" />Undo
+			<button type="button" class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-sunk px-3 text-[13px] font-semibold text-ink transition-colors hover:bg-line" title={tr('Undo the last rating (Z)')} onclick={undo}>
+				<Undo2 class="size-4" />{tr('Undo')}
 			</button>
 		{/if}
-		<span class="min-w-12 text-right text-sm font-semibold text-muted tabular-nums">
+		<span class="min-w-12 text-end text-sm font-semibold text-muted tabular-nums">
 			{#if mode === 'match'}{matched.length}/{words.length}{:else}{Math.min(i + 1, total)}/{total}{/if}
 		</span>
 	</div>
@@ -396,9 +397,9 @@
 		<!-- the card sits in the middle of the screen; my-auto keeps a tall card scrollable from its top -->
 		<div class="relative w-full max-w-[640px] sm:my-auto">
 		<!-- wide screens: Teacher Lin beside the card (outside it, so the card stays centred); she steps back while the answer bar's cast reacts -->
-		<span class="absolute top-1/2 right-full mr-6 hidden w-max -translate-y-1/2 transition-opacity duration-300 lg:block {coachAway ? 'opacity-0' : 'opacity-100'}" aria-hidden="true">
+		<span class="absolute top-1/2 end-full me-6 hidden w-max -translate-y-1/2 transition-opacity duration-300 lg:block {coachAway ? 'opacity-0' : 'opacity-100'}" aria-hidden="true">
 			<span class="relative flex">
-				{#if linLine}<Bubble line={linLine} tail="bottom" class="absolute bottom-full left-2 mb-1 w-max max-w-[220px]" />{/if}
+				{#if linLine}<Bubble line={linLine} tail="bottom" class="absolute bottom-full start-2 mb-1 w-max max-w-[220px]" />{/if}
 				<!-- not keyed: a pose change swaps the picture in place (preloaded), no remount, no flash -->
 				<Cast pose={linPose} class="h-[250px]" />
 			</span>
@@ -410,25 +411,25 @@
 					<div class="{LEARN_CARD} relative p-7 text-center sm:p-9">
 						{#if passed}
 							<!-- the topic's seal, stamped on -->
-							<span class="seal absolute top-5 right-5 grid size-[72px] place-items-center rounded-lg border-[3px] border-err bg-err-soft/60 font-zh text-[22px] leading-[1.05] font-bold text-err sm:size-[84px] sm:text-[26px]" aria-label="Topic sealed" lang="zh-CN">合格</span>
+							<span class="seal absolute top-5 end-5 grid size-[72px] place-items-center rounded-lg border-[3px] border-err bg-err-soft/60 font-zh text-[22px] leading-[1.05] font-bold text-err sm:size-[84px] sm:text-[26px]" aria-label={tr('Topic sealed')} lang="zh-CN">合格</span>
 						{/if}
 						<!-- Finch-style: the result is said by one of the cast, in a bubble -->
 						<div class="mb-3 flex items-end justify-center gap-1">
 							<Cast pose={end.pose} class="-mt-2 h-40 sm:h-48" />
 							<Bubble line={end.line} class="mb-24 max-w-[230px] sm:mb-28" />
 						</div>
-						<div class="text-xs font-semibold tracking-[0.11em] text-muted uppercase">{spec.label}</div>
+						<div class="text-xs font-semibold tracking-[0.11em] text-muted uppercase">{tr(spec.label)}</div>
 						<div class="mt-2 text-[72px] leading-none font-extrabold tracking-[-0.05em] text-ink tabular-nums">
 							{#if mode === 'match'}{matchSeconds}s{:else}{score}<span class="text-[32px] text-muted">/{results.length}</span>{/if}
 						</div>
 						<h2 class="mt-3 mb-1 text-2xl font-bold text-ink">
-							{#if mode === 'check'}{passed ? 'Topic done' : 'Almost there'}{:else if mode === 'match'}{misses ? 'All matched' : 'Perfect match'}{:else if perfect}Perfect{:else}Session done{/if}
+							{#if mode === 'check'}{passed ? tr('Topic done') : tr('Almost there')}{:else if mode === 'match'}{misses ? tr('All matched') : tr('Perfect match')}{:else if perfect}{tr('Perfect')}{:else}{tr('Session done')}{/if}
 						</h2>
 						<p class="m-0 text-[15px] text-muted">
 							{#if mode === 'check'}
-								{passed ? `“${spec.topic?.name}” is marked done.` : `${Math.min(PASS_SCORE, Math.ceil(words.length * 0.8))} right passes. Practise the red ones first.`}
+								{passed ? tr('“{topic}” is marked done.', { topic: tr(spec.topic?.name ?? '') }) : tr('{n} right passes. Practise the red ones first.', { n: Math.min(PASS_SCORE, Math.ceil(words.length * 0.8)) })}
 							{:else}
-								Each word is scheduled for its next review.
+								{tr('Each word is scheduled for its next review.')}
 							{/if}
 						</p>
 						<div class="my-5 flex flex-wrap justify-center gap-1.5">
@@ -439,20 +440,20 @@
 						{#if learnedNow > 0}
 							<div class="mx-auto mb-6 max-w-[320px]">
 								<div class="text-[15px] font-semibold text-ink tabular-nums">
-									+{Math.round(gained.current)} learned{#if gainedMastered.target > 0} · +{Math.round(gainedMastered.current)} mastered{/if}
+									{tr('+{n} learned', { n: Math.round(gained.current) })}{#if gainedMastered.target > 0} {`· ${tr('+{n} mastered', { n: Math.round(gainedMastered.current) })}`}{/if}
 								</div>
 								<div class="mt-2 h-2 overflow-hidden rounded-full bg-line">
 									<div class="h-full rounded-full bg-ok" style="width:{Math.min(1, (learnedBefore + gained.current) / milestone) * 100}%"></div>
 								</div>
-								<div class="mt-1 text-[13px] text-muted tabular-nums">{learnedBefore + Math.round(gained.current)} / {milestone} words</div>
+								<div class="mt-1 text-[13px] text-muted tabular-nums">{tr('{n} / {all} words', { n: learnedBefore + Math.round(gained.current), all: milestone })}</div>
 							</div>
 						{/if}
 						<div class="flex flex-col justify-center gap-2 sm:flex-row">
 							{#if next}
-								<button type="button" class={buttonClass('primary', 'lg')} onclick={() => next!.run() || endSession()}>{next.label}<ArrowRight class="size-[18px]" /></button>
-								<button type="button" class={buttonClass('secondary', 'lg')} onclick={() => endSession()}>Done for now</button>
+								<button type="button" class={buttonClass('primary', 'lg')} onclick={() => next!.run() || endSession()}>{tr(next.label)}<ArrowRight class="size-[18px]" /></button>
+								<button type="button" class={buttonClass('secondary', 'lg')} onclick={() => endSession()}>{tr('Done for now')}</button>
 							{:else}
-								<button type="button" class={buttonClass('primary', 'lg')} onclick={() => endSession()}>Done</button>
+								<button type="button" class={buttonClass('primary', 'lg')} onclick={() => endSession()}>{tr('Done')}</button>
 							{/if}
 						</div>
 					</div>
@@ -462,20 +463,20 @@
 					<div class="{LEARN_CARD} p-6 text-center sm:p-9">
 						<div class="flex items-center justify-center gap-1.5">
 							<span class="inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold {known ? 'bg-sunk text-muted' : 'bg-ok-soft text-ok-ink'}">
-								<i class="size-1.5 rounded-full {known ? 'bg-muted' : 'bg-ok'}"></i>{known ? 'Review' : 'New word'}
+								<i class="size-1.5 rounded-full {known ? 'bg-muted' : 'bg-ok'}"></i>{known ? tr('Review') : tr('New word')}
 							</span>
 							<span class="inline-flex h-7 items-center rounded-full px-3 text-[12.5px] font-bold {levelChip(word.level)}">HSK {word.level}</span>
 						</div>
-						<button type="button" class="mt-3 cursor-pointer rounded-2xl border-0 bg-transparent px-3 transition-transform active:scale-[0.97]" aria-label="Play {word.s}; tap again to hear it slowly" onclick={() => say(word, tapRate(`w:${word.s}`))}>
+						<button type="button" class="mt-3 cursor-pointer rounded-2xl border-0 bg-transparent px-3 transition-transform active:scale-[0.97]" aria-label={tr('Play {s}; tap again to hear it slowly', { s: word.s })} onclick={() => say(word, tapRate(`w:${word.s}`))}>
 							<Hanzi s={word.s} p={word.p} class="text-[72px] leading-[1.1] font-bold sm:text-[100px]" />
 						</button>
 						<div class="relative">
 						{#if !revealed}
 							<!-- the front: the answer's space is kept (no jump on reveal), so it holds the prompt -->
-							<div class="absolute inset-0 grid place-items-center text-[15px] text-muted">Say it aloud, recall the meaning, then reveal.</div>
+							<div class="absolute inset-0 grid place-items-center text-[15px] text-muted">{tr('Say it aloud, recall the meaning, then reveal.')}</div>
 						{/if}
 						<div class="transition-opacity duration-200 {revealed ? 'opacity-100' : 'opacity-0'}" aria-hidden={!revealed} inert={!revealed}>
-							<div class="text-2xl font-semibold text-ink">{word.y}{#if slowKey === `w:${word.s}`}<span class="ml-2 align-middle text-[12px] font-semibold text-ok-ink">slow</span>{/if}</div>
+							<div class="text-2xl font-semibold text-ink">{word.y}{#if slowKey === `w:${word.s}`}<span class="ms-2 align-middle text-[12px] font-semibold text-ok-ink">{tr('slow')}</span>{/if}</div>
 							<div class="mb-3 text-[17px] text-muted"><Meaning word={word.s} level={word.level} pinyin={word.p} english={word.m} /></div>
 							<WordChips {entry} onsay={(s, y) => void playHskWord(s, y)} />
 							<!-- laid out before the reveal too, so the centred card does not jump -->
@@ -484,50 +485,50 @@
 						</div>
 						<!-- front and back keep one height (the card is centred, so any growth moves it):
 						     the breakdown link and the button row hold their places on both sides -->
-						<button type="button" class="mx-auto mt-3 inline-flex cursor-pointer items-center gap-1 rounded-full border-0 bg-transparent px-3 py-1.5 text-[13.5px] font-semibold text-muted transition-colors hover:bg-sunk hover:text-ink {revealed ? '' : 'invisible'}" aria-expanded={moreOpen} onclick={toggleMore} title="Key I" tabindex={revealed ? 0 : -1}>
-							{moreOpen ? 'Hide breakdown' : 'Full breakdown'}<ChevronDown class="size-4 transition-transform {moreOpen ? 'rotate-180' : ''}" />
+						<button type="button" class="mx-auto mt-3 inline-flex cursor-pointer items-center gap-1 rounded-full border-0 bg-transparent px-3 py-1.5 text-[13.5px] font-semibold text-muted transition-colors hover:bg-sunk hover:text-ink {revealed ? '' : 'invisible'}" aria-expanded={moreOpen} onclick={toggleMore} title={tr('Key I')} tabindex={revealed ? 0 : -1}>
+							{moreOpen ? tr('Hide breakdown') : tr('Full breakdown')}<ChevronDown class="size-4 transition-transform {moreOpen ? 'rotate-180' : ''}" />
 						</button>
 						{#if moreOpen && revealed}
 							<div class="mt-2 rounded-2xl bg-ground/60 p-4 sm:p-5" transition:slide={{ duration: 220 }}><WordDetail {word} {entry} /></div>
 						{/if}
 						<div class="mt-5 grid min-h-[60px] grid-cols-4 gap-2">
 							{#if !revealed}
-								<button type="button" class="{buttonClass('primary', 'lg')} col-span-4 h-full min-h-[60px] w-full" onclick={reveal}>Show answer</button>
+								<button type="button" class="{buttonClass('primary', 'lg')} col-span-4 h-full min-h-[60px] w-full" onclick={reveal}>{tr('Show answer')}</button>
 							{:else}
 								{#each RATINGS as g, k (g.r)}
-									<button type="button" title="Key {k + 1}" class="flex min-h-[60px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-2xl border-0 ring-1 ring-inset transition-[transform,box-shadow] duration-200 ease-spring hover:-translate-y-0.5 active:scale-95 {g.cls}" onclick={() => rateCard(g.r)}>
-										<span class="text-[15px] font-bold">{g.label}</span>
+									<button type="button" title={tr('Key {n}', { n: k + 1 })} class="flex min-h-[60px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-2xl border-0 ring-1 ring-inset transition-[transform,box-shadow] duration-200 ease-spring hover:-translate-y-0.5 active:scale-95 {g.cls}" onclick={() => rateCard(g.r)}>
+										<span class="text-[15px] font-bold">{tr(g.label)}</span>
 										<span class="text-[12px] font-semibold opacity-75 tabular-nums">{previewWait(progress.data.cards[word.s], g.r, Date.now())}</span>
 									</button>
 								{/each}
 							{/if}
 						</div>
 						<p class="mt-3 mb-0 hidden text-[12px] text-muted sm:block">
-							{#if revealed}Keys: <kbd>1</kbd>–<kbd>4</kbd> rate<span class="mx-1.5">·</span><kbd>Z</kbd> undo<span class="mx-1.5">·</span><kbd>I</kbd> breakdown{:else}Key: <kbd>Space</kbd> show answer{/if}
+							{#if revealed}<kbd>1</kbd>–<kbd>4</kbd> {tr('rate')}<span class="mx-1.5">·</span><kbd>Z</kbd> {tr('undo')}<span class="mx-1.5">·</span><kbd>I</kbd> {tr('breakdown')}{:else}<kbd>{tr('Space^key')}</kbd> {tr('show the answer')}{/if}
 						</p>
 					</div>
 				{:else if mode === 'write'}
 					<div class="{LEARN_CARD} p-5 text-center sm:p-8">
-						<div class="text-xs font-semibold tracking-[0.11em] text-muted uppercase">Write it, stroke by stroke</div>
+						<div class="text-xs font-semibold tracking-[0.11em] text-muted uppercase">{tr('Write it, stroke by stroke')}</div>
 						<div class="mt-2 text-2xl font-semibold text-ink">{word.y}</div>
 						<div class="mb-4 text-[16px] text-muted"><Meaning word={word.s} level={word.level} pinyin={word.p} english={word.m} /></div>
 						<WriteQuiz bind:this={writer} word={word.s} size={[...word.s].length > 2 ? 150 : 220} ondone={wrote} />
 						{#if unsure}
-							<p class="mt-4 mb-2 text-[14.5px] text-muted">Quite a few strokes missed. Did you know it?</p>
+							<p class="mt-4 mb-2 text-[14.5px] text-muted">{tr('Quite a few strokes missed. Did you know it?')}</p>
 							<div class="flex justify-center gap-2">
-								<button type="button" class={buttonClass('primary', 'sm')} onclick={() => judge(true)}>I knew it</button>
-								<button type="button" class={buttonClass('secondary', 'sm')} onclick={() => judge(false)}>Count as missed</button>
+								<button type="button" class={buttonClass('primary', 'sm')} onclick={() => judge(true)}>{tr('I knew it')}</button>
+								<button type="button" class={buttonClass('secondary', 'sm')} onclick={() => judge(false)}>{tr('Count as missed')}</button>
 							</div>
 						{:else}
 							<div class="mt-4 flex justify-center gap-2">
-								<button type="button" class={buttonClass('secondary', 'sm')} onclick={() => writer?.showMe()}>Show me</button>
-								<button type="button" class={buttonClass('ghost', 'sm')} onclick={() => wrote(99, true)}>Skip</button>
+								<button type="button" class={buttonClass('secondary', 'sm')} onclick={() => writer?.showMe()}>{tr('Show me')}</button>
+								<button type="button" class={buttonClass('ghost', 'sm')} onclick={() => wrote(99, true)}>{tr('Skip')}</button>
 							</div>
 						{/if}
 					</div>
 				{:else if mode === 'match'}
 					<div class="{LEARN_CARD} p-4 sm:p-7">
-						<div class="mb-4 text-center text-xs font-semibold tracking-[0.11em] text-muted uppercase">Match each word to its meaning</div>
+						<div class="mb-4 text-center text-xs font-semibold tracking-[0.11em] text-muted uppercase">{tr('Match each word to its meaning')}</div>
 						<div class="grid grid-cols-2 gap-2.5">
 							{#each [['l', left], ['r', right]] as [side, list] (side)}
 								<div class="grid grid-cols-1 gap-2.5">
@@ -557,7 +558,7 @@
 					<!-- meaning / listening / tones -->
 					<div class="{LEARN_CARD} overflow-hidden p-5 sm:p-8">
 						<div class="text-center text-xs font-semibold tracking-[0.11em] text-muted uppercase">
-							{ask === 'meaning' ? 'What does it mean?' : ask === 'listen' ? 'Which word do you hear?' : ask === 'cloze' ? 'Which word fills the gap?' : 'How is it read?'}
+							{ask === 'meaning' ? tr('What does it mean?') : ask === 'listen' ? tr('Which word do you hear?') : ask === 'cloze' ? tr('Which word fills the gap?') : tr('How is it read?')}
 						</div>
 						<div class="my-5 text-center">
 							{#if ask === 'listen'}
@@ -567,10 +568,10 @@
 											<span class="hidden motion-safe:animate-[xhz-fade_0.25s_ease-out] sm:inline-block"><Cast pose={picked === null ? 'chen-jia-point' : picked === answer ? 'chen-jia-cheer' : 'chen-jia-think'} class="h-36" /></span>
 										{/key}
 										<div class="sm:mb-12">
-											<button type="button" class="{buttonClass('primary', 'lg')} size-20 rounded-full p-0" aria-label="Play again" onclick={() => say(word)}>
+											<button type="button" class="{buttonClass('primary', 'lg')} size-20 rounded-full p-0" aria-label={tr('Play again')} onclick={() => say(word)}>
 												<Play class="size-8 fill-current" />
 											</button>
-											<div class="mt-2 text-[13px] text-muted">Tap to hear it again</div>
+											<div class="mt-2 text-[13px] text-muted">{tr('Tap to hear it again')}</div>
 										</div>
 									</div>
 							{:else if ask === 'cloze'}
@@ -578,7 +579,7 @@
 									{@render example(ex, false)}
 								{:else if gap && ex}
 									<p class="m-0 font-zh text-[28px] leading-snug font-semibold text-ink sm:text-[32px]" lang="zh-CN">
-										{gap.before}<span class="mx-1 inline-block w-[2.2em] border-b-[3px] border-ink/70 align-[-0.1em]" aria-label="gap"></span>{gap.after}
+										{gap.before}<span class="mx-1 inline-block w-[2.2em] border-b-[3px] border-ink/70 align-[-0.1em]" aria-label={tr('gap')}></span>{gap.after}
 									</p>
 									<p class="mt-2 mb-0 text-[15.5px] text-muted">{ex[2]}</p>
 								{/if}
@@ -604,9 +605,9 @@
 													? 'border-line bg-surface text-ink opacity-55'
 													: optionIdle} {ask === 'listen' || ask === 'cloze' ? 'justify-center text-[26px]' : ''}"
 								>
-									<kbd class="mr-3 hidden size-6 shrink-0 place-items-center rounded-md bg-sunk font-sans text-[11px] font-semibold text-muted sm:grid">{k + 1}</kbd>
+									<kbd class="me-3 hidden size-6 shrink-0 place-items-center rounded-md bg-sunk font-sans text-[11px] font-semibold text-muted sm:grid">{k + 1}</kbd>
 									{#if ask === 'listen' || ask === 'cloze'}<span class="font-zh" lang="zh-CN">{o}</span>{:else if ask === 'meaning'}<bdi lang={meanings.language.code}>{o}</bdi>{:else}{o}{/if}
-									{#if picked !== null && isAnswer && ask !== 'listen' && ask !== 'cloze'}<Volume2 class="ml-auto size-4 shrink-0" />{/if}
+									{#if picked !== null && isAnswer && ask !== 'listen' && ask !== 'cloze'}<Volume2 class="ms-auto size-4 shrink-0" />{/if}
 								</button>
 							{/each}
 						</div>
@@ -614,11 +615,11 @@
 								{@const ok = picked === answer}
 								{@const cheer = ok && streak >= 5 && streak % 5 === 0}
 								{@const solo = ask === 'listen'}
-								{@const praise = cheer ? `${streak} in a row!` : castLine(solo ? 'chen-jia-cheer' : reactionPose(true, results.length), true, results.length >> 2)[1]}
+								{@const praise = cheer ? tr('{streak} in a row!', { streak }) : tr(castLine(solo ? 'chen-jia-cheer' : reactionPose(true, results.length), true, results.length >> 2)[1])}
 								{@const reactor = solo ? (ok ? 'chen-jia-cheer' : 'chen-jia-think') : cheer ? 'teacher-lin-cheer' : reactionPose(ok, results.length)}
 								<!-- the answer bar: one of the cast reacts, then Continue -->
-								<div class="relative -mx-5 mt-6 -mb-5 flex flex-col gap-3 py-4 pr-5 pl-[96px] sm:-mx-8 sm:-mb-8 sm:min-h-[104px] sm:flex-row sm:items-center sm:py-5 sm:pr-8 {solo ? 'sm:pl-8' : 'sm:pl-[136px]'} {ok ? 'bg-ok-soft' : 'bg-err-soft'}">
-									<span class="absolute bottom-0 left-4 h-[92px] motion-safe:animate-[xhz-fade_0.25s_ease-out] sm:left-7 sm:h-[118px] {solo ? 'sm:hidden' : ''}">
+								<div class="relative -mx-5 mt-6 -mb-5 flex flex-col gap-3 py-4 pe-5 ps-[96px] sm:-mx-8 sm:-mb-8 sm:min-h-[104px] sm:flex-row sm:items-center sm:py-5 sm:pe-8 {solo ? 'sm:ps-8' : 'sm:ps-[136px]'} {ok ? 'bg-ok-soft' : 'bg-err-soft'}">
+									<span class="absolute bottom-0 start-4 h-[92px] motion-safe:animate-[xhz-fade_0.25s_ease-out] sm:start-7 sm:h-[118px] {solo ? 'sm:hidden' : ''}">
 										<Cast pose={reactor} class="h-full" />
 									</span>
 									<!-- Duolingo-style: one headline with an icon, then the answer, big -->
@@ -626,9 +627,9 @@
 										<div class="flex items-center gap-2.5 {ok ? 'text-ok-ink' : 'text-err-ink'}">
 											<span class="grid size-8 shrink-0 place-items-center rounded-full {ok ? 'bg-ok' : 'bg-err'} text-white">
 												{#if ok}<Check class="size-5" strokeWidth={3} />{:else}<X class="size-5" strokeWidth={3} />{/if}
-												<span class="sr-only">{ok ? 'Right' : 'Not quite'}</span>
+												<span class="sr-only">{ok ? tr('Right^correct') : tr('Not quite')}</span>
 											</span>
-											<b class="text-[22px] leading-tight tracking-[-0.02em]">{ok ? praise : 'Correct answer:'}</b>
+											<b class="text-[22px] leading-tight tracking-[-0.02em]">{ok ? praise : tr('Correct answer:')}</b>
 										</div>
 										<div class="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-ink">
 											<Hanzi s={word.s} p={word.p} class="text-[30px] leading-none font-semibold" />
@@ -637,7 +638,7 @@
 										</div>
 									</div>
 								<button type="button" class="{buttonClass('primary', 'lg')} w-full shrink-0 sm:w-auto" onclick={advance}>
-									{i + 1 >= words.length ? 'See results' : 'Continue'}<ArrowRight class="size-[18px]" />
+									{i + 1 >= words.length ? tr('See results') : tr('Continue')}<ArrowRight class="size-[18px]" />
 								</button>
 							</div>
 						{/if}

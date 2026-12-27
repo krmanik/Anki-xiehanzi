@@ -5,6 +5,7 @@
  */
 
 import { lowestHskLevel, frequencyBand } from './dict/meta';
+import { msg } from './tr';
 
 export interface StatBucket {
 	label: string;
@@ -41,12 +42,12 @@ export function computeDeckStats(words: StatWord[]): DeckStats {
 
 	for (const w of words) {
 		const lvl = lowestHskLevel(w.level);
-		const levelLabel = lvl ? `HSK ${lvl}` : 'Unknown';
+		const levelLabel = lvl ? `HSK ${lvl}` : msg('Unknown');
 		if (lvl) withLevel++;
 		levelCounts.set(levelLabel, (levelCounts.get(levelLabel) ?? 0) + 1);
 
 		const band = frequencyBand(w.rank);
-		const bandLabel = band ?? 'Unknown';
+		const bandLabel = band ?? msg('Unknown');
 		if (band) withRank++;
 		bandCounts.set(bandLabel, (bandCounts.get(bandLabel) ?? 0) + 1);
 	}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { btnPrimary, btnSecondary } from '$lib/buttonStyles';
 	import { resolveWithSegmentation, type Word } from '$lib/deck';
+	import { tr, trn } from '$lib/tr';
 
 	let {
 		words = $bindable(),
@@ -79,14 +80,14 @@
 
 <div class="fixed bottom-6 left-1/2 z-50 w-full max-w-md -translate-x-1/2 rounded-panel bg-surface px-5 py-4 shadow-raised">
 	<p class="mt-0 mb-3 text-sm font-medium text-ink">
-		Google Translate failed for {failedWords.length} word{failedWords.length === 1 ? '' : 's'}.
-		Break into individual characters and look up in dictionary?
+		{trn(failedWords.length, 'Google Translate failed for {n} word.', 'Google Translate failed for {n} words.')}
+		{tr('Break into single characters and look them up in the dictionary?')}
 	</p>
 	<div class="flex gap-2">
 		<button class={btnPrimary} onclick={previewBreakWords} disabled={breakPreviewing}>
-			{breakPreviewing ? 'Loading…' : 'Preview'}
+			{breakPreviewing ? tr('Loading…') : tr('Preview')}
 		</button>
-		<button class={btnSecondary} onclick={ondismiss}>Skip</button>
+		<button class={btnSecondary} onclick={ondismiss}>{tr('Skip')}</button>
 	</div>
 </div>
 
@@ -95,17 +96,17 @@
 		<div class="flex w-full max-w-sm flex-col rounded-panel bg-surface shadow-raised">
 			<div class="flex items-center justify-between border-b border-line px-4 py-3">
 				<h3 class="font-semibold text-ink">
-					{breakPreviewWords.length} character{breakPreviewWords.length === 1 ? '' : 's'} found
+					{trn(breakPreviewWords.length, '{n} character found', '{n} characters found')}
 				</h3>
 				<button
 					class="text-xs text-muted hover:text-ink"
 					onclick={toggleAllBreakWords}
 				>
-					{breakSelectedWords.size === breakPreviewWords.length ? 'Deselect all' : 'Select all'}
+					{breakSelectedWords.size === breakPreviewWords.length ? tr('Deselect all') : tr('Select all')}
 				</button>
 			</div>
 			{#if breakPreviewWords.length === 0}
-				<p class="px-4 py-6 text-center text-sm text-muted">No characters found in dictionary.</p>
+				<p class="px-4 py-6 text-center text-sm text-muted">{tr('No characters found in dictionary.')}</p>
 			{:else}
 				<ul class="max-h-72 overflow-y-auto divide-y divide-line">
 					{#each breakPreviewWords as w (w.Simplified)}
@@ -128,9 +129,9 @@
 					onclick={addSelectedBreakWords}
 					disabled={breakSelectedWords.size === 0}
 				>
-					Add selected ({breakSelectedWords.size})
+					{tr('Add selected ({n})', { n: breakSelectedWords.size })}
 				</button>
-				<button class={btnSecondary} onclick={cancel}>Cancel</button>
+				<button class={btnSecondary} onclick={cancel}>{tr('Cancel')}</button>
 			</div>
 		</div>
 	</div>

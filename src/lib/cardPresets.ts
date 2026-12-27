@@ -8,6 +8,7 @@
 
 import CONSTANTS from './dict/contants';
 import { CONTROL_BUTTONS_TOKEN, SEPARATOR_TOKEN, type CardElementStyles } from './deckTemplate';
+import { msg } from './tr';
 
 const F = CONSTANTS.FIELDS;
 const WRITING = 'writingComponent';
@@ -38,51 +39,51 @@ export interface PresetCard {
 export const CARD_PRESETS: CardPreset[] = [
 	{
 		id: 'beginner',
-		name: 'Beginner',
-		description: 'Recognise the character → pinyin, meaning, audio',
+		name: msg('Beginner'),
+		description: msg('Recognise the character → pinyin, meaning, audio'),
 		front: [F.SIMPLIFIED],
 		back: [F.SIMPLIFIED, F.PINYIN, F.SIMPLE_MEANING, F.AUDIO, ...CHROME]
 	},
 	{
 		id: 'intermediate',
-		name: 'Intermediate',
-		description: 'Adds traditional + full dictionary definitions',
+		name: msg('Intermediate'),
+		description: msg('Adds traditional + full dictionary definitions'),
 		front: [F.SIMPLIFIED],
 		back: [F.TRADITIONAL, F.PINYIN, F.SIMPLE_MEANING, F.DEFINITIONS, ...CHROME]
 	},
 	{
 		id: 'reading',
-		name: 'Reading',
-		description: 'Hanzi + pinyin on the front, meaning on the back',
+		name: msg('Reading'),
+		description: msg('Hanzi + pinyin on the front, meaning on the back'),
 		front: [F.SIMPLIFIED, F.PINYIN],
 		back: [F.SIMPLE_MEANING, ...CHROME]
 	},
 	{
 		id: 'tones',
-		name: 'Tones',
-		description: 'Hanzi + pinyin without tone marks → the tones, meaning, audio',
+		name: msg('Tones'),
+		description: msg('Hanzi + pinyin without tone marks → the tones, meaning, audio'),
 		front: [F.SIMPLIFIED, F.PINYIN],
 		back: [F.SIMPLIFIED, F.PINYIN, F.SIMPLE_MEANING, F.AUDIO, ...CHROME],
 		frontToneMarks: false
 	},
 	{
 		id: 'writing',
-		name: 'Writing',
-		description: 'Meaning prompt → write the character (stroke order)',
+		name: msg('Writing'),
+		description: msg('Meaning prompt → write the character (stroke order)'),
 		front: [F.SIMPLE_MEANING],
 		back: [F.SIMPLIFIED, WRITING, ...CHROME]
 	},
 	{
 		id: 'examples',
-		name: 'Example Sentences',
-		description: 'Hanzi on the front, meaning + example sentences on the back',
+		name: msg('Example Sentences'),
+		description: msg('Hanzi on the front, meaning + example sentences on the back'),
 		front: [F.SIMPLIFIED],
 		back: [F.SIMPLIFIED, F.PINYIN, F.SIMPLE_MEANING, F.EXAMPLES, F.AUDIO, ...CHROME]
 	},
 	{
 		id: 'hsk',
-		name: 'HSK Exam',
-		description: 'Everything: hanzi, readings, breakdown, level, frequency',
+		name: msg('HSK Exam'),
+		description: msg('Everything: hanzi, readings, breakdown, level, frequency'),
 		front: [F.SIMPLIFIED],
 		back: [
 			F.SIMPLIFIED,
@@ -126,8 +127,8 @@ export function presetNeedsAudio(preset: CardPreset): boolean {
  */
 export const STANDARD_PRESET: CardPreset = {
 	id: 'standard',
-	name: 'Standard',
-	description: 'Word → every reading and meaning, like the HSK decks',
+	name: msg('Standard'),
+	description: msg('Word → every reading and meaning, like the HSK decks'),
 	front: [F.SIMPLIFIED, ...CHROME],
 	back: [
 		F.SIMPLIFIED,

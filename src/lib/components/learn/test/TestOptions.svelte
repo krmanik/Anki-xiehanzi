@@ -5,6 +5,7 @@
 	import { base } from '$app/paths';
 	import { letter, plain, type TestOption } from '$lib/learn/hskTest';
 	import ZhLine from './ZhLine.svelte';
+	import { tr } from '$lib/tr';
 
 	interface Props {
 		paper: string;
@@ -46,13 +47,13 @@
 			aria-pressed={x === picked}
 			aria-label="{x}{o.zh ? ` ${plain(o.zh)}` : ''}"
 			onclick={() => onpick?.(x)}
-			class="relative flex min-w-0 items-center gap-2.5 rounded-xl border {compact ? 'p-1.5' : 'p-2.5'} text-left text-ink transition-[transform,box-shadow] duration-200 ease-spring focus-visible:outline-3 focus-visible:outline-accent {tone(x)} {off
+			class="relative flex min-w-0 items-center gap-2.5 rounded-xl border {compact ? 'p-1.5' : 'p-2.5'} text-start text-ink transition-[transform,box-shadow] duration-200 ease-spring focus-visible:outline-3 focus-visible:outline-accent {tone(x)} {off
 				? 'cursor-default'
 				: 'cursor-pointer hover:-translate-y-0.5 hover:shadow-object active:scale-[0.97]'} {used.includes(x) ? 'opacity-40' : ''} {o.img ? 'flex-col' : compact ? 'min-h-11' : 'min-h-14'}"
 		>
 			{#if o.img}
 				<!-- the pictures are cut out on white: they keep a white ground in dark mode -->
-				<span class="grid {compact ? 'h-14 sm:h-20' : 'h-24 sm:h-32'} w-full place-items-center overflow-hidden rounded-lg bg-white p-1"><img src="{base}/data/tests/{paper}/{o.img}.webp" alt="Picture {x}" class="max-h-full max-w-full object-contain" /></span>
+				<span class="grid {compact ? 'h-14 sm:h-20' : 'h-24 sm:h-32'} w-full place-items-center overflow-hidden rounded-lg bg-white p-1"><img src="{base}/data/tests/{paper}/{o.img}.webp" alt={tr('Picture {x}', { x })} class="max-h-full max-w-full object-contain" /></span>
 			{/if}
 			<span class="flex items-center gap-1.5 text-[14px] font-bold text-muted">
 				{x}

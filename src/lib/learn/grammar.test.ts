@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { drill, isAnswer, pieces, pointId, sentenceOf, type GrammarPoint } from './grammar';
+import { useTexts } from '../tr';
+import { drill, isAnswer, patternOf, pieces, pointId, sentenceOf, type GrammarPoint } from './grammar';
 
 const points: GrammarPoint[] = JSON.parse(readFileSync('static/data/learn/grammar.json', 'utf8'));
 
@@ -9,6 +10,13 @@ describe('grammar data', () => {
 		expect([...new Set(points.map((p) => p.level))]).toEqual(['1', '2', '3', '4', '5', '6']);
 		expect(new Set(points.map(pointId)).size).toBe(points.length);
 		for (const p of points) expect(p.examples.length, p.pattern).toBeGreaterThanOrEqual(3);
+	});
+	it('names the slots of a pattern in the reader\'s language', () => {
+		const p = points.find((x) => x.pattern === 'place + verb + 着 + thing')!;
+		expect(patternOf(p)).toBe(p.pattern);
+		useTexts(() => ({ code: 'de', words: { 'place^slot': 'Ort', 'verb^slot': 'Verb', 'thing^slot': 'Sache' } }));
+		expect(patternOf(p)).toBe('Ort + Verb + 着 + Sache');
+		useTexts(() => ({ code: 'en', words: {} }));
 	});
 	it('marks the pattern inside each sentence', () => {
 		for (const p of points)

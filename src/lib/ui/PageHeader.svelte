@@ -8,6 +8,7 @@
 
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { tr } from '$lib/tr';
 
 	let {
 		title,
@@ -26,15 +27,15 @@
 
 <header class="mb-6 pt-2 sm:pt-6">
 	{#if crumbs.length}
-		<nav aria-label="Breadcrumb" class="mb-2 text-sm text-muted">
+		<nav aria-label={tr('Breadcrumb')} class="mb-2 text-sm text-muted">
 			<ol class="m-0 flex list-none flex-wrap items-center gap-1.5 p-0">
 				{#each crumbs as c, i (i)}
 					<li class="flex items-center gap-1.5">
 						{#if i > 0}<span aria-hidden="true">›</span>{/if}
 						{#if c.href && i < crumbs.length - 1}
-							<a href={c.href} class="text-muted no-underline hover:text-ink">{c.label}</a>
+							<a href={c.href} class="text-muted no-underline hover:text-ink">{tr(c.label)}</a>
 						{:else}
-							<span aria-current={i === crumbs.length - 1 ? 'page' : undefined}>{c.label}</span>
+							<span aria-current={i === crumbs.length - 1 ? 'page' : undefined}>{tr(c.label)}</span>
 						{/if}
 					</li>
 				{/each}

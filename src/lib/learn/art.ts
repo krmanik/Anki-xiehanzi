@@ -4,6 +4,7 @@
  * one ink_cast picture per topic (`scripts/learn-icons.py`).
  */
 import { base } from '$app/paths';
+import { msg, tr, trn } from '../tr';
 
 /** One landscape per chapter. */
 const LAND: Record<string, string> = { '1': 'meadow', '2': 'courtyard', '3': 'lakeside', '4': 'market', '5': 'city', '6': 'karst' };
@@ -51,24 +52,24 @@ export type Line = [zh: string, en: string];
  */
 const LINES: Record<CastName, { right: Line[]; miss: Line[] }> = {
 	'teacher-lin': {
-		right: [['很好。', 'Very good.'], ['对了。', "That's it."], ['不错！', 'Nicely done!']],
-		miss: [['没关系。', "That's all right."], ['再看一下。', 'Have another look.']]
+		right: [['很好。', msg('Very good.')], ['对了。', msg("That's it.")], ['不错！', msg('Nicely done!')]],
+		miss: [['没关系。', msg("That's all right.")], ['再看一下。', msg('Have another look.')]]
 	},
 	anna: {
-		right: [['完全正确！', 'Exactly right!'], ['我也记得！', 'I remembered it too!']],
-		miss: [['注意声调。', 'Mind the tone.'], ['这个很难。', 'This one is hard.']]
+		right: [['完全正确！', msg('Exactly right!')], ['我也记得！', msg('I remembered it too!')]],
+		miss: [['注意声调。', msg('Mind the tone.')], ['这个很难。', msg('This one is hard.')]]
 	},
 	mark: {
-		right: [['哇，厉害！', 'Whoa, nice!'], ['太酷了！', 'So cool!']],
-		miss: [['哈哈，差一点！', 'Ha, so close!'], ['我也不会！', "I didn't know it either!"]]
+		right: [['哇，厉害！', msg('Whoa, nice!')], ['太酷了！', msg('So cool!')]],
+		miss: [['哈哈，差一点！', msg('Ha, so close!')], ['我也不会！', msg("I didn't know it either!")]]
 	},
 	'chen-jia': {
-		right: [['太棒了！', 'Awesome!'], ['好厉害！', "You're good!"]],
-		miss: [['加油！', "You've got this!"], ['下次一定行！', 'Next time for sure!']]
+		right: [['太棒了！', msg('Awesome!')], ['好厉害！', msg("You're good!")]],
+		miss: [['加油！', msg("You've got this!")], ['下次一定行！', msg('Next time for sure!')]]
 	},
 	paul: {
-		right: [['漂亮！', 'Beautiful!'], ['继续！', 'Keep going!']],
-		miss: [['没事，再来！', 'No worries, again!'], ['慢慢来。', 'Take it slowly.']]
+		right: [['漂亮！', msg('Beautiful!')], ['继续！', msg('Keep going!')]],
+		miss: [['没事，再来！', msg('No worries, again!')], ['慢慢来。', msg('Take it slowly.')]]
 	}
 };
 
@@ -80,10 +81,10 @@ export const castLine = (pose: CastPose, ok: boolean, n: number): Line => {
 
 /** The result screen's speaker and line. */
 export function endLine(o: { learned: number; perfect: boolean; passed: boolean | null; score: number; total: number }): { pose: CastPose; line: Line } {
-	if (o.passed === true) return { pose: 'teacher-lin-cheer', line: ['通过了！', 'Topic passed. Here is your seal.'] };
-	if (o.passed === false) return { pose: 'mark-shrug', line: ['差一点！', 'Nearly there. Practise the red ones and try again.'] };
-	if (o.perfect) return { pose: 'teacher-lin-cheer', line: ['全对！', 'Not a single miss. Perfect.'] };
-	if (o.learned > 0) return { pose: 'chen-jia-cheer', line: ['今天学了新词！', `You learned ${o.learned} new word${o.learned === 1 ? '' : 's'} today.`] };
-	if (o.total && o.score / o.total >= 0.8) return { pose: 'paul-cheer', line: ['做得好！', 'Well done. See you at the next review.'] };
-	return { pose: 'anna-think', line: ['明天再见。', 'The misses come back soon. That is how they stick.'] };
+	if (o.passed === true) return { pose: 'teacher-lin-cheer', line: ['通过了！', tr('Topic passed. Here is your seal.')] };
+	if (o.passed === false) return { pose: 'mark-shrug', line: ['差一点！', tr('Nearly there. Practise the red ones and try again.')] };
+	if (o.perfect) return { pose: 'teacher-lin-cheer', line: ['全对！', tr('Not a single miss. Perfect.')] };
+	if (o.learned > 0) return { pose: 'chen-jia-cheer', line: ['今天学了新词！', trn(o.learned, 'You learned {n} new word today.', 'You learned {n} new words today.')] };
+	if (o.total && o.score / o.total >= 0.8) return { pose: 'paul-cheer', line: ['做得好！', tr('Well done. See you at the next review.')] };
+	return { pose: 'anna-think', line: ['明天再见。', tr('The misses come back soon. That is how they stick.')] };
 }

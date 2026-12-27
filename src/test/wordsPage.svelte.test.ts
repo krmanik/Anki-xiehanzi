@@ -83,7 +83,7 @@ describe('My words page', () => {
 		render(Page);
 		const file = new File([JSON.stringify(makeBackup([decks[0]], ['龙']))], 'b.json', { type: 'application/json' });
 		await user.upload(screen.getByLabelText('Restore from a backup file'), file);
-		expect(await screen.findByText(/Restored 1 deck, 1 word in the bag/)).toBeInTheDocument();
+		expect(await screen.findByText(/Restored 1 deck · in the bag: 1/)).toBeInTheDocument();
 		expect(JSON.parse(localStorage.getItem(LISTS_KEY)!)).toHaveLength(2);
 		expect(JSON.parse(localStorage.getItem(BAG_KEY)!)).toEqual(['龙']);
 	});

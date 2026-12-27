@@ -20,6 +20,7 @@
 		toggleKey
 	} from './dataTable';
 	import { buttonClass, CHECK, cx, FIELD, FIELD_INPUT, SEG } from './styles';
+	import { tr } from '$lib/tr';
 
 	let {
 		rows,
@@ -28,7 +29,7 @@
 		facets,
 		rowLabel = key,
 		label,
-		placeholder = 'Filter',
+		placeholder,
 		limit = 200,
 		maxFacets = 8,
 		selected = $bindable([]),
@@ -100,8 +101,8 @@
 	<div class="flex flex-wrap items-center gap-2.5">
 		<label class="{FIELD} min-w-[8rem] flex-1 basis-[280px]">
 			<Search class="size-[18px] shrink-0" aria-hidden="true" />
-			<span class="sr-only">{placeholder}</span>
-			<input type="search" bind:value={query} {placeholder} class={FIELD_INPUT} />
+			<span class="sr-only">{placeholder ?? tr('Filter')}</span>
+			<input type="search" bind:value={query} placeholder={placeholder ?? tr('Filter')} class={FIELD_INPUT} />
 		</label>
 		{#if tools}{@render tools()}{/if}
 	</div>
@@ -113,26 +114,26 @@
 				<div
 					class="{SEG} flex-nowrap sm:flex-wrap [&>*]:shrink-0"
 					role="group"
-					aria-label="Filter by type"
+					aria-label={tr('Filter by type')}
 				>
-					<Chip selected={facet === null} onclick={() => (facet = null)} count={filtered.length}>All</Chip>
+					<Chip selected={facet === null} onclick={() => (facet = null)} count={filtered.length}>{tr('All')}</Chip>
 					{#each chipView.shown as c (c.value)}
 						<Chip selected={facet === c.value} onclick={() => (facet = c.value)} count={c.count}
-							>{c.value}</Chip
+							>{tr(c.value)}</Chip
 						>
 					{/each}
 					{#if chipView.hidden}
 						<button type="button" aria-expanded="false" onclick={() => (allChips = true)}
-							>{chipView.hidden} more…</button
+							>{tr('{n} more…', { n: chipView.hidden })}</button
 						>
 					{:else if allChips && chips.length > maxFacets}
-						<button type="button" aria-expanded="true" onclick={() => (allChips = false)}>Fewer</button>
+						<button type="button" aria-expanded="true" onclick={() => (allChips = false)}>{tr('Fewer')}</button>
 					{/if}
 				</div>
 			</div>
 		{/if}
-		<span class="ml-auto text-sm text-muted" aria-live="polite"
-			>{(total && !query && !facet ? total : visible.length).toLocaleString('en')} of {(total ?? rows.length).toLocaleString('en')}</span
+		<span class="ms-auto text-sm text-muted" aria-live="polite"
+			>{tr('{n} of {all}', { n: total && !query && !facet ? total : visible.length, all: total ?? rows.length })}</span
 		>
 	</div>
 
@@ -141,13 +142,13 @@
 			<input
 				type="checkbox"
 				class={CHECK}
-				aria-label="Select all shown"
+				aria-label={tr('Select all shown')}
 				checked={selState === 'all'}
 				use:indeterminate={selState === 'some'}
 				onchange={setAll}
 				disabled={visible.length === 0}
 			/>
-			<span class={cx(head && 'sm:hidden')} aria-hidden="true">Select all</span>
+			<span class={cx(head && 'sm:hidden')} aria-hidden="true">{tr('Select all')}</span>
 			{#if head}<div class="hidden min-w-0 flex-1 sm:block">{@render head()}</div>{/if}
 		</div>
 		<ul class="m-0 list-none p-0" aria-label={label}>
@@ -163,7 +164,7 @@
 					<input
 						type="checkbox"
 						class={CHECK}
-						aria-label={`Select ${rowLabel(r)}`}
+						aria-label={tr('Select {rowLabel}', { rowLabel: rowLabel(r) })}
 						checked={on}
 						onchange={() => setOne(k)}
 					/>
@@ -171,7 +172,7 @@
 				</li>
 			{:else}
 				<li class="px-4 py-10 text-center text-muted">
-					{#if empty}{@render empty()}{:else}Nothing matches “{query}”.{/if}
+					{#if empty}{@render empty()}{:else}{tr('Nothing matches “{query}”.', { query })}{/if}
 				</li>
 			{/each}
 		</ul>
@@ -182,18 +183,18 @@
 			type="button"
 			class="{buttonClass('secondary', 'sm')} self-center"
 			onclick={() => (shown = page.length + limit)}
-			>Show more ({(visible.length - page.length).toLocaleString()} left)</button
+			>{tr('Show more ({n} left)', { n: visible.length - page.length })}</button
 		>
 	{/if}
 
 	{#if bulk && selected.length}
 		<div class="sticky bottom-5 z-10 mx-auto mt-1 w-full sm:w-fit">
-			<div class="xhz-island w-full max-sm:justify-between sm:w-fit" role="region" aria-label="Selection">
+			<div class="xhz-island w-full max-sm:justify-between sm:w-fit" role="region" aria-label={tr('Selection')}>
 				<span class="grid size-9 shrink-0 place-items-center rounded-full bg-white font-bold text-black tabular-nums" aria-hidden="true"
 					>{selected.length.toLocaleString()}</span
 				>
-				<span class="mr-auto pr-1 pl-0.5 font-semibold max-sm:sr-only sm:mr-1"
-					><span class="sr-only">{`${selected.length.toLocaleString()} `}</span>selected</span
+				<span class="me-auto pe-1 ps-0.5 font-semibold max-sm:sr-only sm:me-1"
+					><span class="sr-only">{`${selected.length.toLocaleString()} `}</span>{tr('selected')}</span
 				>
 				{@render bulk(selected, clear)}
 			</div>

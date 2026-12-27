@@ -4,6 +4,7 @@
  * sentences: put the words in order, fill the gap. Pure.
  */
 import type { Example } from './examples';
+import { tr } from '../tr';
 import { shuffle, type Rng } from './quiz';
 
 export interface GrammarExample {
@@ -25,6 +26,13 @@ export interface GrammarPoint {
 }
 
 export const pointId = (p: GrammarPoint): string => `${p.level}:${p.pattern}`;
+const SLOT = /[a-z][a-z ]*[a-z]/g;
+/**
+ * "place + 有 + thing" with its slots in the reader's language. The pattern runs
+ * left to right in Arabic too: a mark after each word keeps two that meet in order.
+ */
+export const patternOf = (p: GrammarPoint): string =>
+	p.pattern.replace(SLOT, (slot) => tr(`${slot}^slot`).replace(/\p{Script=Arabic}$/u, '$&\u200e'));
 export const spoken = (e: GrammarExample): Example => [sentenceOf(e), e.y, e.en, e.a];
 export const sentenceOf = (e: GrammarExample): string => e.t.join('');
 

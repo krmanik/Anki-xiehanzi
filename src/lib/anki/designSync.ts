@@ -38,6 +38,7 @@
  * Pure apart from the injected client, so it runs in the node test project.
  */
 import type { AnkiConnect } from './ankiConnect';
+import { tr } from '$lib/tr';
 
 export interface CardTemplate {
 	name: string;
@@ -242,18 +243,18 @@ export async function applyDesign(
 /** Why a blocked plan writes nothing, in the reader's terms. */
 export function blockedReason(plan: DesignPlan): string {
 	const names = plan.foreignTemplates.map((n) => `“${n}”`).join(', ');
-	return `This note type has ${plan.foreignTemplates.length === 1 ? 'a card' : 'cards'} the design doesn't know (${names}), probably from another deck you made. Updating would restyle ${plan.foreignTemplates.length === 1 ? 'it' : 'them'} too, so it is left as it is.`;
+	return tr("This note type has cards the design doesn't know ({names}), probably from another deck you made. Updating would restyle them too, so it is left as it is.", { names });
 }
 
 /** One line per change, for the confirm step. Empty when the plan is up to date. */
 export function describePlan(plan: DesignPlan): string[] {
 	const out: string[] = [];
-	if (plan.updateTemplates.length || plan.css) out.push('New card layout and styling');
+	if (plan.updateTemplates.length || plan.css) out.push(tr('New card layout and styling'));
 	if (plan.addFields.length) {
-		out.push(`Adds ${plan.addFields.length === 1 ? 'a field' : `${plan.addFields.length} fields`}: ${plan.addFields.join(', ')} (empty on existing notes)`);
+		out.push(tr('Adds fields: {names} (empty on existing notes)', { names: plan.addFields.join(', ') }));
 	}
 	if (plan.skippedTemplates.length) {
-		out.push(`Leaves out card type${plan.skippedTemplates.length === 1 ? '' : 's'} ${plan.skippedTemplates.join(', ')} — your note type has no such card`);
+		out.push(tr('Leaves out card types your note type does not have: {names}', { names: plan.skippedTemplates.join(', ') }));
 	}
 	return out;
 }

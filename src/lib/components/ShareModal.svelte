@@ -6,6 +6,7 @@
 	import Star from '@lucide/svelte/icons/star';
 	import ShareButtons from '$lib/components/ShareButtons.svelte';
 	import { REPO } from '$lib/share.svelte';
+	import { tr } from '$lib/tr';
 
 	let { onClose }: { onClose: () => void } = $props();
 
@@ -27,18 +28,18 @@
 		transition:scale={{ duration: 250, start: 0.9, easing: quintOut }}
 		role="dialog"
 		aria-modal="true"
-		aria-label="Share Anki-xiehanzi project"
+		aria-label={tr('Share Anki-xiehanzi project')}
 	>
 		<button
-			class="absolute top-4 right-4 grid size-10 cursor-pointer place-items-center rounded-xl border-0 bg-transparent text-muted transition hover:bg-sunk hover:text-ink"
+			class="absolute top-4 end-4 grid size-10 cursor-pointer place-items-center rounded-xl border-0 bg-transparent text-muted transition hover:bg-sunk hover:text-ink"
 			onclick={onClose}
-			aria-label="Close"
+			aria-label={tr('Close')}
 		>
 			<X size={20} />
 		</button>
 
-		<h2 class="m-0 text-[28px] leading-[1.05] font-bold tracking-[-0.035em] text-ink">Share Anki-xiehanzi project</h2>
-		<p class="mt-1 text-sm text-muted">Help other learners find it.</p>
+		<h2 class="m-0 text-[28px] leading-[1.05] font-bold tracking-[-0.035em] text-ink">{tr('Share Anki-xiehanzi project')}</h2>
+		<p class="mt-1 text-sm text-muted">{tr('Help other learners find it.')}</p>
 
 		<div class="my-6 h-px bg-line"></div>
 
@@ -53,7 +54,7 @@
 			class="{buttonClass('primary', 'sm')}"
 		>
 			<Star size={16} class="fill-gold text-gold" />
-			Star on GitHub
+			{tr('Star on GitHub')}
 		</a>
 	</div>
 </div>

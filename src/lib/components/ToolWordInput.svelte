@@ -7,6 +7,7 @@
 	import { btnSecondary } from '$lib/buttonStyles';
 	import { loadHskIndex, levelLabel, type HskIndex } from '$lib/hsk';
 	import { loadHskLevel } from '$lib/hsk';
+	import { tr } from '$lib/tr';
 
 	let { value = $bindable('') }: { value: string } = $props();
 
@@ -49,7 +50,7 @@
 	<textarea
 		bind:value
 		rows={6}
-		placeholder="One word or character per line — or paste a list"
+		placeholder={tr('One word or character per line — or paste a list')}
 		class="block w-full resize-y border-0 bg-transparent px-5 pt-4 pb-2 font-zh text-[18px] leading-relaxed text-ink outline-none placeholder:font-sans placeholder:text-[15px] placeholder:text-muted/70 focus:ring-0"
 		lang="zh-Hans"
 	></textarea>
@@ -57,24 +58,24 @@
 	{#if index}
 		<div class="flex flex-wrap items-center gap-2.5 border-t border-line px-4 py-3">
 			<span class="text-[13px] font-medium text-muted">
-				Or fill from
+				{tr('Or fill from')}
 			</span>
 			<select
 				bind:value={listId}
 				onchange={() => (level = levels[0]?.level ?? '')}
-				class="min-h-10 rounded-card border-0 bg-surface py-1.5 pr-9 pl-3 text-sm text-ink ring-1 ring-line ring-inset transition-[background-color,box-shadow] focus:bg-surface focus:ring-2 focus:ring-accent"
+				class="min-h-10 rounded-card border-0 bg-surface py-1.5 pe-9 ps-3 text-sm text-ink ring-1 ring-line ring-inset transition-[background-color,box-shadow] focus:bg-surface focus:ring-2 focus:ring-accent"
 			>
 				{#each index.lists as list (list.id)}
-					<option value={list.id}>{list.name}</option>
+					<option value={list.id}>{tr(list.name)}</option>
 				{/each}
 			</select>
-			<select bind:value={level} class="min-h-10 rounded-card border-0 bg-surface py-1.5 pr-9 pl-3 text-sm text-ink ring-1 ring-line ring-inset transition-[background-color,box-shadow] focus:bg-surface focus:ring-2 focus:ring-accent">
+			<select bind:value={level} class="min-h-10 rounded-card border-0 bg-surface py-1.5 pe-9 ps-3 text-sm text-ink ring-1 ring-line ring-inset transition-[background-color,box-shadow] focus:bg-surface focus:ring-2 focus:ring-accent">
 				{#each levels as l (l.level)}
 					<option value={l.level}>{levelLabel(l.level)} · {l.count}</option>
 				{/each}
 			</select>
 			<button type="button" onclick={fill} disabled={filling} class="{btnSecondary} px-4 py-1.5 text-sm">
-				{filling ? 'Loading…' : 'Fill'}
+				{filling ? tr('Loading…') : tr('Fill')}
 			</button>
 		</div>
 	{/if}

@@ -11,6 +11,7 @@
 	import { addStory } from '$lib/reader/library';
 	import { coverOf, loadLibrary, loadProgress, markStory, nextStory, type Story, type StoryCard } from '$lib/stories';
 	import { buttonClass, PAGE } from '$lib/ui';
+	import { tr } from '$lib/tr';
 
 	let { data } = $props();
 	const id = $derived(page.params.id!);
@@ -36,7 +37,7 @@
 			const { stories } = await loadLibrary(base);
 			if (want === id) next = nextStory(stories.filter((x) => x.kind === 'picture'), loadProgress(), want);
 		} catch (e) {
-			if (want === id) error = e instanceof BookError ? e.message : 'This story could not load.';
+			if (want === id) error = e instanceof BookError ? e.message : tr('This story could not load.');
 		}
 	}
 
@@ -50,13 +51,13 @@
 	<div class="{PAGE} grid min-h-[50vh] place-items-center text-center">
 		<div>
 			<p class="mt-0 mb-4 text-lg text-ink" role="alert">{error}</p>
-			<button type="button" class={buttonClass('primary')} onclick={() => open(id)}>Try again</button>
-			<a href="{base}/stories" class={buttonClass('ghost')}>All stories</a>
+			<button type="button" class={buttonClass('primary')} onclick={() => open(id)}>{tr('Try again')}</button>
+			<a href="{base}/stories" class={buttonClass('ghost')}>{tr('All stories')}</a>
 		</div>
 	</div>
 {:else if story && book}
 	{#key book}
-		<BookView id={book} onclose={close} back="Back to the stories" onread={(share) => markStory(id, 0, share >= 0.995)}>
+		<BookView id={book} onclose={close} back={tr('Back to the stories')} onread={(share) => markStory(id, 0, share >= 0.995)}>
 			{#snippet about()}<StoryCredit credit={story!.credit} ai={story!.ai} />{/snippet}
 		</BookView>
 	{/key}

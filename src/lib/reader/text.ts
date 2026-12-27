@@ -1,6 +1,7 @@
 /** Plain text and Markdown files: their encoding, chapters and paragraphs. Pure. */
 import type { Block, OpenedBook, Section, TocEntry } from './book';
 import { paginate } from './book';
+import { tr } from '../tr';
 
 /** Common characters of each script: the right decoding of a file is full of them. */
 const COMMON = new Set([...'的一是不了在人有我他这个们中来上大为和国地到以说时要就出会可也你对生能而子那得于着下自之年过发后作里這個們來為國說時會對過發後裡麼']);
@@ -64,7 +65,7 @@ const plainMarkdown = (t: string): string =>
 export function pastedTitle(text: string): string {
 	const line = text.trim().split(/\n/)[0].trim();
 	const first = line.split(/[。！？!?，,；;]/)[0].trim() || line;
-	return [...first].slice(0, 20).join('') || 'Pasted text';
+	return [...first].slice(0, 20).join('') || tr('Pasted text');
 }
 
 export const blockText = (blocks: Block[]): string => blocks.map((b) => b.t).filter(Boolean).join('\n');

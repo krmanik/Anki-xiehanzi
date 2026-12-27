@@ -66,7 +66,7 @@ describe('UpdateDesignModal', () => {
 		});
 		expect(await screen.findByText('2 notes · Anki xiehanzi › New HSK (2025)')).toBeInTheDocument();
 		expect(screen.getByText('New card layout and styling')).toBeInTheDocument();
-		expect(screen.getByText(/Kept: your notes/)).toBeInTheDocument();
+		expect(screen.getByText(/Your notes, .* are kept/)).toBeInTheDocument();
 		expect(actions).not.toContain('updateModelTemplates');
 
 		await user.click(screen.getByRole('button', { name: 'Update design' }));

@@ -4,6 +4,7 @@
  */
 import type JSZipType from 'jszip';
 import { BookError, paginate, type Block, type OpenedBook, type Section, type TocEntry } from './book';
+import { tr } from '../tr';
 
 const BLOCK = new Set(
 	'p div h1 h2 h3 h4 h5 h6 li ul ol dl dt dd blockquote section article aside header footer figure figcaption table tr td th pre hr nav main body'.split(' ')
@@ -91,13 +92,13 @@ export async function parseEpub(bytes: ArrayBuffer | Uint8Array, name: string): 
 	try {
 		zip = await JSZip.loadAsync(bytes);
 	} catch {
-		throw new BookError('This file is damaged: it does not open as an EPUB.');
+		throw new BookError(tr('This file is damaged: it does not open as an EPUB.'));
 	}
 	const read = async (path: string) => (await zip.file(path)?.async('string')) ?? '';
 	const xml = async (path: string) => parseMarkup(await read(path), 'application/xml');
 
 	const opfPath = byName(await xml('META-INF/container.xml'), 'rootfile')[0]?.getAttribute('full-path');
-	if (!opfPath || !zip.file(opfPath)) throw new BookError('This file is damaged: it does not open as an EPUB.');
+	if (!opfPath || !zip.file(opfPath)) throw new BookError(tr('This file is damaged: it does not open as an EPUB.'));
 	const opf = await xml(opfPath);
 	const root = dirOf(opfPath);
 
@@ -155,7 +156,7 @@ export async function parseEpub(bytes: ArrayBuffer | Uint8Array, name: string): 
 	}
 	if (!sections.some((s) => s.blocks.some((b) => b.t))) {
 		throw new BookError(
-			zip.file('META-INF/encryption.xml') ? 'This book is copy-protected, so its text cannot be read.' : 'There is no text in this book.'
+			zip.file('META-INF/encryption.xml') ? tr('This book is copy-protected, so its text cannot be read.') : tr('There is no text in this book.')
 		);
 	}
 

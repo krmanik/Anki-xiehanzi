@@ -3,6 +3,7 @@ import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { BookError, type OpenedBook, type TocEntry } from './book';
 import { pdfLines, type PdfLine } from './pdfText';
+import { tr } from '../tr';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -43,8 +44,8 @@ export async function openPdf(data: ArrayBuffer): Promise<PdfDoc> {
 			wasmUrl: 'bundled/'
 		}).promise;
 	} catch (e) {
-		if ((e as Error)?.name === 'PasswordException') throw new BookError('This PDF is locked with a password.');
-		throw new BookError('This PDF is damaged and does not open.');
+		if ((e as Error)?.name === 'PasswordException') throw new BookError(tr('This PDF is locked with a password.'));
+		throw new BookError(tr('This PDF is damaged and does not open.'));
 	}
 }
 
@@ -86,7 +87,7 @@ export async function parsePdf(data: ArrayBuffer, name: string): Promise<OpenedB
 		let text = 0;
 		for (let i = 1; i <= Math.min(12, doc.numPages) && text < 20; i++)
 			for (const l of await pageLines(await doc.getPage(i))) text += l.chars.length;
-		if (text < 20) throw new BookError('This PDF is made of pictures: there is no text in it to tap.');
+		if (text < 20) throw new BookError(tr('This PDF is made of pictures: there is no text in it to tap.'));
 
 		const toc: TocEntry[] = [];
 		const walk = async (items: Awaited<ReturnType<PdfDoc['getOutline']>>, depth = 0) => {

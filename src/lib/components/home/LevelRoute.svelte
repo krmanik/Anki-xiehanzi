@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
 	import { base } from '$app/paths';
+	import { tr } from '$lib/tr';
 
 	let { levels }: { levels: { level: string; words: number; topics: number }[] } = $props();
 
@@ -14,7 +15,7 @@
 	const href = (l: { level: string; topics: number }) => `${base}${l.topics ? '/learn' : '/hsk/new'}/${l.level}`;
 </script>
 
-<nav class="relative pt-11 sm:pt-14" aria-label="HSK levels">
+<nav class="relative pt-11 sm:pt-14" aria-label={tr('HSK levels')}>
 	<!-- the boat -->
 	<svg
 		viewBox="0 0 80 66"
@@ -50,7 +51,7 @@
 					class="grid size-10 place-items-center rounded-full bg-surface text-[17px] font-bold text-ink tabular-nums ring-2 ring-[#8fd3f2] transition-colors group-hover:bg-fill group-hover:text-on-fill group-hover:ring-fill group-focus-visible:outline-3 group-focus-visible:outline-offset-3 group-focus-visible:outline-accent max-[359px]:size-8 max-[359px]:text-[14px] sm:size-14 sm:text-[21px] dark:ring-[#3a6d94]"
 					><span class="sr-only">HSK&nbsp;</span>{l.level.replace('-', '–')}</span
 				>
-				<span class="text-[14px] whitespace-nowrap text-muted tabular-nums group-hover:text-ink max-sm:sr-only">{l.words.toLocaleString('en')}<span class="max-lg:sr-only">&nbsp;words</span></span>
+				<span class="text-[14px] whitespace-nowrap text-muted tabular-nums group-hover:text-ink max-sm:sr-only">{l.words.toLocaleString('en')}<span class="max-lg:sr-only"> {tr('words')}</span></span>
 			</a>
 		{/each}
 	</div>

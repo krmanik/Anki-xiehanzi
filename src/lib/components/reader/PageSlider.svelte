@@ -1,6 +1,7 @@
 <!-- The whole book as a line: drag to any page. The label says where it would land. -->
 <script lang="ts">
 	import { fade } from 'svelte/transition';
+	import { tr } from '$lib/tr';
 
 	interface Props {
 		/** From 0. */
@@ -31,7 +32,7 @@
 		max={last}
 		value={at}
 		disabled={total < 2}
-		aria-label="Page"
+		aria-label={tr('Page')}
 		aria-valuetext="Page {at + 1} of {total}"
 		style="--at: {share * 100}%"
 		oninput={(e) => (drag = Number(e.currentTarget.value))}

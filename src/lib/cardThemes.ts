@@ -1,3 +1,4 @@
+import { msg } from './tr';
 import type { CardElementId, CardElementStyles } from './deckTemplate';
 
 export interface CardTheme {
@@ -833,16 +834,16 @@ export const CARD_THEMES: CardTheme[] = [
 export const CARD_THEME_MAP = new Map<string, CardTheme>(CARD_THEMES.map((t) => [t.id, t]));
 
 export const CARD_THEME_GROUPS: CardThemeGroup[] = [
-	{ id: 'minimal',            label: 'Minimal',            description: 'Clean, weightless type',             swatch: ['#ffffff', '#3a6df0'], lightId: 'minimal-light',            darkId: 'minimal-dark' },
-	{ id: 'ink-paper',          label: 'Ink & Paper',        description: 'Warm parchment, calligraphy feel',   swatch: ['#f4ebd9', '#b5342a'], lightId: 'ink-paper-light',          darkId: 'ink-paper-dark' },
-	{ id: 'oled-dark',          label: 'OLED · Violet',      description: 'True black / crisp white, electric violet', swatch: ['#ffffff', '#7c5cf0'], lightId: 'oled-light',           darkId: 'oled-dark' },
-	{ id: 'soft-pastel',        label: 'Soft Pastel',        description: 'Candy-soft, friendly',               swatch: ['#fff5f8', '#f472b6'], lightId: 'soft-pastel-light',        darkId: 'soft-pastel-dark' },
-	{ id: 'editorial',          label: 'Editorial',          description: 'Serif type, sharp keylines',         swatch: ['#f6f3ec', '#d6402a'], lightId: 'editorial-light',          darkId: 'editorial-dark' },
-	{ id: 'modern-app',         label: 'Modern App',         description: 'Sectioned panels, pills',            swatch: ['#ffffff', '#2f6bff'], lightId: 'modern-app-light',         darkId: 'modern-app-dark' },
-	{ id: 'bold-brutalist',     label: 'Bold Brutalist',     description: 'Thick keylines, primary blocks',     swatch: ['#fffced', '#ffe600'], lightId: 'bold-brutalist-light',     darkId: 'bold-brutalist-dark' },
-	{ id: 'vintage-dictionary', label: 'Vintage Dictionary', description: 'Aged paper, ruled senses',          swatch: ['#efe6d0', '#2c5f56'], lightId: 'vintage-dictionary-light', darkId: 'vintage-dictionary-dark' },
-	{ id: 'frosted-aurora',     label: 'Frosted Aurora',     description: 'Translucent panels, gradient haze', swatch: ['#fdf3f8', '#3aa0a8'], lightId: 'frosted-aurora-light',     darkId: 'frosted-aurora-dark' },
-	{ id: 'zen-muji',           label: 'Zen · Muji',         description: 'Warm neutrals, unhurried',          swatch: ['#f3efe6', '#7d8a6a'], lightId: 'zen-muji-light',           darkId: 'zen-muji-dark' }
+	{ id: 'minimal',            label: msg('Minimal'),            description: msg('Clean, weightless type'),             swatch: ['#ffffff', '#3a6df0'], lightId: 'minimal-light',            darkId: 'minimal-dark' },
+	{ id: 'ink-paper',          label: msg('Ink & Paper'),        description: msg('Warm parchment, calligraphy feel'),   swatch: ['#f4ebd9', '#b5342a'], lightId: 'ink-paper-light',          darkId: 'ink-paper-dark' },
+	{ id: 'oled-dark',          label: msg('OLED · Violet'),      description: msg('True black / crisp white, electric violet'), swatch: ['#ffffff', '#7c5cf0'], lightId: 'oled-light',           darkId: 'oled-dark' },
+	{ id: 'soft-pastel',        label: msg('Soft Pastel'),        description: msg('Candy-soft, friendly'),               swatch: ['#fff5f8', '#f472b6'], lightId: 'soft-pastel-light',        darkId: 'soft-pastel-dark' },
+	{ id: 'editorial',          label: msg('Editorial'),          description: msg('Serif type, sharp keylines'),         swatch: ['#f6f3ec', '#d6402a'], lightId: 'editorial-light',          darkId: 'editorial-dark' },
+	{ id: 'modern-app',         label: msg('Modern App'),         description: msg('Sectioned panels, pills'),            swatch: ['#ffffff', '#2f6bff'], lightId: 'modern-app-light',         darkId: 'modern-app-dark' },
+	{ id: 'bold-brutalist',     label: msg('Bold Brutalist'),     description: msg('Thick keylines, primary blocks'),     swatch: ['#fffced', '#ffe600'], lightId: 'bold-brutalist-light',     darkId: 'bold-brutalist-dark' },
+	{ id: 'vintage-dictionary', label: msg('Vintage Dictionary'), description: msg('Aged paper, ruled senses'),          swatch: ['#efe6d0', '#2c5f56'], lightId: 'vintage-dictionary-light', darkId: 'vintage-dictionary-dark' },
+	{ id: 'frosted-aurora',     label: msg('Frosted Aurora'),     description: msg('Translucent panels, gradient haze'), swatch: ['#fdf3f8', '#3aa0a8'], lightId: 'frosted-aurora-light',     darkId: 'frosted-aurora-dark' },
+	{ id: 'zen-muji',           label: msg('Zen · Muji'),         description: msg('Warm neutrals, unhurried'),          swatch: ['#f3efe6', '#7d8a6a'], lightId: 'zen-muji-light',           darkId: 'zen-muji-dark' }
 ];
 
 export const CARD_THEME_GROUP_MAP = new Map<string, CardThemeGroup>(CARD_THEME_GROUPS.map((g) => [g.id, g]));

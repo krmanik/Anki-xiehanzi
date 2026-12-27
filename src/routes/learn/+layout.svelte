@@ -10,6 +10,7 @@
 	import Session from '$lib/components/learn/Session.svelte';
 	import { session } from '$lib/learn/session.svelte';
 	import { path, progress } from '$lib/learn/store.svelte';
+	import { tr } from '$lib/tr';
 
 	let { children, data } = $props();
 	/** The sidebar belongs to the path: tests and practice rooms use the full width. */
@@ -42,7 +43,7 @@
 		<LearnNav {side} />
 		<div class="min-w-0">
 			{#if path.error}
-				<p class="rounded-card bg-err-soft p-4 text-err-ink">The path could not load ({path.error}). Check the connection and reload.</p>
+				<p class="rounded-card bg-err-soft p-4 text-err-ink">{tr('The path could not load ({error}). Check the connection and reload.', { error: path.error })}</p>
 			{:else if !path.chapters}
 				<OutlineView outline={data.outline} />
 			{:else}

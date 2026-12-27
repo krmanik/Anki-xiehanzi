@@ -27,6 +27,7 @@
 	import BookmarkCheck from '@lucide/svelte/icons/bookmark-check';
 	import Check from '@lucide/svelte/icons/check';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import { tr, trn } from '$lib/tr';
 
 	let {
 		word,
@@ -179,7 +180,7 @@
 					type="button"
 					onclick={() => speak(entry!.simplified, { pinyin: readings[0]?.syllable })}
 					class="grid size-8 place-items-center rounded-lg pointer-coarse:size-10 text-muted transition hover:bg-sunk hover:text-ink"
-					aria-label="Listen"
+					aria-label={tr('Listen')}
 				>
 					<Volume2 size={16} />
 				</button>
@@ -190,7 +191,7 @@
 						class="grid size-8 place-items-center rounded-lg pointer-coarse:size-10 transition hover:bg-sunk {saved
 							? 'text-ok-ink'
 							: 'text-muted hover:text-ink'}"
-						aria-label={saved ? 'Remove from saved words' : 'Save word'}
+						aria-label={saved ? tr('Remove from saved words') : tr('Save word')}
 					>
 						{#if saved}<BookmarkCheck size={16} />{:else}<Bookmark size={16} />{/if}
 					</button>
@@ -224,17 +225,17 @@
 
 		{#if entry.classifiers.length}
 			<p class="mt-2 flex flex-wrap items-baseline gap-1.5 text-xs text-muted">
-				<span class="text-muted font-semibold">measure word</span>
+				<span class="text-muted font-semibold">{tr('measure word')}</span>
 				{#each entry.classifiers as cl (cl)}<span lang="zh-Hans">{cl}</span>{/each}
 			</p>
 		{/if}
 
 		<div class="mt-2 flex items-center justify-between border-t border-line pt-2">
 			<span class="flex items-center gap-2 text-xs text-muted">
-				{#if level}<span class="rounded-full px-2 py-0.5 font-semibold {levelChip(level === 7 ? '7-9' : String(level), false)}">HSK {level === 7 ? '7–9' : level}</span>{:else if !onToggleKnown}{charCount} character{charCount === 1 ? '' : 's'}{/if}
+				{#if level}<span class="rounded-full px-2 py-0.5 font-semibold {levelChip(level === 7 ? '7-9' : String(level), false)}">HSK {level === 7 ? '7–9' : level}</span>{:else if !onToggleKnown}{trn(charCount, '{n} character', '{n} characters')}{/if}
 				{#if onToggleKnown}
 					<button type="button" onclick={onToggleKnown} aria-pressed={known} class="-my-2 flex items-center gap-1 py-2 font-medium transition pointer-coarse:text-sm hover:text-ink {known ? 'text-ok-ink' : 'text-muted'}">
-						<Check size={12} />{known ? 'Known' : 'I know it'}
+						<Check size={12} />{known ? tr('Known') : tr('I know it')}
 					</button>
 				{/if}
 			</span>
@@ -243,12 +244,12 @@
 				onclick={onMore}
 				class="-my-2 flex items-center gap-1 py-2 text-xs font-medium text-accent pointer-coarse:text-sm hover:text-ink"
 			>
-				More info <ArrowRight size={12} />
+				{tr('More info')} <ArrowRight size={12} />
 			</button>
 		</div>
 	{:else if charFallback?.some((c) => c.entry)}
 		<p class="mb-2 text-xs text-muted">
-			"{word}" isn't its own word — here's each character:
+			{tr('“{word}” is not a word of its own. Its characters:', { word })}
 		</p>
 		<div class="grid gap-2">
 			{#each charFallback as hit (hit.ch)}
@@ -258,7 +259,7 @@
 					<button
 						type="button"
 						onclick={() => onOpenWord?.(hit.ch)}
-						class="flex items-baseline gap-2 rounded px-1 py-0.5 text-left transition hover:brightness-95"
+						class="flex items-baseline gap-2 rounded px-1 py-0.5 text-start transition hover:brightness-95"
 					>
 						<span class="text-lg font-semibold {colorize ? `tone${hitTone}` : ''}">{hit.ch}</span>
 						{#if hitReadings[0]}<span
@@ -273,12 +274,12 @@
 				{:else}
 					<p class="flex items-baseline gap-2 px-1 text-muted">
 						<span class="text-lg">{hit.ch}</span>
-						<span class="text-xs">no entry</span>
+						<span class="text-xs">{tr('no entry')}</span>
 					</p>
 				{/if}
 			{/each}
 		</div>
 	{:else}
-		<p class="text-muted">No entry for "{word}"</p>
+		<p class="text-muted">{tr('No entry for "{word}"', { word })}</p>
 	{/if}
 </div>

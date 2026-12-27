@@ -10,6 +10,7 @@
 	import { LEVEL_PAPERS } from '$lib/learn/hskTest';
 	import { FOCUS, levelChip } from '$lib/ui/styles';
 	import TryQuestion from './TryQuestion.svelte';
+	import { tr, trn } from '$lib/tr';
 
 	interface Props {
 		level: string;
@@ -19,7 +20,7 @@
 	}
 	let { level, onpick, sample, prepare }: Props = $props();
 	const name = $derived(`HSK ${level.replace('-', '–')}`);
-	const words = $derived(prepare.words.toLocaleString('en'));
+	const words = $derived(prepare.words);
 
 	/** The colour field behind each link's picture, and its paler disc. */
 	const WELLS = [
@@ -32,24 +33,24 @@
 	const links = $derived<{ title: string; line: string; href: string; icon?: typeof BookA; cover?: string }[]>(
 		prepare.topics
 			? [
-					{ title: 'Learn the words', line: `${words} words in topics`, href: `/learn/${level}`, icon: GraduationCap },
-					{ title: 'Learn the grammar', line: `${prepare.grammar} grammar points`, href: `/learn/grammar?level=${level}`, icon: Puzzle },
-					{ title: 'Get the Anki deck', line: 'Free, with audio', href: '/hsk#decks', icon: Download },
-					{ title: 'Write by hand', line: `${name} workbook`, href: `/books/hsk${level}-workbook`, cover: `/img/books/hsk${level}-workbook.jpg` }
+					{ title: tr('Learn the words'), line: trn(words, '{n} word in topics', '{n} words in topics'), href: `/learn/${level}`, icon: GraduationCap },
+					{ title: tr('Learn the grammar'), line: trn(prepare.grammar, '{n} grammar point', '{n} grammar points'), href: `/learn/grammar?level=${level}`, icon: Puzzle },
+					{ title: tr('Get the Anki deck'), line: tr('Free, with audio'), href: '/hsk#decks', icon: Download },
+					{ title: tr('Write by hand'), line: tr('HSK {level} Workbook', { level }), href: `/books/hsk${level}-workbook`, cover: `/img/books/hsk${level}-workbook.jpg` }
 				]
 			: [
-					{ title: 'See the words', line: `${words} words`, href: `/hsk/new/${level}`, icon: GraduationCap },
-					{ title: 'Get the Anki deck', line: 'Free, with audio', href: '/hsk#decks', icon: Download },
-					{ title: 'Read real texts', line: 'Books, news, subtitles', href: '/tools/reader', icon: BookOpen },
-					{ title: 'Look up a word', line: 'Meaning and strokes', href: '/dictionary', icon: BookA }
+					{ title: tr('See the words'), line: trn(words, '{n} word', '{n} words'), href: `/hsk/new/${level}`, icon: GraduationCap },
+					{ title: tr('Get the Anki deck'), line: tr('Free, with audio'), href: '/hsk#decks', icon: Download },
+					{ title: tr('Read real texts'), line: tr('Books, news, subtitles'), href: '/tools/reader', icon: BookOpen },
+					{ title: tr('Look up a word'), line: tr('Meaning and strokes'), href: '/dictionary', icon: BookA }
 				]
 	);
 </script>
 
 <section aria-labelledby="prep">
 	<div class="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-		<h2 id="prep" data-level={level} class="m-0 text-[28px] leading-tight font-bold tracking-[-0.03em] text-(--section-ink) sm:text-[36px]">Get ready for {name}</h2>
-		<div class="grid grid-cols-7 gap-1.5 max-sm:w-full" role="group" aria-label="Level">
+		<h2 id="prep" data-level={level} class="m-0 text-[28px] leading-tight font-bold tracking-[-0.03em] text-(--section-ink) sm:text-[36px]">{tr('Get ready for {name}', { name })}</h2>
+		<div class="grid grid-cols-7 gap-1.5 max-sm:w-full" role="group" aria-label={tr('Level')}>
 			{#each LEVEL_PAPERS as l (l.level)}
 				<button type="button" aria-label="HSK {l.level}" aria-pressed={l.level === level} onclick={() => onpick(l.level)} class="{FOCUS} min-h-11 min-w-11 cursor-pointer rounded-lg border-0 px-1 text-[16px] font-bold whitespace-nowrap tabular-nums transition-colors {l.level === level ? levelChip(l.level) : 'bg-surface text-ink ring-1 ring-line hover:ring-edge'}">{l.level.replace('-', '–')}</button>
 			{/each}

@@ -33,6 +33,7 @@
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Download from '@lucide/svelte/icons/download';
+	import { msg, tr, trn } from '$lib/tr';
 
 	let { index, decks }: { index: HskIndex; decks: HskDeckManifest } = $props();
 	let chosen = $state<{ list: HskListMeta; deck: HskDeckEntry } | null>(null);
@@ -59,14 +60,14 @@
 
 	/** Which list to learn, said on the card itself rather than in a section of its own. */
 	const PICK: Record<string, string> = {
-		new: 'Taking the exam today? Pick this one.',
-		old: 'Most textbooks still use this list.'
+		new: msg('Taking the exam today? Pick this one.'),
+		old: msg('Most textbooks still use this list.')
 	};
 
 	const more: { href: string; title: string; text: string; go: string; zh: string; pinyin: string; section: Mood; art?: ArtId }[] = [
-		{ href: `${base}/radicals`, title: 'Kangxi radicals', text: 'The 214 building blocks of every character.', go: 'See the radicals', zh: '部首', pinyin: 'bùshǒu', section: 'spring', art: 'dictionary' },
-		{ href: `${base}/create`, title: 'Your own words', text: 'Any word list, the same card design.', go: 'Create a deck', zh: '词', pinyin: 'cí', section: 'sunset', art: 'anki' },
-		{ href: `${base}/shop`, title: 'Premium', text: 'Writing cards and a dictionary in every card.', go: 'See Premium', zh: '写字', pinyin: 'xiězì', section: 'night' }
+		{ href: `${base}/radicals`, title: msg('Kangxi radicals'), text: msg('The 214 building blocks of every character.'), go: msg('See the radicals'), zh: '部首', pinyin: 'bùshǒu', section: 'spring', art: 'dictionary' },
+		{ href: `${base}/create`, title: msg('Your own words'), text: msg('Any word list, the same card design.'), go: msg('Create a deck'), zh: '词', pinyin: 'cí', section: 'sunset', art: 'anki' },
+		{ href: `${base}/shop`, title: msg('Premium'), text: msg('Writing cards and a dictionary in every card.'), go: msg('See Premium'), zh: '写字', pinyin: 'xiězì', section: 'night' }
 	];
 
 	const rel = 'https://github.com/krmanik/Anki-xiehanzi/releases';
@@ -77,40 +78,40 @@
 	// improvement for someone mid-collection.
 	const v23 = [
 		{
-			name: 'New HSK (2025)',
-			desc: 'HSK 1–9 with simplified, traditional, pinyin, zhuyin, audio, meanings and writing.',
+			name: msg('New HSK (2025)'),
+			desc: msg('HSK 1–9 with simplified, traditional, pinyin, zhuyin, audio, meanings and writing.'),
 			url: 'https://github.com/krmanik/Anki-xiehanzi/releases/download/v2.3/Anki-xiehanzi.-.New.HSK.2025.apkg'
 		},
 		{
-			name: 'New HSK (2025) with sentences',
-			desc: 'The same deck with example sentences added to each note.',
+			name: msg('New HSK (2025) with sentences'),
+			desc: msg('The same deck with example sentences added to each note.'),
 			url: 'https://github.com/krmanik/Anki-xiehanzi/releases/download/v2.3/Anki-xiehanzi.-.New.HSK.2025.with.sentences.apkg'
 		}
 	];
 
 	const previous = [
 		{
-			name: 'Type 1',
-			tag: 'Recommended',
-			desc: 'Separate decks per type: strokes, meaning, pinyin/zhuyin, audio. Frequency sorted.',
+			name: msg('Type 1'),
+			tag: msg('Recommended'),
+			desc: msg('Separate decks per type: strokes, meaning, pinyin/zhuyin, audio. Frequency sorted.'),
 			ankiweb: 'https://ankiweb.net/shared/info/1351435439'
 		},
 		{
-			name: 'Type 2',
-			tag: 'Recommended',
-			desc: 'Five card types per HSK level note, incl. tone marks. Frequency sorted.',
+			name: msg('Type 2'),
+			tag: msg('Recommended'),
+			desc: msg('Five card types per HSK level note, incl. tone marks. Frequency sorted.'),
 			ankiweb: 'https://ankiweb.net/shared/info/239300382'
 		},
 		{
-			name: 'Type 3',
+			name: msg('Type 3'),
 			tag: '',
-			desc: 'Five card types, sorted in alphabetical pinyin order (not frequency).',
+			desc: msg('Five card types, sorted in alphabetical pinyin order (not frequency).'),
 			ankiweb: 'https://ankiweb.net/shared/info/1063372083'
 		},
 		{
-			name: 'Type 4',
+			name: msg('Type 4'),
 			tag: '',
-			desc: 'Single note type. Front: pinyin + meaning. Back: writing component.',
+			desc: msg('Single note type. Front: pinyin + meaning. Back: writing component.'),
 			ankiweb: 'https://ankiweb.net/shared/info/536858343'
 		}
 	];
@@ -129,53 +130,53 @@
 		<h1
 			class="relative mx-auto mt-0 mb-[18px] max-w-[11em] text-[46px] leading-[0.98] font-bold tracking-[-0.045em] text-balance text-ink sm:text-[76px]"
 		>
-			Every HSK word, ready for Anki.
+			{tr('Every HSK word, ready for Anki.')}
 		</h1>
-		<p class="relative mt-0 mb-[30px] text-[17px] text-muted sm:text-[19px]">Free. One file per list, every level inside.</p>
+		<p class="relative mt-0 mb-[30px] text-[17px] text-muted sm:text-[19px]">{tr('Free. One file per list, every level inside.')}</p>
 		<div class="relative flex flex-wrap justify-center gap-3">
-			<a href="#decks" class={buttonClass('primary', 'lg')}><Download class="size-5" />Get the decks</a>
-			<a href="{base}/hsk/new/1" class={buttonClass('secondary', 'lg')}>Browse words</a>
+			<a href="#decks" class={buttonClass('primary', 'lg')}><Download class="size-5" />{tr('Get the decks')}</a>
+			<a href="{base}/hsk/new/1" class={buttonClass('secondary', 'lg')}>{tr('Browse words')}</a>
 		</div>
 	</section>
 
 	<!-- The two free decks. -->
-	<section id="decks" class="scroll-mt-24" aria-label="HSK decks">
+	<section id="decks" class="scroll-mt-24" aria-label={tr('HSK decks')}>
 		<span id="lists" class="block scroll-mt-24"></span>
 		<div class="grid gap-6 md:grid-cols-2 lg:gap-8">
 			{#each lists as list, li (list.id)}
 				{@const deck = findDeck(decks, list.id)}
 				{@const tab = TAB[list.id] ?? { zh: '词', pinyin: 'cí' }}
-				<SceneCard zh={tab.zh} pinyin={tab.pinyin} section={li === 0 ? 'day' : 'jade'} label={list.name} artClass="h-[190px] sm:h-[220px]">
+				<SceneCard zh={tab.zh} pinyin={tab.pinyin} section={li === 0 ? 'day' : 'jade'} label={tr(list.name)} artClass="h-[190px] sm:h-[220px]">
 					{#snippet art()}<CardArt id={li === 0 ? 'hsk' : 'print'} />{/snippet}
-					<h2 class="m-0 text-[34px] leading-none font-bold tracking-[-0.04em] text-(--section-ink) sm:text-[40px]">{list.name}</h2>
-					<p class="mt-2.5 mb-0 text-[17px] font-medium text-ink">{PICK[list.id] ?? list.subtitle}</p>
+					<h2 class="m-0 text-[34px] leading-none font-bold tracking-[-0.04em] text-(--section-ink) sm:text-[40px]">{tr(list.name)}</h2>
+					<p class="mt-2.5 mb-0 text-[17px] font-medium text-ink">{tr(PICK[list.id] ?? list.subtitle)}</p>
 					<!-- The deck's own word count when there is a deck: the list total
 					     differs (words with no dictionary data are left out). -->
-					<p class="mt-0.5 mb-5 text-[15px] text-muted">{list.year} · {roundWords(deck?.words ?? list.total)} words · {list.levels.length} levels</p>
+					<p class="mt-0.5 mb-5 text-[15px] text-muted">{list.year} · {tr('{n} words^about', { n: roundWords(deck?.words ?? list.total) })} · {trn(list.levels.length, '{n} level', '{n} levels')}</p>
 
 					{#if deck && decks}
 						<button type="button" class="{SECTION_BUTTON} max-sm:w-full" onclick={() => (chosen = { list, deck })}>
-							<Download class="size-5" />Download free deck <span class="font-medium">{formatBytes(deck.bytes)}</span>
+							<Download class="size-5" />{tr('Download free deck')} <span class="font-medium">{formatBytes(deck.bytes)}</span>
 						</button>
 					{:else}
 						<p class="m-0 text-[15px] text-muted">
-							Deck coming soon.
-							<a href="{base}/create" class="font-semibold text-inherit underline underline-offset-4">Build it yourself</a>
+							{tr('Deck coming soon.')}
+							<a href="{base}/create" class="font-semibold text-inherit underline underline-offset-4">{tr('Build it yourself')}</a>
 						</p>
 					{/if}
 
-					<nav class="mt-6 flex flex-wrap justify-center gap-2" aria-label="{list.name} word lists">
+					<nav class="mt-6 flex flex-wrap justify-center gap-2" aria-label={`${tr('Word lists')}: ${tr(list.name)}`}>
 						{#each list.levels as lvl (lvl.level)}
-							<a href={levelHref(list, lvl.level)} class="xhz-key" aria-label="{levelLabel(lvl.level)}, {lvl.count.toLocaleString()} words"
+							<a href={levelHref(list, lvl.level)} class="xhz-key" aria-label={`${levelLabel(lvl.level)}, ${trn(lvl.count, '{n} word', '{n} words')}`}
 								>{lvl.level.replace('-', '–')}<small>{lvl.count.toLocaleString()}</small></a
 							>
 						{/each}
 					</nav>
 
 					<p class="mt-auto mb-0 pt-5 text-[15px] text-muted">
-						Writing cards?
-						<a href="{base}/shop" class="ml-1.5 inline-flex items-center gap-1.5 font-semibold text-ink no-underline hover:underline hover:underline-offset-4"
-							><span class="size-2 rounded-full bg-gold" aria-hidden="true"></span>See Premium</a
+						{tr('Writing cards?')}
+						<a href="{base}/shop" class="ms-1.5 inline-flex items-center gap-1.5 font-semibold text-ink no-underline hover:underline hover:underline-offset-4"
+							><span class="size-2 rounded-full bg-gold" aria-hidden="true"></span>{tr('See Premium')}</a
 						>
 					</p>
 				</SceneCard>
@@ -185,20 +186,20 @@
 
 	<!-- What every deck holds, shown rather than listed. -->
 	<section class="mt-14 sm:mt-[88px]" aria-labelledby="every-h">
-		<h2 id="every-h" class="{SECTION_H2} mb-6">In every deck</h2>
+		<h2 id="every-h" class="{SECTION_H2} mb-6">{tr('In every deck')}</h2>
 		<CardTour />
 	</section>
 
 	<!-- What else the project makes. -->
 	<section class="mt-14 sm:mt-[88px]" aria-labelledby="more-h">
-		<h2 id="more-h" class="{SECTION_H2} mb-6">More decks</h2>
+		<h2 id="more-h" class="{SECTION_H2} mb-6">{tr('More decks')}</h2>
 		<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
 			{#each more as m (m.href)}
 				<SceneCard zh={m.zh} pinyin={m.pinyin} section={m.section} artClass="h-[200px]">
 					{#snippet art()}{#if m.art}<CardArt id={m.art} />{:else}<LevelArt level="7-9" number={false} />{/if}{/snippet}
-					<h3 class="m-0 text-[24px] font-bold tracking-[-0.03em] text-(--section-ink)">{m.title}</h3>
-					<p class="mt-1 mb-5 text-[15px] text-muted">{m.text}</p>
-					<a href={m.href} class="{SECTION_LINK} mt-auto">{m.go}<ChevronRight class="size-4" /></a>
+					<h3 class="m-0 text-[24px] font-bold tracking-[-0.03em] text-(--section-ink)">{tr(m.title)}</h3>
+					<p class="mt-1 mb-5 text-[15px] text-muted">{tr(m.text)}</p>
+					<a href={m.href} class="{SECTION_LINK} mt-auto">{tr(m.go)}<ChevronRight class="size-4" /></a>
 				</SceneCard>
 			{/each}
 		</div>
@@ -206,13 +207,13 @@
 
 	<!-- Always open: people mid-collection on v2.3 should find their deck without hunting. -->
 	<section class="mt-14 sm:mt-[88px]" aria-labelledby="v23-h">
-		<h2 id="v23-h" class="{SECTION_H2} mb-2">Previous version</h2>
-		<p class="mt-0 mb-6 text-muted">v2.3 · still on the four-card deck? Keep using it.</p>
+		<h2 id="v23-h" class="{SECTION_H2} mb-2">{tr('Previous version')}</h2>
+		<p class="mt-0 mb-6 text-muted">{tr('v2.3 · still on the four-card deck? Keep using it.')}</p>
 		<div class="grid gap-2.5 sm:grid-cols-2 md:gap-4">
 			{#each v23 as d (d.url)}
-				<div class="flex items-center justify-between gap-3 rounded-panel bg-surface p-4 pl-5 shadow-object" title={d.desc}>
-					<h3 class="m-0 text-base font-semibold text-ink">{d.name}</h3>
-					<Button variant="secondary" size="sm" href={d.url} aria-label="Download {d.name} (v2.3)">
+				<div class="flex items-center justify-between gap-3 rounded-panel bg-surface p-4 ps-5 shadow-object" title={tr(d.desc)}>
+					<h3 class="m-0 text-base font-semibold text-ink">{tr(d.name)}</h3>
+					<Button variant="secondary" size="sm" href={d.url} aria-label={tr('Download {name} (v2.3)', { name: tr(d.name) })}>
 						<Download class="size-4" />.apkg
 					</Button>
 				</div>
@@ -222,7 +223,7 @@
 
 	<details class="group mt-4 rounded-panel bg-surface shadow-object">
 		<summary class="flex min-h-14 cursor-pointer list-none items-center justify-between px-5 font-semibold text-ink">
-			Older decks (HSK 2.0, 2021)
+			{tr('Older decks (HSK 2.0, 2021)')}
 			<ChevronDown class="size-5 text-muted transition group-open:rotate-180" />
 		</summary>
 		<div class="grid gap-2 px-2.5 pb-2.5">
@@ -230,10 +231,10 @@
 				<div class="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-sunk p-4">
 					<div class="min-w-0">
 						<div class="flex items-center gap-2">
-							<h3 class="m-0 text-base font-semibold text-ink">{p.name}</h3>
-							{#if p.tag}<Badge tint="mint">{p.tag}</Badge>{/if}
+							<h3 class="m-0 text-base font-semibold text-ink">{tr(p.name)}</h3>
+							{#if p.tag}<Badge tint="mint">{tr(p.tag)}</Badge>{/if}
 						</div>
-						<p class="mt-0.5 mb-0 text-[15px] text-muted">{p.desc}</p>
+						<p class="mt-0.5 mb-0 text-[15px] text-muted">{tr(p.desc)}</p>
 					</div>
 					<div class="flex gap-2">
 						<Button variant="secondary" size="sm" href={p.ankiweb}>AnkiWeb</Button>

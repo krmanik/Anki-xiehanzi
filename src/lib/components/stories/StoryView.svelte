@@ -31,6 +31,7 @@
 	import { browserBars } from '$lib/ui/browserBars';
 	import { buttonClass, ICON_BUTTON, levelChip } from '$lib/ui/styles';
 	import StoryCredit from './StoryCredit.svelte';
+	import { tr, trn } from '$lib/tr';
 
 	let { story, next, onclose }: { story: Story; next?: StoryCard; onclose: () => void } = $props();
 
@@ -219,15 +220,15 @@
 	in:fade={{ duration: 120 }}
 >
 	<header class="relative z-10 grid h-13 shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 border-b border-line bg-surface px-1 sm:h-14 sm:grid-cols-[1fr_minmax(0,auto)_1fr] sm:px-3 [@media(max-height:480px)]:h-11">
-		<button type="button" class="{ICON_BUTTON} size-11 sm:size-10" aria-label="Back to the stories" onclick={onclose}><ArrowLeft class="size-5" /></button>
+		<button type="button" class="{ICON_BUTTON} size-11 sm:size-10" aria-label={tr('Back to the stories')} onclick={onclose}><ArrowLeft class="size-5" /></button>
 		<div class="min-w-0 px-1 sm:px-3 sm:text-center">
 			<p class="m-0 truncate text-[15px] leading-tight font-semibold" lang="zh-Hans">{story.title}</p>
-			<p class="m-0 truncate text-[12.5px] leading-tight text-muted">{story.en}</p>
+			<p class="m-0 truncate text-[12.5px] leading-tight text-muted" lang="en">{story.en}</p>
 		</div>
 		<div class="flex items-center justify-end sm:gap-1">
-			<button type="button" class="{tool} {english ? on : ''}" aria-pressed={english} aria-label="English" onclick={() => ((english = !english), keepView())}><span class="sm:hidden">EN</span><span class="max-sm:hidden">English</span></button>
-			<button type="button" class={tool} aria-label="About this story" onclick={() => (stop(), (sheet = 'about'))}><Info class="size-[19px]" /></button>
-			<button type="button" class="{tool} {sheet === 'settings' ? on : ''}" data-settings aria-label="Reading settings" aria-expanded={sheet === 'settings'} onclick={() => ((pop = null), (sheet = sheet === 'settings' ? null : 'settings'))}><ALargeSmall class="size-[22px]" /></button>
+			<button type="button" class="{tool} {english ? on : ''}" aria-pressed={english} aria-label={tr('English')} onclick={() => ((english = !english), keepView())}><span class="sm:hidden">{tr('EN')}</span><span class="max-sm:hidden">{tr('English')}</span></button>
+			<button type="button" class={tool} aria-label={tr('About this story')} onclick={() => (stop(), (sheet = 'about'))}><Info class="size-[19px]" /></button>
+			<button type="button" class="{tool} {sheet === 'settings' ? on : ''}" data-settings aria-label={tr('Reading settings')} aria-expanded={sheet === 'settings'} onclick={() => ((pop = null), (sheet = sheet === 'settings' ? null : 'settings'))}><ALargeSmall class="size-[22px]" /></button>
 		</div>
 		{#if sheet === 'settings'}<ReaderSettings page={false} pages={false} onclose={() => sheet === 'settings' && (sheet = null)} />{/if}
 	</header>
@@ -239,25 +240,25 @@
 					<p class="m-0 font-zh text-[40px] leading-none font-bold sm:text-[52px]" lang="zh-Hans">读完了！</p>
 					<div class="mt-6 flex flex-wrap gap-2.5">
 						{#if unsaved.length}
-							<button type="button" class={buttonClass('secondary')} onclick={() => save(unsaved, true)}><Bookmark class="size-4" />Save {unsaved.length} new word{unsaved.length === 1 ? '' : 's'}</button>
+							<button type="button" class={buttonClass('secondary')} onclick={() => save(unsaved, true)}><Bookmark class="size-4" />{trn(unsaved.length, 'Save {n} new word', 'Save {n} new words')}</button>
 						{:else if fresh.length}
-							<a href="{base}/words" class={buttonClass('secondary')}><BookmarkCheck class="size-4 text-ok-ink" />Saved. Open My words</a>
+							<a href="{base}/words" class={buttonClass('secondary')}><BookmarkCheck class="size-4 text-ok-ink" />{tr('Saved. Open My words')}</a>
 						{/if}
-						<button type="button" class={buttonClass('ghost')} onclick={() => to(0)}><RotateCcw class="size-4" />Read again</button>
+						<button type="button" class={buttonClass('ghost')} onclick={() => to(0)}><RotateCcw class="size-4" />{tr('Read again')}</button>
 					</div>
 					{#if next}
-						<a href="{base}/stories/{next.id}" class="group mt-8 flex items-center gap-4 rounded-panel bg-sunk p-3 pr-5 text-ink no-underline transition-shadow hover:shadow-raised focus-visible:outline-3 focus-visible:outline-accent">
+						<a href="{base}/stories/{next.id}" class="group mt-8 flex items-center gap-4 rounded-panel bg-sunk p-3 pe-5 text-ink no-underline transition-shadow hover:shadow-raised focus-visible:outline-3 focus-visible:outline-accent">
 							<img src={coverOf(base, next)} alt="" class="size-24 shrink-0 rounded-2xl bg-white object-cover" />
 							<span class="min-w-0 flex-1">
-								<span class="text-[13px] font-semibold text-muted">Next story</span>
+								<span class="text-[13px] font-semibold text-muted">{tr('Next story')}</span>
 								<span class="line-clamp-2 font-zh text-[19px] leading-tight font-bold" lang="zh-Hans">{next.title}</span>
 								<span class="mt-1.5 inline-block rounded-full px-2 py-0.5 text-[12px] font-semibold {levelChip(levelName(next.level), false)}">HSK {levelName(next.level)}</span>
 							</span>
-							<ArrowRight class="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-1" />
+							<ArrowRight class="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
 						</a>
 					{/if}
 				</div>
-				<div class="self-center md:border-l md:border-line md:pl-12"><StoryCredit credit={story.credit} ai={story.ai} /></div>
+				<div class="self-center md:border-s md:border-line md:ps-12"><StoryCredit credit={story.credit} ai={story.ai} /></div>
 			</div>
 		{:else}
 			{#key at}
@@ -278,9 +279,9 @@
 						<div class="mx-auto w-full max-w-[600px]">
 							<ReaderText id={story.id} {blocks} lines={line} limit={1} open={pop?.spot ?? null} {saved} speaking={null} book={false} scale={wide ? 1.4 : 1.15} onword={tapped} />
 							{#if english}<p class="mt-2 mb-0 text-[17px] leading-relaxed text-muted sm:text-[18px]" lang="en" in:fade={{ duration: 120 }}>{page.en}</p>{/if}
-							{#if at === 0}<p class="mt-4 mb-0 text-[14.5px] text-muted">{story.credit.author}. Pictures: {story.credit.illustrator}. Voice: {story.credit.reader}.</p>{/if}
-							{#if failed}<p class="mt-4 mb-0 rounded-card bg-err-soft px-4 py-2 text-[15px] text-err-ink" role="alert">The dictionary could not load. <button type="button" class={buttonClass('text', 'sm')} onclick={cut}>Try again</button></p>{/if}
-							{#if noSound}<p class="mt-4 mb-0 text-[15px] text-err-ink" role="alert">The sound did not play. Check the connection.</p>{/if}
+							{#if at === 0}<p class="mt-4 mb-0 text-[14.5px] text-muted">{tr('{author}. Pictures: {illustrator}. Voice: {reader}.', { author: story.credit.author, illustrator: story.credit.illustrator, reader: story.credit.reader })}</p>{/if}
+							{#if failed}<p class="mt-4 mb-0 rounded-card bg-err-soft px-4 py-2 text-[15px] text-err-ink" role="alert">{tr('The dictionary could not load.')} <button type="button" class={buttonClass('text', 'sm')} onclick={cut}>{tr('Try again')}</button></p>{/if}
+							{#if noSound}<p class="mt-4 mb-0 text-[15px] text-err-ink" role="alert">{tr('The sound did not play. Check the connection.')}</p>{/if}
 						</div>
 					</div>
 				</div>
@@ -288,20 +289,20 @@
 		{/if}
 	</main>
 
-	<nav aria-label="Pages" class="shrink-0 border-t border-line bg-surface px-3 pt-2 pb-2 sm:px-5">
-		<div class="mx-auto flex max-w-[980px] gap-1" role="group" aria-label="Page">
+	<nav aria-label={tr('Pages')} dir="ltr" class="shrink-0 border-t border-line bg-surface px-3 pt-2 pb-2 sm:px-5">
+		<div class="mx-auto flex max-w-[980px] gap-1" role="group" aria-label={tr('Page')}>
 			{#each pages as p, i (p.n)}
-				<button type="button" aria-label="Page {i + 1}" aria-current={i === at ? 'page' : undefined} onclick={() => to(i)} class="group h-5 min-w-0 flex-1 cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-accent"><span class="block h-1.5 rounded-full transition-colors {i <= at ? 'bg-ok' : 'bg-line group-hover:bg-edge/60'}"></span></button>
+				<button type="button" aria-label={tr('Page {n}', { n: i + 1 })} aria-current={i === at ? 'page' : undefined} onclick={() => to(i)} class="group h-5 min-w-0 flex-1 cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-accent"><span class="block h-1.5 rounded-full transition-colors {i <= at ? 'bg-ok' : 'bg-line group-hover:bg-edge/60'}"></span></button>
 			{/each}
 		</div>
 		<div class="mx-auto grid max-w-[980px] grid-cols-[1fr_auto_1fr] items-center">
-			<span class="pl-1 text-[13px] font-medium text-muted tabular-nums">{ended ? 'End' : `${at + 1} / ${pages.length}`}</span>
+			<span class="ps-1 text-[13px] font-medium text-muted tabular-nums">{ended ? tr('End') : `${at + 1} / ${pages.length}`}</span>
 			<div class="flex items-center gap-3">
-				<button type="button" class="{ICON_BUTTON} size-12 rounded-full" aria-label="Previous page" disabled={at === 0} onclick={() => to(at - 1)}><ChevronLeft class="size-6 {at === 0 ? 'opacity-30' : ''}" /></button>
-				<button type="button" class="{buttonClass('primary')} !size-14 !min-h-0 !p-0 [@media(max-height:480px)]:!size-11" aria-label={playing ? 'Pause' : 'Listen'} onclick={toggle}>{#if playing}<Pause class="size-6 fill-current" strokeWidth={0} />{:else}<Play class="ml-0.5 size-6 fill-current" strokeWidth={0} />{/if}</button>
-				<button type="button" class="{ICON_BUTTON} size-12 rounded-full" aria-label="Next page" disabled={ended} onclick={() => to(at + 1)}><ChevronRight class="size-6 {ended ? 'opacity-30' : ''}" /></button>
+				<button type="button" class="{ICON_BUTTON} size-12 rounded-full" aria-label={tr('Previous page')} disabled={at === 0} onclick={() => to(at - 1)}><ChevronLeft class="size-6 {at === 0 ? 'opacity-30' : ''}" /></button>
+				<button type="button" class="{buttonClass('primary')} !size-14 !min-h-0 !p-0 [@media(max-height:480px)]:!size-11" aria-label={playing ? tr('Pause') : tr('Listen')} onclick={toggle}>{#if playing}<Pause class="size-6 fill-current" strokeWidth={0} />{:else}<Play class="ms-0.5 size-6 fill-current" strokeWidth={0} />{/if}</button>
+				<button type="button" class="{ICON_BUTTON} size-12 rounded-full" aria-label={tr('Next page')} disabled={ended} onclick={() => to(at + 1)}><ChevronRight class="size-6 {ended ? 'opacity-30' : ''}" /></button>
 			</div>
-			<button type="button" class="{tool} justify-self-end !text-[14px] tabular-nums {speed === 1 ? '' : on}" aria-label="Speed: {speed}×" onclick={slower}>{speed}×</button>
+			<button type="button" class="{tool} justify-self-end !text-[14px] tabular-nums {speed === 1 ? '' : on}" aria-label={tr('Speed: {speed}×', { speed })} onclick={slower}>{speed}×</button>
 		</div>
 	</nav>
 	<audio bind:this={audio} onended={over} preload="none"></audio>

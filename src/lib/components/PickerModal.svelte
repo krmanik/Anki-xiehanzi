@@ -1,6 +1,7 @@
 <script lang="ts">
 	import X from '@lucide/svelte/icons/x';
 	import type { Snippet } from 'svelte';
+	import { tr } from '$lib/tr';
 
 	let {
 		title,
@@ -40,9 +41,9 @@
 				{#if subtitle}<p class="mt-0.5 truncate text-xs text-muted">{subtitle}</p>{/if}
 			</div>
 			<button
-				class="ml-auto shrink-0 rounded-lg p-1.5 text-muted transition hover:bg-sunk hover:text-ink"
+				class="ms-auto shrink-0 rounded-lg p-1.5 text-muted transition hover:bg-sunk hover:text-ink"
 				onclick={onclose}
-				aria-label="close"
+				aria-label={tr('close')}
 			>
 				<X size={18} />
 			</button>

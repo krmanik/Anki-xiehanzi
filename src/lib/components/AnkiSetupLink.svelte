@@ -4,11 +4,12 @@
 -->
 <script lang="ts">
 	import { base } from '$app/paths';
+	import { tr } from '$lib/tr';
 </script>
 
 <a
 	href="{base}/docs/send-to-anki"
 	target="_blank"
 	rel="noopener"
-	class="ml-1 font-semibold whitespace-nowrap text-warn-ink underline">Setup guide</a
+	class="ms-1 font-semibold whitespace-nowrap text-warn-ink underline">{tr('Setup guide')}</a
 >

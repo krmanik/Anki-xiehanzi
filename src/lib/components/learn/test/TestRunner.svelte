@@ -31,6 +31,7 @@
 	import ZhLine from './ZhLine.svelte';
 	import TestQuestionText from './TestQuestionText.svelte';
 	import TestResult from './TestResult.svelte';
+	import { tr, trn } from '$lib/tr';
 
 	interface Props {
 		paper: TestPaper;
@@ -299,10 +300,10 @@
 
 <svelte:window onkeydown={onkey} />
 
-<div use:modalFocus use:browserBars={{ top: 'surface', bottom: stage === 'run' ? 'surface' : 'ground' }} class="xhz-learn fixed inset-0 z-50 flex flex-col bg-ground outline-none" role="dialog" aria-modal="true" aria-label="{paper.title}, {exam ? 'exam' : 'test'}">
+<div use:modalFocus use:browserBars={{ top: 'surface', bottom: stage === 'run' ? 'surface' : 'ground' }} class="xhz-learn fixed inset-0 z-50 flex flex-col bg-ground outline-none" role="dialog" aria-modal="true" aria-label="{tr(paper.title)}, {exam ? tr('Exam') : tr('Test')}">
 	<header class="flex items-center gap-3 border-b border-line bg-surface px-3 pt-[max(10px,env(safe-area-inset-top))] pb-2.5 sm:px-6">
-		<button type="button" class={ICON_BUTTON} aria-label="Close" onclick={close}><X class="size-5" /></button>
-		<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-label="Answered" aria-valuenow={Math.round(share * 100)} aria-valuemin={0} aria-valuemax={100}>
+		<button type="button" class={ICON_BUTTON} aria-label={tr('Close')} onclick={close}><X class="size-5" /></button>
+		<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={tr('Answered')} aria-valuenow={Math.round(share * 100)} aria-valuemin={0} aria-valuemax={100}>
 			<div class="h-full rounded-full bg-ok transition-[width] duration-500" style="width:{share * 100}%"></div>
 		</div>
 		{#if stage === 'run'}
@@ -318,25 +319,25 @@
 		<div class="mx-auto w-full max-w-[720px]">
 			{#if stage === 'intro'}
 				<div class="{LEARN_CARD} p-6 sm:p-9">
-					<h2 class="mt-0 mb-1 text-[26px] font-bold text-ink">{only ? 'Missed questions' : exam ? 'Exam' : 'Test'} · {paper.title}</h2>
+					<h2 class="mt-0 mb-1 text-[26px] font-bold text-ink">{only ? tr('Missed questions') : exam ? tr('Exam') : tr('Test')} · {tr(paper.title)}</h2>
 					<ul class="my-5 grid gap-3 p-0 text-[16px] text-ink">
 						{#if exam}
-							<li class="flex gap-3"><Headphones class="mt-0.5 size-5 shrink-0 text-muted" />The recording plays once. It cannot be paused.</li>
-							<li class="flex gap-3"><Clock class="mt-0.5 size-5 shrink-0 text-muted" />{paper.sections.map((s) => `${s.title} ${Math.round(s.minutes ?? (s.audio![1] - s.audio![0]) / 60 + (s.spare ?? 0) / 60)} min`).join(', then ')}.</li>
-							<li class="flex gap-3"><Check class="mt-0.5 size-5 shrink-0 text-muted" />Answers are shown at the end.</li>
+							<li class="flex gap-3"><Headphones class="mt-0.5 size-5 shrink-0 text-muted" />{tr('The recording plays once. It cannot be paused.')}</li>
+							<li class="flex gap-3"><Clock class="mt-0.5 size-5 shrink-0 text-muted" />{paper.sections.map((s) => `${tr(s.title)} ${tr('{n} min', { n: Math.round(s.minutes ?? (s.audio![1] - s.audio![0]) / 60 + (s.spare ?? 0) / 60) })}`).join(' → ')}</li>
+							<li class="flex gap-3"><Check class="mt-0.5 size-5 shrink-0 text-muted" />{tr('Answers are shown at the end.')}</li>
 						{:else}
-							<li class="flex gap-3"><Clock class="mt-0.5 size-5 shrink-0 text-muted" />No clock. Stop and come back any time.</li>
-							<li class="flex gap-3"><Headphones class="mt-0.5 size-5 shrink-0 text-muted" />Replay every question, or slow it down.</li>
-							<li class="flex gap-3"><Check class="mt-0.5 size-5 shrink-0 text-muted" />Each answer is checked at once.</li>
+							<li class="flex gap-3"><Clock class="mt-0.5 size-5 shrink-0 text-muted" />{tr('No clock. Stop and come back any time.')}</li>
+							<li class="flex gap-3"><Headphones class="mt-0.5 size-5 shrink-0 text-muted" />{tr('Replay every question, or slow it down.')}</li>
+							<li class="flex gap-3"><Check class="mt-0.5 size-5 shrink-0 text-muted" />{tr('Each answer is checked at once.')}</li>
 						{/if}
 					</ul>
-					{#if failed}<p class="rounded-xl bg-err-soft p-3 text-err-ink">The recording could not load. Check the connection and open the test again.</p>{/if}
+					{#if failed}<p class="rounded-xl bg-err-soft p-3 text-err-ink">{tr('The recording could not load. Check the connection and open the test again.')}</p>{/if}
 					<div class="flex flex-col gap-2 sm:flex-row">
 						{#if saved}
-							<button type="button" class={buttonClass('primary', 'lg')} onclick={() => start(true)}>Continue<ArrowRight class="size-[18px]" /></button>
-							<button type="button" class={buttonClass('secondary', 'lg')} onclick={() => start(false)}>Start over</button>
+							<button type="button" class={buttonClass('primary', 'lg')} onclick={() => start(true)}>{tr('Continue')}<ArrowRight class="size-[18px]" /></button>
+							<button type="button" class={buttonClass('secondary', 'lg')} onclick={() => start(false)}>{tr('Start over')}</button>
 						{:else}
-							<button type="button" class={buttonClass('primary', 'lg')} onclick={() => start(false)}>Start<ArrowRight class="size-[18px]" /></button>
+							<button type="button" class={buttonClass('primary', 'lg')} onclick={() => start(false)}>{tr('Start')}<ArrowRight class="size-[18px]" /></button>
 						{/if}
 					</div>
 				</div>
@@ -345,20 +346,20 @@
 			{:else if exam}
 				{@const p = paper.parts[part]}
 				<div class="mb-4 flex flex-wrap items-baseline gap-x-3">
-					<h2 class="m-0 text-[22px] font-bold text-ink">{sec.title} · {rangeOf(p)}</h2>
-					<span class="text-[15.5px] text-muted">{p.ask}</span>
+					<h2 class="m-0 text-[22px] font-bold text-ink">{tr(sec.title)} · {rangeOf(p)}</h2>
+					<span class="text-[15.5px] text-muted">{tr(p.ask)}</span>
 				</div>
 				{#if p.passage}<TestPassage lines={p.passage} />{/if}
 				{#if p.bank}
 					{@const long = p.bank.some((o) => o.zh && plain(o.zh).length > 14)}
 					<!-- the shared options, in reach while the questions scroll; whole sentences would cover them -->
-					<div class="{LEARN_CARD} mb-4 p-2 sm:p-3 {long ? '' : 'sticky -top-3 z-10 sm:-top-5'}"><TestOptions paper={paper.id} options={p.bank} compact disabled used={p.example ? [p.example.answer] : []} label="Options" /></div>
+					<div class="{LEARN_CARD} mb-4 p-2 sm:p-3 {long ? '' : 'sticky -top-3 z-10 sm:-top-5'}"><TestOptions paper={paper.id} options={p.bank} compact disabled used={p.example ? [p.example.answer] : []} label={tr('Options')} /></div>
 				{/if}
 				<div class="grid gap-3">
 					{#each p.example ? [p.example, ...p.questions] : p.questions as q (q.n)}
 						{@const eg = q.n === 0}
-						<section data-q={q.n} class="{LEARN_CARD} p-4 sm:p-5 {q.n && q.n === nowOn ? 'ring-2 ring-ink' : ''} {eg ? 'opacity-75' : ''}" aria-label={eg ? 'Example' : `Question ${q.n}`}>
-							<div class="mb-2 text-[15px] font-bold text-muted">{eg ? 'Example' : q.n}</div>
+						<section data-q={q.n} class="{LEARN_CARD} p-4 sm:p-5 {q.n && q.n === nowOn ? 'ring-2 ring-ink' : ''} {eg ? 'opacity-75' : ''}" aria-label={eg ? tr('Example') : tr('Question {n}', { n: q.n })}>
+							<div class="mb-2 text-[15px] font-bold text-muted">{eg ? tr('Example') : q.n}</div>
 							<TestQuestionText paper={paper.id} {q} spoken={eg} />
 							<div class={q.text || q.ask || eg ? 'mt-3' : ''}>
 								{#if eg && (q.accept || isOpen(q))}
@@ -368,7 +369,7 @@
 								{:else if q.accept || isOpen(q)}
 									<TestWrite {q} value={answers[q.n]} onchange={(t) => (answers[q.n] = t)} />
 								{:else if p.bank}
-									<div class="flex flex-wrap gap-2" role="group" aria-label="Answer {eg ? 'example' : q.n}">
+									<div class="flex flex-wrap gap-2" role="group" aria-label={eg ? tr('Example') : tr('Answer {n}', { n: q.n })}>
 										{#each p.bank as _, i (i)}
 											{@const x = letter(i)}
 											{@const on = eg ? x === q.answer : answers[q.n] === x}
@@ -376,7 +377,7 @@
 										{/each}
 									</div>
 								{:else}
-									<TestOptions paper={paper.id} options={q.options!} picked={answers[q.n]} answer={eg ? q.answer : undefined} label="Question {q.n}" onpick={(x) => (answers[q.n] = x)} />
+									<TestOptions paper={paper.id} options={q.options!} picked={answers[q.n]} answer={eg ? q.answer : undefined} label={tr('Question {n}', { n: q.n })} onpick={(x) => (answers[q.n] = x)} />
 								{/if}
 							</div>
 						</section>
@@ -387,18 +388,18 @@
 				<div class="{LEARN_CARD} p-5 sm:p-8">
 					<div class="mb-4 flex items-start justify-between gap-3">
 						<div>
-							<div class="text-[13px] font-semibold text-muted">{paper.sections[cur.part.section].title} · question {cur.q.n}</div>
-							<h2 class="m-0 text-[20px] font-bold text-ink">{cur.part.ask}</h2>
+							<div class="text-[13px] font-semibold text-muted">{tr('{title} · question {n}', { title: tr(paper.sections[cur.part.section].title), n: cur.q.n })}</div>
+							<h2 class="m-0 text-[20px] font-bold text-ink">{tr(cur.part.ask)}</h2>
 						</div>
-						{#if hasPinyin}<button type="button" aria-pressed={pinyin} onclick={() => (pinyin = !pinyin)} class="{buttonClass('secondary', 'sm')} shrink-0 {pinyin ? '' : 'opacity-60'}">Pinyin {pinyin ? 'on' : 'off'}</button>{/if}
+						{#if hasPinyin}<button type="button" aria-pressed={pinyin} onclick={() => (pinyin = !pinyin)} class="{buttonClass('secondary', 'sm')} shrink-0 {pinyin ? '' : 'opacity-60'}">{pinyin ? tr('Pinyin on') : tr('Pinyin off')}</button>{/if}
 					</div>
 					{#if isHeard(cur.q)}
 						<div class="mb-5 flex flex-wrap items-center gap-2">
-							<button type="button" class={buttonClass('primary', 'lg')} onclick={() => sayQuestion()}><Play class="size-5 fill-current" />{playing ? 'Playing' : 'Play'}</button>
-							<button type="button" class="{ICON_BUTTON} size-12" aria-label="Play slowly" title="Play slowly" onclick={() => sayQuestion(0.75)}><Snail class="size-5" /></button>
-							{#if cur.q.clip !== undefined && cur.q.script}<button type="button" class={buttonClass('secondary', 'lg')} onclick={() => sayQuestion(1, paper.clips![cur.q.clip!].at)}>Whole recording</button>{/if}
+							<button type="button" class={buttonClass('primary', 'lg')} onclick={() => sayQuestion()}><Play class="size-5 fill-current" />{playing ? tr('Playing') : tr('Play')}</button>
+							<button type="button" class="{ICON_BUTTON} size-12" aria-label={tr('Play slowly')} title={tr('Play slowly')} onclick={() => sayQuestion(0.75)}><Snail class="size-5" /></button>
+							{#if cur.q.clip !== undefined && cur.q.script}<button type="button" class={buttonClass('secondary', 'lg')} onclick={() => sayQuestion(1, paper.clips![cur.q.clip!].at)}>{tr('Whole recording')}</button>{/if}
 						</div>
-						{#if failed}<p class="rounded-xl bg-err-soft p-3 text-err-ink">The recording could not load. Check the connection.</p>{/if}
+						{#if failed}<p class="rounded-xl bg-err-soft p-3 text-err-ink">{tr('The recording could not load. Check the connection.')}</p>{/if}
 					{/if}
 					{#if picked && cur.q.clip !== undefined}
 						<div class="mb-4 border-b border-line pb-3">{#each paper.clips![cur.q.clip].script as l, i (i)}<p class="m-0 text-[17px] leading-[1.8] text-ink"><ZhLine zh={l} {pinyin} /></p>{/each}</div>
@@ -406,12 +407,12 @@
 					<TestQuestionText paper={paper.id} q={cur.q} {pinyin} spoken={!!picked} fill={picked ? optionsOf(cur.part, cur.q)['ABCDEFGH'.indexOf(cur.q.answer)]?.zh : undefined} />
 					<div class="mt-4">{#if typed}
 						{#if cur.q.speak}{@const q = cur.q}{#key q.n}<TestSpeak q={cur.q} voice={voices[cur.q.n]} disabled={!!picked} onstart={() => audio?.pause()} onchange={(t, v) => spoke(q.n, t, v)} />{/key}{:else}<TestWrite q={cur.q} value={answers[cur.q.n]} disabled={!!picked} onchange={(t) => (answers[cur.q.n] = t)} />{/if}
-						{#if !picked}<button type="button" class="{buttonClass('primary', 'lg')} mt-3" disabled={!answers[cur.q.n]?.trim()} onclick={() => pick(answers[cur.q.n])}>{isOpen(cur.q) ? 'Done' : 'Check'}</button>{/if}
-					{:else}<TestOptions paper={paper.id} options={optionsOf(cur.part, cur.q)} {picked} answer={picked ? cur.q.answer : undefined} {used} {pinyin} label="Answers" onpick={pick} />{/if}</div>
+						{#if !picked}<button type="button" class="{buttonClass('primary', 'lg')} mt-3" disabled={!answers[cur.q.n]?.trim()} onclick={() => pick(answers[cur.q.n])}>{isOpen(cur.q) ? tr('Done') : tr('Check')}</button>{/if}
+					{:else}<TestOptions paper={paper.id} options={optionsOf(cur.part, cur.q)} {picked} answer={picked ? cur.q.answer : undefined} {used} {pinyin} label={tr('Answers')} onpick={pick} />{/if}</div>
 					{#if picked && (!isOpen(cur.q) || cur.q.answer)}
 						<div class="mt-5 rounded-xl p-4 {isOpen(cur.q) ? 'bg-sunk text-ink' : right ? 'bg-ok-soft text-ok-ink' : 'bg-err-soft text-err-ink'}" role="status">
-							<b class="text-[18px]">{isOpen(cur.q) ? `One answer: ${cur.q.answer}` : right ? 'Right' : `The answer is ${cur.q.answer}`}</b>
-							{#if cur.q.accept && !right && cur.q.answer.length > 1}<button type="button" class="{buttonClass('secondary', 'sm')} mt-2 block" onclick={() => ((answers[cur.q.n] += COUNTED), keep())}>Mine means the same</button>{/if}
+							<b class="text-[18px]">{isOpen(cur.q) ? tr('One answer: {answer}', { answer: cur.q.answer }) : right ? tr('Right^correct') : tr('The answer is {answer}', { answer: cur.q.answer })}</b>
+							{#if cur.q.accept && !right && cur.q.answer.length > 1}<button type="button" class="{buttonClass('secondary', 'sm')} mt-2 block" onclick={() => ((answers[cur.q.n] += COUNTED), keep())}>{tr('Mine means the same')}</button>{/if}
 							{#if gloss.length}
 								<ul class="mt-2 mb-0 grid gap-x-5 gap-y-1 p-0 text-[15px] text-ink sm:grid-cols-2">
 									{#each gloss as w (w.s)}<li class="flex min-w-0 items-baseline gap-2"><span class="font-zh text-[18px] font-semibold whitespace-nowrap" lang="zh-CN">{w.s}</span><span class="text-muted whitespace-nowrap">{w.y}</span><span class="truncate"><Meaning word={w.s} level={w.level} pinyin={w.p} english={w.m} /></span></li>{/each}
@@ -428,24 +429,24 @@
 		<footer class="border-t border-line bg-surface px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] sm:px-6">
 			<div class="mx-auto flex w-full max-w-[720px] items-center gap-3">
 				{#if asking}
-					<span class="flex-1 text-[15px] font-semibold text-ink">{asking === 'quit' ? 'Leave the exam? You can continue it later.' : blank ? `${blank} not answered yet.` : section + 1 >= paper.sections.length ? 'Hand in the exam?' : `Close ${sec.title.toLowerCase()}?`}</span>
-					<button type="button" class={buttonClass('secondary', 'sm')} onclick={() => (asking = null)}>Stay</button>
-					<button type="button" class={buttonClass('primary', 'sm')} onclick={() => (asking === 'quit' ? onclose() : nextSection())}>{asking === 'quit' ? 'Leave' : section + 1 < paper.sections.length ? `Go to ${paper.sections[section + 1].title.toLowerCase()}` : 'Hand in'}</button>
+					<span class="flex-1 text-[15px] font-semibold text-ink">{asking === 'quit' ? tr('Leave the exam? You can continue it later.') : blank ? trn(blank, '{n} question is not answered yet.', '{n} questions are not answered yet.') : section + 1 >= paper.sections.length ? tr('Hand in the exam?') : tr('Close this part: {part}?', { part: tr(sec.title) })}</span>
+					<button type="button" class={buttonClass('secondary', 'sm')} onclick={() => (asking = null)}>{tr('Stay')}</button>
+					<button type="button" class={buttonClass('primary', 'sm')} onclick={() => (asking === 'quit' ? onclose() : nextSection())}>{asking === 'quit' ? tr('Leave') : section + 1 < paper.sections.length ? tr('Go to: {part}', { part: tr(paper.sections[section + 1].title) }) : tr('Hand in')}</button>
 				{:else if exam && (paused || failed)}
-					<span class="flex-1 text-[15px] font-semibold text-ink">{failed ? 'The recording could not load.' : 'The recording stopped.'}</span>
-					<button type="button" class={buttonClass('primary', 'sm')} onclick={() => ((failed = false), playFrom(heard))}>{failed ? 'Try again' : 'Continue'}</button>
+					<span class="flex-1 text-[15px] font-semibold text-ink">{failed ? tr('The recording could not load.') : tr('The recording stopped.')}</span>
+					<button type="button" class={buttonClass('primary', 'sm')} onclick={() => ((failed = false), playFrom(heard))}>{failed ? tr('Try again') : tr('Continue')}</button>
 				{:else if exam}
-					<nav bind:this={tabs} class="flex min-w-0 flex-1 gap-1.5 overflow-x-auto" aria-label="Parts">
+					<nav bind:this={tabs} class="flex min-w-0 flex-1 gap-1.5 overflow-x-auto" aria-label={tr('Parts')}>
 						{#each partsHere as { p, i } (i)}
 							{@const done = p.questions.filter((q) => answers[q.n]).length}
 							<button type="button" aria-current={i === part ? 'true' : undefined} onclick={() => show(i)} class="min-h-11 min-w-[58px] shrink-0 cursor-pointer whitespace-nowrap rounded-xl border-0 px-2 text-[13px] leading-tight font-semibold tabular-nums {i === part ? 'bg-fill text-on-fill' : 'bg-sunk text-muted hover:text-ink'}">{rangeOf(p)}<br />{done}/{p.questions.length}</button>
 						{/each}
 					</nav>
-					<button type="button" class="{buttonClass('primary', 'md')} shrink-0" disabled={left === null} title={left === null ? 'Opens when the recording ends' : undefined} onclick={() => (asking = 'next')}>{paper.sections[section + 1]?.title ?? 'Hand in'}</button>
+					<button type="button" class="{buttonClass('primary', 'md')} shrink-0" disabled={left === null} title={left === null ? tr('Opens when the recording ends') : undefined} onclick={() => (asking = 'next')}>{paper.sections[section + 1] ? tr(paper.sections[section + 1].title) : tr('Hand in')}</button>
 				{:else}
-					<button type="button" class={buttonClass('ghost', 'md')} disabled={at === 0} onclick={() => go(-1)}><ArrowLeft class="size-[18px]" />Back</button>
+					<button type="button" class={buttonClass('ghost', 'md')} disabled={at === 0} onclick={() => go(-1)}><ArrowLeft class="size-[18px]" />{tr('Back')}</button>
 					<span class="flex-1"></span>
-					<button type="button" class={buttonClass(picked ? 'primary' : 'secondary', 'md')} onclick={() => go(1)}>{at + 1 >= all.length ? 'Results' : picked ? 'Next' : 'Skip'}<ArrowRight class="size-[18px]" /></button>
+					<button type="button" class={buttonClass(picked ? 'primary' : 'secondary', 'md')} onclick={() => go(1)}>{at + 1 >= all.length ? tr('Results') : picked ? tr('Next') : tr('Skip')}<ArrowRight class="size-[18px]" /></button>
 				{/if}
 			</div>
 		</footer>

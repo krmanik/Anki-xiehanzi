@@ -19,15 +19,19 @@
 	import { buildHskPdf } from '$lib/hskPdf';
 	import X from '@lucide/svelte/icons/x';
 	import Download from '@lucide/svelte/icons/download';
+	import { num, tr, trn } from '$lib/tr';
 
 	let {
 		entries,
 		ctx,
+		title,
 		filtered = false,
 		onClose
 	}: {
 		entries: HskEntry[];
 		ctx: ExportContext;
+		/** The list's name in the reader's language; the files keep `ctx.listName`. */
+		title: string;
 		/** true when `entries` is a search result rather than the whole level */
 		filtered?: boolean;
 		onClose: () => void;
@@ -86,11 +90,11 @@
 
 		busy = true;
 		progress = 0;
-		status = 'Preparing…';
+		status = tr('Preparing…');
 		try {
 			const name = exportFilename(ctx, format);
 			if (format === 'pdf') {
-				status = `Downloaded ${await downloadPdf()}`;
+				status = tr('Downloaded {n}', { n: await downloadPdf() });
 				return;
 			}
 			if (format === 'json') {
@@ -108,9 +112,9 @@
 					save(await toDocx(rows, `${ctx.listName} · ${ctx.levelLabel}`), name);
 				}
 			}
-			status = `Downloaded ${name}`;
+			status = tr('Downloaded {name}', { name });
 		} catch (e) {
-			status = `Export failed: ${e instanceof Error ? e.message : String(e)}`;
+			status = tr('Export failed: {why}', { why: e instanceof Error ? e.message : String(e) });
 		} finally {
 			busy = false;
 		}
@@ -128,28 +132,27 @@
 		class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-tile bg-surface p-5 text-ink shadow-raised sm:rounded-tile sm:p-7"
 		role="dialog"
 		aria-modal="true"
-		aria-label="Download word list"
+		aria-label={tr('Download word list')}
 	>
 		<div class="flex items-start justify-between gap-4">
 			<div>
-				<h2 class="m-0 text-[26px] leading-[1.05] font-bold tracking-[-0.035em]">Download {ctx.levelLabel}</h2>
+				<h2 class="m-0 text-[26px] leading-[1.05] font-bold tracking-[-0.035em]">{tr('Download {levelLabel}', { levelLabel: ctx.levelLabel })}</h2>
 				<p class="mt-1 mb-0 text-[15px] text-muted">
-					{entries.length.toLocaleString()}
-					{filtered ? 'matching words' : 'words'} · {ctx.listName}
+					{filtered ? `${num(entries.length)} ${tr('matching words')}` : trn(entries.length, '{n} word', '{n} words')} · {title}
 				</p>
 			</div>
 			<button
 				type="button"
 				onclick={onClose}
-				aria-label="Close"
+				aria-label={tr('Close')}
 				class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl border-0 bg-transparent text-muted transition hover:bg-sunk hover:text-ink active:scale-90"
 			>
 				<X class="size-5" />
 			</button>
 		</div>
 
-		<SectionLabel as="h3" class="mt-6 mb-2">Format</SectionLabel>
-		<div class="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Format">
+		<SectionLabel as="h3" class="mt-6 mb-2">{tr('Format')}</SectionLabel>
+		<div class="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label={tr('Format')}>
 			{#each EXPORT_FORMATS as f (f.id)}
 				{@const on = format === f.id}
 				<button
@@ -160,18 +163,18 @@
 						format = f.id;
 						status = '';
 					}}
-					class="rounded-card p-3 text-left transition-colors focus-visible:outline-3 focus-visible:outline-accent {on
+					class="rounded-card p-3 text-start transition-colors focus-visible:outline-3 focus-visible:outline-accent {on
 						? 'bg-sunk ring-2 ring-accent ring-inset'
 						: 'bg-sunk hover:brightness-95'}"
 				>
-					<span class="block text-[15px] font-semibold {on ? 'text-ink' : 'text-ink'}">{f.label}</span>
-					<span class="mt-0.5 block text-[13px] leading-snug {on ? 'text-ink/80' : 'text-muted'}">{f.hint}</span>
+					<span class="block text-[15px] font-semibold {on ? 'text-ink' : 'text-ink'}">{tr(f.label)}</span>
+					<span class="mt-0.5 block text-[13px] leading-snug {on ? 'text-ink/80' : 'text-muted'}">{tr(f.hint)}</span>
 				</button>
 			{/each}
 		</div>
 
 		{#if fielded}
-			<SectionLabel as="h3" class="mt-6 mb-2">Fields</SectionLabel>
+			<SectionLabel as="h3" class="mt-6 mb-2">{tr('Fields')}</SectionLabel>
 			<div class="flex flex-wrap gap-1.5">
 				{#each EXPORT_COLUMNS as col (col.key)}
 					<button
@@ -180,7 +183,7 @@
 						onclick={() => toggleColumn(col.key)}
 						class={chipClass(columnKeys.includes(col.key))}
 					>
-						{col.label}
+						{tr(col.label)}
 					</button>
 				{/each}
 			</div>
@@ -188,12 +191,12 @@
 
 		{#if format === 'pdf'}
 			<div class="mt-4 divide-y divide-line border-t border-line">
-				<Switch bind:checked={colorPdf} label="Tone colours" hint="Colour hanzi and pinyin by tone" />
-				<Switch bind:checked={pdfLandscape} label="Landscape" hint="More room for extra fields" />
+				<Switch bind:checked={colorPdf} label={tr('Tone colours')} hint={tr('Colour hanzi and pinyin by tone')} />
+				<Switch bind:checked={pdfLandscape} label={tr('Landscape')} hint={tr('More room for extra fields')} />
 			</div>
-			<p class="mt-2 mb-0 text-[13.5px] text-muted">Chinese fonts are embedded; about 4 MB, fetched once.</p>
+			<p class="mt-2 mb-0 text-[13.5px] text-muted">{tr('Chinese fonts are embedded; about 4 MB, fetched once.')}</p>
 		{:else if format === 'json'}
-			<p class="mt-5 mb-0 text-[13.5px] text-muted">Every field and every reading. No field picker.</p>
+			<p class="mt-5 mb-0 text-[13.5px] text-muted">{tr('Every field and every reading. No field picker.')}</p>
 		{/if}
 
 		{#if status}
@@ -208,10 +211,10 @@
 		{/if}
 
 		<div class="mt-6 flex flex-wrap items-center justify-end gap-2">
-			<Button variant="secondary" onclick={onClose}>Cancel</Button>
+			<Button variant="secondary" onclick={onClose}>{tr('Cancel')}</Button>
 			<Button onclick={run} disabled={busy || (fielded && columnKeys.length === 0)}>
 				<Download class="size-[18px]" />
-				{busy ? 'Preparing…' : `Download .${EXPORT_FORMATS.find((f) => f.id === format)?.ext}`}
+				{busy ? tr('Preparing…') : tr('Download {what}', { what: `.${EXPORT_FORMATS.find((f) => f.id === format)?.ext}` })}
 			</Button>
 		</div>
 	</div>

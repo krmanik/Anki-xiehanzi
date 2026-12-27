@@ -34,6 +34,7 @@
 	import { path, progress } from '$lib/learn/store.svelte';
 	import { dayKey, wordOfTheDay } from '$lib/learn/progress';
 	import { playHskWord } from '$lib/hskAudio';
+	import { tr, trn } from '$lib/tr';
 
 	const RECENT_KEY = 'xiehanzi:dict-recent';
 
@@ -201,7 +202,7 @@
 	function makeDeck(): void {
 		if (!bag.length) return;
 		setPendingWords({
-			label: `Dictionary · ${bag.length} word${bag.length === 1 ? '' : 's'}`,
+			label: `${tr('Dictionary')} · ${trn(bag.length, '{n} word', '{n} words')}`,
 			words: bag,
 			options: { audio: true, examples: true },
 			then: 'export'
@@ -222,7 +223,7 @@
 
 <div class={PAGE}>
 	<div class={entryOnly ? 'max-lg:sr-only' : ''}>
-		<PageHeader title="Dictionary" subtitle="Hanzi, pinyin or English. Tap a character to see how it is written." />
+		<PageHeader title={tr('Dictionary')} subtitle={tr('Hanzi, pinyin or English. Tap a character to see how it is written.')} />
 	</div>
 
 	<!-- Search -->
@@ -232,8 +233,8 @@
 			<input
 				value={query}
 				oninput={(e) => onInput(e.currentTarget.value)}
-				placeholder="好 · nihao · to love"
-				aria-label="Search the dictionary"
+				placeholder={tr('好 · nihao · to love')}
+				aria-label={tr('Search the dictionary')}
 				class="w-full border-0 bg-transparent p-0 text-lg text-ink outline-none placeholder:text-muted focus:ring-0"
 			/>
 			{#if kindLabel}
@@ -243,7 +244,7 @@
 				<button
 					type="button"
 					onclick={() => search('')}
-					aria-label="Clear search"
+					aria-label={tr('Clear search')}
 					class="grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-muted transition hover:bg-sunk hover:text-ink"
 				>
 					<X size={16} />
@@ -256,24 +257,24 @@
 				<button
 					type="button"
 					onclick={showList}
-					class="-ml-1 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent px-1 text-sm font-semibold text-muted hover:text-ink lg:hidden"
+					class="-ms-1 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent px-1 text-sm font-semibold text-muted hover:text-ink lg:hidden"
 				>
 					<ArrowLeft size={15} />
-					{query ? `${hits.length} results` : 'Search'}
+					{query ? trn(hits.length, '{n} result', '{n} results') : tr('Search')}
 				</button>
 			{/if}
 			{#if !ready && !loadError}
-				<span class="text-xs text-muted">Loading the full dictionary (10 MB, once)…</span>
+				<span class="text-xs text-muted">{tr('Loading the full dictionary (10 MB, once)…')}</span>
 			{:else if loadError}
-				<span class="text-xs text-err-ink">Dictionary failed to load: {loadError}</span>
+				<span class="text-xs text-err-ink">{tr('Dictionary failed to load: {loadError}', { loadError })}</span>
 			{:else if searching}
-				<span class="text-xs text-muted">Searching…</span>
+				<span class="text-xs text-muted">{tr('Searching…')}</span>
 			{:else if query && hits.length}
-				<span class="text-xs text-muted {entryOnly ? 'max-lg:hidden' : ''}">{hits.length} result{hits.length === 1 ? '' : 's'}</span>
+				<span class="text-xs text-muted {entryOnly ? 'max-lg:hidden' : ''}">{trn(hits.length, '{n} result', '{n} results')}</span>
 			{/if}
 			{#if bag.length}
-				<button type="button" onclick={makeDeck} class="{buttonClass('primary', 'sm')} ml-auto">
-					<Layers class="size-4" /> Make a deck ({bag.length})
+				<button type="button" onclick={makeDeck} class="{buttonClass('primary', 'sm')} ms-auto">
+					<Layers class="size-4" /> {tr('Make a deck ({n})', { n: bag.length })}
 				</button>
 			{/if}
 		</div>
@@ -290,7 +291,7 @@
 							<button
 								type="button"
 								onclick={() => open(hit.simplified)}
-								class="flex-1 cursor-pointer rounded-[18px] border-0 bg-transparent px-3 py-2.5 text-left transition-colors
+								class="flex-1 cursor-pointer rounded-[18px] border-0 bg-transparent px-3 py-2.5 text-start transition-colors
 								{selected === hit.simplified ? 'bg-sunk!' : 'hover:bg-sunk'}"
 							>
 								<span class="flex items-baseline gap-2">
@@ -314,9 +315,9 @@
 								type="button"
 								onclick={() => toggleBag(hit.simplified)}
 								aria-label={bag.includes(hit.simplified)
-									? `Remove ${hit.simplified} from the deck list`
-									: `Add ${hit.simplified} to the deck list`}
-								title={bag.includes(hit.simplified) ? 'In your deck list' : 'Add to deck'}
+									? tr('Remove {simplified} from the deck list', { simplified: hit.simplified })
+									: tr('Add {simplified} to the deck list', { simplified: hit.simplified })}
+								title={bag.includes(hit.simplified) ? tr('In your deck list') : tr('Add to deck')}
 								class="shrink-0 cursor-pointer rounded-[18px] border-0 bg-transparent px-2.5 text-muted transition hover:bg-sunk hover:text-ink"
 							>
 								{#if bag.includes(hit.simplified)}
@@ -330,13 +331,13 @@
 				</ul>
 			{:else if query && ready && !searching}
 				<p class="text-sm text-muted">
-					Nothing matched “{query}”. Try pinyin without tones, or a single character.
+					{tr('Nothing matched “{query}”. Try pinyin without tones, or a single character.', { query })}
 				</p>
 			{:else if !query}
 				<div class="grid gap-5">
 					<div>
 						<h2 class="text-[13px] text-muted font-semibold">
-							Try
+							{tr('Try')}
 						</h2>
 						<div class="mt-2 flex flex-wrap gap-1.5">
 							{#each EXAMPLES as ex (ex)}
@@ -354,7 +355,7 @@
 					{#if recent.length}
 						<div>
 							<h2 class="text-[13px] text-muted font-semibold">
-								Recent
+								{tr('Recent')}
 							</h2>
 							<div class="mt-2 flex flex-wrap gap-1.5">
 								{#each recent as word (word)}
@@ -387,14 +388,14 @@
 								onclick={() => toggleBag(selected!)}
 								class={buttonClass(inBag ? 'soft' : 'secondary')}
 							>
-								{#if inBag}<Check class="size-4" /> In your deck list{:else}<Plus class="size-4" /> Add to deck{/if}
+								{#if inBag}<Check class="size-4" /> {tr('In your deck list')}{:else}<Plus class="size-4" /> {tr('Add to deck')}{/if}
 							</button>
 							{#if onPath(selected!)}
 								{#if learning(selected!)}
-									<a href="{base}/learn" class={buttonClass('soft')} title="It comes up in your Learn reviews"><Check class="size-4" /> In Learn</a>
+									<a href="{base}/learn" class={buttonClass('soft')} title={tr('It comes up in your Learn reviews')}><Check class="size-4" /> {tr('In Learn')}</a>
 								{:else}
-									<button type="button" onclick={() => progress.addWord(selected!)} class={buttonClass('secondary')} title="Add it to today's Learn reviews">
-										<GraduationCap class="size-4" /> Learn it
+									<button type="button" onclick={() => progress.addWord(selected!)} class={buttonClass('secondary')} title={tr("Add it to today's Learn reviews")}>
+										<GraduationCap class="size-4" /> {tr('Learn it')}
 									</button>
 								{/if}
 							{/if}
@@ -402,38 +403,38 @@
 					</WordEntry>
 				{/key}
 			{:else if hits.length}
-				<p class="text-sm text-muted">Pick a result to see the full entry.</p>
+				<p class="text-sm text-muted">{tr('Pick a result to see the full entry.')}</p>
 			{:else}
 				<div class="overflow-hidden rounded-tile bg-surface shadow-object">
 					{#if daily}
 						<div class="grid items-stretch sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-							<button type="button" onclick={() => open(daily.s)} class="xhz-tint grid cursor-pointer place-items-center border-0 px-5 py-9" aria-label="Open {daily.s}">
+							<button type="button" onclick={() => open(daily.s)} class="xhz-tint grid cursor-pointer place-items-center border-0 px-5 py-9" aria-label={tr('Open {s}', { s: daily.s })}>
 								<span class="rounded-2xl bg-surface px-7 py-6 font-zh leading-none font-bold shadow-raised {daily.s.length > 2 ? 'text-[44px] sm:text-[56px]' : 'text-[72px] sm:text-[88px]'}" lang="zh-Hans">
 									{#each colorizeHanzi(daily.s, daily.p) as part, i (i)}<span class="tone{part.tone}">{part.ch}</span>{/each}
 								</span>
 							</button>
 							<div class="min-w-0 self-center p-6 sm:p-8">
-								<div class="text-[11.5px] font-semibold tracking-[0.11em] text-muted uppercase">Word of the day · HSK {daily.level}</div>
+								<div class="text-[11.5px] font-semibold tracking-[0.11em] text-muted uppercase">{tr('Word of the day · HSK {level}', { level: daily.level })}</div>
 								<div class="mt-2 flex items-center gap-2 text-[24px] font-semibold text-ink">
 									{daily.y}
-									<button type="button" onclick={() => playHskWord(daily.s, daily.p)} class="grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-sunk text-ink hover:bg-line" aria-label="Play {daily.s}"><Volume2 class="size-4" /></button>
+									<button type="button" onclick={() => playHskWord(daily.s, daily.p)} class="grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-sunk text-ink hover:bg-line" aria-label={tr('Play {s}', { s: daily.s })}><Volume2 class="size-4" /></button>
 								</div>
 								<p class="mt-1 mb-4 text-[16px] text-muted"><Meaning word={daily.s} level={daily.level} pinyin={daily.p} english={daily.m} /></p>
 								<div class="flex flex-wrap gap-2">
-									<button type="button" onclick={() => open(daily.s)} class={buttonClass('primary', 'sm')}>Open entry</button>
+									<button type="button" onclick={() => open(daily.s)} class={buttonClass('primary', 'sm')}>{tr('Open entry')}</button>
 									{#if learning(daily.s)}
-										<span class={buttonClass('soft', 'sm')}><Check class="size-4" /> In Learn</span>
+										<span class={buttonClass('soft', 'sm')}><Check class="size-4" /> {tr('In Learn')}</span>
 									{:else}
-										<button type="button" onclick={() => progress.addWord(daily.s)} class={buttonClass('secondary', 'sm')}><GraduationCap class="size-4" /> Learn it</button>
+										<button type="button" onclick={() => progress.addWord(daily.s)} class={buttonClass('secondary', 'sm')}><GraduationCap class="size-4" /> {tr('Learn it')}</button>
 									{/if}
 								</div>
 							</div>
 						</div>
 					{/if}
 					<div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line/70 bg-sunk/40 px-6 py-4 text-[14px] sm:px-9">
-						<a href="{base}/hsk" class="font-semibold text-ink no-underline hover:underline">HSK word lists →</a>
-						<a href="{base}/radicals" class="font-semibold text-ink no-underline hover:underline">214 radicals →</a>
-						<a href="{base}/create" class="font-semibold text-ink no-underline hover:underline">Make a deck from your words →</a>
+						<a href="{base}/hsk" class="font-semibold text-ink no-underline hover:underline">{tr('HSK word lists →')}</a>
+						<a href="{base}/radicals" class="font-semibold text-ink no-underline hover:underline">{tr('214 radicals →')}</a>
+						<a href="{base}/create" class="font-semibold text-ink no-underline hover:underline">{tr('Make a deck from your words →')}</a>
 					</div>
 				</div>
 			{/if}

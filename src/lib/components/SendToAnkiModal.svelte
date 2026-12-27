@@ -34,6 +34,7 @@
 	import Check from '@lucide/svelte/icons/check';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import AnkiSetupLink from './AnkiSetupLink.svelte';
+	import { tr } from '$lib/tr';
 
 	let {
 		deckName,
@@ -104,8 +105,8 @@
 			? null
 			: fixed
 				? into
-					? 'Already in your Anki: updates it in place.'
-					: 'A new deck; every level is its own subdeck.'
+					? tr('Already in your Anki: updates it in place.')
+					: tr('A new deck. Every level is its own subdeck.')
 				: targetNote(resolved)
 	);
 
@@ -168,13 +169,13 @@
 	>
 		<div class="flex items-start justify-between gap-4 px-5 pt-5 sm:px-7 sm:pt-6">
 			<div class="min-w-0">
-				<h2 id="send-title" class="m-0 text-[26px] leading-[1.05] font-bold tracking-[-0.035em]">Send to Anki</h2>
+				<h2 id="send-title" class="m-0 text-[26px] leading-[1.05] font-bold tracking-[-0.035em]">{tr('Send to Anki')}</h2>
 				{#if subtitle}<p class="mt-1 mb-0 text-[15px] text-muted">{subtitle}</p>{/if}
 			</div>
 			<button
 				type="button"
 				onclick={onclose}
-				aria-label="Close"
+				aria-label={tr('Close')}
 				class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl border-0 bg-transparent text-muted transition hover:bg-sunk hover:text-ink active:scale-90"
 			>
 				<X class="size-5" />
@@ -185,14 +186,14 @@
 			{#if loadError}
 				<p class="m-0 rounded-card bg-warn-soft px-4 py-3 text-[14px] text-warn-ink" role="status">
 					{loadError}
-					<button type="button" class="ml-1 border-0 bg-transparent p-0 font-semibold text-warn-ink underline" onclick={load}
-						>Try again</button
+					<button type="button" class="ms-1 border-0 bg-transparent p-0 font-semibold text-warn-ink underline" onclick={load}
+						>{tr('Try again')}</button
 					>
 					<AnkiSetupLink />
 				</p>
 			{:else if !names}
 				<p class="m-0 rounded-card bg-sunk px-4 py-3 text-[14px] text-muted" role="status">
-					Looking for Anki… Allow it if your browser or Anki asks.
+					{tr('Looking for Anki… Allow it if your browser or Anki asks.')}
 				</p>
 			{:else if fixed}
 				<p class="m-0 flex items-center gap-3 rounded-card bg-sunk px-4 py-3 text-[15px] font-semibold">
@@ -200,9 +201,9 @@
 				</p>
 			{:else}
 				{#if names.length}
-					<div class="mb-3 flex gap-1 rounded-full bg-sunk p-1" role="group" aria-label="Send to">
+					<div class="mb-3 flex gap-1 rounded-full bg-sunk p-1" role="group" aria-label={tr('Send to')}>
 						<button type="button" class={seg(mode === 'new')} aria-pressed={mode === 'new'} onclick={() => (mode = 'new')}>
-							<Plus class="size-4" />New deck
+							<Plus class="size-4" />{tr('New deck')}
 						</button>
 						<button
 							type="button"
@@ -210,7 +211,7 @@
 							aria-pressed={mode === 'existing'}
 							onclick={() => (mode = 'existing')}
 						>
-							<Layers class="size-4" />Existing deck
+							<Layers class="size-4" />{tr('Existing deck')}
 						</button>
 					</div>
 				{/if}
@@ -218,8 +219,8 @@
 				{#if mode === 'new'}
 					<input
 						class="min-h-12 w-full rounded-card border-0 bg-sunk px-4 text-[16px] text-ink transition-[background-color,box-shadow] focus:bg-surface focus:ring-2 focus:ring-accent"
-						aria-label="New deck name"
-						placeholder="Deck name"
+						aria-label={tr('New deck name')}
+						placeholder={tr('Deck name')}
 						bind:value={newName}
 					/>
 				{:else}
@@ -227,17 +228,17 @@
 						<input
 							type="search"
 							class="mb-2 min-h-10 w-full rounded-full border-0 bg-sunk px-4 text-[15px] text-ink transition-[background-color,box-shadow] focus:bg-surface focus:ring-2 focus:ring-accent"
-							placeholder="Search your decks"
-							aria-label="Search your decks"
+							placeholder={tr('Search your decks')}
+							aria-label={tr('Search your decks')}
 							bind:value={query}
 						/>
 					{/if}
-					<div role="radiogroup" aria-label="Your decks in Anki" class="grid max-h-64 gap-0.5 overflow-y-auto rounded-card bg-surface shadow-object p-1">
+					<div role="radiogroup" aria-label={tr('Your decks in Anki')} class="grid max-h-64 gap-0.5 overflow-y-auto rounded-card bg-surface shadow-object p-1">
 						{#each shown as name (name)}
 							{@const on = picked === name}
 							{@const parts = name.split('::')}
 							<label
-								class="flex min-h-10 cursor-pointer items-center gap-2 rounded-[10px] px-3 text-left text-[15px] {on
+								class="flex min-h-10 cursor-pointer items-center gap-2 rounded-[10px] px-3 text-start text-[15px] {on
 									? 'bg-sunk text-ink'
 									: 'hover:bg-sunk'}"
 							>
@@ -250,7 +251,7 @@
 								{#if on}<Check class="size-[18px] shrink-0" />{/if}
 							</label>
 						{:else}
-							<p class="m-0 px-3 py-2 text-[14px] text-muted">No deck matches.</p>
+							<p class="m-0 px-3 py-2 text-[14px] text-muted">{tr('No deck matches.')}</p>
 						{/each}
 					</div>
 				{/if}
@@ -265,24 +266,24 @@
 				</p>
 			{/if}
 			{#if caveat && !problem}
-				<p class="mt-3 mb-0 text-[14px] font-semibold text-warn-ink" role="status">{caveat.text}</p>
+				<p class="mt-3 mb-0 text-[14px] font-semibold text-warn-ink" role="status">{tr(caveat.text)}</p>
 			{/if}
 			{#if names}
 				<p class="mt-3 mb-0 flex gap-2.5 rounded-card bg-warn-soft px-4 py-3 text-[14px] text-warn-ink" role="note">
 					<TriangleAlert class="mt-0.5 size-[18px] shrink-0" />
-					<span><strong>May overwrite.</strong> {fixed ? FIXED_OVERWRITE_WARNING : OVERWRITE_WARNING}</span>
+					<span><strong>{tr('May overwrite.')}</strong> {tr(fixed ? FIXED_OVERWRITE_WARNING : OVERWRITE_WARNING)}</span>
 				</p>
 			{/if}
 			<label class="mt-3 mb-3 flex cursor-pointer items-center gap-2 text-[14px] text-muted">
 				<input type="checkbox" class="xhz-check" bind:checked={prefs.openAfter} />
-				Open in Anki after
+				{tr('Open in Anki after')}
 			</label>
 		</div>
 
 		<div class="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-4 sm:px-7">
-			<Button variant="secondary" onclick={onclose}>Cancel</Button>
+			<Button variant="secondary" onclick={onclose}>{tr('Cancel')}</Button>
 			<Button onclick={send} disabled={!canSend}>
-				<Send class="size-[18px]" />{into || (!fixed && mode === 'existing') ? 'Confirm and send' : 'Create and send'}
+				<Send class="size-[18px]" />{into || (!fixed && mode === 'existing') ? tr('Confirm and send') : tr('Create and send')}
 			</Button>
 		</div>
 	</div>

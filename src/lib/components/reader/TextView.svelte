@@ -19,6 +19,7 @@
 	import { LEADING, prefs, PX } from '$lib/reader/prefs.svelte';
 	import type { PageToken } from '$lib/reader/words';
 	import ReaderText from './ReaderText.svelte';
+	import { tr } from '$lib/tr';
 
 	interface Props {
 		id: string;
@@ -327,7 +328,7 @@
 	{ontouchend}
 	onclick={click}
 	role="region"
-	aria-label="Text"
+	aria-label={tr('Text')}
 	tabindex="-1"
 	data-view
 	style="--page-h: {pageH - 40}px"

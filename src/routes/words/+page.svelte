@@ -37,6 +37,7 @@
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import Upload from '@lucide/svelte/icons/upload';
 	import X from '@lucide/svelte/icons/x';
+	import { tr, trn } from '$lib/tr';
 
 	let decks = $state<SavedDeck[]>([]);
 	let draft = $state<Draft | null>(null);
@@ -52,7 +53,7 @@
 	});
 
 	const empty = $derived(!decks.length && !draft && !bag.length);
-	const count = (n: number) => `${n.toLocaleString()} word${n === 1 ? '' : 's'}`;
+	const count = (n: number) => trn(n, '{n} word', '{n} words');
 
 	/** Back into the creator, straight to Export; `send` presses Send there too. */
 	function open(deck: SavedDeck, then: PendingThen) {
@@ -98,7 +99,7 @@
 
 	function makeFromBag() {
 		setPendingWords({
-			label: `Dictionary · ${count(bag.length)}`,
+			label: `${tr('Dictionary')} · ${count(bag.length)}`,
 			words: bag,
 			options: { audio: true, examples: true },
 			then: 'export'
@@ -133,7 +134,7 @@
 			bag = mergeBag(bag, got.bag);
 			storeDecks(decks);
 			storeBag(bag);
-			note = { ok: true, text: `Restored ${got.decks.length} deck${got.decks.length === 1 ? '' : 's'}, ${count(got.bag.length)} in the bag.` };
+			note = { ok: true, text: `${trn(got.decks.length, 'Restored {n} deck', 'Restored {n} decks')} · ${tr('in the bag: {n}', { n: got.bag.length })}` };
 		} catch (err) {
 			note = { ok: false, text: (err as Error).message };
 		}
@@ -146,18 +147,18 @@
 </script>
 
 <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-	<PageHeader title="My words" subtitle="Kept in this browser.">
+	<PageHeader title={tr('My words')} subtitle={tr('Kept in this browser.')}>
 		{#snippet actions()}
 			{#if !empty}
-				<Button size="sm" variant="secondary" onclick={backup}><Download class="size-4" />Backup</Button>
+				<Button size="sm" variant="secondary" onclick={backup}><Download class="size-4" />{tr('Backup')}</Button>
 			{/if}
-			<Button size="sm" variant="secondary" onclick={() => fileInput?.click()}><Upload class="size-4" />Restore</Button>
+			<Button size="sm" variant="secondary" onclick={() => fileInput?.click()}><Upload class="size-4" />{tr('Restore')}</Button>
 			<input
 				bind:this={fileInput}
 				type="file"
 				accept="application/json,.json"
 				class="hidden"
-				aria-label="Restore from a backup file"
+				aria-label={tr('Restore from a backup file')}
 				onchange={restore}
 			/>
 		{/snippet}
@@ -173,25 +174,25 @@
 	{/if}
 
 	{#if empty}
-		<EmptyScene art="anki" zh="生词" pinyin="shēngcí" title="Nothing yet" text="Decks you build and words you star land here.">
-			<a href="{base}/create" class="{SECTION_BUTTON} px-3!">Create a deck</a>
-			<a href="{base}/dictionary" class="{SECTION_LINK} px-3!">Dictionary</a>
+		<EmptyScene art="anki" zh="生词" pinyin="shēngcí" title={tr('Nothing yet')} text={tr('Decks you build and words you star land here.')}>
+			<a href="{base}/create" class="{SECTION_BUTTON} px-3!">{tr('Create a deck')}</a>
+			<a href="{base}/dictionary" class="{SECTION_LINK} px-3!">{tr('Dictionary')}</a>
 		</EmptyScene>
 	{/if}
 
 	{#if draft}
 		<div class="mb-4 flex flex-wrap items-center gap-3 rounded-panel bg-warn-soft p-4">
 			<div class="min-w-0 flex-1">
-				<p class="m-0 font-semibold text-warn-ink">Unfinished · {count(draft.words.length)} · {savedDate(draft.savedAt)}</p>
+				<p class="m-0 font-semibold text-warn-ink">{`${tr('Unfinished')} · ${count(draft.words.length)} · ${savedDate(draft.savedAt)}`}</p>
 				<p class="m-0 mt-0.5 truncate font-zh text-lg text-warn-ink/80" lang="zh-Hans">{wordPreview(draft.words)}</p>
 			</div>
-			<a href="{base}/create" class={buttonClass('primary', 'sm')}>Continue</a>
+			<a href="{base}/create" class={buttonClass('primary', 'sm')}>{tr('Continue')}</a>
 		</div>
 	{/if}
 
 	{#if decks.length}
 		<section class="{panel} mb-4" aria-labelledby="decks-h">
-			<h2 id="decks-h" class={h2}>Decks</h2>
+			<h2 id="decks-h" class={h2}>{tr('Decks')}</h2>
 			<ul class="m-0 list-none divide-y divide-line p-0">
 				{#each decks as deck (deck.name)}
 					<li class="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
@@ -206,17 +207,17 @@
 						</div>
 						{#if confirming === deck.name}
 							<div class="flex gap-2">
-								<button type="button" class={buttonClass('secondary', 'sm')} onclick={() => (confirming = null)}>Keep</button>
+								<button type="button" class={buttonClass('secondary', 'sm')} onclick={() => (confirming = null)}>{tr('Keep')}</button>
 								<button
 									type="button"
 									class={buttonClass('danger', 'sm')}
-									onclick={() => remove(deck.name)}>Delete</button
+									onclick={() => remove(deck.name)}>{tr('Delete')}</button
 								>
 							</div>
 						{:else}
-							<div class="ml-auto flex items-center gap-1.5">
+							<div class="ms-auto flex items-center gap-1.5">
 								<button type="button" class={buttonClass('secondary', 'sm')} onclick={() => open(deck, 'export')}>
-									<FolderOpen class="size-4" />Open
+									<FolderOpen class="size-4" />{tr('Open')}
 								</button>
 								<!-- Desktop only: phones have no AnkiConnect. A wrapper, because
 								     buttonClass's inline-flex would beat `hidden`. -->
@@ -225,23 +226,23 @@
 										type="button"
 										class={buttonClass('soft', 'sm')}
 										onclick={() => open(deck, 'send')}
-										title="Sending again updates this deck in Anki"
+										title={tr('Sending again updates this deck in Anki')}
 									>
-										<Send class="size-4" />Send to Anki
+										<Send class="size-4" />{tr('Send to Anki')}
 									</button>
 									{#if deck.settings}
 										<button
 											type="button"
 											class={iconBtn}
-											aria-label="Update card design of {deck.name} in Anki"
-											title="Update its card design in Anki"
+											aria-label={tr('Update card design of {name} in Anki', { name: deck.name })}
+											title={tr('Update its card design in Anki')}
 											onclick={() => openDesign(deck)}
 										>
 											<Paintbrush class="size-[18px]" />
 										</button>
 									{/if}
 								</span>
-								<button type="button" class={iconBtn} aria-label="Delete {deck.name}" onclick={() => (confirming = deck.name)}>
+								<button type="button" class={iconBtn} aria-label={tr('Delete {name}', { name: deck.name })} onclick={() => (confirming = deck.name)}>
 									<Trash2 class="size-[18px]" />
 								</button>
 							</div>
@@ -255,19 +256,19 @@
 	{#if bag.length}
 		<section class={panel} aria-labelledby="bag-h">
 			<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-				<h2 id="bag-h" class="{h2} mb-0">Word bag <span class="text-base font-semibold text-muted">· {count(bag.length)}</span></h2>
-				<Button size="sm" onclick={makeFromBag}>Make a deck</Button>
+				<h2 id="bag-h" class="{h2} mb-0">{tr('Word bag')} <span class="text-base font-semibold text-muted">· {count(bag.length)}</span></h2>
+				<Button size="sm" onclick={makeFromBag}>{tr('Make a deck')}</Button>
 			</div>
 			<ul class="m-0 flex list-none flex-wrap gap-1.5 p-0">
 				{#each bag as word (word)}
-					<li class="inline-flex items-center gap-0.5 rounded-full bg-sunk py-0.5 pr-1 pl-3">
+					<li class="inline-flex items-center gap-0.5 rounded-full bg-sunk py-0.5 pe-1 ps-3">
 						<a href="{base}/dictionary?q={encodeURIComponent(word)}" class="font-zh text-lg text-ink no-underline" lang="zh-Hans"
 							>{word}</a
 						>
 						<button
 							type="button"
 							class="grid size-7 place-items-center rounded-full text-muted hover:bg-surface hover:text-ink"
-							aria-label="Remove {word}"
+							aria-label={tr('Remove {word}', { word })}
 							onclick={() => unbag(word)}
 						>
 							<X class="size-3.5" />
@@ -285,7 +286,7 @@
 		deckName={design.deckName}
 		media={design.media}
 		needsStrokeData={design.strokes}
-		subtitle="Puts this deck's card design into Anki. No re-send."
+		subtitle={tr("Puts this deck's card design into Anki. No re-send.")}
 		onclose={() => (design = null)}
 	/>
 {/if}

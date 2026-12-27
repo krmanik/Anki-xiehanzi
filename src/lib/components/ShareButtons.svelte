@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { NETWORKS, share } from '$lib/share.svelte';
+	import { tr } from '$lib/tr';
 </script>
 
 <div class="flex flex-wrap justify-center gap-2.5">
 	{#each NETWORKS as n (n.sharer)}
 		<button
 			type="button"
-			title="Share on {n.label}"
-			aria-label="Share on {n.label}"
+			title={tr('Share on {label}', { label: n.label })}
+			aria-label={tr('Share on {label}', { label: n.label })}
 			style="--brand: {n.c}"
 			class="share-btn flex h-11 w-11 items-center justify-center rounded-full border border-line text-muted transition hover:scale-110"
 			onclick={() => share(n.sharer)}

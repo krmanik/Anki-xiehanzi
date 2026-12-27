@@ -7,6 +7,8 @@
 	import Volume2 from '@lucide/svelte/icons/volume-2';
 	import Badge from '$lib/ui/Badge.svelte';
 	import { rowMeaning } from '$lib/hsk';
+	import { meanings } from '$lib/meanings.svelte';
+	import { tr } from '$lib/tr';
 
 	let {
 		word,
@@ -45,9 +47,10 @@
 		const nums = [...new Set(word.level.match(/\d+/g) ?? [])];
 		return nums.length ? `HSK ${nums.join('·')}` : '';
 	});
-	const freqLabel = $derived(frequencyBand(word.rank) ?? '');
+	const freqLabel = $derived(tr(frequencyBand(word.rank) ?? ''));
 	const commonMeaning = $derived(
-		rowMeaning([word.SimpleMeaning, word.commonMeaning, ...word.readings.map((r) => r.definition)])
+		meanings.of(word.Simplified, { pinyin: firstSyllable }) ||
+			rowMeaning([word.SimpleMeaning, word.commonMeaning, ...word.readings.map((r) => r.definition)])
 	);
 </script>
 
@@ -61,14 +64,14 @@
 		type="checkbox"
 		checked={selected}
 		onchange={onToggle}
-		aria-label="Select {word.Simplified}"
+		aria-label={tr('Select {Simplified}', { Simplified: word.Simplified })}
 		class="xhz-check"
 	/>
 
 	<span class="shrink-0 font-zh text-[28px] leading-tight font-semibold sm:min-w-28">
 		{#each simpChars as c}<span class={colorize ? `tone${c.tone}` : ''}>{c.ch}</span
 			>{/each}{#if word.Traditional && word.Traditional !== word.Simplified}<span
-				class="ml-1 hidden text-lg text-muted sm:inline">〔{word.Traditional}〕</span
+				class="ms-1 hidden text-lg text-muted sm:inline">〔{word.Traditional}〕</span
 			>{/if}
 	</span>
 
@@ -82,7 +85,7 @@
 			{#if freqLabel}<span class="hidden sm:contents"><Badge>{freqLabel}</Badge></span>{/if}
 		</div>
 		{#if commonMeaning}
-			<p class="m-0 truncate text-[15px] text-ink" title={commonMeaning}>{commonMeaning}</p>
+			<p class="m-0 truncate text-[15px] text-ink" title={commonMeaning}><bdi>{commonMeaning}</bdi></p>
 		{/if}
 	</div>
 
@@ -92,7 +95,7 @@
 				type="button"
 				onclick={play}
 				disabled={playing}
-				aria-label="play audio"
+				aria-label={tr('play audio')}
 				class="grid size-9 cursor-pointer place-items-center rounded-xl border-0 bg-transparent text-muted transition hover:bg-line hover:text-ink active:scale-90 disabled:opacity-40"
 			>
 				<Volume2 class="size-4 {playing ? 'animate-pulse' : ''}" />
@@ -102,7 +105,7 @@
 			<button
 				type="button"
 				onclick={onDelete}
-				aria-label="delete word"
+				aria-label={tr('delete word')}
 				class="grid size-9 cursor-pointer place-items-center rounded-xl border-0 bg-transparent text-muted transition hover:bg-err-soft hover:text-err-ink active:scale-90"
 			>
 				<Trash2 class="size-4" />

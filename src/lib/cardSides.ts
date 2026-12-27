@@ -10,6 +10,7 @@
 import CONSTANTS from './dict/contants';
 import { CONTROL_BUTTONS_TOKEN, SEPARATOR_TOKEN } from './deckTemplate';
 import { WRITING } from './cardEditorModel';
+import { msg } from './tr';
 
 const F = CONSTANTS.FIELDS;
 
@@ -26,22 +27,22 @@ export type ItemKind = 'field' | 'chrome' | 'writing';
 
 /** Short chip label + a glyph that shows what the item looks like on a card. */
 export const ITEM_META: Record<string, { label: string; glyph: string; kind: ItemKind }> = {
-	[F.SIMPLIFIED]: { label: 'Hanzi', glyph: '汉', kind: 'field' },
-	[F.TRADITIONAL]: { label: 'Traditional', glyph: '漢', kind: 'field' },
-	[F.PINYIN]: { label: 'Pinyin', glyph: 'pīn', kind: 'field' },
-	[F.ZHUYIN]: { label: 'Zhuyin', glyph: 'ㄅ', kind: 'field' },
-	[F.PART_OF_SPEECH]: { label: 'Part of speech', glyph: 'n.', kind: 'field' },
-	[F.SIMPLE_MEANING]: { label: 'Meaning', glyph: 'Aa', kind: 'field' },
-	[F.DEFINITIONS]: { label: 'Definitions', glyph: '1.', kind: 'field' },
-	[F.BREAKDOWN]: { label: 'Breakdown', glyph: '⿰', kind: 'field' },
-	[F.RADICAL]: { label: 'Radical', glyph: '氵', kind: 'field' },
-	[F.HSK_LEVEL]: { label: 'HSK level', glyph: 'H3', kind: 'field' },
-	[F.FREQUENCY]: { label: 'Frequency', glyph: '#', kind: 'field' },
-	[F.EXAMPLES]: { label: 'Sentences', glyph: '“”', kind: 'field' },
-	[F.AUDIO]: { label: 'Audio', glyph: '♪', kind: 'field' },
-	[WRITING]: { label: 'Writing grid', glyph: '田', kind: 'writing' },
-	[CONTROL_BUTTONS_TOKEN]: { label: 'Buttons', glyph: '⋯', kind: 'chrome' },
-	[SEPARATOR_TOKEN]: { label: 'Line', glyph: '—', kind: 'chrome' }
+	[F.SIMPLIFIED]: { label: msg('Hanzi'), glyph: '汉', kind: 'field' },
+	[F.TRADITIONAL]: { label: msg('Traditional'), glyph: '漢', kind: 'field' },
+	[F.PINYIN]: { label: msg('Pinyin'), glyph: 'pīn', kind: 'field' },
+	[F.ZHUYIN]: { label: msg('Zhuyin'), glyph: 'ㄅ', kind: 'field' },
+	[F.PART_OF_SPEECH]: { label: msg('Part of speech'), glyph: 'n.', kind: 'field' },
+	[F.SIMPLE_MEANING]: { label: msg('Meaning'), glyph: 'Aa', kind: 'field' },
+	[F.DEFINITIONS]: { label: msg('Definitions'), glyph: '1.', kind: 'field' },
+	[F.BREAKDOWN]: { label: msg('Breakdown'), glyph: '⿰', kind: 'field' },
+	[F.RADICAL]: { label: msg('Radical'), glyph: '氵', kind: 'field' },
+	[F.HSK_LEVEL]: { label: msg('HSK level'), glyph: 'H3', kind: 'field' },
+	[F.FREQUENCY]: { label: msg('Frequency'), glyph: '#', kind: 'field' },
+	[F.EXAMPLES]: { label: msg('Sentences'), glyph: '“”', kind: 'field' },
+	[F.AUDIO]: { label: msg('Audio'), glyph: '♪', kind: 'field' },
+	[WRITING]: { label: msg('Writing grid'), glyph: '田', kind: 'writing' },
+	[CONTROL_BUTTONS_TOKEN]: { label: msg('Buttons'), glyph: '⋯', kind: 'chrome' },
+	[SEPARATOR_TOKEN]: { label: msg('Line'), glyph: '—', kind: 'chrome' }
 };
 
 export const itemLabel = (item: string) => ITEM_META[item]?.label ?? item;

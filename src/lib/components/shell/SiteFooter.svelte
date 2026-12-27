@@ -6,9 +6,15 @@
 <script lang="ts">
 	import { base } from '$app/paths';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
+	import Mail from '@lucide/svelte/icons/mail';
 	import MessagesSquare from '@lucide/svelte/icons/messages-square';
-	import { ANKI_MENU, DICTIONARY, HSK_MENU, LEARN_MENU, PRINT_MENU, READ_MENU, SHOP, withBase, type NavItem } from '$lib/nav';
-	import { REPO } from '$lib/share.svelte';
+	import { ANKI_MENU, DICTIONARY, HSK_MENU, LEARN_MENU, PRINT_MENU, READ_MENU, SHOP, stripBase, withBase, type NavItem } from '$lib/nav';
+	import { afterNavigate } from '$app/navigation';
+	import { page } from '$app/state';
+	import { reportLinks } from '$lib/contact';
+	import { REPO, SITE } from '$lib/share.svelte';
+	import { msg, tr } from '$lib/tr';
+	import GitHubMark from './GitHubMark.svelte';
 
 	/** The homepage ends in its own night river: the footer goes straight on from it. */
 	let { night = false }: { night?: boolean } = $props();
@@ -18,18 +24,18 @@
 	const FORUMS = 'https://forums.ankiweb.net/';
 
 	const columns: { label: string; items: NavItem[] }[] = [
-		{ label: 'Learn', items: [...LEARN_MENU.children!, DICTIONARY] },
+		{ label: msg('Learn'), items: [...LEARN_MENU.children!, DICTIONARY] },
 		{ label: READ_MENU.label, items: READ_MENU.children! },
 		{ label: 'HSK', items: HSK_MENU.children! },
-		{ label: 'Anki decks', items: ANKI_MENU.children! },
-		{ label: 'Print', items: [...PRINT_MENU.children!, SHOP] }
+		{ label: msg('Anki decks'), items: ANKI_MENU.children! },
+		{ label: msg('Print'), items: [...PRINT_MENU.children!, SHOP] }
 	];
 
 	type Social = { label: string; href: string; icon: 'github' | 'discord' | 'patreon' | 'forums' };
 	const socials: Social[] = [
 		{ label: 'GitHub', href: REPO, icon: 'github' },
 		{ label: 'Discord', href: DISCORD, icon: 'discord' },
-		{ label: 'Anki Forums', href: FORUMS, icon: 'forums' },
+		{ label: msg('Anki Forums'), href: FORUMS, icon: 'forums' },
 		{ label: 'Patreon', href: PATREON, icon: 'patreon' }
 	];
 
@@ -38,6 +44,11 @@
 		'inline-flex items-center gap-2.5 rounded-md text-[15px] text-white/90 no-underline underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-3 focus-visible:outline-white';
 	const small =
 		'text-[12.5px] font-medium tracking-[0.12em] text-white/80 uppercase no-underline transition-colors hover:text-white';
+
+	/** A draft that says which page it is about. The pages are built without a `?q=`, so that part comes later. */
+	let search = $state('');
+	afterNavigate(() => (search = page.url.search));
+	const report = $derived(reportLinks(SITE + stripBase(page.url.pathname, base) + search));
 
 	function toTop() {
 		const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -48,13 +59,11 @@
 {#snippet brandIcon(icon: Social['icon'])}
 	{#if icon === 'forums'}
 		<MessagesSquare class="size-[18px]" />
+	{:else if icon === 'github'}
+		<GitHubMark class="size-[18px]" />
 	{:else}
 		<svg viewBox="0 0 24 24" class="size-[18px]" fill="currentColor" aria-hidden="true">
-			{#if icon === 'github'}
-				<path
-					d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57l-.02-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .32.21.69.82.57A12 12 0 0 0 12 .3"
-				/>
-			{:else if icon === 'discord'}
+			{#if icon === 'discord'}
 				<path
 					d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.86-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.64 12.64 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .09-.03c.46-.63.87-1.3 1.22-1.99a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1-.01-.12l.37-.3a.07.07 0 0 1 .08-.01c3.93 1.8 8.18 1.8 12.06 0a.07.07 0 0 1 .08 0l.37.3a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.88.9a.08.08 0 0 0-.04.1c.36.7.77 1.36 1.23 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.08-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z"
 				/>
@@ -81,7 +90,7 @@
 					Anki-xiehanzi
 				</a>
 				<p class="mt-5 max-w-[22ch] text-[26px] leading-[1.2] font-medium tracking-[-0.02em] text-white sm:text-[30px]">
-					Learn Chinese in the browser, in Anki and on paper.
+					{tr('Learn Chinese in the browser, in Anki and on paper.')}
 				</p>
 				<a
 					href={PATREON}
@@ -90,28 +99,28 @@
 					class="mt-7 inline-flex h-11 items-center gap-2.5 rounded-full bg-gold px-5 text-[15px] font-semibold text-on-gold no-underline transition-transform duration-300 ease-spring hover:-translate-y-0.5"
 				>
 					{@render brandIcon('patreon')}
-					Support on Patreon
+					{tr('Support on Patreon')}
 				</a>
 			</div>
 
 			<div class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
 				{#each columns as col (col.label)}
-					<nav aria-label={col.label}>
-						<h2 class={heading}>{col.label}</h2>
+					<nav aria-label={tr(col.label)}>
+						<h2 class={heading}>{tr(col.label)}</h2>
 						<ul class="m-0 flex list-none flex-col gap-3 p-0">
 							{#each col.items as item (item.path)}
-								<li><a class={link} href={withBase(item.path, base)}>{item.label}</a></li>
+								<li><a class={link} href={withBase(item.path, base)}>{tr(item.label)}</a></li>
 							{/each}
 						</ul>
 					</nav>
 				{/each}
 				<div>
-					<h2 class={heading}>Community</h2>
+					<h2 class={heading}>{tr('Community')}</h2>
 					<ul class="m-0 flex list-none flex-col gap-3 p-0">
 						{#each socials as s (s.label)}
 							<li>
 								<a class={link} href={s.href} target="_blank" rel="noopener">
-									{@render brandIcon(s.icon)}{s.label}
+									{@render brandIcon(s.icon)}{tr(s.label)}
 								</a>
 							</li>
 						{/each}
@@ -126,17 +135,22 @@
 			<span class="text-[12.5px] font-medium tracking-[0.12em] text-white/80 uppercase"
 				>© {new Date().getFullYear()} Anki-xiehanzi</span
 			>
-			<a class={small} href="{base}/docs">Docs</a>
-			<a class={small} href="{base}/docs/privacy">Privacy</a>
-			<a class={small} href="{base}/docs/terms">Terms</a>
+			<a class={small} href="{base}/docs">{tr('Docs')}</a>
+			<a class={small} href="{base}/docs/privacy">{tr('Privacy')}</a>
+			<a class={small} href="{base}/docs/terms">{tr('Terms')}</a>
 			<button
 				type="button"
 				onclick={toTop}
-				class="{small} ml-auto inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0"
+				class="{small} ms-auto inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0"
 			>
-				Back to top <ArrowUp class="size-3.5" />
+				{tr('Back to top')} <ArrowUp class="size-3.5" />
 			</button>
-			<p class="m-0 w-full pb-8 text-[12.5px] text-white/80">Not affiliated with Anki or Ankitects.</p>
+			<p class="m-0 flex w-full flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-white">
+				<b class="font-semibold">{tr('Found an issue?')}</b>
+				<a class={link} href={report.mail}><Mail class="size-[18px]" />{tr('Send an email')}</a>
+				<a class={link} href={report.issue} target="_blank" rel="noopener"><GitHubMark class="size-[18px]" />{tr('Open an issue on GitHub')}</a>
+			</p>
+			<p class="m-0 w-full pb-8 text-[12.5px] text-white/80">{tr('Not affiliated with Anki or Ankitects.')}</p>
 		</div>
 	</div>
 </footer>

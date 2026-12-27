@@ -4,6 +4,7 @@
  * pictures and, for a PDF, the file itself.
  */
 import { BookError, type BookKind, type OpenedBook, type Section, type TocEntry } from './book';
+import { tr } from '../tr';
 
 export interface Place {
 	/** Section. */
@@ -66,7 +67,7 @@ async function run<T>(stores: Store[], mode: IDBTransactionMode, work: (tx: IDBT
 	return new Promise((ok, no) => {
 		tx.oncomplete = () => ok(req ? req.result : undefined);
 		tx.onerror = tx.onabort = () => no(tx.error);
-		if (mode === 'readonly') setTimeout(no, 8000, new BookError('The shelf is busy in another tab. Close the other tabs of this site, then reload.'));
+		if (mode === 'readonly') setTimeout(no, 8000, new BookError(tr('The shelf is busy in another tab. Close the other tabs of this site, then reload.')));
 	});
 }
 
@@ -118,7 +119,7 @@ async function shelve(id: string, book: OpenedBook, pdf?: ArrayBuffer): Promise<
 			if (pdf) tx.objectStore('files').put(new Blob([pdf], { type: 'application/pdf' }), `${id}/file.pdf`);
 		});
 	} catch (e) {
-		if ((e as Error)?.name === 'QuotaExceededError') throw new BookError('There is no room left for this file. Remove a book first.');
+		if ((e as Error)?.name === 'QuotaExceededError') throw new BookError(tr('There is no room left for this file. Remove a book first.'));
 		throw e;
 	}
 	// Ask the browser not to clear the shelf when the disk runs low.
@@ -131,30 +132,30 @@ export const FILE_TYPES = ['epub', 'pdf', 'txt', 'md', 'srt', 'vtt', 'ass', 'ssa
 /** Reads a file and puts it on the shelf; a file already there just opens. Returns its id. */
 export async function addFile(file: File): Promise<string> {
 	const ext = file.name.toLowerCase().split('.').pop() ?? '';
-	const name = file.name.replace(/\.[^.]+$/, '').replace(/_+/g, ' ').trim() || 'Untitled';
-	if (file.size > MAX_BYTES) throw new BookError('This file is over 200 MB, too big to open here.');
+	const name = file.name.replace(/\.[^.]+$/, '').replace(/_+/g, ' ').trim() || tr('Untitled');
+	if (file.size > MAX_BYTES) throw new BookError(tr('This file is over 200 MB, too big to open here.'));
 	const bytes = await file.arrayBuffer();
 	const head = new TextDecoder('latin1').decode(bytes.slice(0, 5));
 	const isPdf = head === '%PDF-';
-	if (!isPdf && !FILE_TYPES.includes(ext)) throw new BookError('Open an EPUB, PDF, text or subtitle file.');
+	if (!isPdf && !FILE_TYPES.includes(ext)) throw new BookError(tr('Open an EPUB, PDF, text or subtitle file.'));
 	const id = await hash(bytes);
 	if (await getBook(id)) return id;
 
 	if (isPdf) return shelve(id, await (await import('./pdf')).parsePdf(bytes, name), bytes);
-	if (ext === 'pdf') throw new BookError('This PDF is damaged and does not open.');
+	if (ext === 'pdf') throw new BookError(tr('This PDF is damaged and does not open.'));
 	if (ext === 'epub') return shelve(id, await (await import('./epub')).parseEpub(bytes, name));
 	const { decodeText, parseText } = await import('./text');
 	const text = decodeText(new Uint8Array(bytes));
 	if (['srt', 'vtt', 'ass', 'ssa'].includes(ext)) return shelve(id, (await import('./subtitles')).parseSubtitles(text, name));
 	const book = parseText(text, name, ext === 'md');
-	if (!book.sections.length) throw new BookError('This file is empty.');
+	if (!book.sections.length) throw new BookError(tr('This file is empty.'));
 	return shelve(id, book);
 }
 
 export async function addText(text: string): Promise<string> {
 	const { parseText, pastedTitle } = await import('./text');
 	const book = parseText(text, pastedTitle(text));
-	if (!book.sections.length) throw new BookError('There is no text here.');
+	if (!book.sections.length) throw new BookError(tr('There is no text here.'));
 	const id = await hash(new TextEncoder().encode(text).buffer as ArrayBuffer);
 	return (await getBook(id)) ? id : shelve(id, book);
 }

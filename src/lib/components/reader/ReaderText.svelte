@@ -64,7 +64,7 @@
 				data-b={bi}
 				class="m-0 [overflow-wrap:anywhere] whitespace-pre-line {b.h ? 'mt-[0.4em] mb-[0.7em] text-[1.2em] leading-[1.9] font-bold [break-after:avoid]' : book ? `mb-[0.3em] indent-[2em] ${HANZI.test(b.t) ? 'text-justify' : ''}` : 'mb-[0.55em]'} {b.at !== undefined ? 'flex items-baseline gap-4' : ''}"
 			>
-				{#if b.at !== undefined}<span class="w-11 shrink-0 text-right font-sans text-[13px] text-muted tabular-nums select-none">{clock(b.at)}</span>{/if}
+				{#if b.at !== undefined}<span class="w-11 shrink-0 text-end font-sans text-[13px] text-muted tabular-nums select-none">{clock(b.at)}</span>{/if}
 				<span>{#each lines[bi] ?? [] as t, i (t.at)}{@const said = speaking?.b === bi && t.at >= speaking.from && t.at < speaking.to}{#if t.w && t.info}{@const known = prefs.knows(t.info)}{@const shown = pinyin === 'all' || (pinyin === 'new' && !known)}<span
 								data-i={i}
 								data-said={said || undefined}

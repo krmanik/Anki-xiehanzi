@@ -11,6 +11,7 @@
  * deck and moved into the chosen one after the import (`sendPackage`'s
  * `moveTo`), so an existing deck is chosen by name and keeps its description.
  */
+import { msg, tr, trn } from '../tr';
 
 /**
  * There is deliberately no "skip the picker" setting: a send can overwrite
@@ -96,7 +97,7 @@ export function targetProblem(name: string, filtered: string[]): string | null {
 	const parts = cleanDeckName(name).split('::');
 	for (let i = 1; i <= parts.length; i++) {
 		const hit = findDeck(filtered, parts.slice(0, i).join('::'));
-		if (hit) return `“${deckLabel(hit)}” is a filtered deck, which cannot take new cards. Pick another name.`;
+		if (hit) return tr('“{deck}” is a filtered deck, which cannot take new cards. Pick another name.', { deck: deckLabel(hit) });
 	}
 	return null;
 }
@@ -104,7 +105,7 @@ export function targetProblem(name: string, filtered: string[]): string | null {
 /** One line under the picker: where this send goes. Null when there is no name yet. */
 export function targetNote(t: Target): string | null {
 	if (!t.name.trim()) return null;
-	return t.kind === 'existing' ? `New words go into “${deckLabel(t.name)}”.` : `Makes a new deck “${deckLabel(t.name)}”.`;
+	return t.kind === 'existing' ? tr('New words go into “{deck}”.', { deck: deckLabel(t.name) }) : tr('Makes a new deck “{deck}”.', { deck: deckLabel(t.name) });
 }
 
 /**
@@ -116,11 +117,11 @@ export function targetNote(t: Target): string | null {
  * not touched: each has its own note type.
  */
 export const OVERWRITE_WARNING =
-	'If this deck was sent before, its words and card design take this version and edits you made in Anki are lost. Reviews and progress are kept.';
+	msg('If this deck was sent before, its words and card design take this version and edits you made in Anki are lost. Reviews and progress are kept.');
 
 /** The same for a prebuilt deck, whose note type is shared by every copy of it. */
 export const FIXED_OVERWRITE_WARNING =
-	'Words already in this deck take this version and edits you made to them or its card design in Anki are lost. Reviews and progress are kept.';
+	msg('Words already in this deck take this version and edits you made to them or its card design in Anki are lost. Reviews and progress are kept.');
 
 /** An Anki search for every note in a deck (and its subdecks), the name taken literally. */
 export function deckQuery(name: string): string {
@@ -129,7 +130,7 @@ export function deckQuery(name: string): string {
 
 /** What the chosen deck holds now, said after `targetNote` (which names it). */
 export function heldNote(_name: string, count: number): string {
-	return count ? `It already holds ${count.toLocaleString('en')} note${count === 1 ? '' : 's'}.` : 'It is empty.';
+	return count ? trn(count, 'It already holds {n} note.', 'It already holds {n} notes.') : tr('It is empty.');
 }
 
 export function parseSendPrefs(raw: unknown): SendPrefs {
@@ -155,7 +156,7 @@ export function saveSendPrefs(prefs: SendPrefs): void {
 	}
 }
 
-const words = (n: number) => `${n.toLocaleString('en')} word${n === 1 ? '' : 's'}`;
+const words = (n: number) => trn(n, '{n} word', '{n} words');
 
 /**
  * What a finished send did, in one line: how many words are new in the deck and
@@ -165,19 +166,19 @@ const words = (n: number) => `${n.toLocaleString('en')} word${n === 1 ? '' : 's'
  */
 /** Said after a send when Anki made duplicate cards (`hasDuplicateCards`). */
 export const DUPLICATE_CARDS_NOTE =
-	'Anki made duplicate cards (an Anki bug, not your words). In Anki, run Tools → Check Database to delete them.';
+	msg('Anki made duplicate cards (an Anki bug, not your words). In Anki, run Tools → Check Database to delete them.');
 
 export function sentNote(deck: string, total: number, added: number | undefined, kept: string[] = [], duplicates = false): string {
 	const where = `“${deckLabel(deck)}”`;
 	let line: string;
-	if (added === undefined) line = `In Anki now: ${where}.`;
-	else if (added >= total) line = `${words(added)} added to ${where}.`;
-	else if (added === 0) line = `${where} already had all ${words(total)}: updated in place.`;
-	else line = `${words(added)} added to ${where}; ${words(total - added)} already there, updated in place.`;
+	if (added === undefined) line = tr('In Anki now: {deck}.', { deck: where });
+	else if (added >= total) line = tr('{words} added to {deck}.', { words: words(added), deck: where });
+	else if (added === 0) line = tr('{deck} already had all {words}: updated in place.', { deck: where, words: words(total) });
+	else line = tr('{words} added to {deck}; {old} already there, updated in place.', { words: words(added), deck: where, old: words(total - added) });
 	if (kept.length) {
-		line += ` Card type${kept.length === 1 ? '' : 's'} no longer in this design stay${kept.length === 1 ? 's' : ''} in Anki: ${kept.join(', ')}.`;
+		line += ` ${tr('Card types no longer in this design stay in Anki: {names}.', { names: kept.join(', ') })}`;
 	}
-	if (duplicates) line += ` ${DUPLICATE_CARDS_NOTE}`;
+	if (duplicates) line += ` ${tr(DUPLICATE_CARDS_NOTE)}`;
 	return line;
 }
 
@@ -196,10 +197,14 @@ export function legacyQuery(deck: string): string {
  */
 export function legacyNote(count: number): string | null {
 	if (!count) return null;
-	return `This deck holds ${count.toLocaleString('en')} note${count === 1 ? '' : 's'} from an older version of this site. This send adds its words again; delete the old copies in Anki's browser (note type “Basic - (Anki-xiehanzi)…”).`;
+	return trn(
+		count,
+		"This deck holds {n} note from an older version of this site. This send adds its words again; delete the old copies in Anki's browser (note type “Basic - (Anki-xiehanzi)…”).",
+		"This deck holds {n} notes from an older version of this site. This send adds its words again; delete the old copies in Anki's browser (note type “Basic - (Anki-xiehanzi)…”)."
+	);
 }
 
 /** Said before sending a prebuilt deck whose shared note type Anki holds in another layout. */
 export function layoutNote(modelName: string): string {
-	return `Your Anki has “${modelName}”, this deck's note type, in an older layout. Anki will skip the words already on it instead of updating them; only new words come in.`;
+	return tr("Your Anki has “{type}”, this deck's note type, in an older layout. Anki will skip the words already on it instead of updating them; only new words come in.", { type: modelName });
 }

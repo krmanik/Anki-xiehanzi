@@ -13,6 +13,7 @@
 	import Eye from '@lucide/svelte/icons/eye';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import { renderPdfPreview } from '$lib/pdf/preview';
+	import { msg, tr } from '$lib/tr';
 
 	let wordsText = $state('');
 	const words = $derived(wordsText.split(/\s+/).filter(Boolean));
@@ -38,9 +39,9 @@
 	}
 
 	const CARD_STYLES: { id: CardStyle; label: string; description: string }[] = [
-		{ id: 'bordered', label: 'Bordered', description: 'A plain hairline border around each card.' },
-		{ id: 'tone-tint', label: 'Tone tint', description: "A light wash of the word's tone color." },
-		{ id: 'minimal', label: 'Minimal', description: 'No border or fill — just the content.' }
+		{ id: 'bordered', label: msg('Bordered'), description: msg('A plain hairline border around each card.') },
+		{ id: 'tone-tint', label: msg('Tone tint'), description: msg("A light wash of the word's tone color.") },
+		{ id: 'minimal', label: msg('Minimal'), description: msg('No border or fill — just the content.') }
 	];
 
 	interface TemplateDef {
@@ -52,8 +53,8 @@
 	const TEMPLATES: TemplateDef[] = [
 		{
 			id: 'classic',
-			name: 'Classic',
-			description: 'Hanzi on the front, pinyin + meaning on the back.',
+			name: msg('Classic'),
+			description: msg('Hanzi on the front, pinyin + meaning on the back.'),
 			apply: () => {
 				front = ['hanzi-simplified'];
 				back = ['pinyin', 'meaning'];
@@ -62,8 +63,8 @@
 		},
 		{
 			id: 'reading',
-			name: 'Reading',
-			description: 'Hanzi + pinyin on the front, meaning on the back.',
+			name: msg('Reading'),
+			description: msg('Hanzi + pinyin on the front, meaning on the back.'),
 			apply: () => {
 				front = ['hanzi-simplified', 'pinyin'];
 				back = ['meaning'];
@@ -72,8 +73,8 @@
 		},
 		{
 			id: 'recall',
-			name: 'Recall Drill',
-			description: 'Meaning on the front — recall the character.',
+			name: msg('Recall Drill'),
+			description: msg('Meaning on the front — recall the character.'),
 			apply: () => {
 				front = ['meaning'];
 				back = ['hanzi-simplified', 'pinyin'];
@@ -82,8 +83,8 @@
 		},
 		{
 			id: 'stroke-practice',
-			name: 'Stroke Practice',
-			description: 'Hanzi + a stroke-order strip on the front, pinyin + meaning on the back.',
+			name: msg('Stroke Practice'),
+			description: msg('Hanzi + a stroke-order strip on the front, pinyin + meaning on the back.'),
 			apply: () => {
 				front = ['hanzi-simplified', 'stroke-order'];
 				back = ['pinyin', 'meaning'];
@@ -93,8 +94,8 @@
 		},
 		{
 			id: 'full-study',
-			name: 'Full Study',
-			description: 'Traditional form, pinyin, meaning, level and measure word all on the back.',
+			name: msg('Full Study'),
+			description: msg('Traditional form, pinyin, meaning, level and measure word all on the back.'),
 			apply: () => {
 				front = ['hanzi-simplified'];
 				back = ['hanzi-traditional', 'pinyin', 'meaning', 'level', 'classifier'];
@@ -103,8 +104,8 @@
 		},
 		{
 			id: 'exam',
-			name: 'HSK Exam',
-			description: 'Hanzi on the front; pinyin, full definitions and level on the back.',
+			name: msg('HSK Exam'),
+			description: msg('Hanzi on the front; pinyin, full definitions and level on the back.'),
 			apply: () => {
 				front = ['hanzi-simplified'];
 				back = ['pinyin', 'definitions', 'level'];
@@ -213,12 +214,12 @@
 </script>
 
 <div class="mx-auto max-w-[1180px] px-4 pb-8 sm:px-7">
-	<PageHeader title="Printable flashcards" subtitle="Two-sided cards that line up on a duplex print." />
+	<PageHeader title={tr('Printable flashcards')} subtitle={tr('Two-sided cards that line up on a duplex print.')} />
 
 	<ToolWordInput bind:value={wordsText} />
 
 	<div class="mt-6">
-		<h2 class="mt-0 mb-3 text-[20px] font-bold tracking-[-0.02em] text-ink">Templates</h2>
+		<h2 class="mt-0 mb-3 text-[20px] font-bold tracking-[-0.02em] text-ink">{tr('Templates')}</h2>
 		<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
 			{#each TEMPLATES as t, i (t.id)}
 				{@const on = activeTemplate === t.id}
@@ -226,15 +227,15 @@
 					type="button"
 					aria-pressed={on}
 					onclick={() => pickTemplate(t)}
-					class="relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border-0 bg-surface p-0 text-left transition-[transform,box-shadow] duration-300 ease-spring hover:-translate-y-0.5 hover:shadow-raised focus-visible:outline-3 focus-visible:outline-accent {on
+					class="relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border-0 bg-surface p-0 text-start transition-[transform,box-shadow] duration-300 ease-spring hover:-translate-y-0.5 hover:shadow-raised focus-visible:outline-3 focus-visible:outline-accent {on
 						? 'shadow-raised ring-3 ring-accent'
 						: 'shadow-object'}"
 				>
 					<span class="block h-[96px] w-full sm:h-[112px]"><PaperArt id={t.id} n={i} /></span>
-					{#if on}<span class="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-fill text-on-fill shadow-raised"><Check class="size-4" strokeWidth={3} /></span>{/if}
+					{#if on}<span class="absolute top-2 end-2 grid size-7 place-items-center rounded-full bg-fill text-on-fill shadow-raised"><Check class="size-4" strokeWidth={3} /></span>{/if}
 					<span class="block px-3.5 pt-2.5 pb-3">
-						<span class="block text-[15px] font-bold text-ink">{t.name}</span>
-						<span class="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-muted">{t.description}</span>
+						<span class="block text-[15px] font-bold text-ink">{tr(t.name)}</span>
+						<span class="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-muted">{tr(t.description)}</span>
 					</span>
 				</button>
 			{/each}
@@ -244,10 +245,10 @@
 	<div class="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
 		<div class="min-w-0 space-y-5">
 			<section class="rounded-panel bg-surface p-5 shadow-object">
-				<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">Card content</h2>
+				<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">{tr('Card content')}</h2>
 				<div class="grid gap-4 sm:grid-cols-2">
 					<div>
-						<p class="mb-2 text-sm font-medium text-ink">Front</p>
+						<p class="mb-2 text-sm font-medium text-ink">{tr('Front')}</p>
 						<div class="space-y-1.5">
 							{#each FLASHCARD_FIELDS as f (f.id)}
 								<label class="flex items-center gap-2 text-sm text-muted">
@@ -256,13 +257,13 @@
 										checked={front.includes(f.id)}
 										onchange={(e) => toggleField('front', f.id, e.currentTarget.checked)}
 									/>
-									{f.label}
+									{tr(f.label)}
 								</label>
 							{/each}
 						</div>
 					</div>
 					<div>
-						<p class="mb-2 text-sm font-medium text-ink">Back</p>
+						<p class="mb-2 text-sm font-medium text-ink">{tr('Back^side')}</p>
 						<div class="space-y-1.5">
 							{#each FLASHCARD_FIELDS as f (f.id)}
 								<label class="flex items-center gap-2 text-sm text-muted">
@@ -271,7 +272,7 @@
 										checked={back.includes(f.id)}
 										onchange={(e) => toggleField('back', f.id, e.currentTarget.checked)}
 									/>
-									{f.label}
+									{tr(f.label)}
 								</label>
 							{/each}
 						</div>
@@ -279,39 +280,39 @@
 				</div>
 				{#if needsStrokeSteps}
 					<label class="mt-4 block max-w-[10rem] {fieldLabel}">
-						Stroke-order steps
+						{tr('Stroke-order steps')}
 						<input type="number" min="2" max="8" bind:value={strokeOrderSteps} class={fieldInput} />
 					</label>
 				{/if}
 			</section>
 
 			<section class="rounded-panel bg-surface p-5 shadow-object">
-				<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">Card style</h2>
+				<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">{tr('Card style')}</h2>
 				<div class="grid grid-cols-3 gap-2">
 					{#each CARD_STYLES as s (s.id)}
 						<button
 							type="button"
 							onclick={() => (cardStyle = s.id)}
-							class="cursor-pointer rounded-xl border bg-surface p-3 text-left transition {cardStyle === s.id
+							class="min-w-0 cursor-pointer rounded-xl border bg-surface p-3 text-start transition max-sm:p-2 {cardStyle === s.id
 								? 'border-accent bg-sunk! ring-1 ring-accent'
 								: 'border-line hover:border-muted'}"
 						>
-							<span class="block text-sm font-medium text-ink">{s.label}</span>
-							<span class="mt-0.5 block text-xs text-muted">{s.description}</span>
+							<span class="block text-sm font-medium wrap-anywhere text-ink hyphens-auto">{tr(s.label)}</span>
+							<span class="mt-0.5 block text-xs text-muted">{tr(s.description)}</span>
 						</button>
 					{/each}
 				</div>
 			</section>
 
 			<section class="rounded-panel bg-surface p-5 shadow-object">
-				<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">Sheet layout</h2>
+				<h2 class="mt-0 mb-4 text-[17px] font-bold tracking-[-0.01em] text-ink">{tr('Sheet layout')}</h2>
 				<div class="grid grid-cols-2 gap-4 sm:w-1/2">
 					<label class={fieldLabel}>
-						Columns
+						{tr('Columns')}
 						<input type="number" min="1" max="8" bind:value={cols} class={fieldInput} />
 					</label>
 					<label class={fieldLabel}>
-						Rows
+						{tr('Rows')}
 						<input type="number" min="1" max="10" bind:value={rows} class={fieldInput} />
 					</label>
 				</div>
@@ -325,7 +326,7 @@
 					class="{btnPrimary} inline-flex items-center gap-2"
 				>
 					<Download size={15} />
-					{building ? 'Generating…' : 'Generate PDF'}
+					{building ? tr('Generating…') : tr('Generate PDF')}
 				</button>
 				<button
 					type="button"
@@ -334,15 +335,14 @@
 					class="{btnSecondary} inline-flex items-center gap-2"
 				>
 					<ExternalLink size={15} />
-					{openingFull ? 'Opening…' : 'Open full PDF in a new tab'}
+					{openingFull ? tr('Opening…') : tr('Open full PDF in a new tab')}
 				</button>
 			</div>
 
 			{#if error}<p class="text-sm text-err-ink">{error}</p>{/if}
 			{#if unsupported.length}
 				<p class="text-sm text-warn-ink">
-					{unsupported.length} character{unsupported.length === 1 ? '' : 's'} have no stroke data and
-					print blank: <span lang="zh-Hans">{unsupported.join(' ')}</span>
+					{tr('No stroke data, printed blank:')} <span lang="zh-Hans">{unsupported.join(' ')}</span>
 				</p>
 			{/if}
 		</div>
@@ -350,7 +350,7 @@
 		<aside class="lg:sticky lg:top-20 lg:self-start">
 			<div class="mb-2 flex items-center justify-between gap-2">
 				<div class="flex items-center gap-1.5 text-[13px] text-muted font-semibold">
-					<Eye size={13} /> Preview
+					<Eye size={13} /> {tr('Preview')}
 				</div>
 				<div class="flex rounded-md border border-line text-xs">
 					<button
@@ -358,14 +358,14 @@
 						onclick={() => (previewSide = 'front')}
 						class="px-2 py-1 {previewSide === 'front' ? 'bg-fill text-on-fill' : 'text-muted'}"
 					>
-						Front
+						{tr('Front')}
 					</button>
 					<button
 						type="button"
 						onclick={() => (previewSide = 'back')}
 						class="px-2 py-1 {previewSide === 'back' ? 'bg-fill text-on-fill' : 'text-muted'}"
 					>
-						Back
+						{tr('Back^side')}
 					</button>
 				</div>
 			</div>
@@ -382,16 +382,16 @@
 				{#if !previewReady}
 					<div class="absolute inset-0 flex items-center justify-center p-4 text-center text-sm">
 						{#if previewLoading}
-							<span class="text-muted">Rendering…</span>
+							<span class="text-muted">{tr('Rendering…')}</span>
 						{:else if previewError}
 							<span class="text-err-ink">{previewError}</span>
 						{:else}
-							<span class="text-muted">Type a word or character to see a preview.</span>
+							<span class="text-muted">{tr('Type a word or character to see a preview.')}</span>
 						{/if}
 					</div>
 				{/if}
 			</div>
-			<p class="mt-2 text-xs text-muted">Live preview of the real file — first sheet, at full size.</p>
+			<p class="mt-2 text-xs text-muted">{tr('Live preview of the real file — first sheet, at full size.')}</p>
 		</aside>
 	</div>
 </div>

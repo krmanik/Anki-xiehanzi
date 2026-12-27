@@ -10,10 +10,11 @@
 	import { toneText, cx } from '$lib/ui/styles';
 	import { charDataLoader } from '$lib/ui/hanziCharData';
 	import { watchOnScreen } from '$lib/ui/onScreen';
+	import { msg, tr } from '$lib/tr';
 
 	const CHARS = [
-		{ h: '写', p: 'xiě', tone: 3, m: 'to write' },
-		{ h: '汉', p: 'hàn', tone: 4, m: 'Chinese (Han)' },
+		{ h: '写', p: 'xiě', tone: 3, m: msg('to write') },
+		{ h: '汉', p: 'hàn', tone: 4, m: msg('Chinese (Han)') },
 		{ h: '字', p: 'zì', tone: 4, m: 'character' }
 	];
 
@@ -108,9 +109,9 @@
 <figure
 	class="relative m-0 w-[300px] rounded-2xl bg-surface p-4 pt-11 shadow-raised"
 	role="img"
-	aria-label="A card writing 写, 汉 and 字 stroke by stroke"
+	aria-label={tr('A card writing 写, 汉 and 字 stroke by stroke')}
 >
-	<span class="absolute top-0 left-1/2 -translate-x-1/2 rounded-b-lg bg-[#c94636] px-4 py-1 text-[14px] font-semibold text-white" aria-hidden="true">Stroke by stroke</span>
+	<span class="absolute top-0 left-1/2 -translate-x-1/2 rounded-b-lg bg-[#c94636] px-4 py-1 text-[14px] font-semibold text-white" aria-hidden="true">{tr('Stroke by stroke')}</span>
 	<div bind:clientWidth={width} class="relative grid aspect-square place-items-center rounded-lg bg-sunk" aria-hidden="true">
 		<span class="absolute inset-y-0 left-1/2 border-l-[1.5px] border-dashed border-muted/35"></span>
 		<span class="absolute inset-x-0 top-1/2 border-t-[1.5px] border-dashed border-muted/35"></span>
@@ -118,7 +119,7 @@
 	</div>
 	<div class="mt-3 flex items-baseline justify-center gap-2.5" aria-hidden="true">
 		<span class="text-[26px] leading-tight font-bold {toneText(c.tone)}">{c.p}</span>
-		<span class="text-[17px] text-muted">{c.m}</span>
+		<span class="text-[17px] text-muted">{tr(c.m)}</span>
 	</div>
 	<p class="m-0 mt-2 border-t border-line pt-2.5 text-center font-zh text-xl tracking-wide text-ink" lang="zh-Hans" aria-hidden="true">
 		我在{#each CHARS as ch, j (ch.h)}<span class={cx('transition-colors', j === i && cx('font-bold', toneText(ch.tone)))}>{ch.h}</span>{/each}。

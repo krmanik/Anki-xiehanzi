@@ -5,6 +5,7 @@
 <script lang="ts">
 	import type { HskEntry } from '$lib/hsk';
 	import { frequencyChip, measureWord, posChips, type PosFamily } from '$lib/learn/wordInfo';
+	import { tr } from '$lib/tr';
 
 	let { entry, onsay }: { entry: HskEntry | undefined; onsay?: (s: string, y: string) => void } = $props();
 
@@ -29,19 +30,19 @@
 {#if pos.length || freq || mws.length}
 	<div class="flex flex-wrap items-center justify-center gap-1.5">
 		{#each pos as c (c.label)}
-			<span class="{CHIP} {TONE[c.family]}">{c.label}</span>
+			<span class="{CHIP} {TONE[c.family]}">{tr(c.label)}</span>
 		{/each}
 		{#if freq}
-			<span class="{CHIP} bg-yellow-100 text-yellow-900 dark:bg-yellow-300/15 dark:text-yellow-100" title="Among the most used words in Chinese">
+			<span class="{CHIP} bg-yellow-100 text-yellow-900 dark:bg-yellow-300/15 dark:text-yellow-100" title={tr('Among the most used words in Chinese')}>
 				<svg viewBox="0 0 12 12" class="size-3" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx="1" fill="currentColor" /><rect x="4.8" y="4" width="2.4" height="7" rx="1" fill="currentColor" /><rect x="8.6" y="1" width="2.4" height="10" rx="1" fill="currentColor" /></svg>
-				{freq}
+				{tr(freq)}
 			</span>
 		{/if}
 		{#each mws as m (m.s)}
 			<button
 				type="button"
 				class="{CHIP} cursor-pointer border-0 bg-sunk text-ink ring-1 ring-line ring-inset transition-transform hover:bg-line active:scale-95"
-				title="Measure word: tap to hear"
+				title={tr('Measure word: tap to hear')}
 				onclick={() => onsay?.(m.s, m.y)}
 			>
 				<span class="font-zh text-[14px]" lang="zh-CN">{m.s}</span><span class="font-medium opacity-75">{m.y}</span>

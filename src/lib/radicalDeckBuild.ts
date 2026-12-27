@@ -34,6 +34,7 @@ import {
 	type RadicalDeckOptions
 } from './radicalDeck';
 import { loadRadicalStrokes, type Radical } from './radicals';
+import { tr } from './tr';
 
 export { radicalDeckName } from './radicalDeck';
 
@@ -140,7 +141,7 @@ export async function buildRadicalDeck(
 	const onProgress = opts.onProgress ?? (() => {});
 	const deckName = opts.deckName ?? radicalDeckName(options.edition);
 
-	onProgress({ value: 2, label: 'Loading stroke data…' });
+	onProgress({ value: 2, label: tr('Loading stroke data…') });
 	const needsStrokes = options.strokeOrder || options.cards.includes('write');
 	const strokes = needsStrokes ? await loadRadicalStrokes() : {};
 	aborted(signal);
@@ -185,7 +186,7 @@ export async function buildRadicalDeck(
 					done++;
 					onProgress({
 						value: 5 + (done / radicals.length) * 80,
-						label: `Recording ${done} of ${radicals.length}…`
+						label: tr('Recording {n} of {all}…', { n: done, all: radicals.length })
 					});
 				}
 			})
@@ -193,7 +194,7 @@ export async function buildRadicalDeck(
 		aborted(signal);
 	}
 
-	onProgress({ value: 88, label: 'Writing the notes…' });
+	onProgress({ value: 88, label: tr('Writing the notes…') });
 	for (const r of radicals) {
 		const data = strokes[r.char];
 		const fields = buildRadicalNote(
@@ -229,12 +230,12 @@ export async function buildRadicalDeck(
 		const engine = res.ok ? await res.blob() : null;
 		const head = engine ? await engine.slice(0, 400).text() : '';
 		if (!engine || !head.includes('HanziWriter')) {
-			throw new Error('Could not load the stroke engine — try again.');
+			throw new Error(tr('Could not load the stroke engine — try again.'));
 		}
 		pkg.addMedia(engine, ENGINE_FILE);
 	}
 
-	onProgress({ value: 92, label: 'Packing the deck…' });
+	onProgress({ value: 92, label: tr('Packing the deck…') });
 	db.run(APKG_SCHEMA);
 	pkg.write(db);
 	orderByKangxi(db);
@@ -256,10 +257,10 @@ export async function buildRadicalDeck(
 	const blob = await zip.generateAsync(
 		{ type: 'blob', mimeType: 'application/apkg', compression: 'DEFLATE' },
 		(meta: { percent: number }) =>
-			onProgress({ value: 92 + meta.percent * 0.08, label: 'Packing the deck…' })
+			onProgress({ value: 92 + meta.percent * 0.08, label: tr('Packing the deck…') })
 	);
 	db.close();
-	onProgress({ value: 100, label: 'Done' });
+	onProgress({ value: 100, label: tr('Done') });
 
 	return {
 		blob,

@@ -36,6 +36,7 @@
 	import Send from '@lucide/svelte/icons/send';
 	import SquarePlus from '@lucide/svelte/icons/square-plus';
 	import Volume2 from '@lucide/svelte/icons/volume-2';
+	import { tr, trn } from '$lib/tr';
 
 	let { data } = $props();
 	const listId = $derived(page.params.list ?? 'new');
@@ -64,7 +65,7 @@
 
 	const meta = $derived(lists.find((l) => l.id === listId) ?? null);
 	const listName = $derived(
-		meta ? `${meta.name} (${meta.year})` : listId === 'old' ? 'Old HSK' : 'New HSK'
+		meta ? `${meta.name} (${meta.year})` : listId === 'old' ? tr('Old HSK') : tr('New HSK')
 	);
 	const label = $derived(levelLabel(level));
 	const ctx = $derived({ listName, levelLabel: label });
@@ -109,13 +110,13 @@
 	 * The creator loads the words and goes straight to Export with the standard
 	 * card (`then: 'export'`); Send also presses Send to Anki there.
 	 */
-	function addToDeck(keys: string[], then: PendingThen = 'export') {
+	function addToDeck(keys: string[], then: PendingThen = 'export', ownLanguage = false) {
 		const words = pick(keys).map((e) => e.s);
 		if (!words.length) return;
 		setPendingWords({
 			label: `${listName} · ${label}`,
 			words,
-			options: { audio: true, examples: true },
+			options: { audio: true, examples: true, ownLanguage },
 			then
 		});
 		goto(`${base}/create`);
@@ -127,23 +128,23 @@
 		'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 sm:grid-cols-[8rem_8.5rem_minmax(0,1fr)_5.5rem] lg:grid-cols-[8.75rem_8.75rem_minmax(0,1fr)_11.5rem_5.5rem]';
 	const iconBtn = ICON_BUTTON;
 	const selectClass =
-		'min-h-12 rounded-card border-0 bg-sunk py-0 pr-9 pl-4 text-[15px] font-semibold text-ink focus:ring-2 focus:ring-accent';
+		'min-h-12 rounded-card border-0 bg-sunk py-0 pe-9 ps-4 text-[15px] font-semibold text-ink focus:ring-2 focus:ring-accent';
 </script>
 
 <div class={PAGE} data-level={level}>
 	<header class="flex flex-wrap items-end justify-between gap-6 pt-9 pb-6 sm:pt-[60px] sm:pb-[26px]">
 		<div class="min-w-0">
 			<a href="{base}/hsk#decks" class="font-semibold text-muted no-underline hover:text-ink"
-				>{meta ? `${meta.name} · ${meta.year}` : listName}</a
+				>{meta ? `${tr(meta.name)} · ${meta.year}` : listName}</a
 			>
 			<h1 class="m-0 text-[60px] leading-[0.9] font-bold tracking-[-0.05em] text-ink sm:text-[84px]">{label}</h1>
 			<p class="mt-2.5 mb-0 text-[17px] text-muted">
-				{data.count.toLocaleString('en')} words
+				{trn(data.count, '{n} word', '{n} words')}
 			</p>
 			<div class="mt-4 flex flex-wrap items-center gap-2">
 				{#if prebuilt && deckManifest}
 					<Button size="sm" onclick={() => (showDeck = true)}>
-						<Download class="size-4" />Download deck
+						<Download class="size-4" />{tr('Download deck')}
 						<span class="font-medium opacity-60">{formatBytes(prebuilt.bytes)}</span>
 					</Button>
 				{/if}
@@ -153,13 +154,13 @@
 					disabled={loading}
 					onclick={() => (exporting = { entries: sorted, filtered: false })}
 				>
-					<FileDown class="size-4" />Export list
+					<FileDown class="size-4" />{tr('Export list')}
 				</Button>
 				{#if switchHref && otherList}
 					<a
 						href={switchHref}
 						class="inline-flex min-h-9 items-center gap-1 px-2 text-sm font-semibold text-muted no-underline hover:text-ink"
-						>{otherList.name}<ArrowRight class="size-4" /></a
+						>{tr(otherList.name)}<ArrowRight class="size-4" /></a
 					>
 				{/if}
 			</div>
@@ -167,12 +168,12 @@
 		{#if meta}
 			<div class="lg:w-[430px]">
 			<LevelArt {level} class="mb-4 h-[190px] rounded-2xl shadow-raised max-lg:hidden" />
-			<nav aria-label="Levels" data-sveltekit-noscroll class="flex flex-wrap gap-2 lg:justify-between">
+			<nav aria-label={tr('Levels')} data-sveltekit-noscroll class="flex flex-wrap gap-2 lg:justify-between">
 				{#each meta.levels as l (l.level)}
 					<a
 						href="{base}/hsk/{meta.id}/{l.level}"
 						class="xhz-key"
-						aria-label="{levelLabel(l.level)}, {l.count.toLocaleString()} words"
+						aria-label={`${levelLabel(l.level)}, ${trn(l.count, '{n} word', '{n} words')}`}
 						aria-current={l.level === level ? 'page' : undefined}
 						>{l.level.replace('-', '–')}<small>{l.count.toLocaleString()}</small></a
 					>
@@ -183,7 +184,7 @@
 	</header>
 
 	{#if error}
-		<p class="rounded-card bg-err-soft p-4 text-err-ink">Could not load {label}: {error}</p>
+		<p class="rounded-card bg-err-soft p-4 text-err-ink">{tr('Could not load {label}: {error}', { label, error })}</p>
 	{:else}
 		{#key `${listId}/${level}`}
 			<DataTable
@@ -194,25 +195,25 @@
 				facets={(e) => e.o ?? []}
 				rowLabel={(e) => e.s}
 				maxFacets={6}
-				label="{label} words"
-				placeholder="Filter words"
+				label={`${tr('Words')}: ${label}`}
+				placeholder={tr('Filter words')}
 				bind:selected
 			>
 				{#snippet tools()}
-					<label class="sr-only" for="hsk-sort">Sort</label>
+					<label class="sr-only" for="hsk-sort">{tr('Sort')}</label>
 					<select id="hsk-sort" bind:value={sort} class={selectClass}>
 						{#each SORT_MODES as m (m.value)}
-							<option value={m.value}>{m.label}</option>
+							<option value={m.value}>{tr(m.label)}</option>
 						{/each}
 					</select>
 				{/snippet}
 
 				{#snippet head()}
 					<div class={GRID}>
-						<span>Word</span>
-						<span>Pinyin</span>
-						<span>Meaning</span>
-						<span class="hidden lg:block">Part of speech</span>
+						<span>{tr('Word')}</span>
+						<span>{tr('Pinyin')}</span>
+						<span>{tr('Meaning')}</span>
+						<span class="hidden lg:block">{tr('Part of speech')}</span>
 						<span></span>
 					</div>
 				{/snippet}
@@ -235,7 +236,7 @@
 							<button
 								type="button"
 								class={iconBtn}
-								aria-label="Play {e.s}"
+								aria-label={tr('Play {s}', { s: e.s })}
 								onclick={() => playHskWord(e.s, e.p)}
 							>
 								<Volume2 class="size-[18px]" />
@@ -243,33 +244,33 @@
 							<a
 								href="{base}/dictionary?q={encodeURIComponent(e.s)}"
 								class={iconBtn}
-								aria-label="Look up {e.s} in the dictionary"
-								title="Every reading, characters and examples"
+								aria-label={tr('Look up {s} in the dictionary', { s: e.s })}
+								title={tr('Every reading, characters and examples')}
 							>
 								<BookOpen class="size-[18px]" />
 							</a>
 						</div>
 						<p class="m-0 line-clamp-2 min-w-0 text-[15px] text-muted sm:text-base sm:text-ink"><Meaning word={e.s} {...place(e)} english={listMeaning(e.m)} /></p>
-						<p class="m-0 hidden text-sm text-muted lg:block">{(e.o ?? []).slice(0, 2).join(' · ')}</p>
+						<p class="m-0 hidden text-sm text-muted lg:block">{(e.o ?? []).slice(0, 2).map((o) => tr(o)).join(' · ')}</p>
 					</div>
 				{/snippet}
 
 				{#snippet bulk(keys, clear)}
 					<button type="button" class={ISLAND_PRIMARY} onclick={() => addToDeck(keys)}>
-						<SquarePlus class="size-4" />Add to my deck
+						<SquarePlus class="size-4" />{tr('Add to my deck')}
 					</button>
 					<!-- Desktop only: phones have no AnkiConnect. -->
 					<button type="button" class="{ISLAND_GHOST} max-sm:hidden" onclick={() => addToDeck(keys, 'send')}>
-						<Send class="size-4" />Send to Anki
+						<Send class="size-4" />{tr('Send to Anki')}
 					</button>
 					<button
 						type="button"
 						class={ISLAND_GHOST}
 						onclick={() => (exporting = { entries: pick(keys), filtered: true })}
 					>
-						<FileDown class="size-4" /><span class="max-sm:sr-only">Export</span>
+						<FileDown class="size-4" /><span class="max-sm:sr-only">{tr('Export')}</span>
 					</button>
-					<button type="button" class={ISLAND_GHOST} onclick={clear}>Clear</button>
+					<button type="button" class={ISLAND_GHOST} onclick={clear}>{tr('Clear')}</button>
 				{/snippet}
 			</DataTable>
 		{/key}
@@ -280,6 +281,7 @@
 	<HskExportModal
 		entries={exporting.entries}
 		{ctx}
+		title={meta ? `${tr(meta.name)} (${meta.year})` : listName}
 		filtered={exporting.filtered}
 		onClose={() => (exporting = null)}
 	/>
@@ -290,6 +292,7 @@
 		list={meta}
 		manifest={deckManifest}
 		deck={prebuilt}
+		onmake={loading ? undefined : () => addToDeck(sorted.map(entryKey), 'export', true)}
 		onClose={() => (showDeck = false)}
 	/>
 {/if}

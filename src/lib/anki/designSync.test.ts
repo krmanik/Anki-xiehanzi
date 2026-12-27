@@ -126,8 +126,8 @@ describe('planDesign', () => {
 	it('says what changes in one line each', () => {
 		expect(describePlan(planDesign(ours, wanted))).toEqual([
 			'New card layout and styling',
-			'Adds a field: SimpleMeaning (empty on existing notes)',
-			'Leaves out card type Card 2 — your note type has no such card'
+			'Adds fields: SimpleMeaning (empty on existing notes)',
+			'Leaves out card types your note type does not have: Card 2'
 		]);
 	});
 });

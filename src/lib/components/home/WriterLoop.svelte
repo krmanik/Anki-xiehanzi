@@ -12,6 +12,7 @@
 	import type HanziWriter from 'hanzi-writer';
 	import { charDataLoader } from '$lib/ui/hanziCharData';
 	import { watchOnScreen } from '$lib/ui/onScreen';
+	import { tr } from '$lib/tr';
 
 	let { char, tone, size = 96 }: { char: string; tone: number; size?: number } = $props();
 
@@ -101,7 +102,7 @@
 <div
 	bind:this={box}
 	role="img"
-	aria-label="{char} written stroke by stroke"
+	aria-label={tr('{char} written stroke by stroke', { char })}
 	class="relative font-zh text-[64px] leading-none"
 	style:width="{size}px"
 	style:height="{size}px"

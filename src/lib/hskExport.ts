@@ -10,6 +10,7 @@
 import JSZip from 'jszip';
 import type { HskEntry } from '$lib/hsk';
 import { formatClassifier } from '$lib/hsk';
+import { msg } from './tr';
 
 export interface ExportContext {
 	/** e.g. "New HSK (2025)" */
@@ -32,24 +33,24 @@ export interface ExportColumn {
  * the picker in the UI means the same thing whatever format is selected.
  */
 export const EXPORT_COLUMNS: ExportColumn[] = [
-	{ key: 'index', label: 'Row number', get: (_e, _ctx, i) => String(i + 1) },
-	{ key: 'simplified', label: 'Word', get: (e) => e.s },
-	{ key: 'traditional', label: 'Traditional', get: (e) => e.t },
-	{ key: 'pinyin', label: 'Pinyin', get: (e) => e.y },
-	{ key: 'numbered', label: 'Pinyin (numbered)', get: (e) => e.p },
-	{ key: 'zhuyin', label: 'Zhuyin', get: (e) => e.z },
-	{ key: 'meaning', label: 'Meaning', get: (e) => e.m },
-	{ key: 'pos', label: 'Part of speech', get: (e) => (e.o ?? []).join(', ') },
+	{ key: 'index', label: msg('Row number'), get: (_e, _ctx, i) => String(i + 1) },
+	{ key: 'simplified', label: msg('Word'), get: (e) => e.s },
+	{ key: 'traditional', label: msg('Traditional'), get: (e) => e.t },
+	{ key: 'pinyin', label: msg('Pinyin'), get: (e) => e.y },
+	{ key: 'numbered', label: msg('Pinyin (numbered)'), get: (e) => e.p },
+	{ key: 'zhuyin', label: msg('Zhuyin'), get: (e) => e.z },
+	{ key: 'meaning', label: msg('Meaning'), get: (e) => e.m },
+	{ key: 'pos', label: msg('Part of speech'), get: (e) => (e.o ?? []).join(', ') },
 	{
 		key: 'classifiers',
-		label: 'Classifiers',
+		label: msg('Classifiers'),
 		get: (e) => (e.c ?? []).map(formatClassifier).join(', ')
 	},
-	{ key: 'level', label: 'Level', get: (_e, ctx) => ctx.levelLabel },
-	{ key: 'frequency', label: 'Frequency rank', get: (e) => (e.f ? String(e.f) : '') },
+	{ key: 'level', label: msg('Level'), get: (_e, ctx) => ctx.levelLabel },
+	{ key: 'frequency', label: msg('Frequency rank'), get: (e) => (e.f ? String(e.f) : '') },
 	{
 		key: 'readings',
-		label: 'Other readings',
+		label: msg('Other readings'),
 		get: (e) =>
 			(e.r ?? [])
 				.filter((r) => r.p !== e.p && r.d)
@@ -247,12 +248,12 @@ export interface FormatMeta {
 }
 
 export const EXPORT_FORMATS: FormatMeta[] = [
-	{ id: 'csv', label: 'CSV', ext: 'csv', hint: 'Spreadsheets, Anki import' },
-	{ id: 'xlsx', label: 'Excel', ext: 'xlsx', hint: 'Excel / Sheets / LibreOffice' },
-	{ id: 'docx', label: 'Word', ext: 'docx', hint: 'Formatted table document' },
-	{ id: 'pdf', label: 'PDF', ext: 'pdf', hint: 'Print-ready, tone coloured' },
-	{ id: 'txt', label: 'Text', ext: 'txt', hint: 'Tab separated plain text' },
-	{ id: 'json', label: 'JSON', ext: 'json', hint: 'Full data, every field' }
+	{ id: 'csv', label: 'CSV', ext: 'csv', hint: msg('Spreadsheets, Anki import') },
+	{ id: 'xlsx', label: 'Excel', ext: 'xlsx', hint: msg('Excel / Sheets / LibreOffice') },
+	{ id: 'docx', label: 'Word', ext: 'docx', hint: msg('Formatted table document') },
+	{ id: 'pdf', label: 'PDF', ext: 'pdf', hint: msg('Print-ready, tone coloured') },
+	{ id: 'txt', label: msg('Text'), ext: 'txt', hint: msg('Tab separated plain text') },
+	{ id: 'json', label: 'JSON', ext: 'json', hint: msg('Full data, every field') }
 ];
 
 /** "new HSK 7-9" -> "New-HSK-2025-HSK-7-9" — safe on every OS. */

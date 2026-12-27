@@ -12,6 +12,7 @@
 	import { cssVar } from '$lib/ui/cssVar';
 	import { currentTheme } from '$lib/theme.svelte';
 	import { charDataLoader } from '$lib/ui/hanziCharData';
+	import { tr } from '$lib/tr';
 
 	let {
 		char,
@@ -166,14 +167,14 @@
 	</div>
 
 	<div class="flex flex-wrap items-center justify-center gap-1.5">
-		<button type="button" class={tool} onclick={replay} aria-label="Replay {char}" title="Replay">
-			<RotateCcw size={compact ? 15 : 13} />{#if !compact}Replay{/if}
+		<button type="button" class={tool} onclick={replay} aria-label={tr('Replay {char}', { char })} title={tr('Replay')}>
+			<RotateCcw size={compact ? 15 : 13} />{#if !compact}{tr('Replay')}{/if}
 		</button>
-		<button type="button" class={tool} onclick={toggleOutline} aria-label={outline ? 'Hide outline' : 'Show outline'} title={outline ? 'Hide outline' : 'Show outline'}>
-			<Eye size={compact ? 15 : 13} />{#if !compact}{outline ? 'Hide outline' : 'Show outline'}{/if}
+		<button type="button" class={tool} onclick={toggleOutline} aria-label={outline ? tr('Hide outline') : tr('Show outline')} title={outline ? tr('Hide outline') : tr('Show outline')}>
+			<Eye size={compact ? 15 : 13} />{#if !compact}{outline ? tr('Hide outline') : tr('Show outline')}{/if}
 		</button>
-		<button type="button" class={tool} onclick={practise} aria-label="Practise {char}" title="Practise" class:!bg-fill={quiz} class:!text-on-fill={quiz}>
-			<PencilLine size={compact ? 15 : 13} />{#if !compact}Practise{/if}
+		<button type="button" class={tool} onclick={practise} aria-label={tr('Practise {char}', { char })} title={tr('Practise')} class:!bg-fill={quiz} class:!text-on-fill={quiz}>
+			<PencilLine size={compact ? 15 : 13} />{#if !compact}{tr('Practise')}{/if}
 		</button>
 	</div>
 

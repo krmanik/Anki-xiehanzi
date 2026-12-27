@@ -7,6 +7,7 @@
 import { splitMeanings } from '$lib/meanings';
 import { toToneMarked } from '$lib/syllables';
 import type { LearnWord } from './types';
+import { msg } from '../tr';
 
 export type Rng = () => number;
 
@@ -15,14 +16,14 @@ export type Mode = 'learn' | 'meaning' | 'listen' | 'tones' | 'cloze' | 'write' 
 export type Ask = 'meaning' | 'listen' | 'tones' | 'cloze';
 
 export const MODE_LABEL: Record<Mode, string> = {
-	learn: 'Flashcards',
-	meaning: 'Meaning',
-	listen: 'Listening',
-	tones: 'Tones',
-	cloze: 'Fill the gap',
-	write: 'Writing',
-	match: 'Match',
-	check: 'Topic check'
+	learn: msg('Flashcards'),
+	meaning: msg('Meaning'),
+	listen: msg('Listening'),
+	tones: msg('Tones'),
+	cloze: msg('Fill the gap'),
+	write: msg('Writing'),
+	match: msg('Match'),
+	check: msg('Topic check')
 };
 
 export function shuffle<T>(items: readonly T[], rng: Rng = Math.random): T[] {

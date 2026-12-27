@@ -39,6 +39,7 @@
 	import LearnSettings from '$lib/components/learn/LearnSettings.svelte';
 	import Settings from '@lucide/svelte/icons/settings-2';
 	import { ICON_BUTTON } from '$lib/ui/styles';
+	import { dateLocale, msg, tr, trn } from '$lib/tr';
 
 	const now = Date.now();
 	const today = dayKey(new Date());
@@ -81,28 +82,28 @@
 	const goal = $derived(d.goal);
 	const goalShare = $derived(goal ? Math.min(1, doneToday / goal) : 0);
 	const goalTimes = $derived(goal ? Math.floor(doneToday / goal) : 0);
-	const dayLetter = (key: string) => new Date(key + 'T12:00').toLocaleDateString('en', { weekday: 'narrow' });
+	const dayLetter = (key: string) => new Date(key + 'T12:00').toLocaleDateString(dateLocale() ?? 'en', { weekday: 'narrow' });
 
 	/** The next few topics of this chapter, shown small under the one to continue. */
 	const then = $derived(chapter && topic ? chapter.topics.slice(topic.index + 1, topic.index + 5) : []);
 
 	const hour = new Date().getHours();
-	const greeting = hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+	const greeting = hour < 5 ? msg('Good night') : hour < 12 ? msg('Good morning') : hour < 18 ? msg('Good afternoon') : msg('Good evening');
 
 	const headline = $derived.by(() => {
 		const r = plan.reviews.length;
 		const n = plan.fresh.length;
-		if (fresh) return `Your first ${n} words`;
-		if (!todo) return 'All done for today';
-		if (r && n) return `${r} review${r === 1 ? '' : 's'} and ${n} new word${n === 1 ? '' : 's'}`;
-		if (r) return `${r} review${r === 1 ? '' : 's'}`;
-		return `${n} new word${n === 1 ? '' : 's'}`;
+		if (fresh) return trn(n, 'Your first {n} word', 'Your first {n} words');
+		if (!todo) return tr('All done for today');
+		if (r && n) return `${trn(r, '{n} review', '{n} reviews')} · ${trn(n, '{n} new word', '{n} new words')}`;
+		if (r) return trn(r, '{n} review', '{n} reviews');
+		return trn(n, '{n} new word', '{n} new words');
 	});
 
 	/** The done row: what today came to, and what tomorrow holds. */
-	const doneTitle = $derived(!doneToday ? 'Nothing due today' : goalTimes >= 2 ? `${goalTimes}× your goal today` : 'All done for today');
+	const doneTitle = $derived(!doneToday ? tr('Nothing due today') : goalTimes >= 2 ? tr('{n}× your goal today', { n: goalTimes }) : tr('All done for today'));
 	const doneLine = $derived(
-		[doneToday ? `${doneToday} cards today` : '', tomorrow ? `${tomorrow} review${tomorrow === 1 ? '' : 's'} tomorrow` : 'nothing due tomorrow'].filter(Boolean).join(' · ')
+		[doneToday ? trn(doneToday, '{n} card today', '{n} cards today') : '', tomorrow ? trn(tomorrow, '{n} review tomorrow', '{n} reviews tomorrow') : tr('nothing due tomorrow')].filter(Boolean).join(' · ')
 	);
 	/** A weak-words drill asks one session's worth (`SESSION_SIZE.meaning`), about 8 s a word. */
 	const drillN = $derived(Math.min(weakAll.length, SESSION_SIZE.meaning));
@@ -114,27 +115,27 @@
 
 <header class="mb-4 flex flex-wrap items-end justify-between gap-3">
 	<div class="min-w-0">
-		<div class="text-sm text-muted">{new Date().toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric' })}</div>
+		<div class="text-sm text-muted">{new Date().toLocaleDateString(dateLocale() ?? 'en', { weekday: 'long', month: 'long', day: 'numeric' })}</div>
 		<h1 class="m-0 text-[30px] leading-tight font-bold tracking-[-0.035em] text-ink sm:text-[36px]">
-			{fresh ? 'Learn Chinese' : greeting}
+			{fresh ? tr('Learn Chinese') : tr(greeting)}
 		</h1>
 	</div>
-	<div class="ml-auto flex shrink-0 items-center gap-2">
+	<div class="ms-auto flex shrink-0 items-center gap-2">
 		{#if !fresh}
 			<!-- the streak: gold once today counts, grey until then -->
 			<span
 				class="flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[15px] font-bold text-ink tabular-nums shadow-object"
-				title="{run.days} day{run.days === 1 ? '' : 's'} in a row · every {REST_EVERY} days studied earn a rest day{run.rest ? ` · ${run.rest} saved` : ''}"
-				aria-label="{run.days} day streak"
+				title="{trn(run.days, '{n} day in a row', '{n} days in a row')} · {tr('Every {n} days earn a rest day.', { n: REST_EVERY })}{run.rest ? ` ${trn(run.rest, '{n} rest day saved', '{n} rest days saved')}` : ''}"
+				aria-label={trn(run.days, '{n}-day streak', '{n}-day streak')}
 			>
 				<Flame class="size-[18px] {doneToday ? 'fill-gold text-gold' : 'text-muted'}" />{run.days}
-				{#if run.rest}<Snowflake class="ml-1 size-4 text-tone-4" />{run.rest}{/if}
+				{#if run.rest}<Snowflake class="ms-1 size-4 text-tone-4" />{run.rest}{/if}
 			</span>
 			<!-- today's goal: a ring that fills, then a check, then "2×" -->
 			<span
-				class="flex h-10 items-center gap-2 rounded-full border border-line bg-surface pr-3 pl-1 text-[14px] font-semibold text-ink tabular-nums shadow-object"
-				title="{doneToday} of {goal} cards today"
-				aria-label="{doneToday} of {goal} cards today"
+				class="flex h-10 items-center gap-2 rounded-full border border-line bg-surface pe-3 ps-1 text-[14px] font-semibold text-ink tabular-nums shadow-object"
+				title={tr('{doneToday} of {goal} cards today', { doneToday, goal })}
+				aria-label={tr('{doneToday} of {goal} cards today', { doneToday, goal })}
 			>
 				<span class="relative grid size-8 place-items-center">
 					<svg viewBox="0 0 32 32" class="absolute inset-0 size-8 -rotate-90" aria-hidden="true">
@@ -143,10 +144,10 @@
 					</svg>
 					{#if goalTimes >= 2}<span class="relative text-[10px] font-bold text-ok-ink">{goalTimes}×</span>{:else if goalTimes === 1}<Check class="relative size-3.5 text-ok-ink" strokeWidth={3.5} />{/if}
 				</span>
-				{goalTimes ? doneToday : `${doneToday}/${goal}`}<span class="hidden font-medium text-muted sm:inline">cards</span>
+				{goalTimes ? doneToday : `${doneToday}/${goal}`}<span class="hidden font-medium text-muted sm:inline">{tr('cards')}</span>
 			</span>
 		{/if}
-		<button type="button" class="{ICON_BUTTON} border border-line bg-surface shadow-object" aria-label="Settings" title="Settings" onclick={() => (settingsOpen = true)}><Settings class="size-5" /></button>
+		<button type="button" class="{ICON_BUTTON} border border-line bg-surface shadow-object" aria-label={tr('Settings')} title={tr('Settings')} onclick={() => (settingsOpen = true)}><Settings class="size-5" /></button>
 	</div>
 </header>
 
@@ -163,23 +164,23 @@
 				</div>
 				{#if weakAll.length}
 					<button type="button" class="{buttonClass('soft', 'md')} max-sm:w-full" onclick={() => practiseScope('meaning', 'weak')}>
-						Drill {drillN} shaky word{drillN === 1 ? '' : 's'}<span class="hidden font-medium text-muted sm:inline">· {drillMin} min</span>
+						{trn(drillN, 'Drill {n} shaky word', 'Drill {n} shaky words')}<span class="hidden font-medium text-muted sm:inline">· {tr('{n} min', { n: drillMin })}</span>
 					</button>
 				{/if}
 			</div>
 		{:else}
 			<div class="grid sm:grid-cols-[minmax(0,1fr)_300px]">
 				<div class="min-w-0 self-center p-5 sm:p-8">
-					<div class={eyebrow}>Today{#if plan.minutes}<span class="mx-1">·</span>about {plan.minutes} min{/if}</div>
+					<div class={eyebrow}>{tr('Today')}{#if plan.minutes}<span class="mx-1">·</span>{tr('about {n} min', { n: plan.minutes })}{/if}</div>
 					<h2 class="mt-2 mb-0 text-[28px] leading-[1.08] font-bold tracking-[-0.035em] text-ink sm:text-[40px]">{headline}</h2>
 					{#if fresh}
-						<p class="mt-2 mb-0 text-[15.5px] text-muted">Free, no account. Progress stays in this browser.</p>
+						<p class="mt-2 mb-0 text-[15.5px] text-muted">{tr('Free, no account. Progress stays in this browser.')}</p>
 					{/if}
 
 					{#if plan.fresh.length}
-						<div class="mt-5 flex flex-wrap gap-1.5" aria-label="New words today">
+						<div class="mt-5 flex flex-wrap gap-1.5" aria-label={tr('New words today')}>
 							{#each plan.fresh as w (w.s)}
-								<button type="button" onclick={() => playHskWord(w.s, w.p)} class="{LEARN_TILE} grid h-12 min-w-12 place-items-center px-2 text-[22px] font-semibold" aria-label="Play {w.s}"
+								<button type="button" onclick={() => playHskWord(w.s, w.p)} class="{LEARN_TILE} grid h-12 min-w-12 place-items-center px-2 text-[22px] font-semibold" aria-label={tr('Play {s}', { s: w.s })}
 									><Hanzi s={w.s} p={w.p} /></button
 								>
 							{/each}
@@ -189,13 +190,13 @@
 					<div class="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center">
 						{#if todo}
 							<button type="button" class="{buttonClass('primary', 'lg')} sm:min-w-52" onclick={() => practiseToday(topic)}>
-								{fresh ? 'Start' : 'Start today'}<ArrowRight class="size-[18px]" />
+								{fresh ? tr('Start') : tr('Start today')}<ArrowRight class="size-[18px]" />
 							</button>
 						{/if}
 						{#if fresh}
-							<a href="{base}/learn/tests/level" class={buttonClass('ghost', 'lg')}>Find my level</a>
+							<a href="{base}/learn/tests/level" class={buttonClass('ghost', 'lg')}>{tr('Find my level')}</a>
 						{:else}
-							<a href="{base}/learn/practice" class={buttonClass('ghost', 'lg')}>Other practice</a>
+							<a href="{base}/learn/practice" class={buttonClass('ghost', 'lg')}>{tr('Other practice')}</a>
 						{/if}
 					</div>
 				</div>
@@ -210,13 +211,13 @@
 		{#if !fresh}
 			<!-- three days back, today, three ahead: done days ticked, coming days with the reviews they hold -->
 			<div class="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line px-5 py-3.5 sm:px-8">
-				<ol class="m-0 flex list-none gap-1.5 p-0" aria-label="Three days back, today, three days ahead">
+				<ol class="m-0 flex list-none gap-1.5 p-0" aria-label={tr('Three days back, today, three days ahead')}>
 					{#each strip as { key, k } (key)}
 						{@const did = (d.hist[key] ?? 0) > 0}
 						{@const rested = run.rested.includes(key)}
 						{@const due = k < 0 ? ahead[-k - 1] : 0}
 						<li class="flex flex-col items-center gap-1">
-							<span class="text-[10.5px] font-semibold {k === 0 ? 'text-ink' : 'text-muted'}">{k === 0 ? 'Today' : dayLetter(key)}</span>
+							<span class="text-[10.5px] font-semibold {k === 0 ? 'text-ink' : 'text-muted'}">{k === 0 ? tr('Today') : dayLetter(key)}</span>
 							<span
 								class="grid size-8 place-items-center rounded-full text-[12px] font-bold tabular-nums {did
 									? 'bg-ok text-white'
@@ -229,15 +230,15 @@
 												: due
 													? 'text-ink ring-1 ring-line'
 													: 'ring-1 ring-line/70'}"
-								title={did ? `${key}: ${d.hist[key]} cards` : rested ? `${key}: rest day` : k > 0 ? `${key}: missed` : k === 0 ? `${key}: today` : `${key}: ${due} review${due === 1 ? '' : 's'} due`}
+								title={`${key}: ${did ? trn(d.hist[key], '{n} card', '{n} cards') : rested ? tr('rest day') : k > 0 ? tr('missed^day') : k === 0 ? tr('today') : trn(due, '{n} review due', '{n} reviews due')}`}
 							>
 								{#if did}<Check class="size-4" strokeWidth={3} />{:else if rested}<Snowflake class="size-4" />{:else if k < 0 && due}{due}{/if}
 							</span>
 						</li>
 					{/each}
 				</ol>
-				<dl class="m-0 ml-auto flex gap-6">
-					{#each [[learnedN.toLocaleString(), 'words learned'], [acc === null ? '–' : `${acc}%`, 'accuracy']] as [value, label] (label)}
+				<dl class="m-0 ms-auto flex gap-6">
+					{#each [[learnedN.toLocaleString(), tr('words learned')], [acc === null ? '–' : `${acc}%`, tr('accuracy')]] as [value, label] (label)}
 						<div class="text-[13px] text-muted">
 							<dd class="m-0 text-[16px] font-bold tracking-[-0.02em] text-ink tabular-nums">{value}</dd>
 							<dt>{label}</dt>
@@ -255,44 +256,44 @@
 			<div class="{LEARN_CARD_LINK} group relative flex flex-col overflow-hidden lg:col-span-7">
 				<div class="px-5 pt-5 pb-5 sm:px-6 sm:pt-6">
 					{#if topic.icon}<img src={topicIconSrc(topic.icon)} alt="" class="mb-3 size-16 rounded-2xl bg-sunk p-1.5 transition-transform duration-300 ease-spring group-hover:scale-105 dark:bg-[#d4d4d4]" />{/if}
-					<span class="{eyebrow} block">Continue · HSK {topic.level} · topic {topic.index + 1} of {chapter?.topics.length}</span>
-					<a href="{base}/learn/{topic.level}/{topic.index + 1}" class="mt-1 block truncate text-[21px] font-bold tracking-[-0.02em] text-ink no-underline after:absolute after:inset-0 after:content-['']">{topic.name}</a>
+					<span class="{eyebrow} block">{tr('Continue · HSK {level} · topic {n} of {n2}', { level: topic.level, n: topic.index + 1, n2: chapter?.topics.length })}</span>
+					<a href="{base}/learn/{topic.level}/{topic.index + 1}" class="mt-1 line-clamp-2 text-[21px] font-bold tracking-[-0.02em] text-ink no-underline after:absolute after:inset-0 after:content-['']">{tr(topic.name)}</a>
 					<span class="mt-3 block h-2 overflow-hidden rounded-full bg-line"><span class="block h-full rounded-full bg-ok" style="width:{(tStats.learned / tStats.total) * 100}%"></span></span>
-					<span class="mt-1.5 block text-[13px] text-muted">{tStats.learned} of {tStats.total} words{#if tStatus === 'ready' && !(done && extra)}<span class="mx-1">·</span>check ready{/if}</span>
+					<span class="mt-1.5 block text-[13px] text-muted">{trn(tStats.total, '{learned} of {n} word', '{learned} of {n} words', { learned: tStats.learned })}{#if tStatus === 'ready' && !(done && extra)}<span class="mx-1">·</span>{tr('check ready')}{/if}</span>
 					<!-- the topic's words: started ones in ink, the rest still faint -->
-					<span class="mt-4 flex flex-wrap gap-x-2.5 gap-y-1 font-zh text-[19px] leading-snug" lang="zh-CN" aria-label="Words in this topic">
+					<span class="mt-4 flex flex-wrap gap-x-2.5 gap-y-1 font-zh text-[19px] leading-snug" lang="zh-CN" aria-label={tr('Words in this topic')}>
 						{#each topic.words as w (w.s)}<span class={isLearned(cards[w.s]) ? 'text-ok-ink underline decoration-ok decoration-2 underline-offset-4' : 'text-muted'}>{w.s}</span>{/each}
 					</span>
 					{#if done && extra}
-						<button type="button" class="{buttonClass('primary', 'lg')} relative z-10 mt-5 w-full sm:w-auto sm:min-w-52" onclick={() => extra.run()}>{extra.label}<ArrowRight class="size-[18px]" /></button>
+						<button type="button" class="{buttonClass('primary', 'lg')} relative z-10 mt-5 w-full sm:w-auto sm:min-w-52" onclick={() => extra.run()}>{tr(extra.label)}<ArrowRight class="size-[18px]" /></button>
 					{/if}
 				</div>
 				{#if then.length}
 					<span class="mx-5 mt-auto flex items-center gap-2 border-t border-line py-3.5 sm:mx-6">
-						<span class="{eyebrow} mr-1">Then</span>
+						<span class="{eyebrow} me-1">{tr('Then')}</span>
 						{#each then as t (t.index)}
-							{#if t.icon}<img src={topicIconSrc(t.icon)} alt={t.name} title={t.name} loading="lazy" class="size-9 rounded-lg bg-sunk p-0.5 dark:bg-[#d4d4d4]" />{/if}
+							{#if t.icon}<img src={topicIconSrc(t.icon)} alt={tr(t.name)} title={tr(t.name)} loading="lazy" class="size-9 rounded-lg bg-sunk p-0.5 dark:bg-[#d4d4d4]" />{/if}
 						{/each}
-						<ArrowRight class="ml-auto size-5 text-muted transition-transform group-hover:translate-x-0.5" />
+						<ArrowRight class="ms-auto size-5 text-muted transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
 					</span>
 				{/if}
 			</div>
 
 			<section class="{LEARN_CARD} p-5 sm:p-6 lg:col-span-5">
 				<div class="mb-2 flex items-center justify-between">
-					<h3 class="m-0 text-[17px] font-bold text-ink">Needs work</h3>
+					<h3 class="m-0 text-[17px] font-bold text-ink">{tr('Needs work')}</h3>
 					<!-- once the day is done the drill is offered in the card above, not twice -->
-					{#if weak.length && !done}<button type="button" class="cursor-pointer border-0 bg-transparent text-[13px] font-semibold text-muted hover:text-ink" onclick={() => practiseScope('meaning', 'weak')}>Drill these →</button>{/if}
+					{#if weak.length && !done}<button type="button" class="cursor-pointer border-0 bg-transparent text-[13px] font-semibold text-muted hover:text-ink" onclick={() => practiseScope('meaning', 'weak')}>{tr('Drill these →')}</button>{/if}
 				</div>
 				{#if weak.length}
 					<ul class="m-0 grid list-none grid-cols-1 p-0">
 						{#each weak as { w, c } (w!.s)}
 							<li>
-								<button type="button" onclick={() => playHskWord(w!.s, w!.p)} class="group/w flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-0 py-1.5 text-left">
+								<button type="button" onclick={() => playHskWord(w!.s, w!.p)} class="group/w flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-0 py-1.5 text-start">
 									<Hanzi s={w!.s} p={w!.p} class="min-w-14 shrink-0 text-[22px] font-semibold" />
 									<span class="min-w-0 flex-1 truncate text-[14px] text-muted"><b class="font-semibold text-ink">{w!.y}</b> · <Meaning word={w!.s} level={w!.level} pinyin={w!.p} english={w!.m} /></span>
 									<!-- strength 0–5: how well it is held, so the list says why it is here -->
-									<span class="flex shrink-0 items-end gap-[2px]" title="Missed {c.x} time{c.x === 1 ? '' : 's'} · strength {c.b} of {MAX_BOX}" aria-label="Strength {c.b} of {MAX_BOX}, missed {c.x} times">
+									<span class="flex shrink-0 items-end gap-[2px]" title="{trn(c.x, 'Missed {n} time', 'Missed {n} times')} · {tr('Strength {n} of {all}', { n: c.b, all: MAX_BOX })}">
 										{#each Array.from({ length: MAX_BOX }, (_, i) => i) as i (i)}<span class="w-[3px] rounded-full {i < c.b ? 'bg-ink/70' : 'bg-line'}" style="height:{6 + i * 2}px"></span>{/each}
 									</span>
 									<Volume2 class="size-4 shrink-0 text-muted transition-colors group-hover/w:text-ink" />
@@ -303,7 +304,7 @@
 				{:else}
 					<div class="flex items-center gap-4">
 						<div class="h-[84px] w-[128px] shrink-0 overflow-hidden rounded-2xl"><CardArt id="hsk" /></div>
-						<p class="m-0 text-[14.5px] text-muted">Words you miss land here.</p>
+						<p class="m-0 text-[14.5px] text-muted">{tr('Words you miss land here.')}</p>
 					</div>
 				{/if}
 			</section>

@@ -9,6 +9,7 @@
 	import { buttonClass } from '$lib/ui';
 	import { playWordAudio, type Word } from '$lib/deck';
 	import type { TemplateOpts } from '$lib/deck';
+	import { tr, trn } from '$lib/tr';
 
 	let {
 		words = $bindable(),
@@ -62,24 +63,24 @@
 </script>
 
 {#if words.length === 0}
-	<p class="xhz-tint m-0 rounded-[24px] px-4 py-10 text-center text-[16px] text-muted">No words yet.</p>
+	<p class="xhz-tint m-0 rounded-[24px] px-4 py-10 text-center text-[16px] text-muted">{tr('No words yet.')}</p>
 {:else}
 	<div class="mb-3 flex min-h-9 flex-wrap items-center gap-2">
 		<h3 class="m-0 text-base font-semibold text-ink">
-			{words.length.toLocaleString()} word{words.length === 1 ? '' : 's'}
+			{trn(words.length, '{n} word', '{n} words')}
 		</h3>
 		{#if selected.size}
-			<span class="text-sm text-muted">· {selected.size} selected</span>
-			<button type="button" class="{buttonClass('secondary', 'sm')} ml-auto" onclick={() => (selected = new Set())}
-				>Clear</button
+			<span class="text-sm text-muted">{tr('· {n} selected', { n: selected.size })}</span>
+			<button type="button" class="{buttonClass('secondary', 'sm')} ms-auto" onclick={() => (selected = new Set())}
+				>{tr('Clear')}</button
 			>
 			<button
 				type="button"
 				class={buttonClass('danger', 'sm')}
-				onclick={deleteSelected}>Delete {selected.size}</button
+				onclick={deleteSelected}>{tr('Delete {n}', { n: selected.size })}</button
 			>
 		{:else if actions}
-			<div class="ml-auto flex gap-2">{@render actions()}</div>
+			<div class="ms-auto flex gap-2">{@render actions()}</div>
 		{/if}
 	</div>
 

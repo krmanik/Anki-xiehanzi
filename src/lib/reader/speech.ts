@@ -6,6 +6,7 @@
  */
 import { cancelLoading, synthesize, type Loading } from '$lib/dict/piperTts';
 import { toWav } from '$lib/dict/speechAudio';
+import { tr } from '../tr';
 
 export interface Part {
 	text: string;
@@ -46,7 +47,7 @@ function play(sound: Blob, mine: number): Promise<boolean> {
 		audio.onended = () => ok(mine === turn);
 		// Stopped by us, or by the phone: a call, headphones pulled out.
 		audio.onpause = () => audio.paused && !audio.ended && ok(false);
-		audio.onerror = () => no(new Error('The recording did not play.'));
+		audio.onerror = () => no(new Error(tr('The recording did not play.')));
 		if (audio.src) URL.revokeObjectURL(audio.src);
 		audio.src = url;
 		audio.play().catch((e) => (mine === turn ? no(e) : ok(false)));
@@ -113,7 +114,7 @@ async function sayWithDevice(part: Part, mine: number): Promise<boolean> {
 		u.lang = voice.lang;
 		u.rate = 0.9;
 		u.onend = () => ok(mine === turn);
-		u.onerror = (e) => (e.error === 'canceled' || e.error === 'interrupted' ? ok(false) : no(new Error('The voice did not start.')));
+		u.onerror = (e) => (e.error === 'canceled' || e.error === 'interrupted' ? ok(false) : no(new Error(tr('The voice did not start.'))));
 		speechSynthesis.speak(u);
 	});
 }

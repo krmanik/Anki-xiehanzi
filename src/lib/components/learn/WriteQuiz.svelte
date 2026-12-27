@@ -6,6 +6,7 @@
 <script lang="ts">
 	import { cssVar } from '$lib/ui/cssVar';
 	import { charDataLoader } from '$lib/ui/hanziCharData';
+	import { tr } from '$lib/tr';
 
 	let { word, size = 220, ondone }: { word: string; size?: number; ondone: (misses: number, gaveUp: boolean) => void } = $props();
 
@@ -80,7 +81,7 @@
 		></div>
 	{/each}
 </div>
-{#if missing}<p class="mt-3 text-center text-sm text-muted">No stroke data for this character. Skip it.</p>{/if}
+{#if missing}<p class="mt-3 text-center text-sm text-muted">{tr('No stroke data for this character. Skip it.')}</p>{/if}
 
 <style>
 	/* The 田 writing grid behind the canvas. */

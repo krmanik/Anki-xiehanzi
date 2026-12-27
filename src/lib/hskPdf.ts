@@ -29,6 +29,7 @@ import {
 	type ExportColumn,
 	type ExportContext
 } from '$lib/hskExport';
+import { tr } from './tr';
 
 // ---------------------------------------------------------------------------
 // Pure layout helpers
@@ -405,15 +406,15 @@ export async function buildHskPdf(
 	const colored = opts.colored ?? true;
 	const progress = opts.onProgress ?? (() => {});
 	const fields = pdfFieldsFor(opts.fields?.length ? opts.fields : DEFAULT_PDF_FIELDS);
-	if (!fields.length) throw new Error('Pick at least one column for the PDF.');
+	if (!fields.length) throw new Error(tr('Pick at least one column for the PDF.'));
 
 	const paper = opts.landscape ? LANDSCAPE : A4;
 	const contentWidth = paper.width - MARGIN.x * 2;
 
-	progress(0.02, 'Loading fonts…');
+	progress(0.02, tr('Loading fonts…'));
 	const bytes = await loadPdfFonts();
 
-	progress(0.2, 'Embedding fonts…');
+	progress(0.2, tr('Embedding fonts…'));
 	const doc = await PDFDocument.create();
 	doc.registerFontkit(fontkit);
 	// `subset: true` silently drops glyphs for this font once a page draws more
@@ -456,7 +457,7 @@ export async function buildHskPdf(
 		return m;
 	};
 
-	progress(0.25, 'Measuring columns…');
+	progress(0.25, tr('Measuring columns…'));
 	const values = entries.map((entry, i) => {
 		const row: Record<string, string> = {};
 		for (const f of fields) row[f.key] = f.get(entry, ctx, i);
@@ -573,12 +574,12 @@ export async function buildHskPdf(
 		drawTableHead();
 	};
 
-	progress(0.32, 'Laying out pages…');
+	progress(0.32, tr('Laying out pages…'));
 	newPage(true);
 
 	const total = entries.length || 1;
 	for (let i = 0; i < entries.length; i++) {
-		if (i % 200 === 0) progress(0.32 + (0.58 * i) / total, `Laying out ${i + 1} / ${total}…`);
+		if (i % 200 === 0) progress(0.32 + (0.58 * i) / total, `${tr('Laying out pages…')} ${i + 1} / ${total}`);
 
 		if (y - rowHeight < MARGIN.bottom + 12) newPage();
 
@@ -653,7 +654,7 @@ export async function buildHskPdf(
 		});
 	}
 
-	progress(0.94, 'Writing pages…');
+	progress(0.94, tr('Writing pages…'));
 	pages.forEach((p, i) => {
 		const label = `${i + 1} / ${pages.length}`;
 		const width = latin.widthOfTextAtSize(label, 7.5);
@@ -673,8 +674,8 @@ export async function buildHskPdf(
 		});
 	});
 
-	progress(0.98, 'Saving…');
+	progress(0.98, tr('Saving…'));
 	const out = await doc.save();
-	progress(1, 'Done');
+	progress(1, tr('Done'));
 	return out;
 }

@@ -42,6 +42,7 @@
 	import { colorizePinyinString, colorizeSentenceHanzi, toneOfPinyin } from '$lib/tone';
 	import Volume2 from '@lucide/svelte/icons/volume-2';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import { tr } from '$lib/tr';
 
 	let {
 		word,
@@ -196,9 +197,9 @@
 </script>
 
 {#if loading && !entry}
-	<p class="text-sm text-muted">Looking up {word}…</p>
+	<p class="text-sm text-muted">{tr('Looking up {word}…', { word })}</p>
 {:else if !entry}
-	<p class="text-sm text-muted">Nothing found for “{word}”.</p>
+	<p class="text-sm text-muted">{tr('Nothing found for “{word}”.', { word })}</p>
 {:else}
 	<article class="grid grid-cols-1 gap-4">
 		<!-- Header: the word, its readings, what it is -->
@@ -211,7 +212,7 @@
 							onclick={() => showChar(ch)}
 							class="rounded-lg px-1 text-6xl leading-none transition hover:bg-sunk tone{tones[i] ??
 								5}"
-							title="Show {ch} in full"
+							title={tr('Show {ch} in full', { ch })}
 						>
 							{ch}
 						</button>
@@ -219,7 +220,7 @@
 				</div>
 				{#if entry.traditional !== entry.simplified}
 					<p class="m-0 flex items-baseline gap-2">
-						<span class={label}>traditional</span>
+						<span class={label}>{tr('traditional')}</span>
 						<span class="text-2xl" lang="zh-Hant">{entry.traditional}</span>
 					</p>
 				{/if}
@@ -231,9 +232,9 @@
 				{#each levels as lvl (lvl)}
 					<span class="rounded-full bg-sunk px-2.5 py-0.5 text-xs font-medium text-ink">{lvl}</span>
 				{/each}
-				{#if band}<span class={chip}>{band}</span>{/if}
+				{#if band}<span class={chip}>{tr(band)}</span>{/if}
 				{#each posNames as pos (pos)}
-					<span class={chip}>{pos}</span>
+					<span class={chip}>{tr(pos)}</span>
 				{/each}
 			</div>
 			<div class="mt-4 flex flex-wrap gap-2">
@@ -242,7 +243,7 @@
 					onclick={() => speak(entry!.simplified, { pinyin: readings[0]?.syllable })}
 					class={buttonClass('primary')}
 				>
-					<Volume2 size={17} /> Listen
+					<Volume2 size={17} /> {tr('Listen')}
 				</button>
 				{#if actions}{@render actions()}{/if}
 			</div>
@@ -269,7 +270,7 @@
 										pinyin: reading.syllable,
 										skipRecording: reading.syllable !== readings[0]?.syllable
 									})}
-								aria-label="Play {reading.pinyinPlain}"
+								aria-label={tr('Play {pinyinPlain}', { pinyinPlain: reading.pinyinPlain })}
 								class="text-muted/70 transition hover:text-ink"
 							>
 								<Volume2 size={14} />
@@ -290,7 +291,7 @@
 
 			{#if entry.classifiers.length}
 				<p class="mt-4 flex flex-wrap items-baseline gap-2 text-sm">
-					<span class={label}>measure word</span>
+					<span class={label}>{tr('measure word')}</span>
 					{#each entry.classifiers as cl (cl)}
 						<span class="text-lg" lang="zh-Hans">{cl}</span>
 					{/each}
@@ -301,7 +302,7 @@
 		<!-- How it is written: every character, stroke by stroke -->
 		{#if glyphs.length}
 			<section class={panel}>
-				<h2 class={label}>Stroke order</h2>
+				<h2 class={label}>{tr('Stroke order')}</h2>
 				<div class="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-5 sm:justify-start">
 					<!-- Keyed by position, not by character: 妈妈 and 星星 repeat one. -->
 					{#each glyphs as glyph, i (i)}
@@ -317,7 +318,7 @@
 									type="button"
 									aria-expanded={openChar === glyph}
 									onclick={() => showChar(glyph)}
-									class="mt-auto flex w-full cursor-pointer items-center gap-1.5 rounded-card border px-2.5 py-2 text-left transition
+									class="mt-auto flex w-full cursor-pointer items-center gap-1.5 rounded-card border px-2.5 py-2 text-start transition
 									{openChar === glyph ? 'border-transparent bg-sunk' : 'border-line hover:border-accent'}"
 								>
 									<span class="text-xl leading-none" lang="zh-Hans">{glyph}</span>
@@ -342,7 +343,7 @@
 					class="scroll-mt-[190px] rounded-[24px] bg-sunk p-4 sm:rounded-tile sm:p-6"
 				>
 					<div class="mb-4 flex items-baseline gap-3">
-						<h2 class={label}>Character</h2>
+						<h2 class={label}>{tr('Character')}</h2>
 						<span class="text-xl" lang="zh-Hans">{openChar}</span>
 					</div>
 					<CharacterPanel
@@ -359,10 +360,10 @@
 		<!-- Sentences for the whole word -->
 		{#if sentences.length}
 			<section class={panel}>
-				<h2 class={label}>Example sentences</h2>
+				<h2 class={label}>{tr('Example sentences')}</h2>
 				<ul class="mt-3 grid gap-3">
 					{#each sentences as sentence, i (i)}
-						<li class="flex gap-3 border-l-2 border-line pl-3">
+						<li class="flex gap-3 border-s-2 border-line ps-3">
 							<span class="font-mono text-xs leading-7 text-muted/70">{i + 1}</span>
 							<div class="min-w-0">
 								<button
@@ -373,7 +374,7 @@
 											spacing: 0.055,
 											skipRecording: true
 										})}
-									class="text-left text-lg leading-snug"
+									class="text-start text-lg leading-snug"
 									lang="zh-Hans"
 								>
 									<!-- eslint-disable-next-line svelte/no-at-html-tags -->
@@ -381,11 +382,11 @@
 								</button>
 								{#if sentence.pinyin}
 									<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-									<p class="text-xs text-muted">
+									<p class="text-xs text-muted" lang="zh-Latn">
 										{@html colorizePinyinString(sentence.pinyin)}
 									</p>
 								{/if}
-								<p class="text-sm text-muted">{sentence.translation}</p>
+								<p class="text-sm text-muted" lang="en">{sentence.translation}</p>
 							</div>
 						</li>
 					{/each}
@@ -397,7 +398,7 @@
 						onclick={() => showSentences(word, sentenceLimit + SENTENCE_STEP, () => false)}
 						class="mt-3 rounded-full bg-sunk px-3 py-1.5 text-[13px] text-muted transition hover:text-ink disabled:opacity-40 font-semibold"
 					>
-						{loadingSentences ? 'Loading…' : 'Load more sentences'}
+						{loadingSentences ? tr('Loading…') : tr('Load more sentences')}
 					</button>
 				{/if}
 			</section>
@@ -406,14 +407,14 @@
 		<!-- Longer words built on this one -->
 		{#if compounds.length}
 			<section class={panel}>
-				<h2 class={label}>Words containing {entry.simplified}</h2>
+				<h2 class={label}>{tr('Words containing {simplified}', { simplified: entry.simplified })}</h2>
 				<ul class="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
 					{#each compounds as c (c.simplified)}
 						<li>
 							<button
 								type="button"
 								onclick={() => onOpenWord?.(c.simplified)}
-								class="flex w-full items-baseline gap-2 rounded-lg px-2 py-1.5 text-left transition hover:bg-sunk"
+								class="flex w-full items-baseline gap-2 rounded-lg px-2 py-1.5 text-start transition hover:bg-sunk"
 							>
 								<span class="text-lg" lang="zh-Hans">{c.simplified}</span>
 								<span class="text-xs text-muted">{c.pinyin}</span>

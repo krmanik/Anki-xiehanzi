@@ -31,6 +31,7 @@ import { toneOfPinyin } from '$lib/tone';
 import { A4, LANDSCAPE, INK, MARGIN, TONE, HAIRLINE, loadPdfFonts, splitRuns } from '$lib/hskPdf';
 import { drawPracticeCell, hexToColor, makeBreather, type PracticeGridStyle } from './pdfGrid';
 import { drawStrokeGlyph, loadStrokePaths } from './strokePaths';
+import { tr } from '../tr';
 
 export type PracticeGridSize = 'small' | 'medium' | 'large';
 export type PracticeOrientation = 'portrait' | 'landscape';
@@ -217,7 +218,7 @@ async function buildSentencePracticeSheet(
 
 	const text = words.join('');
 	const allChars = [...text].filter((ch) => !/\s/.test(ch));
-	if (!allChars.length) throw new Error('Add some text to practice.');
+	if (!allChars.length) throw new Error(tr('Add some text to practice.'));
 
 	const fontBytes = await loadPdfFonts();
 	const doc = await PDFDocument.create();
@@ -251,7 +252,7 @@ async function buildSentencePracticeSheet(
 		const c = seen.get(ch)!;
 		glyphs.push({ ch, ...c });
 	}
-	if (glyphs.every((g) => !g.strokes)) throw new Error('None of these characters have stroke data available.');
+	if (glyphs.every((g) => !g.strokes)) throw new Error(tr('None of these characters have stroke data available.'));
 
 	let page: PDFPage = doc.addPage([paper.width, paper.height]);
 	let y = paper.height - MARGIN.top;
@@ -421,7 +422,7 @@ export async function buildPracticeSheetPdf(
 			else unsupported.push(ch);
 		}
 	}
-	if (!rows.length) throw new Error('None of these characters have stroke data available.');
+	if (!rows.length) throw new Error(tr('None of these characters have stroke data available.'));
 
 	let page: PDFPage = doc.addPage([paper.width, paper.height]);
 	let y = paper.height - MARGIN.top;

@@ -50,6 +50,7 @@
 	import ReaderSettings from './ReaderSettings.svelte';
 	import TextView, { type Spot } from './TextView.svelte';
 	import WordsPanel from './WordsPanel.svelte';
+	import { tr, trn } from '$lib/tr';
 
 	interface Props {
 		id: string;
@@ -61,7 +62,7 @@
 		/** How far in the reader is, 0 to 1, each time it is saved. */
 		onread?: (share: number) => void;
 	}
-	let { id, onclose, back = 'Back to the shelf', about, onread }: Props = $props();
+	let { id, onclose, back, about, onread }: Props = $props();
 
 	let book = $state.raw<BookMeta>();
 	let content = $state.raw<BookContent>();
@@ -142,10 +143,10 @@
 	async function open() {
 		try {
 			const [b, c] = await Promise.all([getBook(id), getContent(id)]);
-			if (!b || !c) throw new BookError('This book is no longer on this device.');
+			if (!b || !c) throw new BookError(tr('This book is no longer on this device.'));
 			if (b.kind === 'pdf') {
 				const [file, pdf] = await Promise.all([getFile(id, 'file.pdf'), import('$lib/reader/pdf')]);
-				if (!file) throw new BookError('This book is no longer on this device.');
+				if (!file) throw new BookError(tr('This book is no longer on this device.'));
 				doc = await pdf.openPdf(await file.arrayBuffer());
 			}
 			book = { ...b, opened: Date.now() };
@@ -154,7 +155,7 @@
 			await to(Math.min(b.place.s, c.sections.length - 1), { b: b.place.b, i: b.place.i });
 			document.querySelector<HTMLElement>('[data-view]')?.focus({ preventScroll: true });
 		} catch (e) {
-			error = e instanceof BookError ? e.message : 'This book could not be opened.';
+			error = e instanceof BookError ? e.message : tr('This book could not be opened.');
 		}
 	}
 
@@ -309,7 +310,7 @@
 	/** The page on screen, from 0. */
 	const now = $derived(doc ? at : Math.min(total - 1, (numbers.starts[at] ?? 0) + (pos?.page ?? 0)));
 	const contents = $derived(
-		content?.toc.length ? content.toc : doc || count < 2 ? [] : content!.sections.map((_, i) => ({ title: `Part ${i + 1}`, at: i }))
+		content?.toc.length ? content.toc : doc || count < 2 ? [] : content!.sections.map((_, i) => ({ title: tr('Part {n}', { n: i + 1 }), at: i }))
 	);
 	const chapterAt = (i: number) => contents.findLast((c) => c.at <= i)?.title ?? '';
 	function jump(n: number) {
@@ -476,7 +477,7 @@
 	const fades = $derived(`transition-opacity duration-200 ${calm ? 'pointer-events-none opacity-0' : ''}`);
 </script>
 
-<svelte:head><title>{book ? `${book.title} · Reader` : 'Reader'} · Anki-xiehanzi</title></svelte:head>
+<svelte:head><title>{book ? tr('{title} · Reader', { title: book.title }) : tr('Reader')} · Anki-xiehanzi</title></svelte:head>
 <svelte:window {onkeydown} bind:innerWidth={screenW} bind:innerHeight={screenH} />
 
 <div
@@ -488,8 +489,8 @@
 	<header class="relative z-10 shrink-0 border-b bg-surface transition-colors {calm ? 'border-transparent' : 'border-line'}">
 		<div class="grid h-13 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 px-1 sm:h-14 sm:grid-cols-[1fr_minmax(0,auto)_1fr] sm:px-3 [@media(max-height:480px)]:h-11 {fades}" inert={calm}>
 			<div class="flex items-center gap-1">
-				<button type="button" class="{ICON_BUTTON} size-11 sm:size-10" aria-label={back} onclick={onclose}><ArrowLeft class="size-5" /></button>
-				<span class="hidden sm:contents"><button type="button" class="{tool} {showContents ? on : ''}" aria-label="Contents" aria-pressed={showContents} disabled={!contents.length && !doc} onclick={() => panel('contents')}><TableOfContents class="size-[19px]" /></button></span>
+				<button type="button" class="{ICON_BUTTON} size-11 sm:size-10" aria-label={back ?? tr('Back to the shelf')} onclick={onclose}><ArrowLeft class="size-5" /></button>
+				<span class="hidden sm:contents"><button type="button" class="{tool} {showContents ? on : ''}" aria-label={tr('Contents')} aria-pressed={showContents} disabled={!contents.length && !doc} onclick={() => panel('contents')}><TableOfContents class="size-[19px]" /></button></span>
 			</div>
 			<div class="min-w-0 px-1 sm:px-3 sm:text-center" lang="zh-Hans">
 				<p class="m-0 truncate text-[15px] leading-tight font-semibold text-ink">{book?.title ?? ''}</p>
@@ -497,23 +498,23 @@
 			</div>
 			<div class="flex items-center justify-end sm:gap-1">
 				{#if doc}
-					<button type="button" class={tool} onclick={flip} disabled={at < 0} aria-label={asPage ? 'Show as text' : 'Show the pages'}>
-						{#if asPage}<Type class="size-[18px]" /><span class="hidden md:inline">Text</span>{:else}<FileText class="size-[18px]" /><span class="hidden md:inline">Pages</span>{/if}
+					<button type="button" class={tool} onclick={flip} disabled={at < 0} aria-label={asPage ? tr('Show as text') : tr('Show the pages')}>
+						{#if asPage}<Type class="size-[18px]" /><span class="hidden md:inline">{tr('Text')}</span>{:else}<FileText class="size-[18px]" /><span class="hidden md:inline">{tr('Pages')}</span>{/if}
 					</button>
 				{/if}
-				<button type="button" class="{tool} {listening ? on : ''}" aria-pressed={listening} aria-label={listening ? 'Stop reading aloud' : 'Read aloud'} onclick={listen} disabled={at < 0}>
+				<button type="button" class="{tool} {listening ? on : ''}" aria-pressed={listening} aria-label={listening ? tr('Stop reading aloud') : tr('Read aloud')} onclick={listen} disabled={at < 0}>
 					{#if listening}<Square class="size-4 fill-current" />{:else}<Volume2 class="size-[19px]" />{/if}
-					{#if noVoice}<span class="text-[13px] whitespace-nowrap" role="status">No voice</span>{/if}
+					{#if noVoice}<span class="text-[13px] whitespace-nowrap" role="status">{tr('No voice')}</span>{/if}
 				</button>
-				<button type="button" class="{tool} {showWords ? on : ''}" aria-label="Words on this page" aria-pressed={showWords} onclick={() => panel('words')} disabled={!words.length}>
-					<Languages class="size-[18px]" />{#if words.length && fresh}<span class="tabular-nums">{fresh}<span class="hidden lg:inline">{` new word${fresh === 1 ? '' : 's'}`}</span></span>{/if}
+				<button type="button" class="{tool} {showWords ? on : ''}" aria-label={tr('Words on this page')} aria-pressed={showWords} onclick={() => panel('words')} disabled={!words.length}>
+					<Languages class="size-[18px]" />{#if words.length && fresh}<span class="tabular-nums">{fresh}<span class="hidden lg:inline">{` ${trn(fresh, 'new word', 'new words')}`}</span></span>{/if}
 				</button>
-				{#if about}<button type="button" class={tool} aria-label="About this text" onclick={() => ((pop = null), (sheet = 'about'))}><Info class="size-[19px]" /></button>{/if}
-				<button type="button" class="{tool} {sheet === 'settings' ? on : ''}" data-settings aria-label="Reading settings" aria-expanded={sheet === 'settings'} onclick={() => ((pop = null), (sheet = sheet === 'settings' ? null : 'settings'))}><ALargeSmall class="size-[22px]" /></button>
+				{#if about}<button type="button" class={tool} aria-label={tr('About this text')} onclick={() => ((pop = null), (sheet = 'about'))}><Info class="size-[19px]" /></button>{/if}
+				<button type="button" class="{tool} {sheet === 'settings' ? on : ''}" data-settings aria-label={tr('Reading settings')} aria-expanded={sheet === 'settings'} onclick={() => ((pop = null), (sheet = sheet === 'settings' ? null : 'settings'))}><ALargeSmall class="size-[22px]" /></button>
 			</div>
 		</div>
 		{#if calm}
-			<button type="button" transition:fade={{ duration: 200 }} class="absolute inset-0 cursor-pointer border-0 bg-transparent px-10 text-center text-[12.5px] font-medium text-muted" aria-label="Show the bars" onclick={() => (bars = true)} lang="zh-Hans"><span class="line-clamp-1">{title || book?.title}</span></button>
+			<button type="button" transition:fade={{ duration: 200 }} class="absolute inset-0 cursor-pointer border-0 bg-transparent px-10 text-center text-[12.5px] font-medium text-muted" aria-label={tr('Show the bars')} onclick={() => (bars = true)} lang="zh-Hans"><span class="line-clamp-1">{title || book?.title}</span></button>
 		{/if}
 		{#if sheet === 'settings'}<ReaderSettings page={asPage} pages={book?.kind !== 'subtitle'} onclose={() => sheet === 'settings' && (sheet = null)} />{/if}
 	</header>
@@ -523,15 +524,16 @@
 			<ContentsPanel entries={contents} {at} {doc} {count} docked={roomy} onjump={chapter} onclose={() => panel('contents')} />
 		{/if}
 		{#if showWords && book}
-			<WordsPanel title={doc ? 'Words on this page' : 'Words in this part'} {words} saved={book.words} docked={roomy} onsave={save} onopen={(w) => (full = w)} ondeck={deck} onclose={() => panel('words')} />
+			<WordsPanel title={doc ? tr('Words on this page') : tr('Words in this part')} {words} saved={book.words} docked={roomy} onsave={save} onopen={(w) => (full = w)} ondeck={deck} onclose={() => panel('words')} />
 		{/if}
 		<div class="flex min-w-0 flex-1 flex-col">
-			<div class="relative min-h-0 flex-1">
+			<!-- Chinese pages follow each other to the right, also for a reader of Arabic. -->
+			<div class="relative min-h-0 flex-1" dir="ltr">
 				{#if error}
 					<div class="grid h-full place-items-center p-6 text-center">
 						<div>
 							<p class="mt-0 mb-4 text-lg text-ink" role="alert">{error}</p>
-							<button type="button" class={buttonClass('primary')} onclick={onclose}>{back}</button>
+							<button type="button" class={buttonClass('primary')} onclick={onclose}>{back ?? tr('Back to the shelf')}</button>
 						</div>
 					</div>
 				{:else if at < 0}
@@ -562,33 +564,33 @@
 					>
 						{#snippet foot()}
 							{#if at + 1 < count && limit >= blocks.length}
-								<div class="mt-10 flex justify-center"><button type="button" class={buttonClass('primary', 'lg')} onclick={() => edge(1)}>{doc || content!.sections[at + 1].title === title ? 'Next page' : content!.sections[at + 1].title}<ChevronRight class="size-5 shrink-0" /></button></div>
+								<div class="mt-10 flex justify-center"><button type="button" class={buttonClass('primary', 'lg')} onclick={() => edge(1)}>{doc || content!.sections[at + 1].title === title ? tr('Next page') : content!.sections[at + 1].title}<ChevronRight class="size-5 shrink-0" /></button></div>
 							{/if}
 						{/snippet}
 					</TextView>
-					{#if !blocks.length}<p class="pointer-events-none absolute inset-0 m-0 grid place-items-center text-muted">No text on this page.</p>{/if}
+					{#if !blocks.length}<p class="pointer-events-none absolute inset-0 m-0 grid place-items-center text-muted">{tr('No text on this page.')}</p>{/if}
 				{/if}
-				{#if dictionaryFailed}<p class="absolute inset-x-4 top-3 m-0 mx-auto max-w-[520px] rounded-card bg-err-soft px-4 py-2 text-err-ink shadow-raised" role="alert">The dictionary could not load. <button type="button" class={buttonClass('text', 'sm')} onclick={() => (asPage ? arrive(at) : show(at, view?.held()))}>Try again</button></p>{/if}
+				{#if dictionaryFailed}<p class="absolute inset-x-4 top-3 m-0 mx-auto max-w-[520px] rounded-card bg-err-soft px-4 py-2 text-err-ink shadow-raised" role="alert">{tr('The dictionary could not load.')} <button type="button" class={buttonClass('text', 'sm')} onclick={() => (asPage ? arrive(at) : show(at, view?.held()))}>{tr('Try again')}</button></p>{/if}
 			</div>
 
 			{#if total > 1 && at >= 0}
-				<nav aria-label="Pages" class="relative shrink-0">
+				<nav aria-label={tr('Pages')} class="relative shrink-0" dir="ltr">
 					<div class="mx-auto flex h-12 max-w-[820px] items-center gap-1 px-1 sm:gap-2 sm:px-3 [@media(max-height:480px)]:h-10 {fades}" inert={calm}>
-						<button type="button" class="{tool} sm:hidden" aria-label="Contents" disabled={!contents.length && !doc} onclick={() => panel('contents')}><TableOfContents class="size-[19px]" /></button>
-						<button type="button" class="{ICON_BUTTON} size-11 sm:size-10" aria-label="Previous page" disabled={now <= 0} onclick={() => go(-1)}><ChevronLeft class="size-5 {now <= 0 ? 'opacity-30' : ''}" /></button>
-						<PageSlider page={now} {total} label={(n) => chapterAt(doc ? n : findPage(numbers.starts, n).s) || 'Page'} onjump={jump} />
+						<button type="button" class="{tool} sm:hidden" aria-label={tr('Contents')} disabled={!contents.length && !doc} onclick={() => panel('contents')}><TableOfContents class="size-[19px]" /></button>
+						<button type="button" class="{ICON_BUTTON} size-11 sm:size-10" aria-label={tr('Previous page')} disabled={now <= 0} onclick={() => go(-1)}><ChevronLeft class="size-5 {now <= 0 ? 'opacity-30' : ''}" /></button>
+						<PageSlider page={now} {total} label={(n) => chapterAt(doc ? n : findPage(numbers.starts, n).s) || tr('Page')} onjump={jump} />
 						<span data-pages class="min-w-14 shrink-0 text-center text-[13px] font-medium text-muted tabular-nums">{now + 1} / {total}</span>
-						<button type="button" class="{ICON_BUTTON} size-11 sm:size-10" aria-label="Next page" disabled={now + 1 >= total} onclick={() => go(1)}><ChevronRight class="size-5 {now + 1 >= total ? 'opacity-30' : ''}" /></button>
+						<button type="button" class="{ICON_BUTTON} size-11 sm:size-10" aria-label={tr('Next page')} disabled={now + 1 >= total} onclick={() => go(1)}><ChevronRight class="size-5 {now + 1 >= total ? 'opacity-30' : ''}" /></button>
 						{#if asPage}
-							<div class="hidden items-center border-l border-line pl-2 sm:flex">
-								<button type="button" class="{ICON_BUTTON} size-10" aria-label="Smaller" disabled={prefs.data.zoom <= 0.5} onclick={() => zoom(prefs.data.zoom / 1.2)}><Minus class="size-[18px]" /></button>
-								<button type="button" class="{tool} !min-w-14 !px-1 text-[13px] tabular-nums" aria-label="Fit the width" onclick={() => zoom(1)}>{Math.round(prefs.data.zoom * 100)}%</button>
-								<button type="button" class="{ICON_BUTTON} size-10" aria-label="Bigger" disabled={prefs.data.zoom >= 4} onclick={() => zoom(prefs.data.zoom * 1.2)}><Plus class="size-[18px]" /></button>
+							<div class="hidden items-center border-s border-line ps-2 sm:flex">
+								<button type="button" class="{ICON_BUTTON} size-10" aria-label={tr('Smaller')} disabled={prefs.data.zoom <= 0.5} onclick={() => zoom(prefs.data.zoom / 1.2)}><Minus class="size-[18px]" /></button>
+								<button type="button" class="{tool} !min-w-14 !px-1 text-[13px] tabular-nums" aria-label={tr('Fit the width')} onclick={() => zoom(1)}>{Math.round(prefs.data.zoom * 100)}%</button>
+								<button type="button" class="{ICON_BUTTON} size-10" aria-label={tr('Bigger')} disabled={prefs.data.zoom >= 4} onclick={() => zoom(prefs.data.zoom * 1.2)}><Plus class="size-[18px]" /></button>
 							</div>
 						{/if}
 					</div>
 					{#if calm}
-						<button type="button" transition:fade={{ duration: 200 }} class="absolute inset-0 cursor-pointer border-0 bg-transparent text-center text-[12.5px] font-medium text-muted tabular-nums" aria-label="Show the bars" onclick={() => (bars = true)}>{now + 1} / {total}</button>
+						<button type="button" transition:fade={{ duration: 200 }} class="absolute inset-0 cursor-pointer border-0 bg-transparent text-center text-[12.5px] font-medium text-muted tabular-nums" aria-label={tr('Show the bars')} onclick={() => (bars = true)}>{now + 1} / {total}</button>
 					{/if}
 				</nav>
 			{/if}
@@ -620,11 +622,11 @@
 			{#snippet actions()}
 				{@const word = full!}
 				{@const on = saved.has(word)}
-				<button type="button" class={buttonClass(on ? 'soft' : 'secondary', 'sm')} onclick={() => save([word], !on)}>{#if on}<BookmarkCheck class="size-4" />Saved{:else}<Bookmark class="size-4" />Save{/if}</button>
+				<button type="button" class={buttonClass(on ? 'soft' : 'secondary', 'sm')} onclick={() => save([word], !on)}>{#if on}<BookmarkCheck class="size-4" />{tr('Saved')}{:else}<Bookmark class="size-4" />{tr('Save')}{/if}</button>
 				{#if learning(word)}
-					<span class={buttonClass('soft', 'sm')}><Check class="size-4" />In Learn</span>
+					<span class={buttonClass('soft', 'sm')}><Check class="size-4" />{tr('In Learn')}</span>
 				{:else if onPath(word)}
-					<button type="button" class={buttonClass('secondary', 'sm')} title="Add it to today's Learn reviews" onclick={() => progress.addWord(word)}><GraduationCap class="size-4" />Learn it</button>
+					<button type="button" class={buttonClass('secondary', 'sm')} title={tr("Add it to today's Learn reviews")} onclick={() => progress.addWord(word)}><GraduationCap class="size-4" />{tr('Learn it')}</button>
 				{/if}
 			{/snippet}
 		</WordEntry>

@@ -23,6 +23,8 @@
 	import Download from '@lucide/svelte/icons/download';
 	import Palette from '@lucide/svelte/icons/palette';
 	import Search from '@lucide/svelte/icons/search';
+	import { tr, trn } from '$lib/tr';
+	import T from '$lib/components/T.svelte';
 
 	let { data } = $props();
 	let full = $state<Radical[] | null>(null);
@@ -84,10 +86,10 @@
 {/if}
 
 <section class="mx-auto max-w-[1180px] px-4 pb-8 sm:px-7">
-	<PageHeader title="The 214 radicals" subtitle="Meaning, readings, stroke order and the characters built from each.">
+	<PageHeader title={tr('The 214 radicals')} subtitle={tr('Meaning, readings, stroke order and the characters built from each.')}>
 		{#snippet actions()}
 			<Button onclick={() => (building = true)} disabled={!full}>
-				<Download class="size-[18px]" /> Get the deck
+				<Download class="size-[18px]" /> {tr('Get the deck')}
 			</Button>
 		{/snippet}
 	</PageHeader>
@@ -95,31 +97,31 @@
 	<div class="sticky top-[76px] z-30 sm:top-[84px] rounded-[20px] bg-surface/90 p-2.5 shadow-raised backdrop-blur-md sm:rounded-[24px] sm:p-3">
 		<div class="flex flex-wrap items-center gap-2">
 			<div class="relative min-w-[220px] flex-1">
-				<Search class="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted" />
+				<Search class="pointer-events-none absolute top-1/2 start-3.5 size-[18px] -translate-y-1/2 text-muted" />
 				<input
 					bind:value={query}
 					type="search"
-					placeholder="Radical, pinyin, meaning or a character"
-					aria-label="Search radicals"
-					class="{field} w-full pl-10"
+					placeholder={tr('Radical, pinyin, meaning or a character')}
+					aria-label={tr('Search radicals')}
+					class="{field} w-full ps-10"
 				/>
 			</div>
 
-			<select bind:value={sort} aria-label="Sort order" class="{field} pr-9">
+			<select bind:value={sort} aria-label={tr('Sort order')} class="{field} pe-9">
 				{#each RADICAL_SORTS as mode (mode.value)}
-					<option value={mode.value}>{mode.label}</option>
+					<option value={mode.value}>{tr(mode.label)}</option>
 				{/each}
 			</select>
 
 			<button type="button" onclick={() => (colorize = !colorize)} aria-pressed={colorize} class="{buttonClass(colorize ? 'secondary' : 'soft')} min-h-12">
-				<Palette class="size-4" /> Tone colours
+				<Palette class="size-4" /> {tr('Tone colours')}
 			</button>
 		</div>
 
 		{#if counts.length}
-			<div class="xhz-seg mt-2.5 max-w-full flex-nowrap overflow-x-auto sm:flex-wrap sm:overflow-visible" role="group" aria-label="Stroke count">
+			<div class="xhz-seg mt-2.5 max-w-full flex-nowrap overflow-x-auto sm:flex-wrap sm:overflow-visible" role="group" aria-label={tr('Stroke count')}>
 				<button type="button" onclick={() => (strokes = null)} aria-pressed={strokes === null} class="shrink-0">
-					All
+					{tr('All')}
 				</button>
 				{#each counts as n (n)}
 					<button
@@ -127,7 +129,7 @@
 						onclick={() => (strokes = strokes === n ? null : n)}
 						aria-pressed={strokes === n}
 						class="min-w-9 shrink-0 justify-center px-2.5! tabular-nums"
-						title="{n} stroke{n === 1 ? '' : 's'}"
+						title={trn(n, '{n} stroke', '{n} strokes')}
 					>
 						{n}
 					</button>
@@ -137,7 +139,7 @@
 	</div>
 
 	{#if error}
-		<p class="mt-10 text-sm text-err-ink">Could not load the radicals: {error}</p>
+		<p class="mt-10 text-sm text-err-ink">{tr('Could not load the radicals: {error}', { error })}</p>
 	{:else}
 		{#if current && full}
 			<div class="mt-6 scroll-mt-[150px]" bind:this={panel}>
@@ -145,7 +147,7 @@
 			</div>
 		{/if}
 
-		<SectionLabel as="p" class="mt-6">{visible.length} of {radicals.length} radicals</SectionLabel>
+		<SectionLabel as="p" class="mt-6">{tr('{n} of {all} radicals', { n: visible.length, all: radicals.length })}</SectionLabel>
 
 		<div
 			class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7"
@@ -162,20 +164,20 @@
 
 		{#if !visible.length}
 			<p class="mt-8 text-sm text-muted">
-				Nothing matches “{query}”.
+				{tr('Nothing matches “{query}”.', { query })}
 				<button class="underline" type="button" onclick={() => { query = ''; strokes = null; }}>
-					Clear the filters
+					{tr('Clear the filters')}
 				</button>
 			</p>
 		{/if}
 
 		<p class="mt-10 border-t border-line pt-4 text-xs leading-relaxed text-muted">
-			Readings from
-			<a class="underline" href="https://en.wikipedia.org/wiki/Kangxi_radicals">Wikipedia</a>, example
-			glosses from CC-CEDICT, glyph images from
-			<a class="underline" href="https://www.zdic.net/">漢典 zdic.net</a>. Stroke order by
-			<a class="underline" href="https://hanziwriter.org/">Hanzi Writer</a>. Want them as flashcards?
-			<a class="underline" href="{base}/hsk">See the decks</a>.
+			<T k={'Readings from {wikipedia}, examples from CC-CEDICT, old forms from {zdic}, stroke order by {writer}.'}>
+				{#snippet wikipedia()}<a class="underline" href="https://en.wikipedia.org/wiki/Kangxi_radicals">Wikipedia</a>{/snippet}
+				{#snippet zdic()}<a class="underline" href="https://www.zdic.net/">漢典 zdic.net</a>{/snippet}
+				{#snippet writer()}<a class="underline" href="https://hanziwriter.org/">Hanzi Writer</a>{/snippet}
+			</T>
+			<a class="underline" href="{base}/decks">{tr('Get them as flashcards')}</a>
 		</p>
 	{/if}
 </section>

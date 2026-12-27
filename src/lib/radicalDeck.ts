@@ -18,6 +18,7 @@
 import { STANDARD_TONES } from './tonePresets';
 import { toneOfPinyin } from './tone';
 import type { Radical, RadicalExample } from './radicals';
+import { msg } from './tr';
 
 /**
  * The deck ships in two editions. They are separate note types on purpose: the
@@ -31,8 +32,8 @@ export type Edition = 'free' | 'premium';
 export type RadicalCardType = 'recognize' | 'write';
 
 export const RADICAL_CARD_TYPES: { value: RadicalCardType; name: string; label: string }[] = [
-	{ value: 'recognize', name: 'Recognize', label: 'Recognition — glyph on the front' },
-	{ value: 'write', name: 'Write', label: 'Writing — produce it from the meaning' }
+	{ value: 'recognize', name: msg('Recognize'), label: 'Recognition — glyph on the front' },
+	{ value: 'write', name: msg('Write'), label: 'Writing — produce it from the meaning' }
 ];
 
 /**

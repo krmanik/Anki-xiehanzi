@@ -8,6 +8,7 @@
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { activeEntry, withBase, type NavItem } from '$lib/nav';
 	import { NAV_ICONS } from './navIcons';
+	import { tr } from '$lib/tr';
 
 	let {
 		item,
@@ -56,14 +57,14 @@
 			: 'bg-transparent text-muted hover:bg-sunk hover:text-ink'}"
 		onclick={() => (open = !open)}
 	>
-		{item.label}
+		{tr(item.label)}
 		<ChevronDown class="size-4 transition-transform {open ? 'rotate-180' : ''}" aria-hidden="true" />
 	</button>
 
 	{#if open}
 		<div
 			id={panelId}
-			class="absolute top-full left-0 z-50 mt-3 w-72 origin-top-left rounded-panel bg-surface p-2 shadow-raised motion-safe:animate-[xhz-pop_0.3s_var(--ease-spring)]"
+			class="absolute top-full start-0 z-50 mt-3 w-72 origin-top-left rtl:origin-top-right rounded-panel bg-surface p-2 shadow-raised motion-safe:animate-[xhz-pop_0.3s_var(--ease-spring)]"
 		>
 			<ul class="m-0 flex list-none flex-col gap-0.5 p-0">
 				{#each item.children ?? [] as child (child.path)}
@@ -79,8 +80,8 @@
 						>
 							<span class="grid size-9 shrink-0 place-items-center rounded-xl bg-sunk text-ink [&_svg]:size-[18px]" aria-hidden="true"><Icon /></span>
 							<span class="min-w-0">
-								<span class="block text-[15px] font-semibold text-ink">{child.label}</span>
-								{#if child.blurb}<span class="block text-[13px] text-muted">{child.blurb}</span>{/if}
+								<span class="block text-[15px] font-semibold text-ink">{tr(child.label)}</span>
+								{#if child.blurb}<span class="block text-[13px] text-muted">{tr(child.blurb)}</span>{/if}
 							</span>
 						</a>
 					</li>

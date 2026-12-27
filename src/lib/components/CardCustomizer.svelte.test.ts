@@ -93,20 +93,20 @@ describe('CardCustomizer — fields shown inline', () => {
 		render(CardCustomizer, { props: baseProps() });
 
 		// Pinyin is not on the front yet.
-		const pinyinFront = screen.getByLabelText('Pinyin front') as HTMLInputElement;
+		const pinyinFront = screen.getByLabelText('Pinyin: Front') as HTMLInputElement;
 		expect(pinyinFront.checked).toBe(false);
 		await user.click(pinyinFront);
-		expect((screen.getByLabelText('Pinyin front') as HTMLInputElement).checked).toBe(true);
+		expect((screen.getByLabelText('Pinyin: Front') as HTMLInputElement).checked).toBe(true);
 	});
 
 	it('collapses and expands the fields block', async () => {
 		const user = userEvent.setup();
 		render(CardCustomizer, { props: baseProps() });
-		expect(screen.getByLabelText('Pinyin front')).toBeInTheDocument();
+		expect(screen.getByLabelText('Pinyin: Front')).toBeInTheDocument();
 		await user.click(screen.getByText('Fields — front / back'));
-		expect(screen.queryByLabelText('Pinyin front')).toBeNull();
+		expect(screen.queryByLabelText('Pinyin: Front')).toBeNull();
 		await user.click(screen.getByText('Fields — front / back'));
-		expect(screen.getByLabelText('Pinyin front')).toBeInTheDocument();
+		expect(screen.getByLabelText('Pinyin: Front')).toBeInTheDocument();
 	});
 });
 
@@ -132,9 +132,9 @@ describe('CardCustomizer — card-type switcher', () => {
 		render(CardCustomizer, { props });
 
 		// Header reflects the active card; both card-type tabs are present.
-		expect(screen.getByRole('heading', { name: /Advanced Card Designer — Card 1/ })).toBeInTheDocument();
+		expect(screen.getByRole('heading', { name: /Advanced card designer.*Card 1/ })).toBeInTheDocument();
 		await user.click(screen.getByRole('button', { name: 'Card 2' }));
-		expect(screen.getByRole('heading', { name: /Advanced Card Designer — Card 2/ })).toBeInTheDocument();
+		expect(screen.getByRole('heading', { name: /Advanced card designer.*Card 2/ })).toBeInTheDocument();
 	});
 
 	it('hides the switcher when there is a single card type', () => {

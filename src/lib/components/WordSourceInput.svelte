@@ -14,6 +14,8 @@
 		wordsByYct,
 		type Word
 	} from '$lib/deck';
+	import { msg, tr, trn } from '$lib/tr';
+	import T from '$lib/components/T.svelte';
 
 	let {
 		words = $bindable(),
@@ -36,9 +38,9 @@
 	const PROGRESS_STRIDE = 25;
 
 	const selectionTypes = [
-		{ value: 'Word', name: 'Type words' },
-		{ value: 'Paragraph', name: 'Paste text' },
-		{ value: 'File', name: 'File' },
+		{ value: 'Word', name: msg('Type words') },
+		{ value: 'Paragraph', name: msg('Paste text') },
+		{ value: 'File', name: msg('File') },
 		{ value: 'HSK', name: 'HSK' },
 		{ value: 'BCT', name: 'BCT' },
 		{ value: 'YCT', name: 'YCT' }
@@ -70,7 +72,7 @@
 		}
 		appendWords(added);
 		wordValue = failed.join(' ');
-		wordStatus = failed.length ? `Not found: ${failed.join(', ')}` : '';
+		wordStatus = failed.length ? tr('Not found: {join}', { join: failed.join(', ') }) : '';
 	}
 
 	// ---- file ----
@@ -79,7 +81,7 @@
 	let fileProcessing = $state(false);
 
 	async function generateWords(file: File) {
-		fileStatus = 'Processing...';
+		fileStatus = tr('Processing...');
 		fileProcessing = true;
 		fileProgress = 0;
 		const text = await file.text();
@@ -99,7 +101,7 @@
 		appendWords(added);
 		fileProgress = 100;
 		fileProcessing = false;
-		fileStatus = 'Completed';
+		fileStatus = tr('Completed');
 		ondone?.();
 	}
 
@@ -147,11 +149,11 @@
 		if (hskProcessing || selectedLevels.size === 0) return;
 		hskProcessing = true;
 		hskProgress = 0;
-		hskStatus = 'Loading word list…';
+		hskStatus = tr('Loading word list…');
 		try {
 			const count = await addWordList(await wordsByLevel([...selectedLevels]));
 			hskProgress = 100;
-			hskStatus = `Added ${count} words.`;
+			hskStatus = trn(count, 'Added {n} word.', 'Added {n} words.');
 		} finally {
 			hskProcessing = false;
 		}
@@ -173,11 +175,11 @@
 		importedFrom = pending.label;
 		hskProcessing = true;
 		hskProgress = 0;
-		hskStatus = `Loading ${pending.label}…`;
+		hskStatus = tr('Loading {label}…', { label: pending.label });
 		try {
 			const count = await addWordList(pending.words);
 			hskProgress = 100;
-			hskStatus = `Added ${count} words from ${pending.label}.`;
+			hskStatus = trn(count, 'Added {n} word from {list}.', 'Added {n} words from {list}.', { list: pending.label });
 		} finally {
 			hskProcessing = false;
 		}
@@ -229,7 +231,7 @@
 		if (bctProcessing || selectedBctLevels.size === 0) return;
 		bctProcessing = true;
 		bctProgress = 0;
-		bctStatus = 'Loading word list…';
+		bctStatus = tr('Loading word list…');
 		try {
 			const list = await wordsByBct([...selectedBctLevels]);
 			const existing = new Set(words.map((w) => w.Simplified));
@@ -248,7 +250,7 @@
 			}
 			const count = appendWords(added);
 			bctProgress = 100;
-			bctStatus = `Added ${count} words.`;
+			bctStatus = trn(count, 'Added {n} word.', 'Added {n} words.');
 		} finally {
 			bctProcessing = false;
 		}
@@ -273,7 +275,7 @@
 		if (yctProcessing || selectedYctLevels.size === 0) return;
 		yctProcessing = true;
 		yctProgress = 0;
-		yctStatus = 'Loading word list…';
+		yctStatus = tr('Loading word list…');
 		try {
 			const list = await wordsByYct([...selectedYctLevels]);
 			const existing = new Set(words.map((w) => w.Simplified));
@@ -292,7 +294,7 @@
 			}
 			const count = appendWords(added);
 			yctProgress = 100;
-			yctStatus = `Added ${count} words.`;
+			yctStatus = trn(count, 'Added {n} word.', 'Added {n} words.');
 		} finally {
 			yctProcessing = false;
 		}
@@ -325,7 +327,7 @@
 			const word = cutWords[i];
 			if ((i + 1) % PROGRESS_STRIDE === 0 || i === cutWords.length - 1) {
 				paragraphProgress = Math.round(((i + 1) / cutWords.length) * 100);
-				paragraphStatus = `Processing ${i + 1} / ${cutWords.length}…`;
+				paragraphStatus = tr('Adding {n} of {all}…', { n: i + 1, all: cutWords.length });
 			}
 			const key = word.trim();
 			if (seen.has(key)) continue;
@@ -339,7 +341,7 @@
 
 		const count = appendWords(added);
 		paragraphProcessing = false;
-		paragraphStatus = `Added ${count} word${count === 1 ? '' : 's'}${failed.length ? `, ${failed.length} failed` : ''}.`;
+		paragraphStatus = trn(count, 'Added {n} word.', 'Added {n} words.') + (failed.length ? ` ${tr('{n} could not be looked up.', { n: failed.length })}` : '');
 
 		if (failed.length > 0) {
 			translateFailedWords = failed;
@@ -368,7 +370,7 @@
 {/snippet}
 
 {#snippet levels(all: string[], picked: Set<string>, prefix: string, toggle: (l: string) => void)}
-	<div class="xhz-seg" role="group" aria-label="{prefix} levels">
+	<div class="xhz-seg" role="group" aria-label={`${tr(prefix)}: ${tr('Levels')}`}>
 		{#each all as lvl (lvl)}
 			<button type="button" aria-pressed={picked.has(lvl)} onclick={() => toggle(lvl)}>
 				{prefix}
@@ -378,12 +380,12 @@
 	</div>
 {/snippet}
 
-<div class="xhz-seg mb-4" role="group" aria-label="Where the words come from">
+<div class="xhz-seg mb-4" role="group" aria-label={tr('Where the words come from')}>
 	{#each selectionTypes as st (st.value)}
 		<button
 			type="button"
 			aria-pressed={selectType === st.value}
-			onclick={() => (selectType = st.value)}>{st.name}</button
+			onclick={() => (selectType = st.value)}>{tr(st.name)}</button
 		>
 	{/each}
 </div>
@@ -398,11 +400,11 @@
 	>
 		<input
 			class={field}
-			placeholder="Type words, e.g. 你好 谢谢 学习"
-			aria-label="Word"
+			placeholder={tr('Type words, e.g. 你好 谢谢 学习')}
+			aria-label={tr('Word')}
 			bind:value={wordValue}
 		/>
-		<button type="submit" class={buttonClass()}>Add</button>
+		<button type="submit" class={buttonClass()}>{tr('Add')}</button>
 	</form>
 	{#if wordStatus}<p class={hint}>{wordStatus}</p>{/if}
 {/if}
@@ -412,52 +414,52 @@
 	     left edge and cannot take the site's button style. -->
 	<div class="flex flex-wrap items-center gap-3">
 		<label class="{buttonClass('secondary')} cursor-pointer focus-within:ring-2 focus-within:ring-accent">
-			<FileUp class="size-4" />Choose file
+			<FileUp class="size-4" />{tr('Choose file')}
 			{#key fileKey}<input
 				type="file"
 				accept="text/*"
-				aria-label="Word list file"
+				aria-label={tr('Word list file')}
 				onchange={handleFileChange}
 				class="sr-only"
 			/>{/key}
 		</label>
-		<span class="min-w-0 truncate text-sm text-muted">{fileName || 'No file chosen'}</span>
+		<span class="min-w-0 truncate text-sm text-muted">{fileName || tr('No file chosen')}</span>
 	</div>
 	{#if fileProcessing || fileProgress > 0}
-		{@render progress(fileProcessing ? 'Processing…' : 'Done', fileProgress)}
+		{@render progress(fileProcessing ? tr('Processing…') : tr('Done'), fileProgress)}
 	{:else}
-		<p class={hint}>{fileStatus || 'A text file, one word per line.'}</p>
+		<p class={hint}>{fileStatus || tr('A text file, one word per line.')}</p>
 	{/if}
 {/if}
 
 {#if selectType === 'HSK'}
 	{#if importedFrom}
 		<p class="mt-0 mb-3 rounded-card bg-ok-soft px-4 py-2.5 text-[15px] text-ok-ink">
-			From <strong>{importedFrom}</strong>
+			<T k={'From {list}'}>{#snippet list()}<strong>{importedFrom}</strong>{/snippet}</T>
 		</p>
 	{/if}
 	{@render levels(HSK_LEVELS, selectedLevels, 'HSK', toggleLevel)}
-	<p class={hint}>Every word at those levels, most common first.</p>
+	<p class={hint}>{tr('Every word at those levels, most common first.')}</p>
 	<button class={buttonClass()} onclick={addWordsByLevel} disabled={selectedLevels.size === 0 || hskProcessing}>
-		{hskProcessing ? 'Adding…' : 'Add words'}
+		{hskProcessing ? tr('Adding…') : tr('Add words')}
 	</button>
 	{#if hskProcessing || hskProgress > 0}{@render progress(hskStatus, hskProgress)}{/if}
 {/if}
 
 {#if selectType === 'BCT'}
 	{@render levels(BCT_LEVELS, selectedBctLevels, 'BCT', toggleBctLevel)}
-	<p class={hint}>A is 600 words, B is 4,000.</p>
+	<p class={hint}>{tr('A is 600 words, B is 4,000.')}</p>
 	<button class={buttonClass()} onclick={addWordsByBct} disabled={selectedBctLevels.size === 0 || bctProcessing}>
-		{bctProcessing ? 'Adding…' : 'Add words'}
+		{bctProcessing ? tr('Adding…') : tr('Add words')}
 	</button>
 	{#if bctProcessing || bctProgress > 0}{@render progress(bctStatus, bctProgress)}{/if}
 {/if}
 
 {#if selectType === 'YCT'}
 	{@render levels(YCT_LEVELS, selectedYctLevels, 'YCT', toggleYctLevel)}
-	<p class={hint}>Every word at those levels.</p>
+	<p class={hint}>{tr('Every word at those levels.')}</p>
 	<button class={buttonClass()} onclick={addWordsByYct} disabled={selectedYctLevels.size === 0 || yctProcessing}>
-		{yctProcessing ? 'Adding…' : 'Add words'}
+		{yctProcessing ? tr('Adding…') : tr('Add words')}
 	</button>
 	{#if yctProcessing || yctProgress > 0}{@render progress(yctStatus, yctProgress)}{/if}
 {/if}
@@ -466,8 +468,8 @@
 	<textarea
 		class="{field} min-h-36 py-3"
 		rows={6}
-		aria-label="Chinese text"
-		placeholder="Paste Chinese text — it is split into words."
+		aria-label={tr('Chinese text')}
+		placeholder={tr('Paste Chinese text — it is split into words.')}
 		bind:value={texAreaValue}
 	></textarea>
 	<button
@@ -475,7 +477,7 @@
 		onclick={generateFromParagraph}
 		disabled={!texAreaValue.trim() || paragraphProcessing}
 	>
-		{paragraphProcessing ? 'Processing…' : 'Split into words'}
+		{paragraphProcessing ? tr('Processing…') : tr('Split into words')}
 	</button>
 	{#if paragraphProcessing || paragraphProgress > 0}{@render progress(paragraphStatus, paragraphProgress)}{/if}
 {/if}
@@ -489,6 +491,6 @@
 			translateFailedWords = [];
 			ondone?.();
 		}}
-		onadd={(n) => (paragraphStatus += ` Added ${n} character${n === 1 ? '' : 's'}.`)}
+		onadd={(n) => (paragraphStatus += ` ${trn(n, 'Added {n} character.', 'Added {n} characters.')}`)}
 	/>
 {/if}

@@ -6,6 +6,7 @@
  * `dict/cedict.ts` and the committed character assets in `dict/chardata.ts`,
  * the same split `deckTemplate.ts` has from `deck.ts`.
  */
+import { msg, tr } from './tr';
 
 /** A search result row, whatever the query looked like. */
 export interface SearchHit {
@@ -140,12 +141,12 @@ export function queryKind(query: string): QueryKind {
 /** Frequency band label for a cedict rank, same wording the deck uses. */
 export function frequencyBand(rank: number | null): string {
 	if (rank == null) return '';
-	if (rank <= 100) return 'Top 100';
-	if (rank <= 500) return 'Top 500';
-	if (rank <= 1000) return 'Top 1000';
-	if (rank <= 3000) return 'Top 3000';
-	if (rank <= 10000) return 'Top 10000';
-	return 'Rare';
+	if (rank <= 100) return msg('Top 100');
+	if (rank <= 500) return msg('Top 500');
+	if (rank <= 1000) return msg('Top 1000');
+	if (rank <= 3000) return msg('Top 3000');
+	if (rank <= 10000) return msg('Top 10000');
+	return msg('Rare');
 }
 
 /** HSK level tokens ("new-1,old-2") → display labels (["HSK 1"]). */
@@ -233,17 +234,17 @@ export function sortHits(hits: SearchHit[]): SearchHit[] {
 
 /** The twelve ideographic description characters and what each arrangement is. */
 export const IDS_LABELS: Record<string, string> = {
-	'⿰': 'left to right',
-	'⿱': 'top to bottom',
-	'⿲': 'left to middle to right',
-	'⿳': 'top to middle to bottom',
-	'⿴': 'full surround',
-	'⿵': 'surround from above',
-	'⿶': 'surround from below',
-	'⿷': 'surround from the left',
-	'⿸': 'surround from the upper left',
-	'⿹': 'surround from the upper right',
-	'⿺': 'surround from the lower left',
+	'⿰': msg('left to right'),
+	'⿱': msg('top to bottom'),
+	'⿲': msg('left to middle to right'),
+	'⿳': msg('top to middle to bottom'),
+	'⿴': msg('full surround'),
+	'⿵': msg('surround from above'),
+	'⿶': msg('surround from below'),
+	'⿷': msg('surround from the left'),
+	'⿸': msg('surround from the upper left'),
+	'⿹': msg('surround from the upper right'),
+	'⿺': msg('surround from the lower left'),
 	'⿻': 'overlaid'
 };
 
@@ -271,8 +272,8 @@ export function describeStructure(decomposition: string, self = ''): string {
 	const label = structureLabel(decomposition);
 	const parts = componentsOf(decomposition, self);
 	if (!label) return '';
-	if (parts.length < 2) return `Written ${label}.`;
-	return `Written ${label}: ${parts.join(' + ')}.`;
+	if (parts.length < 2) return tr(label);
+	return `${tr(label)}: ${parts.join(' + ')}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -305,11 +306,11 @@ export function componentRole(component: string, ety: Etymology | null | undefin
 export function etymologyTypeLabel(type: string | undefined): string {
 	switch (type) {
 		case 'pictographic':
-			return 'Pictograph';
+			return tr('Pictograph');
 		case 'ideographic':
-			return 'Ideograph';
+			return tr('Ideograph');
 		case 'pictophonetic':
-			return 'Semantic-phonetic';
+			return tr('Semantic-phonetic');
 		default:
 			return type ? type[0].toUpperCase() + type.slice(1) : '';
 	}
@@ -319,11 +320,11 @@ export function etymologyTypeLabel(type: string | undefined): string {
 export function etymologyTypeBlurb(type: string | undefined): string {
 	switch (type) {
 		case 'pictographic':
-			return 'A picture of the thing it means.';
+			return tr('A picture of the thing it means.');
 		case 'ideographic':
-			return 'The parts together show the idea.';
+			return tr('The parts together show the idea.');
 		case 'pictophonetic':
-			return 'One part gives the meaning, the other the sound.';
+			return tr('One part gives the meaning, the other the sound.');
 		default:
 			return '';
 	}

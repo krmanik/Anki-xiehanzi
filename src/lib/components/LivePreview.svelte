@@ -22,6 +22,7 @@
 	import { currentTheme } from '$lib/theme.svelte';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import { msg, tr } from '$lib/tr';
 
 	let {
 		words,
@@ -56,8 +57,8 @@
 
 	type Side = 'front' | 'back';
 	const SIDES: { id: Side; label: string }[] = [
-		{ id: 'front', label: 'Front' },
-		{ id: 'back', label: 'Back' }
+		{ id: 'front', label: msg('Front') },
+		{ id: 'back', label: msg('Back^side') }
 	];
 
 	let index = $state(0);
@@ -152,16 +153,16 @@
 </script>
 
 <p class="m-0 mb-2 text-sm font-semibold text-muted">
-	Preview{tabName !== 'Card 1' ? ` · ${tabName}` : ''}
+	{tr('Preview')}{tabName !== 'Card 1' ? ` · ${tabName}` : ''}
 </p>
 
 {#if word}
 	<div class="overflow-hidden rounded-tile bg-surface shadow-object">
 		<div class="flex items-center justify-between gap-2 border-b border-line px-2.5 py-2">
-			<div class="flex rounded-full bg-sunk p-0.5" role="group" aria-label="Card side">
+			<div class="flex rounded-full bg-sunk p-0.5" role="group" aria-label={tr('Card side')}>
 				{#each SIDES as s (s.id)}
 					<button type="button" class={sideBtn(side === s.id)} aria-pressed={side === s.id} onclick={() => (side = s.id)}>
-						{s.label}
+						{tr(s.label)}
 					</button>
 				{/each}
 			</div>
@@ -170,17 +171,17 @@
 					<button
 						type="button"
 						class={navBtn}
-						aria-label="Previous word"
+						aria-label={tr('Previous word')}
 						disabled={safeIndex === 0}
 						onclick={() => (index = safeIndex - 1)}><ChevronLeft class="size-[18px]" /></button
 					>
 					<span class="min-w-14 text-center text-[13px] text-muted tabular-nums" aria-live="polite">
-						<span class="sr-only">Word </span>{safeIndex + 1} / {words.length}
+						<span class="sr-only">{tr('Word')} </span>{safeIndex + 1} / {words.length}
 					</span>
 					<button
 						type="button"
 						class={navBtn}
-						aria-label="Next word"
+						aria-label={tr('Next word')}
 						disabled={safeIndex >= words.length - 1}
 						onclick={() => (index = safeIndex + 1)}><ChevronRight class="size-[18px]" /></button
 					>
@@ -189,7 +190,7 @@
 		</div>
 		<iframe
 			use:autoHeight
-			title="{side === 'front' ? 'Front' : 'Back'} of the card for {word.Simplified}"
+			title="{word.Simplified} · {side === 'front' ? tr('Front') : tr('Back^side')}"
 			sandbox="allow-scripts allow-same-origin"
 			class="block h-48 w-full border-0 lg:max-h-[calc(100vh-15rem)] {dark ? 'bg-[#252525]' : 'bg-white'}"
 			srcdoc={html}
@@ -197,7 +198,7 @@
 	</div>
 {:else}
 	<div class="space-y-3">
-		{#each [['Front', 'front', frontItems], ['Back', 'back', backItems]] as [label, s, items] (label)}
+		{#each [[tr('Front'), 'front', frontItems], [tr('Back^side'), 'back', backItems]] as [label, s, items] (label)}
 			{@const toneMarks =
 				tabContent[tabName]?.[s === 'front' ? 'frontToneMarks' : 'backToneMarks'] !== false || !items.includes('Pinyin')}
 			<CardPreview

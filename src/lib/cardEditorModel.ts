@@ -9,6 +9,7 @@
 import CONSTANTS from '$lib/dict/contants';
 import { CONTROL_BUTTONS_TOKEN, SEPARATOR_TOKEN } from '$lib/deckTemplate';
 import type { CardElementStyles, TabContent } from '$lib/deck';
+import { msg } from './tr';
 
 export const FIELDS = CONSTANTS.FIELDS;
 
@@ -68,21 +69,21 @@ export const DEFAULT_ORDER: string[] = [
 
 export const fieldLabels: Record<string, string> = Object.fromEntries(
 	[
-		{ id: WRITING, label: 'Writing Component' },
-		{ id: CONTROL_BUTTONS_TOKEN, label: 'Control buttons' },
-		{ id: SEPARATOR_TOKEN, label: 'Separator line' },
-		{ id: FIELDS.SIMPLIFIED, label: 'Simplified' },
-		{ id: FIELDS.TRADITIONAL, label: 'Traditional' },
-		{ id: FIELDS.PINYIN, label: 'Pinyin' },
-		{ id: FIELDS.ZHUYIN, label: 'Zhuyin' },
-		{ id: FIELDS.PART_OF_SPEECH, label: 'Part of Speech' },
-		{ id: FIELDS.SIMPLE_MEANING, label: 'Simple Meaning' },
-		{ id: FIELDS.DEFINITIONS, label: 'Dictionary Definitions' },
-		{ id: FIELDS.BREAKDOWN, label: 'Character Breakdown' },
-		{ id: FIELDS.RADICAL, label: 'Radical' },
-		{ id: FIELDS.HSK_LEVEL, label: 'HSK Level' },
-		{ id: FIELDS.FREQUENCY, label: 'Frequency' },
-		{ id: FIELDS.EXAMPLES, label: 'Example Sentences' },
-		{ id: FIELDS.AUDIO, label: 'Audio' }
+		{ id: WRITING, label: msg('Writing grid') },
+		{ id: CONTROL_BUTTONS_TOKEN, label: msg('Buttons') },
+		{ id: SEPARATOR_TOKEN, label: msg('Line') },
+		{ id: FIELDS.SIMPLIFIED, label: msg('Simplified') },
+		{ id: FIELDS.TRADITIONAL, label: msg('Traditional') },
+		{ id: FIELDS.PINYIN, label: msg('Pinyin') },
+		{ id: FIELDS.ZHUYIN, label: msg('Zhuyin') },
+		{ id: FIELDS.PART_OF_SPEECH, label: msg('Part of speech') },
+		{ id: FIELDS.SIMPLE_MEANING, label: msg('Simple meaning') },
+		{ id: FIELDS.DEFINITIONS, label: msg('Definitions') },
+		{ id: FIELDS.BREAKDOWN, label: msg('Breakdown') },
+		{ id: FIELDS.RADICAL, label: msg('Radical') },
+		{ id: FIELDS.HSK_LEVEL, label: msg('HSK level') },
+		{ id: FIELDS.FREQUENCY, label: msg('Frequency') },
+		{ id: FIELDS.EXAMPLES, label: msg('Example sentences') },
+		{ id: FIELDS.AUDIO, label: msg('Audio') }
 	].map((f) => [f.id, f.label])
 );

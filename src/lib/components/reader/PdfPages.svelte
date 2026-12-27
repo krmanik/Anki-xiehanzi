@@ -7,6 +7,7 @@
 	import { onMount, untrack } from 'svelte';
 	import type { PdfDoc } from '$lib/reader/pdf';
 	import PdfPage from './PdfPage.svelte';
+	import { tr } from '$lib/tr';
 
 	interface Props {
 		doc: PdfDoc;
@@ -141,7 +142,7 @@
 	{onscroll}
 	onclick={() => !popped && onblank()}
 	role="region"
-	aria-label="Pages of the PDF"
+	aria-label={tr('Pages of the PDF')}
 	tabindex="-1"
 	data-view
 	class="absolute inset-0 overflow-auto overscroll-contain outline-none [overflow-anchor:none]"

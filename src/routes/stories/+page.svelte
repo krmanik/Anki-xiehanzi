@@ -11,6 +11,7 @@
 	import { prefs } from '$lib/reader/prefs.svelte';
 	import { coverOf, knownShare, levelName, loadLibrary, loadProgress, nextStory, storyFile, type Library, type Progress, type StoryCard } from '$lib/stories';
 	import { buttonClass, FOCUS, learnChipClass, PAGE, SECTION_H2 } from '$lib/ui';
+	import { tr } from '$lib/tr';
 
 	let { data } = $props();
 	let full = $state.raw<Library>();
@@ -46,17 +47,17 @@
 		<div class="grid items-center gap-x-10 gap-y-10 pt-2 pb-6 sm:pb-10 lg:grid-cols-[minmax(0,1fr)_auto]">
 			<div>
 				<NoAiChip />
-				<h1 class="mt-4 mb-0 text-[44px] leading-[0.98] font-bold tracking-[-0.045em] text-balance sm:text-[60px]">Stories written by&nbsp;people</h1>
-				<p class="mt-5 mb-8 max-w-[34ch] text-[17px] text-muted sm:text-[19px]">Hear a real voice, tap any word, check the English.</p>
+				<h1 class="mt-4 mb-0 text-[44px] leading-[0.98] font-bold tracking-[-0.045em] text-balance sm:text-[60px]">{tr('Stories written by people')}</h1>
+				<p class="mt-5 mb-8 max-w-[34ch] text-[17px] text-muted sm:text-[19px]">{tr('Hear a real voice, tap any word, check the English.')}</p>
 				<div class="flex flex-wrap gap-3">
-					<a href="{base}/stories/{next?.id ?? '0001'}" class="{buttonClass('primary', 'lg')} max-w-full"><span class="truncate">{begun ? 'Go on with' : 'Read'} <span class="font-zh" lang="zh-Hans">{next?.title ?? '一个很高的人'}</span></span><ArrowRight class="size-5 shrink-0" /></a>
-					<a href="{base}/tools/reader" class={buttonClass('secondary', 'lg')}><FolderOpen class="size-[18px]" />Open my own book</a>
+					<a href="{base}/stories/{next?.id ?? '0001'}" class="{buttonClass('primary', 'lg')} max-w-full"><span class="truncate">{begun ? tr('Go on with') : tr('Read')} <span class="font-zh" lang="zh-Hans">{next?.title ?? '一个很高的人'}</span></span><ArrowRight class="size-5 shrink-0" /></a>
+					<a href="{base}/tools/reader" class={buttonClass('secondary', 'lg')}><FolderOpen class="size-[18px]" />{tr('Open my own book')}</a>
 				</div>
 			</div>
 			<div class="xhz-glow flex justify-center px-2 py-6 sm:py-10 lg:px-8">
 				{#each FAN as id, i (id)}
 					{@const s = fan.find((x) => x.id === id)}
-					<a href="{base}/stories/{id}" aria-label={s?.en ?? 'A story'} class="{FOCUS} relative block w-[27%] max-w-[176px] rounded-[18px] bg-white p-1.5 shadow-raised transition-transform duration-300 ease-spring hover:z-10 hover:scale-[1.07] hover:rotate-0 lg:w-[168px] {i ? '-ml-5 lg:-ml-9' : ''} {TILT[i]}">
+					<a href="{base}/stories/{id}" aria-label={s?.en ?? tr('A story')} class="{FOCUS} relative block w-[27%] max-w-[176px] rounded-[18px] bg-white p-1.5 shadow-raised transition-transform duration-300 ease-spring hover:z-10 hover:scale-[1.07] hover:rotate-0 lg:w-[168px] {i ? '-ms-5 lg:-ms-9' : ''} {TILT[i]}">
 						<img src={coverOf(base, { id, kind: 'picture' })} alt="" class="block aspect-[3/4] w-full rounded-[13px] object-cover" />
 					</a>
 				{/each}
@@ -65,16 +66,16 @@
 	</section>
 
 	<div class="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-		<div class="-mx-4 flex gap-1.5 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label="Level">
-			<button type="button" class="{learnChipClass(level === null)} shrink-0" aria-pressed={level === null} onclick={() => (level = null)}>All <span class="font-medium tabular-nums opacity-70">{stories.length}</span></button>
+		<div class="-mx-4 flex gap-1.5 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label={tr('Level')}>
+			<button type="button" class="{learnChipClass(level === null)} shrink-0" aria-pressed={level === null} onclick={() => (level = null)}>{tr('All')} <span class="font-medium tabular-nums opacity-70">{stories.length}</span></button>
 			{#each levels as l (l)}<button type="button" class="{learnChipClass(level === l)} shrink-0" aria-pressed={level === l} onclick={() => (level = l)}>HSK {levelName(l)} <span class="font-medium tabular-nums opacity-70">{stories.filter((s) => s.level === l).length}</span></button>{/each}
 		</div>
-		<div class="flex items-center gap-2 text-sm text-muted">I know <LevelSelect /></div>
+		<div class="flex items-center gap-2 text-sm text-muted">{tr('I know')} <LevelSelect /></div>
 	</div>
 
 	{#if pictures.length}
 		<section class="mt-9 sm:mt-12" aria-labelledby="pictures-h">
-			<h2 id="pictures-h" class="{SECTION_H2} mb-6">Picture stories</h2>
+			<h2 id="pictures-h" class="{SECTION_H2} mb-6">{tr('Picture stories')}</h2>
 			<ul class="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-8 p-0 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
 				{#each pictures as s, i (s.id)}
 					{@const big = i === 0 && pictures.length > 4}
@@ -85,11 +86,11 @@
 	{/if}
 	{#if classics.length}
 		<section class="mt-14 sm:mt-20" aria-labelledby="classics-h">
-			<h2 id="classics-h" class="{SECTION_H2} mb-6">Chinese classics</h2>
+			<h2 id="classics-h" class="{SECTION_H2} mb-6">{tr('Chinese classics')}</h2>
 			<ul class="m-0 grid list-none grid-cols-2 gap-x-5 gap-y-9 p-0 sm:grid-cols-3 sm:gap-x-7 lg:grid-cols-5">
 				{#each classics as s (s.id)}<li><ClassicCard story={s} known={known(s)} done={!!read[s.id]?.done} /></li>{/each}
 			</ul>
 		</section>
 	{/if}
-	<p class="mt-14 mb-0 text-[13.5px] text-muted">Every story names its author, source and licence. Painting above: <a class="text-ink underline underline-offset-3" href={library.hero.url} target="_blank" rel="noopener noreferrer">{library.hero.title}</a>, {library.hero.artist}, {library.hero.date}, {library.hero.museum}, {library.hero.licence}.</p>
+	<p class="mt-14 mb-0 text-[13.5px] text-muted">{tr('Every story names its author, source and licence.')} {tr('Painting above:')} <a class="text-ink underline underline-offset-3" href={library.hero.url} target="_blank" rel="noopener noreferrer">{library.hero.title}</a>, {library.hero.artist}, {library.hero.date}, {library.hero.museum}, {library.hero.licence}.</p>
 </div>

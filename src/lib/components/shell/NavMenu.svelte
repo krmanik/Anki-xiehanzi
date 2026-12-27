@@ -12,8 +12,10 @@
 	import Logo from './Logo.svelte';
 	import { activeChild, isActive, SHOP, searchHref, SIDEBAR, withBase, type NavItem } from '$lib/nav';
 	import { NAV_ICONS } from './navIcons';
+	import GitHubMark from './GitHubMark.svelte';
 	import { REPO } from '$lib/share.svelte';
 	import { currentTheme, toggleTheme } from '$lib/theme.svelte';
+	import { tr } from '$lib/tr';
 
 	let {
 		current,
@@ -67,7 +69,7 @@
 		{:else}
 			<span class="grid size-8 shrink-0 place-items-center text-muted [&_svg]:size-[18px]" aria-hidden="true"><Icon /></span>
 		{/if}
-		{item.label}
+		{tr(item.label)}
 	</a>
 {/snippet}
 
@@ -79,22 +81,22 @@
 			class="flex min-h-11 items-center gap-2 rounded-card bg-sunk px-3.5 text-muted transition-[background-color,box-shadow] focus-within:bg-surface focus-within:shadow-[0_0_0_2px_var(--xhz-accent)]"
 		>
 			<Search class="size-4 shrink-0" aria-hidden="true" />
-			<span class="sr-only">Look up a word</span>
+			<span class="sr-only">{tr('Look up a word')}</span>
 			<input
 				type="search"
 				bind:value={query}
-				placeholder="Look up a word"
+				placeholder={tr('Look up a word')}
 				enterkeyhint="search"
 				class="w-full border-0 bg-transparent p-0 text-[15px] text-ink placeholder:text-muted focus:ring-0 focus:outline-none"
 			/>
 		</label>
 	</form>
 
-	<nav aria-label="Main" class="flex flex-col gap-1">
+	<nav aria-label={tr('Main')} class="flex flex-col gap-1">
 		{#each SIDEBAR as group (group.label)}
 			{#if group.label}
 				<h2 class="m-0 px-2.5 pt-4 pb-1 font-sans text-xs font-semibold tracking-normal text-muted">
-					{group.label}
+					{tr(group.label)}
 				</h2>
 			{/if}
 			{#each group.items as item (item.path)}
@@ -107,19 +109,19 @@
 	</nav>
 
 	<div class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 px-2.5 pt-6">
-		<a class={foot} href="{base}/docs" onclick={onnavigate}>Docs</a>
-		<a class={foot} href={REPO} target="_blank" rel="noopener noreferrer">GitHub</a>
+		<a class={foot} href="{base}/docs" onclick={onnavigate}>{tr('Docs')}</a>
+		<a class="{foot} inline-flex items-center gap-1.5" href={REPO} target="_blank" rel="noopener noreferrer"><GitHubMark class="size-4" />GitHub</a>
 		<a class={foot} href="https://github.com/sponsors/krmanik" target="_blank" rel="noopener noreferrer"
-			>Sponsor</a
+			>{tr('Sponsor')}</a
 		>
 		{#if onshare}
-			<button type="button" class="{foot} border-0 bg-transparent p-0" onclick={onshare}>Share</button>
+			<button type="button" class="{foot} border-0 bg-transparent p-0" onclick={onshare}>{tr('Share')}</button>
 		{/if}
 		{#if showThemeToggle}
 			<button
 				type="button"
-				class="{foot} ml-auto grid size-8 place-items-center border-0 bg-transparent p-0"
-				aria-label={currentTheme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+				class="{foot} ms-auto grid size-8 place-items-center border-0 bg-transparent p-0"
+				aria-label={currentTheme() === 'dark' ? tr('Switch to light mode') : tr('Switch to dark mode')}
 				onclick={toggleTheme}
 			>
 				{#if currentTheme() === 'dark'}<Sun class="size-4" />{:else}<Moon class="size-4" />{/if}

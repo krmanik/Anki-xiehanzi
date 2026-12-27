@@ -36,6 +36,7 @@
 	import { toneColor } from '$lib/ui/cssVar';
 	import { currentTheme } from '$lib/theme.svelte';
 	import Meaning from '$lib/components/Meaning.svelte';
+	import { tr } from '$lib/tr';
 
 	let {
 		char,
@@ -155,7 +156,7 @@
 					onclick={() => speak(char, { pinyin: info?.pinyin?.split(/[\s/]+/)[0] })}
 					class="mx-auto mt-2 flex items-center gap-1.5 rounded-full bg-sunk px-2.5 py-1.5 text-[13px] text-muted transition hover:text-ink font-semibold"
 				>
-					<Volume2 size={13} /> Listen
+					<Volume2 size={13} /> {tr('Listen')}
 				</button>
 			</div>
 		</div>
@@ -166,10 +167,10 @@
 		{#if info?.decomposition}
 			<section class={panel}>
 				<div class="flex flex-wrap items-center gap-2">
-					<h3 class={label}>Structure</h3>
+					<h3 class={label}>{tr('Structure')}</h3>
 					{#if structure}
 						<span class="rounded-full bg-sunk px-2.5 py-0.5 text-xs text-muted">
-							{structure}
+							{tr(structure)}
 						</span>
 					{/if}
 					<span class="font-mono text-sm text-muted" lang="zh-Hans">
@@ -188,7 +189,7 @@
 							<button
 								type="button"
 								onclick={() => onOpenChar?.(part.character)}
-								class="flex items-center gap-3 rounded-card bg-sunk px-3 py-2 text-left transition hover:bg-sunk"
+								class="flex items-center gap-3 rounded-card bg-sunk px-3 py-2 text-start transition hover:bg-sunk"
 							>
 								<span class="text-3xl leading-none" lang="zh-Hans">{part.character}</span>
 								<span class="min-w-0">
@@ -216,7 +217,7 @@
 		{#if etymology?.t || etymology?.h}
 			<section class={panel}>
 				<div class="flex flex-wrap items-center gap-2">
-					<h3 class={label}>Origin</h3>
+					<h3 class={label}>{tr('Origin')}</h3>
 					{#if etymology.t}
 						<span class="rounded-full bg-sunk px-2.5 py-0.5 text-xs font-medium text-ink">
 							{etymologyTypeLabel(etymology.t)}
@@ -231,13 +232,13 @@
 					<p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
 						{#if etymology.s}
 							<span class="flex items-baseline gap-1.5">
-								<span class={label}>meaning from</span>
+								<span class={label}>{tr('meaning from')}</span>
 								<span class="text-lg" lang="zh-Hans">{etymology.s}</span>
 							</span>
 						{/if}
 						{#if etymology.p}
 							<span class="flex items-baseline gap-1.5">
-								<span class={label}>sound from</span>
+								<span class={label}>{tr('sound from')}</span>
 								<span class="text-lg" lang="zh-Hans">{etymology.p}</span>
 							</span>
 						{/if}
@@ -251,17 +252,17 @@
 			<section class={panel}>
 				<div class="flex flex-wrap items-center justify-between gap-3">
 					<div class="flex items-center gap-3">
-						<h3 class={label}>Radical</h3>
+						<h3 class={label}>{tr('Radical')}</h3>
 						<span class="text-3xl leading-none" lang="zh-Hans">{radical.char}</span>
 						<span class="text-sm text-muted">
-							{radical.pinyin} · {radical.meaning}
+							{radical.pinyin} · {tr(`${radical.meaning}^radical`)}
 						</span>
 					</div>
 					<a
 						href="{base}/radicals?q={encodeURIComponent(radical.char)}"
 						class="rounded-full bg-sunk px-3 py-1.5 text-[13px] text-muted transition hover:text-ink font-semibold"
 					>
-						Kangxi {radical.number} →
+						{tr('Kangxi {number} →', { number: radical.number })}
 					</a>
 				</div>
 			</section>
@@ -270,14 +271,14 @@
 		<!-- Words built on this character -->
 		{#if words.length}
 			<section class={panel}>
-				<h3 class={label}>Words with {char}</h3>
+				<h3 class={label}>{tr('Words with {char}', { char })}</h3>
 				<ul class="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
 					{#each words as word (word.simplified)}
 						<li>
 							<button
 								type="button"
 								onclick={() => onOpenWord?.(word.simplified)}
-								class="flex w-full items-baseline gap-2 rounded-lg px-2 py-1.5 text-left transition hover:bg-sunk"
+								class="flex w-full items-baseline gap-2 rounded-lg px-2 py-1.5 text-start transition hover:bg-sunk"
 							>
 								<span class="text-lg" lang="zh-Hans">{word.simplified}</span>
 								<span class="text-xs text-muted">{word.pinyin}</span>
@@ -292,7 +293,7 @@
 		<!-- Characters sharing this one as a component -->
 		{#if related.length}
 			<section class={panel}>
-				<h3 class={label}>Characters built from {char}</h3>
+				<h3 class={label}>{tr('Characters built from {char}', { char })}</h3>
 				<div class="mt-3 flex flex-wrap gap-2">
 					{#each related as rel (rel.character)}
 						<button
@@ -313,10 +314,10 @@
 		<!-- Sentences -->
 		{#if sentences.length}
 			<section class={panel}>
-				<h3 class={label}>In use</h3>
+				<h3 class={label}>{tr('In use')}</h3>
 				<ul class="mt-3 grid gap-3">
 					{#each sentences as sentence, i (i)}
-						<li class="border-l-2 border-line pl-3">
+						<li class="border-s-2 border-line ps-3">
 							<button
 								type="button"
 								onclick={() =>
@@ -325,7 +326,7 @@
 										spacing: 0.055,
 										skipRecording: true
 									})}
-								class="text-left text-lg leading-snug"
+								class="text-start text-lg leading-snug"
 								lang="zh-Hans"
 							>
 								<!-- eslint-disable-next-line svelte/no-at-html-tags -->
@@ -333,9 +334,9 @@
 							</button>
 							{#if sentence.pinyin}
 								<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-								<p class="text-xs text-muted">{@html colorizePinyinString(sentence.pinyin)}</p>
+								<p class="text-xs text-muted" lang="zh-Latn">{@html colorizePinyinString(sentence.pinyin)}</p>
 							{/if}
-							<p class="text-sm text-muted">{sentence.translation}</p>
+							<p class="text-sm text-muted" lang="en">{sentence.translation}</p>
 						</li>
 					{/each}
 				</ul>
@@ -346,17 +347,17 @@
 						onclick={() => loadSentences(char, sentenceLimit + SENTENCE_STEP, () => false)}
 						class="mt-3 rounded-full bg-sunk px-3 py-1.5 text-[13px] text-muted transition hover:text-ink disabled:opacity-40 font-semibold"
 					>
-						{loadingSentences ? 'Loading…' : 'Load more sentences'}
+						{loadingSentences ? tr('Loading…') : tr('Load more sentences')}
 					</button>
 				{/if}
 			</section>
 		{/if}
 
 		{#if loading}
-			<p class="text-sm text-muted">Loading {char}…</p>
+			<p class="text-sm text-muted">{tr('Loading {char}…', { char })}</p>
 		{:else if !info}
 			<p class="text-sm text-muted">
-				No character data for {char} — it may be outside the 9,500-character set.
+				{tr('No character data for {char} — it may be outside the 9,500-character set.', { char })}
 			</p>
 		{/if}
 	</div>

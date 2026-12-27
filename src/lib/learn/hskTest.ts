@@ -2,6 +2,7 @@
  * HSK test papers: the shape of `static/data/tests/<id>/paper.json` (built by
  * `scripts/build_hsk_tests.py`), scoring and the exam clock. Pure.
  */
+import { msg } from '../tr';
 
 /** Words as `hanzi|pinyin`, split by spaces; punctuation has no pinyin; `＿＿` is a gap. */
 export type Zh = string;
@@ -78,17 +79,17 @@ export type Answers = Record<number, string>;
 
 /** `skills`: the first letter of each section (listening, reading, writing, translation, speaking). */
 export const PAPERS = [
-	{ id: 'hsk1-sample', level: '1', title: 'Official sample paper', questions: 40, minutes: 35, skills: 'LR' },
-	{ id: 'hsk2-sample', level: '2', title: 'Official sample paper', questions: 60, minutes: 55, skills: 'LRW' },
-	{ id: 'hsk3-sample', level: '3', title: 'Official sample paper', questions: 70, minutes: 78, skills: 'LRW' },
-	{ id: 'hsk4-sample', level: '4', title: 'Official sample paper', questions: 70, minutes: 80, skills: 'LRW' },
-	{ id: 'hsk5-sample', level: '5', title: 'Official sample paper', questions: 72, minutes: 105, skills: 'LRW' },
-	{ id: 'hsk6-sample', level: '6', title: 'Official sample paper', questions: 82, minutes: 120, skills: 'LRW' },
-	{ id: 'hsk7-9-sample', level: '7-9', title: 'Official sample paper', questions: 91, minutes: 200, skills: 'LRWTS' },
-	{ id: 'hsk3-speaking', level: '3', title: 'Speaking', questions: 15, minutes: 15, skills: 'S' },
-	{ id: 'hsk4-speaking', level: '4', title: 'Speaking', questions: 5, minutes: 20, skills: 'S' },
-	{ id: 'hsk5-speaking', level: '5', title: 'Speaking', questions: 5, minutes: 23, skills: 'S' },
-	{ id: 'hsk6-speaking', level: '6', title: 'Speaking', questions: 5, minutes: 23, skills: 'S' }
+	{ id: 'hsk1-sample', level: '1', title: msg('Official sample paper'), questions: 40, minutes: 35, skills: 'LR' },
+	{ id: 'hsk2-sample', level: '2', title: msg('Official sample paper'), questions: 60, minutes: 55, skills: 'LRW' },
+	{ id: 'hsk3-sample', level: '3', title: msg('Official sample paper'), questions: 70, minutes: 78, skills: 'LRW' },
+	{ id: 'hsk4-sample', level: '4', title: msg('Official sample paper'), questions: 70, minutes: 80, skills: 'LRW' },
+	{ id: 'hsk5-sample', level: '5', title: msg('Official sample paper'), questions: 72, minutes: 105, skills: 'LRW' },
+	{ id: 'hsk6-sample', level: '6', title: msg('Official sample paper'), questions: 82, minutes: 120, skills: 'LRW' },
+	{ id: 'hsk7-9-sample', level: '7-9', title: msg('Official sample paper'), questions: 91, minutes: 200, skills: 'LRWTS' },
+	{ id: 'hsk3-speaking', level: '3', title: msg('Speaking'), questions: 15, minutes: 15, skills: 'S' },
+	{ id: 'hsk4-speaking', level: '4', title: msg('Speaking'), questions: 5, minutes: 20, skills: 'S' },
+	{ id: 'hsk5-speaking', level: '5', title: msg('Speaking'), questions: 5, minutes: 23, skills: 'S' },
+	{ id: 'hsk6-speaking', level: '6', title: msg('Speaking'), questions: 5, minutes: 23, skills: 'S' }
 ];
 /** The papers of each level: the main one, then its separate speaking paper. */
 export const LEVEL_PAPERS = [...new Set(PAPERS.map((p) => p.level))].map((level) => ({ level, papers: PAPERS.filter((p) => p.level === level) }));

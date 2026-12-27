@@ -31,6 +31,7 @@
  */
 import type { AnkiConnect } from './ankiConnect';
 import { deckQuery } from './sendTarget';
+import { msg, tr } from '../tr';
 
 /** The add-on runs every action on Anki's main thread; a big import blocks it for a while. */
 const STORE_TIMEOUT = 5 * 60_000;
@@ -244,7 +245,7 @@ export async function sendPackage(client: AnkiConnect, source: PackageSource, op
 		stage('importing');
 		const ok = await client.call<boolean>('importPackage', { path: joinMediaPath(dir, stored) }, IMPORT_TIMEOUT);
 		// False means no collection is open (Anki is on the profile picker).
-		if (!ok) throw new Error('Anki has no profile open. Open your profile in Anki, then try again.');
+		if (!ok) throw new Error(tr('Anki has no profile open. Open your profile in Anki, then try again.'));
 	} finally {
 		stage('cleaning');
 		// Even after a failed import: whatever landed must not stay in the holding deck.
@@ -295,7 +296,7 @@ async function moveCards(
 	if (cards.length) await client.call('changeDeck', { cards, deck: move.to });
 	// Only once the cards are out: `deleteDecks` takes a deck's cards with it.
 	if ((await client.call<number[]>('findCards', { query: q })).length) {
-		throw new Error(`Some cards are still in the holding deck “${move.from}”. Move them in Anki's browser, then delete that deck.`);
+		throw new Error(tr("Some cards are still in the holding deck “{deck}”. Move them in Anki's browser, then delete that deck.", { deck: move.from }));
 	}
 	// Empty by now, so `cardsToo` deletes nothing; the add-on refuses without it.
 	await client.call('deleteDecks', { decks: [move.from], cardsToo: true });
@@ -303,8 +304,8 @@ async function moveCards(
 
 /** The reader-facing line for each stage. */
 export const SEND_STAGE_TEXT: Record<SendStage, string> = {
-	storing: 'Handing the deck to Anki… Anki may not respond until it has it.',
-	importing: 'Anki is importing it…',
-	cleaning: 'Tidying up…',
-	done: 'In Anki now'
+	storing: msg('Handing the deck to Anki… Anki may not respond until it has it.'),
+	importing: msg('Anki is importing it…'),
+	cleaning: msg('Tidying up…'),
+	done: msg('In Anki now')
 };

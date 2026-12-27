@@ -9,6 +9,7 @@
  */
 
 import { base } from '$app/paths';
+import { tr, trn } from './tr';
 
 export interface Book {
 	id: string;
@@ -65,10 +66,18 @@ export function insideSrc(book: Pick<Book, 'inside'>, root = base): string | nul
 	return book.inside ? `${root}/img/books/${book.inside}` : null;
 }
 
+/** "300 words", "214 radicals" or "Paperback" in the picked language. */
+function chipText(chip: string): string {
+	const [, count, what] = /^([\d,]+) (words|radicals)$/.exec(chip) ?? [];
+	const n = Number(count?.replaceAll(',', ''));
+	return what === 'words' ? trn(n, '{n} word', '{n} words') : what === 'radicals' ? trn(n, '{n} radical', '{n} radicals') : tr(chip);
+}
+
 /** The tags under a title, led by the HSK range when the title lacks it (picture dictionaries). */
 export function bookTags(book: Pick<Book, 'title' | 'short' | 'chips'>): string[] {
 	const hsk = book.short?.match(/HSK [\d–-]+/)?.[0];
-	return hsk && !book.title.includes(hsk) ? [hsk, ...book.chips] : book.chips;
+	const chips = book.chips.map(chipText);
+	return hsk && !book.title.includes(hsk) ? [hsk, ...chips] : chips;
 }
 
 /** One book per series for a shelf: the first on Amazon, else the first. */

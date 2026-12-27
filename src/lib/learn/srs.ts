@@ -12,6 +12,8 @@
  * stability, so older progress (saved as Leitner boxes) still reads.
  */
 
+import { tr, trn } from '../tr';
+
 export const DAY_MS = 86_400_000;
 
 export const MAX_BOX = 5;
@@ -137,12 +139,12 @@ export function rate(card: CardState | undefined, rating: Rating, now: number): 
 export function previewWait(card: CardState | undefined, rating: Rating, now: number): string {
 	const c = rate(card, rating, now);
 	const days = Math.round((c.d - now) / DAY_MS);
-	if (days < 1) return 'today';
+	if (days < 1) return tr('today');
 	// "~": the schedule is an estimate, and the real date moves with later answers
-	if (days === 1) return '~1 day';
-	if (days < 30) return `~${days} days`;
-	if (days < 365) return `~${Math.round(days / 30)} mo`;
-	return `~${Math.round(days / 36.5) / 10} yr`;
+	if (days === 1) return `~${trn(1, '{n} day', '{n} days')}`;
+	if (days < 30) return `~${trn(days, '{n} day', '{n} days')}`;
+	if (days < 365) return `~${tr('{n} mo', { n: Math.round(days / 30) })}`;
+	return `~${tr('{n} yr', { n: Math.round(days / 36.5) / 10 })}`;
 }
 
 export const isLearned = (c: CardState | undefined): boolean => !!c && c.b > 0;

@@ -23,6 +23,7 @@
 	import Hanzi from './Hanzi.svelte';
 	import Meaning from '$lib/components/Meaning.svelte';
 	import ToneShape from './ToneShape.svelte';
+	import { msg, tr } from '$lib/tr';
 
 	let { kind }: { kind: 'hear' | 'say' } = $props();
 
@@ -39,7 +40,7 @@
 	const picked = $derived(!!word && picks.filter(Boolean).length === word.units.length);
 	const over = $derived(kind === 'hear' ? picked : !!heard);
 	const ok = $derived(kind === 'hear' ? !!word?.units.every((u, i) => u.tone === picks[i]) : !!heard?.every((h) => h.ok !== false));
-	const names = ['', '1st', '2nd', '3rd', '4th', 'neutral'];
+	const TONE_NAMES = ['', msg('1st tone'), msg('2nd tone'), msg('3rd tone'), msg('4th tone'), msg('Neutral tone')];
 
 	const mic = new Recorder();
 	let mine: HTMLAudioElement | undefined;
@@ -76,7 +77,7 @@
 		take = t;
 		const h = hearTones(pitchTrack(t.samples, t.rate), w.units);
 		if (h.every((x) => x.tone === null)) {
-			mic.error = 'No voice heard. Speak closer to the microphone.';
+			mic.error = tr('No voice heard. Speak closer to the microphone.');
 			return;
 		}
 		heard = h;
@@ -106,21 +107,21 @@
 <svelte:window {onkeydown} />
 
 <div class="mb-4 flex items-center gap-2">
-	{#each [1, 2] as const as k (k)}<button type="button" class={learnChipClass(n === k)} aria-pressed={n === k} onclick={() => (sounds.setLength(k), deal())}>{k === 1 ? 'One syllable' : 'Two syllables'}</button>{/each}
-	<span class="ml-auto flex gap-1" role="img" aria-label="{run.filter(Boolean).length} of the last {run.length} right">{#each run as r, i (i)}<span class="size-2.5 rounded-full {r ? 'bg-ok' : 'bg-err'}"></span>{/each}</span>
+	{#each [1, 2] as const as k (k)}<button type="button" class={learnChipClass(n === k)} aria-pressed={n === k} onclick={() => (sounds.setLength(k), deal())}>{k === 1 ? tr('One syllable') : tr('Two syllables')}</button>{/each}
+	<span class="ms-auto flex gap-1" role="img" aria-label={tr('{n} of the last {n2} right', { n: run.filter(Boolean).length, n2: run.length })}>{#each run as r, i (i)}<span class="size-2.5 rounded-full {r ? 'bg-ok' : 'bg-err'}"></span>{/each}</span>
 </div>
 
 {#if word}
-	<section class="{LEARN_CARD} p-5 text-center sm:p-8" aria-label={kind === 'hear' ? 'What tones do you hear?' : 'Say this word'}>
+	<section class="{LEARN_CARD} p-5 text-center sm:p-8" aria-label={kind === 'hear' ? tr('What tones do you hear?') : tr('Say this word')}>
 		{#if kind === 'hear'}
-			<button type="button" class="{buttonClass('primary', 'lg')} size-20 !px-0" aria-label="Play" onclick={() => say()}><Volume2 class="size-8" /></button>
-			<div class="mt-2"><button type="button" class={buttonClass('ghost', 'sm')} onclick={() => say(0.7)}>Slow</button></div>
+			<button type="button" class="{buttonClass('primary', 'lg')} size-20 !px-0" aria-label={tr('Play')} onclick={() => say()}><Volume2 class="size-8" /></button>
+			<div class="mt-2"><button type="button" class={buttonClass('ghost', 'sm')} onclick={() => say(0.7)}>{tr('Slow')}</button></div>
 			<div class="mx-auto mt-4 grid max-w-[520px] gap-3">
 				{#each word.units as u, i (i)}
-					<div class="grid gap-2 {i ? 'grid-cols-5' : 'grid-cols-4'}" role="group" aria-label={word.units.length > 1 ? `Syllable ${i + 1}` : 'Tone'}>
+					<div class="grid gap-2 {i ? 'grid-cols-5' : 'grid-cols-4'}" role="group" aria-label={word.units.length > 1 ? tr('Syllable {n}', { n: i + 1 }) : tr('Tone')}>
 						{#each i ? [1, 2, 3, 4, 5] : [1, 2, 3, 4] as t (t)}
 							{@const mark = over && t === u.tone ? 'border-transparent bg-ok-soft ring-2 ring-ok' : over && t === picks[i] ? 'border-transparent bg-err-soft ring-2 ring-err' : picks[i] === t ? 'ring-2 ring-accent' : ''}
-							<button type="button" disabled={over} aria-pressed={picks[i] === t} aria-label={t === 5 ? 'Neutral tone' : `Tone ${t}`} onclick={() => pick(i, t)} class="{LEARN_TILE} flex flex-col items-center px-1 pt-2 pb-1.5 {mark}">
+							<button type="button" disabled={over} aria-pressed={picks[i] === t} aria-label={t === 5 ? tr('Neutral tone') : tr('Tone {n}', { n: t })} onclick={() => pick(i, t)} class="{LEARN_TILE} flex flex-col items-center px-1 pt-2 pb-1.5 {mark}">
 								<ToneShape tone={t} class="w-full max-w-16" /><span class="text-[13px] font-bold text-muted">{t === 5 ? '·' : t}</span>
 							</button>
 						{/each}
@@ -142,7 +143,7 @@
 					<div class="w-full max-w-52 rounded-xl p-3 {h?.ok === false ? 'bg-err-soft' : h?.ok ? 'bg-ok-soft' : 'bg-sunk'}">
 						<ToneShape tone={u.said} final={i === word.units.length - 1} voice={h?.contour} class="mx-auto w-full max-w-40" />
 						<div class="mt-1 flex min-h-6 items-center justify-center gap-1.5 text-[14.5px] font-bold {h?.ok === false ? 'text-err-ink' : h?.ok ? 'text-ok-ink' : 'text-muted'}">
-							{#if h?.ok}<Check class="size-4" strokeWidth={3} />{names[u.said]} tone{:else if h?.ok === false}<X class="size-4" strokeWidth={3} />{h.tone ? `Sounded like ${names[h.tone]}` : 'Not heard'}{:else}{names[u.said]}{u.said === 5 ? '' : ' tone'}{/if}
+							{#if h?.ok}<Check class="size-4" strokeWidth={3} />{tr(TONE_NAMES[u.said])}{:else if h?.ok === false}<X class="size-4" strokeWidth={3} />{h.tone ? tr('Heard: {tone}', { tone: tr(TONE_NAMES[h.tone]) }) : tr('Not heard')}{:else}{tr(TONE_NAMES[u.said])}{/if}
 						</div>
 					</div>
 				{/each}
@@ -151,12 +152,12 @@
 		{/if}
 		<div class="mt-6 flex flex-wrap items-center justify-center gap-1 sm:gap-2">
 			{#if kind === 'say'}
-				<button type="button" class="{ICON_BUTTON} size-11" aria-label="Play the word" onclick={() => say()}><Volume2 class="size-5" /></button>
-				<button type="button" class={buttonClass(over && ok ? 'secondary' : 'primary', 'md')} disabled={mic.state === 'opening'} onclick={speak}>{#if mic.state === 'recording'}<Square class="size-4 fill-current" />Listening…{:else}<Mic class="size-5" />{over ? 'Again' : 'Say it'}{/if}</button>
-				{#if take && mic.state === 'idle'}<button type="button" class={buttonClass('ghost', 'md')} onclick={playMine}>Your voice</button>{/if}
-				<button type="button" class="{buttonClass(over && ok ? 'primary' : 'ghost', 'md')} max-sm:w-full" onclick={() => deal()}>{over ? 'Next' : 'Skip'}<ArrowRight class="size-[18px]" /></button>
+				<button type="button" class="{ICON_BUTTON} size-11" aria-label={tr('Play the word')} onclick={() => say()}><Volume2 class="size-5" /></button>
+				<button type="button" class={buttonClass(over && ok ? 'secondary' : 'primary', 'md')} disabled={mic.state === 'opening'} onclick={speak}>{#if mic.state === 'recording'}<Square class="size-4 fill-current" />{tr('Listening…')}{:else}<Mic class="size-5" />{over ? tr('Again') : tr('Say it')}{/if}</button>
+				{#if take && mic.state === 'idle'}<button type="button" class={buttonClass('ghost', 'md')} onclick={playMine}>{tr('Your voice')}</button>{/if}
+				<button type="button" class="{buttonClass(over && ok ? 'primary' : 'ghost', 'md')} max-sm:w-full" onclick={() => deal()}>{over ? tr('Next') : tr('Skip')}<ArrowRight class="size-[18px]" /></button>
 			{:else if over}
-				<button type="button" class={buttonClass('primary', 'lg')} onclick={() => deal(true)}>Next<ArrowRight class="size-[18px]" /></button>
+				<button type="button" class={buttonClass('primary', 'lg')} onclick={() => deal(true)}>{tr('Next')}<ArrowRight class="size-[18px]" /></button>
 			{/if}
 		</div>
 	</section>

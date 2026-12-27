@@ -8,6 +8,7 @@
 	import Square from '@lucide/svelte/icons/square';
 	import { clock, SPOKEN, type TestQuestion } from '$lib/learn/hskTest';
 	import { buttonClass } from '$lib/ui/styles';
+	import { tr } from '$lib/tr';
 
 	interface Props {
 		q: TestQuestion;
@@ -46,7 +47,7 @@
 		try {
 			stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 		} catch {
-			error = 'No microphone. Allow it in the browser, or say it aloud.';
+			error = tr('No microphone. Allow it in the browser, or say it aloud.');
 			onchange(SPOKEN);
 			return;
 		} finally {
@@ -85,9 +86,9 @@
 
 <div class="flex flex-wrap items-center gap-3">
 	{#if left !== null}
-		<button type="button" class={buttonClass('primary', 'lg')} onclick={stop}><Square class="size-4 fill-current" />Stop <span class="tabular-nums">{clock(left)}</span></button>
+		<button type="button" class={buttonClass('primary', 'lg')} onclick={stop}><Square class="size-4 fill-current" />{tr('Stop')} <span class="tabular-nums">{clock(left)}</span></button>
 	{:else if !disabled}
-		<button type="button" class={buttonClass(voice ? 'secondary' : 'primary', 'lg')} aria-label="Record answer {q.n}" onclick={start}><Mic class="size-5" />{voice ? 'Again' : 'Record'} <span class="font-medium tabular-nums opacity-70">{clock(q.speak!)}</span></button>
+		<button type="button" class={buttonClass(voice ? 'secondary' : 'primary', 'lg')} aria-label={tr('Record answer {n}', { n: q.n })} onclick={start}><Mic class="size-5" />{voice ? tr('Again') : tr('Record')} <span class="font-medium tabular-nums opacity-70">{clock(q.speak!)}</span></button>
 	{/if}
 	{#if voice}<audio controls src={voice} class="h-11 max-w-full"></audio>{/if}
 </div>

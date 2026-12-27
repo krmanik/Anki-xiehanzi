@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import { stripBase } from '$lib/nav';
 	import { absolute, BRAND, fullTitle, jsonLd, PAGES, type PageSeo } from '$lib/seo';
+	import { tr } from '$lib/tr';
 
 	const path = $derived(stripBase(page.url.pathname, base));
 	const seo = $derived((page.data.seo as PageSeo | undefined) ?? PAGES[page.route.id ?? '']);
@@ -13,7 +14,8 @@
 
 <svelte:head>
 	{#if seo}
-		<title>{fullTitle(seo)}</title>
+		<!-- The tab, in the reader's language; everything below is what search engines and shared links read. -->
+		<title>{fullTitle({ ...seo, title: tr(seo.title) })}</title>
 		<meta name="description" content={seo.description} />
 		{#if seo.hidden}<meta name="robots" content="noindex" />{:else}<link rel="canonical" href={url} />{/if}
 		<meta property="og:site_name" content={BRAND} />

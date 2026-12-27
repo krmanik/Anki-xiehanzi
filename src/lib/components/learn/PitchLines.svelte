@@ -1,6 +1,7 @@
 <!-- Two voices' melodies over each other: the recording in grey, the learner in green. Both start and end together. -->
 <script lang="ts">
 	import { pitchTrack, semitones } from '$lib/learn/pitch';
+	import { tr } from '$lib/tr';
 
 	interface Sound {
 		samples: Float32Array;
@@ -33,8 +34,8 @@
 	const b = $derived(mine ? lines(mine) : []);
 </script>
 
-<svg viewBox="-6 -4 {W + 12} {H + 8}" class="block h-28 w-full" preserveAspectRatio="none" role="img" aria-label={mine ? 'Melody of the recording and of your voice' : 'Melody of the recording'}>
+<svg viewBox="-6 -4 {W + 12} {H + 8}" class="block h-28 w-full" preserveAspectRatio="none" role="img" aria-label={mine ? tr('Melody of the recording and of your voice') : tr('Melody of the recording')}>
 	{#each a as d, i (i)}<path {d} fill="none" stroke="var(--xhz-muted)" stroke-opacity="0.45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />{/each}
 	{#each b as d, i (i)}<path {d} fill="none" stroke="var(--xhz-ok)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />{/each}
 </svg>
-{#if mine && !b.length}<p class="m-0 text-center text-[14px] text-muted" role="status">No voice heard. Speak closer to the microphone.</p>{/if}
+{#if mine && !b.length}<p class="m-0 text-center text-[14px] text-muted" role="status">{tr('No voice heard. Speak closer to the microphone.')}</p>{/if}

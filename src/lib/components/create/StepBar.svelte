@@ -8,6 +8,7 @@
 	import { Button } from '$lib/ui';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import { tr } from '$lib/tr';
 
 	type Step = { label: string; short?: string; onclick: () => void; disabled?: boolean };
 
@@ -19,13 +20,13 @@
 >
 	{#if back}
 		<Button variant="secondary" aria-label={back.label} onclick={back.onclick}>
-			<ArrowLeft class="size-[18px]" /><span class="hidden sm:inline">{back.label}</span>
+			<ArrowLeft class="size-[18px]" /><span class="hidden sm:inline">{tr(back.label)}</span>
 		</Button>
 	{/if}
 	<div class="flex min-w-0 flex-1 justify-center sm:justify-start">{@render children?.()}</div>
 	{#if next}
 		<Button aria-label={next.label} disabled={next.disabled} onclick={next.onclick}>
-			<span class="hidden sm:inline">{next.label}</span><span class="sm:hidden">{next.short ?? 'Next'}</span
+			<span class="hidden sm:inline">{tr(next.label)}</span><span class="sm:hidden">{next.short ?? tr('Next')}</span
 			><ArrowRight class="size-[18px]" />
 		</Button>
 	{/if}

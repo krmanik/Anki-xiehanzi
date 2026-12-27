@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { meanings } from '$lib/meanings.svelte';
 	import { cssVar } from '$lib/ui/cssVar';
 	/**
 	 * Everything known about one radical, in the same order the Anki card uses:
@@ -18,6 +19,7 @@
 	import X from '@lucide/svelte/icons/x';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import Volume2 from '@lucide/svelte/icons/volume-2';
+	import { tr, trn } from '$lib/tr';
 
 	let {
 		radical,
@@ -96,16 +98,16 @@
 					<button
 						type="button"
 						onclick={playAudio}
-						aria-label="Play {radical.pinyin}"
+						aria-label={tr('Play {pinyin}', { pinyin: radical.pinyin })}
 						class="rounded-full p-1 text-muted transition hover:bg-sunk hover:text-ink"
 					>
 						<Volume2 size={16} />
 					</button>
 				</p>
-				<p class="text-lg text-ink">{radical.meaning}</p>
+				<p class="text-lg text-ink">{tr(`${radical.meaning}^radical`)}</p>
 				<p class="mt-1 text-[13px] text-muted font-semibold">
-					Kangxi {radical.number} · {radical.strokes} stroke{radical.strokes === 1 ? '' : 's'}
-					{#if band} · {band}{/if}
+					{tr('Kangxi {n}', { n: radical.number })} · {trn(radical.strokes, '{n} stroke', '{n} strokes')}
+					{#if band} · {tr(band)}{/if}
 				</p>
 			</div>
 		</div>
@@ -113,7 +115,7 @@
 			<button
 				type="button"
 				onclick={onClose}
-				aria-label="Close radical detail"
+				aria-label={tr('Close radical detail')}
 				class="grid size-10 cursor-pointer place-items-center rounded-xl border-0 bg-transparent text-muted transition hover:bg-sunk hover:text-ink"
 			>
 				<X size={16} />
@@ -126,7 +128,7 @@
 			{#if radical.variants.length}
 				<span class="flex items-baseline gap-2">
 					<span class="text-[13px] text-muted font-semibold">
-						also written
+						{tr('also written')}
 					</span>
 					<span class="text-xl" lang="zh-Hans">{radical.variants.join('   ')}</span>
 				</span>
@@ -134,7 +136,7 @@
 			{#if radical.simplified.length}
 				<span class="flex items-baseline gap-2">
 					<span class="text-[13px] text-muted font-semibold">
-						simplified
+						{tr('simplified')}
 					</span>
 					<span class="text-xl" lang="zh-Hans">{radical.simplified.join('   ')}</span>
 				</span>
@@ -142,7 +144,7 @@
 			{#if radical.traditional.length}
 				<span class="flex items-baseline gap-2">
 					<span class="text-[13px] text-muted font-semibold">
-						traditional
+						{tr('traditional')}
 					</span>
 					<span class="text-xl" lang="zh-Hant">{radical.traditional.join('   ')}</span>
 				</span>
@@ -163,10 +165,10 @@
 	{#if radical.word}
 		<p class="mt-4 flex flex-wrap items-baseline gap-2 text-sm">
 			<span class="text-[13px] text-muted font-semibold">
-				as a word
+				{tr('as a word')}
 			</span>
 			<span class="font-medium {colorize ? `tone${tone}` : ''}">{radical.word.pinyin}</span>
-			<span class="text-muted">{radical.word.meaning}</span>
+			<span class="text-muted">{meanings.of(radical.char) || radical.word.meaning}</span>
 			{#if radical.word.band}
 				<span class="rounded-full bg-sunk px-2 py-0.5 text-xs text-muted font-semibold">
 					{radical.word.band}
@@ -180,32 +182,32 @@
 	<div class="mt-6 grid items-stretch gap-6 sm:grid-cols-[200px_1fr]">
 		<div class="sm:order-2">
 			<h3 class="text-[13px] text-muted font-semibold">
-				Readings
+				{tr('Readings')}
 			</h3>
 			<!-- No 中文 row: the reading is printed once, big, in the header above. -->
 			<table class="mt-2 w-full text-sm">
 				<tbody>
 					{#if radical.hanviet}
 						<tr class="border-b border-line">
-							<th class="w-28 py-1.5 text-left font-medium text-muted">Hán-Việt</th>
+							<th class="w-28 py-1.5 text-start font-medium text-muted">{tr('Hán-Việt')}</th>
 							<td class="py-1.5">{radical.hanviet}</td>
 						</tr>
 					{/if}
 					{#if radical.kana || radical.romaji}
 						<tr class="border-b border-line">
-							<th class="py-1.5 text-left font-medium text-muted">日本語</th>
+							<th class="py-1.5 text-start font-medium text-muted">日本語</th>
 							<td class="py-1.5">
 								<span lang="ja">{radical.kana}</span>
-								<span class="ml-2 italic text-muted">{radical.romaji}</span>
+								<span class="ms-2 italic text-muted">{radical.romaji}</span>
 							</td>
 						</tr>
 					{/if}
 					{#if radical.hangul || radical.romaja}
 						<tr>
-							<th class="py-1.5 text-left font-medium text-muted">한국어</th>
+							<th class="py-1.5 text-start font-medium text-muted">한국어</th>
 							<td class="py-1.5">
 								<span lang="ko">{radical.hangul}</span>
-								<span class="ml-2 italic text-muted">{radical.romaja}</span>
+								<span class="ms-2 italic text-muted">{radical.romaja}</span>
 							</td>
 						</tr>
 					{/if}
@@ -222,7 +224,7 @@
 				onclick={() => writer?.animateCharacter()}
 				class="mt-2 inline-flex items-center gap-1.5 text-[13px] text-muted transition hover:text-ink font-semibold"
 			>
-				<RotateCcw size={12} /> Replay strokes
+				<RotateCcw size={12} /> {tr('Replay strokes')}
 			</button>
 		</div>
 	</div>
@@ -230,16 +232,16 @@
 	{#if radical.evolution.length}
 		<div class="mt-7">
 			<h3 class="text-[13px] text-muted font-semibold">
-				Evolution
+				{tr('Evolution')}
 				<span class="normal-case tracking-normal text-muted/70" lang="zh-Hans">字源演变</span>
 			</h3>
 			<div class="mt-2.5 flex flex-wrap gap-2">
 				{#each radical.evolution as g (g.file + g.label)}
 					<figure class="w-[86px] rounded-card bg-sunk p-2 text-center">
-						<img src={glyphUrl(g.file)} alt="{radical.char} — {g.label}" class="mx-auto h-14 w-14 object-contain" loading="lazy" />
+						<img src={glyphUrl(g.file)} alt="{radical.char} — {tr(g.label)}" class="mx-auto h-14 w-14 object-contain" loading="lazy" />
 						<figcaption class="mt-1 text-xs leading-tight">
 							<span class="block" lang="zh-Hans">{g.script}</span>
-							<span class="block text-muted">{g.label}</span>
+							<span class="block text-muted">{tr(g.label)}</span>
 						</figcaption>
 					</figure>
 				{/each}
@@ -250,16 +252,16 @@
 	{#if radical.compare.length}
 		<div class="mt-7">
 			<h3 class="text-[13px] text-muted font-semibold">
-				Regional forms
+				{tr('Regional forms')}
 				<span class="normal-case tracking-normal text-muted/70" lang="zh-Hans">字形对比</span>
 			</h3>
 			<div class="mt-2.5 flex flex-wrap gap-2">
 				{#each radical.compare as g (g.file + g.label)}
 					<figure class="w-[86px] rounded-card bg-sunk p-2 text-center">
-						<img src={glyphUrl(g.file)} alt="{radical.char} — {g.label}" class="mx-auto h-14 w-14 object-contain" loading="lazy" />
+						<img src={glyphUrl(g.file)} alt="{radical.char} — {tr(g.label)}" class="mx-auto h-14 w-14 object-contain" loading="lazy" />
 						<figcaption class="mt-1 text-xs leading-tight">
 							<span class="block" lang="zh-Hans">{g.region}</span>
-							<span class="block text-muted">{g.label}</span>
+							<span class="block text-muted">{tr(g.label)}</span>
 						</figcaption>
 					</figure>
 				{/each}
@@ -270,10 +272,10 @@
 	{#if radical.examples.length}
 		<div class="mt-7">
 			<h3 class="text-[13px] text-muted font-semibold">
-				Examples
+				{tr('Examples')}
 				{#if radical.frequency}
 					<span class="normal-case tracking-normal text-muted/70">
-						{radical.frequency} in common use
+						{tr('{frequency} in common use', { frequency: radical.frequency })}
 					</span>
 				{/if}
 			</h3>
@@ -285,10 +287,10 @@
 						</span>
 						<span class="text-sm font-medium {toneClass(ex.pinyin)}">{ex.pinyin}</span>
 						{#if ex.zhuyin}<span class="text-xs text-muted">{ex.zhuyin}</span>{/if}
-						<span class="text-sm text-muted">{ex.meaning}</span>
+						<span class="text-sm text-muted">{meanings.of(ex.char) || ex.meaning}</span>
 						{#if ex.band}
 							<span
-								class="ml-auto shrink-0 rounded-full bg-sunk px-2 py-0.5 text-xs text-muted font-semibold"
+								class="ms-auto shrink-0 rounded-full bg-sunk px-2 py-0.5 text-xs text-muted font-semibold"
 							>
 								{ex.band}
 							</span>
@@ -303,10 +305,8 @@
 		<span>{radical.unicode}</span>
 		{#if radical.kangxiForm}
 			<span>
-				Kangxi radical form {radical.kangxiForm} U+{radical.kangxiForm
-					.codePointAt(0)
-					?.toString(16)
-					.toUpperCase()}
+				{tr('Kangxi radical form {form}', { form: radical.kangxiForm })}
+				U+{radical.kangxiForm.codePointAt(0)?.toString(16).toUpperCase()}
 			</span>
 		{/if}
 	</p>

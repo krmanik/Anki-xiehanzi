@@ -41,7 +41,7 @@ describe('HSK level page', () => {
 	it('lists the words and filters by compact pinyin', async () => {
 		const user = userEvent.setup();
 		render(Page, { data });
-		const list = screen.getByRole('list', { name: 'HSK 3 words' });
+		const list = screen.getByRole('list', { name: 'Words: HSK 3' });
 		// The page comes with the first words and says how many there are; the rest load after.
 		expect(within(list).getAllByRole('listitem')).toHaveLength(2);
 		expect(screen.getByText('3 of 3')).toBeInTheDocument();
@@ -54,7 +54,7 @@ describe('HSK level page', () => {
 	it('hands the selected words to the deck creator', async () => {
 		const user = userEvent.setup();
 		render(Page, { data });
-		await screen.findByRole('list', { name: 'HSK 3 words' });
+		await screen.findByRole('list', { name: 'Words: HSK 3' });
 		await user.click(screen.getByRole('checkbox', { name: 'Select 会' }));
 		await user.click(screen.getByRole('checkbox', { name: 'Select 发展' }));
 		await user.click(screen.getByRole('button', { name: /add to my deck/i }));

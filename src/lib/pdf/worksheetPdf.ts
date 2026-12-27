@@ -43,6 +43,7 @@ import {
 } from '$lib/hskPdf';
 import { drawPracticeCell, hexToColor, makeBreather, type PracticeGridStyle } from './pdfGrid';
 import { drawStrokeGlyph, loadStrokePaths } from './strokePaths';
+import { tr } from '../tr';
 
 export interface WorksheetOptions {
 	/** Practice boxes per row (default 10). */
@@ -224,7 +225,7 @@ export async function buildWorksheetPdf(
 	// characters) means hundreds of pages, not a silent partial export.
 	const chars = uniqueChars(words);
 	const truncated = 0;
-	if (!chars.length) throw new Error('Add at least one character to study.');
+	if (!chars.length) throw new Error(tr('Add at least one character to study.'));
 
 	const fontBytes = await loadPdfFonts();
 	const doc = await PDFDocument.create();
@@ -316,7 +317,7 @@ export async function buildWorksheetPdf(
 		if (opts.maxPages && opts.maxPages > 0 && contents.length >= opts.maxPages) break;
 	}
 	if (!contents.length) {
-		throw new Error('None of these characters have stroke data available.');
+		throw new Error(tr('None of these characters have stroke data available.'));
 	}
 
 	// Each side column only takes page space if its section is actually

@@ -16,6 +16,7 @@
 		"build:learn-sentences": "node scripts/build-learn-sentences.mjs",
 		"build:learn-pinyin": "python3 scripts/build_learn_pinyin.py",
 		"build:learn-audio": "python3 scripts/build_learn_audio.py",
+		"build:meanings": "node scripts/build-meanings.mjs",
 		"build:hsk-decks": "node --max-old-space-size=8192 scripts/build-hsk-decks.mjs",
 		"build:dict": "node scripts/build-dict-data.mjs",
 		"build:tone-model": "node scripts/build-tone-model.mjs",

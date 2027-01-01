@@ -11,7 +11,7 @@ import CONSTANTS from './dict/contants';
 import { cardLanguageMedia, LANGUAGE_CSS, languageJs } from './dict/cardLanguages';
 import { LANGUAGE_SLOT } from './dict/cardMenu';
 import { markNumberedPinyin } from './syllables';
-import { resolvePalette, STANDARD_TONES, TONE_KEYS, type TonePalette } from './tonePresets';
+import { STANDARD_TONES, TONE_KEYS, withTonePalette, type TonePalette } from './tonePresets';
 import { buildDesignTemplates, designIds } from './cardDesigns';
 import { msg } from './tr';
 import { CARD_THEME_MAP, CARD_THEME_GROUP_MAP, mergeElementStyles, resolveTheme } from './cardThemes';
@@ -399,16 +399,12 @@ export function buildGlobalCss(t: TemplateOpts): string {
 		css += `.char-card,.char,#char-sim-id,#char-trad-id{font-family:${globalStack} !important;}\n`;
 	}
 
-	// Tone palette override. Re-points the --tone-N vars (drive .char-toneN /
-	// writer strokes) and the flat .toneN pinyin classes. Lower specificity than
-	// the no-hanzi-color / no-pinyin-color "inherit" rules, so the colour toggles
-	// still win.
-	const palette = resolvePalette(t.tonePreset, t.toneColors ?? STANDARD_TONES);
-	const rootVars = TONE_KEYS.map((k) => `--tone-${k}:${palette[k]};`).join('');
-	css += `:root{${rootVars}}\n`;
-	css += TONE_KEYS.map((k) => `.tone${k}{color:${palette[k]};}`).join('') + '\n';
-	// Example-sentence tone palette (independent of the main card colors).
-	css += TONE_KEYS.map((k) => `.ex-tone${k}{color:${palette[k]};}`).join('') + '\n';
+	// Tone colours of the pinyin and the example sentences. Always the variables,
+	// never a hex value: the palette is set once, at the top of the stylesheet
+	// (`withTonePalette`), so that editing it there in Anki changes every one of them.
+	// Lower specificity than the no-hanzi-color / no-pinyin-color "inherit" rules, so
+	// the colour toggles still win.
+	css += TONE_KEYS.map((k) => `.tone${k},.ex-tone${k}{color:var(--tone-${k});}`).join('\n') + '\n';
 
 	// Without a theme, panel titles are small quiet labels, not black text on a band,
 	// and the sidebar's close button is plain. Themes set their own.
@@ -1458,7 +1454,7 @@ export function deckModelProps(opts: Parameters<typeof buildNoteTemplates>[0] & 
 			name: m.name,
 			id: m.id,
 			flds: opts.deckName !== undefined ? DECK_NOTE_FIELDS.map((name) => ({ name })) : built.flds,
-			css: built.ownCss ? built.css : CONSTANTS.CARD_CSS + built.css,
+			css: built.ownCss ? built.css : withTonePalette(CONSTANTS.CARD_CSS, opts.template) + built.css,
 			req: built.req,
 			tmpls: built.tmpls
 		},

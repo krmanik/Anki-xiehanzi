@@ -75,7 +75,8 @@ describe('itemsThatFit', () => {
 	});
 });
 
-describe('maxPages keeps the leading pages identical', () => {
+// Draws whole PDFs: seconds alone, past the 5 s limit when every other test runs too.
+describe('maxPages keeps the leading pages identical', { timeout: 30_000 }, () => {
 	it('practice grid, one row per character', async () => {
 		const opts = { layout: 'grid', unit: 'char', gridSize: 'small', strokeOrder: 'row' } as const;
 		await expectSameLeadingPages(

@@ -384,15 +384,39 @@ const DECK_HTML_FRONT_CHROME = `${PERSISTENCE}\n\n${menuBlock('front')}\n\n${men
 // Writer colours read from the live CSS vars so strokes track the card theme
 // and the chosen tone palette. Split out of the writer template so a different
 // layout can reuse the engine without re-deriving them.
+/**
+ * A color variable as the rgb() the stroke engine can read. People type any CSS
+ * color into the styling, and the engine throws on everything but #rgb, #rrggbb
+ * and rgb(): one `red` there and the writing cell never appeared. Ends in
+ * `fallback` when the value is empty or not a color.
+ */
+const CSS_COLOR_JS =
+`    function cssVar(name, fallback) {
+        var v = (getComputedStyle(document.body).getPropertyValue(name) || "").trim();
+        if (!v || /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v)) return v || fallback;
+        var probe = document.createElement("i");
+        probe.style.color = v;
+        if (!probe.style.color) return fallback;
+        document.body.appendChild(probe);
+        var rgb = getComputedStyle(probe).color;
+        document.body.removeChild(probe);
+        if (/^rgb/.test(rgb)) return rgb;
+        // oklch() and the other wide colors stay as typed: paint one pixel and read it.
+        try {
+            var pen = document.createElement("canvas").getContext("2d");
+            pen.fillStyle = rgb;
+            pen.fillRect(0, 0, 1, 1);
+            var px = pen.getImageData(0, 0, 1, 1).data;
+            return "rgb(" + px[0] + ", " + px[1] + ", " + px[2] + ")";
+        } catch (e) { return fallback; }
+    }`;
+
 const WRITER_COLOR_JS =
 `<script>
     // Writer colors come from the live CSS vars so they track the card theme
     // (--stroke/--outline/--drawing map to the theme's text/surface colors) and
-    // the chosen tone palette (--tone-1..5, overridden by the tone preset).
-    function cssVar(name, fallback) {
-        var v = (getComputedStyle(document.body).getPropertyValue(name) || "").trim();
-        return v || fallback;
-    }
+    // the chosen tone palette (--tone-1..5, set at the top of the styling).
+${CSS_COLOR_JS}
     var _night = document.body.classList.contains("night_mode");
     var stroke_color = cssVar("--stroke", _night ? "#ffffff" : "#555");
     var outline_color = cssVar("--outline", _night ? "#5B5B5B" : "#DDD");
@@ -891,12 +915,18 @@ ${WRITER_ENGINE_JS}
 const CARD = 'card';
 const OLD_MENU = 'old menu';
 const CSS_PARTS: readonly [part: typeof CARD | typeof OLD_MENU, css: string][] = [
-	[CARD, `:root {
+	// The five tone colours are set here and nowhere else: this is the block people
+	// edit in Anki. `withTonePalette` (tonePresets.ts) fills in the deck's palette.
+	[CARD, `/* Tone colors: change them here */
+:root {
   --tone-1: #f44336;
-  --tone-2: #ff9800;
+  --tone-2: #fbc02d;
   --tone-3: #4caf50;
-  --tone-4: #2196f3;
-  --tone-5: #607d8b;
+  --tone-4: #03a9f4;
+  --tone-5: #858585;
+}
+
+:root {
   --brand-bg1: rgb(255, 117, 195);
   --brand-bg2: rgb(157, 119, 255);
   --brand-bg-gradient: linear-gradient(
@@ -1234,23 +1264,23 @@ body:has(#ttsConfigContainer) .modal-footer1 a {
 }
 
 .tone1 {
-  color: #f44336;
+  color: var(--tone-1);
 }
 
 .tone2 {
-  color: #fbc02d;
+  color: var(--tone-2);
 }
 
 .tone3 {
-  color: #4caf50;
+  color: var(--tone-3);
 }
 
 .tone4 {
-  color: #03a9f4;
+  color: var(--tone-4);
 }
 
 .tone5 {
-  color: #858585;
+  color: var(--tone-5);
 }
 
 .meaning-card {
@@ -1744,6 +1774,7 @@ export default {
 export {
     FIELDS,
     PERSISTENCE,
+    CSS_COLOR_JS,
     WRITER_COLOR_JS,
     WRITER_ENGINE_JS,
     MORE_INFO_SIDEBAR,

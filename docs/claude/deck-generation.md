@@ -62,6 +62,11 @@ The deck generator is the heart of the app. Layering matters because correctness
   per card, the last one restyled the others' button bar.
 - **`src/lib/cardPresets.ts`** — pure data + builder for one-click front/back presets (Beginner / Intermediate / …). Chrome tokens (`CONTROL_BUTTONS_TOKEN`, `SEPARATOR_TOKEN`) default to the back side per Anki convention.
 - **`src/lib/tone.ts` / `tonePresets.ts`** — pure tone-color palettes + hanzi/pinyin colorization.
+  A built card's palette is set **once**, in the block at the top of the styling (`withTonePalette`);
+  every tone rule reads `var(--tone-N)`. People edit that block in Anki (`/docs/studying`), and a
+  second palette lower down used to undo their change. `toneColors.test.ts` makes that edit on every
+  stylesheet the site ships. The writer reads colours through `CSS_COLOR_JS`: hanzi-writer throws on
+  anything but hex and rgb(), so a typed `red` left the writing cell empty.
 - **`src/lib/cardThemes.ts`** — pure visual theme groups + element-style merging.
 - **`src/lib/dict/cedict.ts`** — impure dictionary layer. Loads `cedict.db` + `hsk_sentences.db` (SQLite via sql.js, unzipped from `static/data/*.zip`) plus JSON glosses. Provides lookup, POS, classifiers, HSK level, frequency, per-reading definitions, example sentences.
 - **`src/lib/dict/corrections.ts` + `corrections.json`** — `cedict.db` and `hsk_words.json` stay as

@@ -54,8 +54,10 @@ offline after import.
 ### Can I customize how a card looks?
 
 Yes. Choose a tone-color palette (Standard, Pleco, MDBG) and a card theme (Minimal, OLED,
-Editorial and more, each light/dark). Inside Anki, the sidebar lets you show/hide fields and
+Editorial and more, each light/dark). Inside Anki, the card's menu lets you show/hide fields and
 change grid size, stroke width and hints — see <a href="{base}/docs/studying">Studying cards</a>.
+You can also <a href="{base}/docs/studying#change-the-tone-colors">pick your own tone colors</a> in
+a deck you already have.
 
 ### Does audio work in every browser?
 

@@ -15,6 +15,7 @@
  * 342 KB across 214 notes, versus a 32 MB file re-parsed on every card render.
  */
 
+import { CSS_COLOR_JS } from './dict/contants';
 import { STANDARD_TONES } from './tonePresets';
 import { toneOfPinyin } from './tone';
 import type { Radical, RadicalExample } from './radicals';
@@ -443,12 +444,7 @@ export const WRITER_SCRIPT = `<script>
     // Stroke colours come off the live CSS variables, so the writer tracks the
     // card's palette instead of keeping its own copy of it (the word decks read
     // theirs the same way).
-    function cssVar(name, fallback) {
-      try {
-        var v = getComputedStyle(document.body).getPropertyValue(name);
-        return (v || '').trim() || fallback;
-      } catch (e) { return fallback; }
-    }
+${CSS_COLOR_JS}
     // The outline is a switch like any other part; the card body carries its
     // state, so the writer and the panel cannot disagree about it.
     function outlineOn() { return !(body && body.classList.contains('xhz-h-outline')); }
@@ -1320,7 +1316,15 @@ export function radicalReq(
  * a wall of hairlines. Text itself stays near-black on near-white; the colour is
  * in the chrome and in the tone on the pinyin.
  */
-export const RADICAL_CSS = `
+export const RADICAL_CSS = `/* Tone colors: change them here */
+:root {
+  --tone-1: ${STANDARD_TONES['1']};
+  --tone-2: ${STANDARD_TONES['2']};
+  --tone-3: ${STANDARD_TONES['3']};
+  --tone-4: ${STANDARD_TONES['4']};
+  --tone-5: ${STANDARD_TONES['5']};
+}
+
 .card {
   --bg: #eef1f8;
   --surface: #ffffff;
@@ -1333,11 +1337,6 @@ export const RADICAL_CSS = `
   --p-soft: rgba(75, 86, 232, 0.12);
   --shadow: 0 1px 2px rgba(20, 24, 60, 0.06), 0 6px 18px rgba(20, 24, 60, 0.07);
   --acc: var(--p);
-  --t1: ${STANDARD_TONES['1']};
-  --t2: ${STANDARD_TONES['2']};
-  --t3: ${STANDARD_TONES['3']};
-  --t4: ${STANDARD_TONES['4']};
-  --t5: ${STANDARD_TONES['5']};
 
   margin: 0;
   padding: 0;
@@ -1363,8 +1362,6 @@ export const RADICAL_CSS = `
   --p: #9aa5ff;
   --p-soft: rgba(154, 165, 255, 0.16);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.35);
-  --t2: #e0b93b;
-  --t5: #9aa0a6;
 }
 
 /* One accent per panel. They are the same hues in both themes — saturated enough
@@ -2021,11 +2018,11 @@ ${Object.keys(PART_LABELS)
 
 /* ── Tones ────────────────────────────────────────────────────────────── */
 
-.t1 { color: var(--t1); }
-.t2 { color: var(--t2); }
-.t3 { color: var(--t3); }
-.t4 { color: var(--t4); }
-.t5 { color: var(--t5); }
+.t1 { color: var(--tone-1); }
+.t2 { color: var(--tone-2); }
+.t3 { color: var(--tone-3); }
+.t4 { color: var(--tone-4); }
+.t5 { color: var(--tone-5); }
 
 @media (max-width: 460px) {
   .card-body { padding: 20px 15px 30px; }

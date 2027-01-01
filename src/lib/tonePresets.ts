@@ -59,3 +59,13 @@ export function resolvePalette(preset: string, custom: TonePalette): TonePalette
 	if (preset === 'custom') return custom;
 	return TONE_PRESETS.find((p) => p.id === preset)?.colors ?? STANDARD_TONES;
 }
+
+/**
+ * A stylesheet with the deck's palette where the sheet sets its tone colours
+ * (`--tone-1: …;`). Replaced in place, never added below: people edit that block in
+ * Anki, and a second palette further down undoes what they type.
+ */
+export function withTonePalette(sheet: string, t: { tonePreset: string; toneColors?: TonePalette }): string {
+	const palette = resolvePalette(t.tonePreset, t.toneColors ?? STANDARD_TONES);
+	return sheet.replace(/(--tone-([1-5]):\s*)[^;}]+/g, (_, name: string, k: ToneKey) => name + palette[k]);
+}

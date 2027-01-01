@@ -21,13 +21,14 @@ const OLD = {
 	'docs/gettings-started/download': 'hsk',
 	'docs/gettings-started/import': 'docs/faq',
 	'docs/gettings-started/install': 'docs',
+	// The old guide's palette is not the decks' any more.
+	'docs/customization/change-tone-color': 'docs/studying',
 	...Object.fromEntries(
 		[
 			'docs/category/customization',
 			'docs/customization/add-fonts',
 			'docs/customization/add-more-info-button',
 			'docs/customization/change-prefs',
-			'docs/customization/change-tone-color',
 			'docs/customization/load-hanzi-data-offline',
 			'docs/License',
 			'blog',

@@ -28,7 +28,8 @@ The stroke color matches the tone color of the first pinyin if multiple pinyin e
 
 Pick the scheme that matches what you already use: **Standard**, **Pleco**, or
 **MDBG Type 1 / 2 / 3**. The palette colors pinyin, characters and strokes
-consistently.
+consistently. You can also
+<a href="{base}/docs/studying#change-the-tone-colors">change the colors inside Anki</a>.
 
 ### Card themes
 
@@ -64,7 +65,7 @@ HSK 1 – HSK 9 audio is included in the decks.
 ### Customization
 
 Change grid size, stroke width, hint-after-misses, and show or hide any field using
-the left side bar — your choices persist from card to card.
+the card's menu — your choices persist from card to card.
 
 <img src="{base}/img/options.png" alt="Options" />
 

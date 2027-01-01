@@ -38,6 +38,7 @@ import {
 	type CharInfo,
 	type ExampleSentence
 } from './dict/cedict';
+import { withTonePalette } from './tonePresets';
 import { noteSeed } from './dict/corrections';
 import { pickSimpleMeaning } from './dict/simpleMeaning';
 import { forceSimplified, toSimplified } from './dict/simplify';
@@ -488,7 +489,7 @@ export function renderCardHtml(opts: {
 		.replace(/_xhz-syl-([a-z]+[1-5])\.mp3/g, `${data}audio/syllables/$1.mp3`)
 		.replace(/src="_/g, `src="${asset}_`);
 
-	const styles = (ownCss ? css : CONSTANTS.CARD_CSS + css).replaceAll('url(_', `url(${asset}_`);
+	const styles = (ownCss ? css : withTonePalette(CONSTANTS.CARD_CSS, template) + css).replaceAll('url(_', `url(${asset}_`);
 	return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>html,body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}${styles}</style></head>
 <body class="card">${PREVIEW_PERSISTENCE_SHIM}${body}</body></html>`;

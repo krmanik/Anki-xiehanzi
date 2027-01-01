@@ -87,7 +87,7 @@ describe('a deck made with a template', () => {
 
 	it('follows the tone switches', () => {
 		expect(build().model.css).not.toContain('color:inherit!important}\n.card{');
-		expect(build({ template: { tonePreset: 'pleco' } }).model.css).toMatch(/\.card\{--tone-1:#/);
+		expect(build({ template: { tonePreset: 'pleco' } }).model.css).toContain('--tone-1: #e10000;');
 		const off = '.char-tone1,.char-tone2,.char-tone3,.char-tone4,.char-tone5{color:inherit!important}';
 		expect(build().model.css).not.toContain(off);
 		expect(build({ template: { mono: true } }).model.css).toContain(off);

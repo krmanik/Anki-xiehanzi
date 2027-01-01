@@ -15,6 +15,7 @@ import {
 	type CardElementId
 } from './deckTemplate';
 import CONSTANTS from './dict/contants';
+import { withTonePalette } from './tonePresets';
 
 // All display fields (matches the create page's default `fields`, minus the
 // writing component which never appears in the apkg field list).
@@ -116,27 +117,28 @@ describe('buildGlobalCss', () => {
 	});
 
 	it('emits the Standard tone palette by default', () => {
-		const css = buildGlobalCss(tpl());
-		expect(css).toContain('--tone-1:#f44336;');
-		expect(css).toContain('.tone3{color:#4caf50;}');
+		const css = withTonePalette(CONSTANTS.CARD_CSS, tpl());
+		expect(css).toContain('--tone-1: #f44336;');
+		expect(css).toContain('--tone-2: #fbc02d;');
 	});
 
 	it('emits an independent example-sentence tone palette + neutralisers', () => {
 		const css = buildGlobalCss(tpl());
-		expect(css).toContain('.ex-tone1{color:#f44336;}');
+		expect(css).toContain('.ex-tone1{color:var(--tone-1);}');
 		expect(css).toContain('.no-ex-hanzi-color .example-sim .ex-tone1');
 		expect(css).toContain('.no-ex-pinyin-color .example-pinyin .ex-tone1');
 	});
 
 	it('emits the custom tone palette when selected', () => {
-		const css = buildGlobalCss(
+		const css = withTonePalette(
+			CONSTANTS.CARD_CSS,
 			tpl({
 				tonePreset: 'custom',
 				toneColors: { '1': '#111111', '2': '#222222', '3': '#333333', '4': '#444444', '5': '#555555' }
 			})
 		);
-		expect(css).toContain('--tone-1:#111111;');
-		expect(css).toContain('.tone4{color:#444444;}');
+		expect(css).toContain('--tone-1: #111111;');
+		expect(css).toContain('--tone-4: #444444;');
 	});
 
 	it('derives a --grid-line tint for both variants of a themed deck', () => {

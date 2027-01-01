@@ -11,7 +11,7 @@
  */
 import CONSTANTS from './dict/contants';
 import type { BuildTemplatesResult, TabContent, TemplateOpts } from './deckTemplate';
-import { resolvePalette, TONE_KEYS } from './tonePresets';
+import { TONE_KEYS, withTonePalette } from './tonePresets';
 
 const F = CONSTANTS.FIELDS;
 
@@ -58,13 +58,9 @@ const HIDE_UNSHIPPED = '.ex-more,.dict-link,.xhz-tier-chip{display:none!importan
 
 const each = (prefix: string) => TONE_KEYS.map((k) => `.${prefix}${k}`).join(',');
 
-/** The deck's tone choices, on top of the design's own palette. */
+/** The deck's tone switches, on top of the design. Its palette is `withTonePalette`. */
 function toneCss(t: TemplateOpts): string {
 	let css = '';
-	if (t.tonePreset !== 'standard') {
-		const palette = resolvePalette(t.tonePreset, t.toneColors);
-		css += `.card{${TONE_KEYS.map((k) => `--tone-${k}:${palette[k]}`).join(';')}}`;
-	}
 	if (t.mono || !t.colorHanzi) css += `${each('char-tone')}{color:inherit!important}`;
 	if (t.mono || !t.colorPinyin) css += `#char_pinyin,.pinyin,${each('tone')}{color:inherit!important}`;
 	if (t.mono) css += `${each('ex-tone')}{color:inherit!important}`;
@@ -77,6 +73,10 @@ export function buildDesignTemplates(opts: {
 	template: TemplateOpts;
 }): BuildTemplatesResult {
 	const names = Object.keys(opts.tabContent);
+	// A design's own colours stand until the reader picks others. Those replace them
+	// where the design sets them, so the palette people edit in Anki is the one in force.
+	const palette = (css: string) =>
+		opts.template.tonePreset === 'standard' ? css : withTonePalette(css, opts.template);
 	const sources = names.map((name) => {
 		const id = opts.tabContent[name].design;
 		if (!id) throw new Error(`"${name}" cannot share a deck with a card template.`);
@@ -94,7 +94,7 @@ export function buildDesignTemplates(opts: {
 		flds: Object.values(F).map((name) => ({ name })),
 		req: names.map((_, i) => [i, 'any', [0]]),
 		tmpls: names.map((name, i) => ({ name, qfmt: side(sources[i].front), afmt: side(sources[i].back) })),
-		css: [...new Set(sources.map((s) => s.css)), HIDE_UNSHIPPED, toneCss(opts.template)].filter(Boolean).join('\n'),
+		css: [...new Set(sources.map((s) => palette(s.css))), HIDE_UNSHIPPED, toneCss(opts.template)].filter(Boolean).join('\n'),
 		usesWriter: sources.some((s) => s.front.includes(STROKES) || s.back.includes(STROKES)),
 		ownCss: true
 	};

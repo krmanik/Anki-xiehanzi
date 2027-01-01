@@ -1,1 +1,0 @@
-import"./6bJEpqGG.js";import{i as e,o as t}from"./Bibsiip4.js";import{i as n,r,t as i}from"./DvOWit6G.js";var a={get language(){return n.language},get on(){return n.language!==i},ready:()=>r.ready(),of(t,r){return this.on?e(n.words,n.language.code,t,r):``},reading(e,r,i){return this.on?t(n.words,n.language.code,e,r,i):``}};export{a as t};

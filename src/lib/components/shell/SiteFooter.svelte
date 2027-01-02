@@ -20,6 +20,7 @@
 	let { night = false }: { night?: boolean } = $props();
 
 	const PATREON = 'https://www.patreon.com/krmani';
+	const PATREON_SHOP = 'https://www.patreon.com/cw/krmani/shop';
 	const DISCORD = 'https://discord.gg/A3HGPw9UuA';
 	const FORUMS = 'https://forums.ankiweb.net/';
 
@@ -93,13 +94,13 @@
 					{tr('Learn Chinese in the browser, in Anki and on paper.')}
 				</p>
 				<a
-					href={PATREON}
+					href={PATREON_SHOP}
 					target="_blank"
 					rel="noopener"
 					class="mt-7 inline-flex h-11 items-center gap-2.5 rounded-full bg-gold px-5 text-[15px] font-semibold text-on-gold no-underline transition-transform duration-300 ease-spring hover:-translate-y-0.5"
 				>
 					{@render brandIcon('patreon')}
-					{tr('Support on Patreon')}
+					{tr('Premium decks')}
 				</a>
 			</div>
 

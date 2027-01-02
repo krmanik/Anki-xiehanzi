@@ -111,9 +111,6 @@
 	<div class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 px-2.5 pt-6">
 		<a class={foot} href="{base}/docs" onclick={onnavigate}>{tr('Docs')}</a>
 		<a class="{foot} inline-flex items-center gap-1.5" href={REPO} target="_blank" rel="noopener noreferrer"><GitHubMark class="size-4" />GitHub</a>
-		<a class={foot} href="https://github.com/sponsors/krmanik" target="_blank" rel="noopener noreferrer"
-			>{tr('Sponsor')}</a
-		>
 		{#if onshare}
 			<button type="button" class="{foot} border-0 bg-transparent p-0" onclick={onshare}>{tr('Share')}</button>
 		{/if}
